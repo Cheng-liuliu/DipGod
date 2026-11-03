@@ -220,8 +220,8 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
   <div class="view" id="view-screener" hidden>
     <div class="view-head">
-      <h1 data-i18n="scr.title">技术条件筛选</h1>
-      <p data-i18n="scr.desc">用可解释的技术条件筛选美股：回调、突破、过热。每条只描述「条件是否满足」与历史同类状态的后验表现（含样本量与区间），不构成买卖建议。</p>
+      <h1 data-i18n="scr.title">买入与卖出信号</h1>
+      <p data-i18n="scr.desc">只有在条件已经成立、且当天价格确认转向时才会出信号——下跌途中不会提前报点。</p>
     </div>
     <section class="card-block">
       <div class="block-head">
@@ -232,11 +232,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         </div>
       </div>
       <div class="scr-settings" id="scr-settings" hidden>
-        <div class="scr-mode">
-          <span class="scr-mode-k" data-i18n="scr.mode">阈值模式</span>
-          <label><input type="radio" name="scrmode" value="adaptive"><span data-i18n="scr.adaptive">自适应（个股历史分位）</span></label>
-          <label><input type="radio" name="scrmode" value="absolute"><span data-i18n="scr.absolute">绝对阈值</span></label>
-        </div>
         <div class="scr-grid" id="scr-params"></div>
         <div class="scr-foot">
           <button class="ghost-btn" id="scr-reset" data-i18n="scr.reset">恢复默认</button>
@@ -378,6 +373,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="assets/i18n-more.js"></script>
 <script src="assets/i18n-data.js"></script>
 <script src="assets/i18n-extra.js"></script>
+<script src="assets/i18n-signals.js"></script>
 <script src="assets/i18n-add.js"></script>
 <script src="assets/i18n-crypto.js"></script>
 <script src="assets/i18n-long-1.js"></script>

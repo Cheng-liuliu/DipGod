@@ -149,7 +149,7 @@ def main():
         vol = [r[2] for r in rows]
         i = len(adj) - 1
 
-        ma20, ma50, ma200 = sma(adj, 20), sma(adj, 50), sma(adj, 200)
+        ma5, ma20, ma50, ma200 = sma(adj, 5), sma(adj, 20), sma(adj, 50), sma(adj, 200)
         if not ma200[i] or not ma50[i] or not ma20[i]:
             skipped += 1
             continue
@@ -157,6 +157,12 @@ def main():
         rsi = rsi_series(adj, 14)
         rvol = rolling_vol(adj, 20)
         d20 = [None if not ma20[k] else (adj[k] / ma20[k] - 1) * 100 for k in range(len(adj))]
+        d5 = [None if not ma5[k] else (adj[k] / ma5[k] - 1) * 100 for k in range(len(adj))]
+        lo20 = [None] * len(adj)
+        hi20 = [None] * len(adj)
+        for k in range(19, len(adj)):
+            w = adj[k - 19:k + 1]
+            lo20[k], hi20[k] = min(w), max(w)
         d200 = [None if not ma200[k] else (adj[k] / ma200[k] - 1) * 100 for k in range(len(adj))]
 
         win = adj[-252:] if len(adj) >= 252 else adj
@@ -186,6 +192,9 @@ def main():
             "rsiP": pct_rank(rsi, i),
             "d20": round(d20[i], 2),
             "d20P": pct_rank(d20, i),
+            "d5": round(d5[i], 2) if d5[i] is not None else None,
+            "offLow": round((adj[i] / lo20[i] - 1) * 100, 2) if lo20[i] else None,
+            "offHigh": round((adj[i] / hi20[i] - 1) * 100, 2) if hi20[i] else None,
             "d200": round(d200[i], 2),
             "d200P": pct_rank(d200, i),
             "dd52": round(dd52, 2),

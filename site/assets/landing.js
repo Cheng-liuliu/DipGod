@@ -44,7 +44,7 @@
       "cta.open": "Open workspace", "cta.method": "See how it works", "cta.browse": "Browse the modules",
       "hero.eyebrow": "Free public data · No account needed",
       "hero.h1a": "Know where the cycle stands.", "hero.h1b": "Then decide.",
-      "hero.sub": "Macro conditions, sector rotation, crypto positioning, institutional holdings and 2,883 US equities — in one workspace, on free public data, with every method documented.",
+      "hero.sub": "Macro conditions, sector rotation, crypto positioning, institutional holdings and 2,882 US equities — in one workspace, on free public data, with every method documented.",
       "fact.ind": "Indicators", "fact.stk": "US equities", "fact.hold": "Institutions tracked",
       "fact.yrs": " yrs", "fact.hist": "Daily history",
       "card.title": "Composite state index",
@@ -57,7 +57,7 @@
       "how.s2t": "Follow the capital",
       "how.s2p": "Sector heatmaps and relative rotation show where money is moving. Quarterly 13F filings show where the largest managers actually put it.",
       "how.s3t": "Locate the position",
-      "how.s3p": "2,883 equities listed against pullback, breakout and stretched conditions. Each row shows whether the condition is met and how the same state resolved historically — with sample size and interval, not a recommendation.",
+      "how.s3p": "2,882 equities listed against pullback, breakout and stretched conditions. Each row shows whether the condition is met and how the same state resolved historically — with sample size and interval, not a recommendation.",
       "mod.kicker": "Modules", "mod.h2": "Eight surfaces, one continuous workflow.",
       "mod.lead": "From the macro regime down to a single ticker, without changing tools.",
       "mod.1t": "Overview", "mod.1p": "The composite gauge, its history, the component breakdown and today's largest moves.",
@@ -66,7 +66,7 @@
       "mod.4t": "Crypto", "mod.4p": "Fear and greed, Ahr999, MVRV Z-score, NUPL, exchange flows and dominance.",
       "mod.5t": "Global markets", "mod.5p": "Twelve indices and three FX pairs across seven horizons, each opening into full history.",
       "mod.6t": "Holdings", "mod.6p": "Eighteen institutions from 13F filings: treemaps, quarterly changes and sector mix.",
-      "mod.7t": "Screens", "mod.7p": "2,883 equities in three technical screens, with historical triggers marked on the chart and in-sample outcomes shown next to them.",
+      "mod.7t": "Screens", "mod.7p": "2,882 equities in three technical screens, with historical triggers marked on the chart and in-sample outcomes shown next to them.",
       "mod.8t": "Research", "mod.8p": "Conditional base rates, drawdown records and seasonality — what followed this reading before.",
       "mod.9t": "Method", "mod.9p": "How the index is built, where the data comes from, how often it refreshes.",
       "live.kicker": "Current values", "live.h2": "The same numbers the workspace runs on.",
@@ -101,7 +101,7 @@
       "cta.open": "进入工作台", "cta.method": "看看怎么做的", "cta.browse": "浏览功能模块",
       "hero.eyebrow": "免费公开数据 · 无需注册",
       "hero.h1a": "先看清周期在哪。", "hero.h1b": "再做决定。",
-      "hero.sub": "宏观环境、板块轮动、加密仓位、机构持仓与 2883 只美股——同一个工作台，全部基于免费公开数据，每个方法都写在明面上。",
+      "hero.sub": "宏观环境、板块轮动、加密仓位、机构持仓与 2882 只美股——同一个工作台，全部基于免费公开数据，每个方法都写在明面上。",
       "fact.ind": "指标", "fact.stk": "只美股", "fact.hold": "家机构持仓",
       "fact.yrs": " 年", "fact.hist": "日线历史",
       "card.title": "综合状态指数",
@@ -114,7 +114,7 @@
       "how.s2t": "看清资金往哪走",
       "how.s2p": "板块热力图与相对轮动显示资金流向，季度 13F 文件显示大型机构真正把仓位放在哪里。",
       "how.s3t": "看清这只票所处的位置",
-      "how.s3p": "2883 只美股按回调、突破、过热三类条件列出。每行只说明条件是否满足，以及历史同类状态的后验表现（含样本量与区间），不是买卖建议。",
+      "how.s3p": "2882 只美股按回调、突破、过热三类条件列出。每行只说明条件是否满足，以及历史同类状态的后验表现（含样本量与区间），不是买卖建议。",
       "mod.kicker": "功能模块", "mod.h2": "八个界面，一条连续的研究路径。",
       "mod.lead": "从宏观环境一直到单只股票，不用换工具。",
       "mod.1t": "概览", "mod.1p": "综合指数仪表盘、历史对比、分项拆解与当日异动。",
@@ -123,7 +123,7 @@
       "mod.4t": "加密", "mod.4p": "恐惧贪婪、Ahr999、MVRV Z、NUPL、交易所流量与市值占比。",
       "mod.5t": "全球市场", "mod.5p": "12 个股指与 3 组汇率、7 个周期，点开可看完整历史。",
       "mod.6t": "机构持仓", "mod.6p": "18 家机构的 13F：矩形树图、季度变动与行业分布。",
-      "mod.7t": "筛选", "mod.7p": "2883 只美股的三类技术条件，历史触发点标在走势图上，旁边是样本内的后验结果。",
+      "mod.7t": "筛选", "mod.7p": "2882 只美股的三类技术条件，历史触发点标在走势图上，旁边是样本内的后验结果。",
       "mod.8t": "研究", "mod.8p": "条件基准率、回撤登记与季节性——同样的读数，历史上之后发生了什么。",
       "mod.9t": "方法", "mod.9p": "指数怎么算、数据从哪来、多久更新一次。",
       "live.kicker": "实时数据", "live.h2": "和工作台运行的是同一份数字。",
@@ -508,6 +508,231 @@
     hero.addEventListener("mouseleave", function () { card.style.transform = ""; });
   }
 
+  /* ------------------------------------------------------- hero candle tape */
+  /* A rising candlestick tape drawn on a canvas, tilted a few degrees in CSS.
+     Candles print one after another, then the tape keeps scrolling left. */
+  function candleTape() {
+    var cv = $("heroCandles");
+    if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext("2d");
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var VISIBLE = 64;          /* candles on screen at once */
+    var FILL_MS = 85;          /* first pass: one candle every 85 ms */
+    var STEP_MS = 300;         /* afterwards: a new candle every 300 ms */
+    var W = 0, H = 0, dpr = 1;
+    var series = [];
+    var revealed = 26;         /* float: how many candles have printed */
+    var prev = 0, raf = 0, alive = true;
+    var seed = 20261103;
+
+    function rnd() {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    }
+
+    /* steady climb, interrupted by shallow two-or-three candle pullbacks */
+    var px = 100, pull = 0;
+    function nextCandle() {
+      var drift;
+      if (pull > 0) {
+        drift = -0.0052 - rnd() * 0.0022;
+        pull -= 1;
+      } else {
+        drift = 0.0072 + rnd() * 0.0042;
+        if (rnd() < 0.19) pull = 2 + Math.floor(rnd() * 2);
+      }
+      var o = px;
+      var c = o * (1 + drift + (rnd() - 0.5) * 0.0026);
+      var h = Math.max(o, c) * (1 + rnd() * 0.0034);
+      var l = Math.min(o, c) * (1 - rnd() * 0.0034);
+      px = c;
+      return { o: o, c: c, h: h, l: l };
+    }
+    function fill(n) { while (series.length < n) series.push(nextCandle()); }
+    fill(VISIBLE * 2);
+
+    function size() {
+      /* offsetWidth/Height are layout sizes: getBoundingClientRect would fold in
+         the CSS 3D tilt and leave the bitmap at the wrong scale. */
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = Math.max(320, Math.round(cv.offsetWidth || cv.parentNode.offsetWidth));
+      H = Math.max(200, Math.round(cv.offsetHeight || 600));
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function draw() {
+      if (!W) return;
+      var dark = document.documentElement.dataset.theme === "dark";
+      var up = dark ? "#4bb894" : "#127a5b";
+      var down = dark ? "#e2664f" : "#b8301f";
+      var grid = dark ? "rgba(255,255,255,.055)" : "rgba(23,50,77,.055)";
+      var floor = dark ? "rgba(0,0,0,.22)" : "rgba(23,50,77,.055)";
+      ctx.clearRect(0, 0, W, H);
+
+      /* the tape lives in a band across the lower half, so the headline stays clean */
+      var padT = H * 0.16, padB = H * 0.06;
+      var slot = W / VISIBLE;
+      var bw = Math.min(15, Math.max(2.4, slot * 0.54));
+      var start = Math.max(0, revealed - VISIBLE);
+      var lo = Infinity, hi = -Infinity, k, cd;
+      for (k = Math.floor(start); k < Math.min(series.length, start + VISIBLE + 1); k++) {
+        cd = series[k];
+        if (cd.l < lo) lo = cd.l;
+        if (cd.h > hi) hi = cd.h;
+      }
+      if (!isFinite(lo)) return;
+      var span = Math.max(hi - lo, 0.01);
+      lo -= span * 0.10; hi += span * 0.10; span = hi - lo;
+      var y = function (v) { return padT + (hi - v) / span * (H - padT - padB); };
+
+      /* one vertical gradient per colour for the whole band: lit from above,
+         so each body darkens towards its base and the plane reads as tilted */
+      var gUp = ctx.createLinearGradient(0, padT, 0, H - padB);
+      gUp.addColorStop(0, dark ? "#5ec9a4" : "#1a8f6b");
+      gUp.addColorStop(1, dark ? "#2f8a6d" : "#0c5a43");
+      var gDn = ctx.createLinearGradient(0, padT, 0, H - padB);
+      gDn.addColorStop(0, dark ? "#f08a72" : "#d1503c");
+      gDn.addColorStop(1, dark ? "#b8412f" : "#8f2317");
+
+      /* floor plane: a few horizontal rules + a soft gradient at the base */
+      var g = ctx.createLinearGradient(0, H * 0.55, 0, H);
+      g.addColorStop(0, "rgba(0,0,0,0)");
+      g.addColorStop(1, floor);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, H * 0.55, W, H * 0.45);
+      ctx.strokeStyle = grid;
+      ctx.lineWidth = 1;
+      for (k = 1; k <= 4; k++) {
+        var gy = Math.round(padT + (H - padT - padB) * (k / 5)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+      }
+
+      for (k = Math.floor(start); k < Math.min(series.length, start + VISIBLE + 1); k++) {
+        cd = series[k];
+        var age = revealed - k;
+        if (age <= 0) continue;
+        var a = Math.min(1, age / 0.7);
+        var grow = 1 - Math.pow(1 - Math.min(1, age / 1.4), 3);
+        var cx = (k - start + 0.5) * slot;
+        var col = cd.c >= cd.o ? up : down;
+        /* farther candles sit back: slightly narrower and dimmer */
+        var depth = 0.55 + 0.45 * Math.min(1, (k - start) / VISIBLE);
+        var alpha = a * depth;
+        var top = y(Math.max(cd.o, cd.c)), bot = y(Math.min(cd.o, cd.c));
+        var mid = y(cd.o);
+        var bodyTop = mid - (mid - top) * grow;
+        var bodyBot = mid + (bot - mid) * grow;
+
+        ctx.globalAlpha = alpha;
+        /* wick */
+        ctx.strokeStyle = col;
+        ctx.lineWidth = Math.max(1, bw * 0.14);
+        ctx.beginPath();
+        ctx.moveTo(cx, y(cd.h) + (1 - grow) * (mid - y(cd.h)));
+        ctx.lineTo(cx, y(cd.l) - (1 - grow) * (y(cd.l) - mid));
+        ctx.stroke();
+
+        /* body + a darker right face, which reads as depth once the canvas is tilted */
+        var bh = Math.max(1.5, bodyBot - bodyTop);
+        ctx.fillStyle = cd.c >= cd.o ? gUp : gDn;
+        ctx.fillRect(cx - bw / 2, bodyTop, bw, bh);
+        /* a 1px lit edge on top: the cheapest 3D tell there is */
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.fillStyle = dark ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.42)";
+        ctx.fillRect(cx - bw / 2, bodyTop, bw, Math.min(1.4, bh * 0.35));
+        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = alpha * 0.42;
+        ctx.fillStyle = dark ? "#000" : "#0b2136";
+        ctx.fillRect(cx + bw / 2 - Math.max(1, bw * 0.16), bodyTop, Math.max(1, bw * 0.16), bh);
+
+        /* contact shadow under the newest candles only, to keep it cheap */
+        if (age < 3) {
+          ctx.globalAlpha = alpha * 0.16;
+          ctx.fillStyle = "#0b2136";
+          ctx.beginPath();
+          ctx.ellipse(cx, bodyBot + 5, bw * 0.85, 2.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        /* a soft halo on the candle that just printed */
+        if (age < 1) {
+          ctx.globalAlpha = (1 - age) * 0.5;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(cx, bodyBot, bw * 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function tick(t) {
+      if (!alive) return;
+      var dt = prev ? Math.min(64, t - prev) : 16;
+      if (!(dt > 0)) dt = 16;            /* rAF clocks can be frozen (headless, hidden tab) */
+      prev = t;
+      var speed = revealed < VISIBLE ? FILL_MS : STEP_MS;
+      revealed += dt / speed;
+      if (revealed > series.length - 3) {
+        fill(series.length + 12);
+        if (series.length > 420) {                 /* keep memory flat */
+          var cut = series.length - 200;
+          series = series.slice(cut);
+          revealed -= cut;
+        }
+      }
+      draw();
+      raf = requestAnimationFrame(tick);
+    }
+
+    function start() {
+      if (raf) return;
+      alive = true; prev = 0;
+      raf = requestAnimationFrame(tick);
+    }
+    function stop() { alive = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+
+    size();
+    if (reduce) {
+      revealed = VISIBLE;                           /* static, fully printed tape */
+      draw();
+    } else {
+      draw();
+      start();                                      /* print immediately on load */
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (es) {
+          es.forEach(function (e) { if (e.isIntersecting) start(); else stop(); });
+        }, { threshold: 0 }).observe(cv);
+      }
+    }
+
+    var rt = 0;
+    window.addEventListener("resize", function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () { size(); draw(); }, 140);
+    });
+    new MutationObserver(function () { draw(); }).observe(document.documentElement, {
+      attributes: true, attributeFilter: ["data-theme"]
+    });
+
+    /* a whisper of parallax: the tape lags the pointer */
+    if (!reduce && !window.matchMedia("(hover: none)").matches) {
+      var hero = document.querySelector(".lp-hero");
+      if (hero) {
+        hero.addEventListener("mousemove", function (e) {
+          var r = hero.getBoundingClientRect();
+          var dx = (e.clientX - r.left) / r.width - .5;
+          var dy = (e.clientY - r.top) / r.height - .5;
+          cv.style.transform = "perspective(1400px) rotateX(" + (13 - dy * 2).toFixed(2) +
+            "deg) rotateY(" + (-7 + dx * 2.4).toFixed(2) + "deg) translate3d(" +
+            (dx * -10).toFixed(1) + "px," + (dy * -6).toFixed(1) + "px,0)";
+        });
+        hero.addEventListener("mouseleave", function () { cv.style.transform = ""; });
+      }
+    }
+  }
+
   /* ------------------------------------------------------------------ boot */
   wireMenu("lpLangBtn", "lpLangMenu", buildLangMenu);
   wireMenu("lpThemeBtn", "lpThemeMenu", buildThemeMenu);
@@ -524,6 +749,7 @@
 
   applyLang(lang);
   hero();
+  candleTape();
   sectors();
   global();
   crypto();

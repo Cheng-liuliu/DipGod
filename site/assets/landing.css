@@ -39,31 +39,44 @@
 
 .lp-hero::before {
   content: "";
-  position: absolute; inset: -30% -10% auto -10%; height: 780px;
-  z-index: -2;
+  position: absolute; inset: -20% -10% auto -10%; height: 720px;
+  z-index: -3;
   background:
-    radial-gradient(46% 46% at 20% 34%, rgba(23, 50, 77, .16), transparent 70%),
-    radial-gradient(40% 40% at 82% 18%, rgba(214, 160, 58, .13), transparent 72%),
-    radial-gradient(34% 34% at 62% 62%, rgba(64, 120, 168, .10), transparent 72%);
-  filter: blur(6px);
-  animation: lp-drift 22s ease-in-out infinite alternate;
+    radial-gradient(46% 46% at 22% 32%, rgba(23, 50, 77, .10), transparent 70%),
+    radial-gradient(38% 38% at 84% 20%, rgba(214, 160, 58, .09), transparent 72%);
+  filter: blur(8px);
+  animation: lp-drift 24s ease-in-out infinite alternate;
 }
 html[data-theme="dark"] .lp-hero::before {
   background:
-    radial-gradient(46% 46% at 20% 34%, rgba(138, 182, 224, .20), transparent 70%),
-    radial-gradient(40% 40% at 82% 18%, rgba(214, 160, 58, .12), transparent 72%),
-    radial-gradient(34% 34% at 62% 62%, rgba(90, 140, 190, .14), transparent 72%);
+    radial-gradient(46% 46% at 22% 32%, rgba(138, 182, 224, .14), transparent 70%),
+    radial-gradient(38% 38% at 84% 20%, rgba(214, 160, 58, .08), transparent 72%);
 }
-.lp-hero::after {
-  content: "";
-  position: absolute; inset: 0; z-index: -1;
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--line) 60%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--line) 60%, transparent) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(70% 60% at 50% 20%, #000 0%, transparent 78%);
-  -webkit-mask-image: radial-gradient(70% 60% at 50% 20%, #000 0%, transparent 78%);
-  opacity: .55;
+
+/* the candle tape: drawn on a canvas, tilted a few degrees for depth */
+.lp-candles {
+  position: absolute; inset: -4% -3% auto -3%; height: 106%;
+  width: 106%; z-index: -2;
+  display: block; pointer-events: none;
+  transform-origin: 50% 78%;
+  transform: perspective(1250px) rotateX(17deg) rotateY(-9deg) translateZ(0);
+  opacity: .68;
+  will-change: transform;
+  transition: transform .5s cubic-bezier(.2,.7,.3,1);
+}
+html[data-theme="dark"] .lp-candles { opacity: .55; }
+
+/* left/top fade so the headline always sits on clean background */
+.lp-hero-fade {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(100deg, var(--bg) 16%, color-mix(in srgb, var(--bg) 78%, transparent) 46%, transparent 74%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg) 55%, transparent) 0%, transparent 26%, transparent 74%, var(--bg) 100%);
+}
+html[data-theme="dark"] .lp-hero-fade {
+  background:
+    linear-gradient(100deg, var(--bg) 14%, color-mix(in srgb, var(--bg) 70%, transparent) 46%, transparent 74%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg) 55%, transparent) 0%, transparent 28%, transparent 72%, var(--bg) 100%);
 }
 
 @keyframes lp-drift {
@@ -403,12 +416,20 @@ html[data-theme="dark"] .lp-final::before {
   .reveal { animation: none; }
   .lp-hero::before, .lp-track, .lp-spark path.line { animation: none; }
   .lp-spark path.line { stroke-dashoffset: 0; }
+  .lp-candles { transition: none; }
 }
 
 /* ------------------------------------------------------------------ responsive */
 @media (max-width: 1000px) {
   .lp-grid2 { grid-template-columns: 1fr; gap: var(--s7); }
   .lp-hero { padding: 52px 0 44px; }
+  /* on stacked layouts the headline spans the full width, so the tape drops
+     behind the lower half and fades harder */
+  .lp-candles {
+    top: 38%; height: 62%;
+    transform: perspective(1100px) rotateX(9deg) rotateY(-4deg);
+    opacity: .34;
+  }
   .lp-steps, .lp-caps, .lp-live { grid-template-columns: 1fr 1fr; }
   .lp-method { grid-template-columns: 1fr; gap: var(--s5); }
   .lp-stats { grid-template-columns: 1fr 1fr; }

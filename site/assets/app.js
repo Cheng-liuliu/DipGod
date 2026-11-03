@@ -1622,43 +1622,28 @@
   const SCR_KEY = "signalyst.screener";
   const L2 = (zh, en) => (loc === "zh-CN" || loc === "zh-TW" ? zh : en);
 
-  /* every adjustable threshold: tab, key path, label, range, which mode it applies to */
+  /* Every adjustable threshold. A buy is a setup plus a turn confirmation;
+     a sell is an overheat/exhaustion setup plus a turn down. */
   const SCR_DEFS = [
-    { tab: "buy", k: "buy.rsiMax", zh: "RSI 上限", en: "RSI max", min: 0, max: 100, step: 1, mode: "abs" },
-    { tab: "buy", k: "buy.rsiP", zh: "RSI 分位上限", en: "RSI pct max", min: 0, max: 100, step: 1, mode: "pct" },
-    { tab: "buy", k: "buy.d20Max", zh: "低于 20 日线 ≤ %", en: "Below 20DMA ≤ %", min: -40, max: 5, step: 0.5, mode: "abs" },
-    { tab: "buy", k: "buy.d20P", zh: "偏离分位上限", en: "Deviation pct max", min: 0, max: 100, step: 1, mode: "pct" },
-    { tab: "buy", k: "buy.ddMin", zh: "回撤下限 %", en: "Drawdown floor %", min: -70, max: 0, step: 1, mode: "both" },
-    { tab: "buy", k: "buy.ddMax", zh: "回撤上限 %", en: "Drawdown cap %", min: -50, max: 0, step: 1, mode: "both" },
-    { tab: "buy", k: "buy.rs3mMin", zh: "3M 相对 SPY ≥ %", en: "3M vs SPY ≥ %", min: -60, max: 60, step: 1, mode: "both" },
-    { tab: "buy", k: "buy.vrMax", zh: "量比上限", en: "Volume ratio max", min: 0, max: 3, step: 0.05, mode: "both" },
-    { tab: "buy", k: "buy.volMax", zh: "波动率上限 %", en: "Volatility max %", min: 5, max: 150, step: 1, mode: "abs" },
-    { tab: "buy", k: "buy.volP", zh: "波动分位上限", en: "Volatility pct max", min: 0, max: 100, step: 1, mode: "pct" },
+    { tab: "buy", k: "buy.d20Max", zh: "距 20 日线 ≤ %", en: "Below 20DMA ≤ %", min: -25, max: 0, step: 0.5 },
+    { tab: "buy", k: "buy.rsiMax", zh: "RSI ≤", en: "RSI ≤", min: 10, max: 60, step: 1 },
+    { tab: "buy", k: "buy.ddMax", zh: "距 52 周高点 ≤ %", en: "From 52w high ≤ %", min: -70, max: -5, step: 1 },
+    { tab: "buy", k: "buy.posMax", zh: "52 周区间位置 ≤", en: "52w range ≤", min: 0, max: 70, step: 1 },
+    { tab: "buy", k: "buy.lowRise", zh: "已离 20 日低点 ≥ %", en: "Off the 20d low ≥ %", min: 0, max: 15, step: 0.5 },
+    { tab: "buy", k: "buy.d5Min", zh: "距 5 日线 ≥ %", en: "Above 5DMA ≥ %", min: -3, max: 5, step: 0.5 },
 
-    { tab: "brk", k: "brk.nearHigh", zh: "距 52 周高点 ≤ %", en: "From 52w high ≤ %", min: 0, max: 30, step: 0.5, mode: "both" },
-    { tab: "brk", k: "brk.rs3mMin", zh: "3M 相对 SPY ≥ %", en: "3M vs SPY ≥ %", min: -30, max: 60, step: 1, mode: "both" },
-    { tab: "brk", k: "brk.vrMin", zh: "量比下限", en: "Volume ratio min", min: 0, max: 4, step: 0.05, mode: "both" },
-    { tab: "brk", k: "brk.rsiLo", zh: "RSI 下限", en: "RSI min", min: 0, max: 100, step: 1, mode: "both" },
-    { tab: "brk", k: "brk.rsiHi", zh: "RSI 上限", en: "RSI max", min: 0, max: 100, step: 1, mode: "both" },
-    { tab: "brk", k: "brk.d200Max", zh: "高于 200 日线 ≤ %", en: "Above 200DMA ≤ %", min: 0, max: 80, step: 1, mode: "abs" },
-    { tab: "brk", k: "brk.d200P", zh: "偏离分位上限", en: "Deviation pct max", min: 0, max: 100, step: 1, mode: "pct" },
-
-    { tab: "str", k: "str.rsiMin", zh: "RSI 下限", en: "RSI min", min: 0, max: 100, step: 1, mode: "abs" },
-    { tab: "str", k: "str.rsiP", zh: "RSI 分位下限", en: "RSI pct min", min: 0, max: 100, step: 1, mode: "pct" },
-    { tab: "str", k: "str.d200Min", zh: "高于 200 日线 ≥ %", en: "Above 200DMA ≥ %", min: 0, max: 120, step: 1, mode: "abs" },
-    { tab: "str", k: "str.d200P", zh: "偏离分位下限", en: "Deviation pct min", min: 0, max: 100, step: 1, mode: "pct" },
-    { tab: "str", k: "str.pos52Min", zh: "52 周区间位置 ≥", en: "52w range ≥", min: 50, max: 100, step: 1, mode: "both" },
-    { tab: "str", k: "str.rs3mMax", zh: "3M 相对 SPY ≤ %", en: "3M vs SPY ≤ %", min: -40, max: 40, step: 1, mode: "both" },
-    { tab: "str", k: "str.volP", zh: "波动分位下限", en: "Volatility pct min", min: 0, max: 100, step: 1, mode: "both" }
+    { tab: "sell", k: "sell.rsiP", zh: "RSI 分位 ≥", en: "RSI percentile ≥", min: 50, max: 100, step: 1 },
+    { tab: "sell", k: "sell.pos52", zh: "52 周区间位置 ≥", en: "52w range ≥", min: 50, max: 100, step: 1 },
+    { tab: "sell", k: "sell.d200Min", zh: "高于 200 日线 ≥ %", en: "Above 200DMA ≥ %", min: 0, max: 80, step: 1 },
+    { tab: "sell", k: "sell.exhRsi", zh: "转弱 RSI ≥", en: "Exhaustion RSI ≥", min: 40, max: 90, step: 1 },
+    { tab: "sell", k: "sell.exhDD", zh: "距 52 周高点 ≤ %", en: "From 52w high ≤ %", min: -30, max: 0, step: 1 },
+    { tab: "sell", k: "sell.d5Max", zh: "距 5 日线 ≤ %", en: "Below 5DMA ≤ %", min: -5, max: 3, step: 0.5 }
   ];
 
   const SCR_DEFAULTS = {
-    mode: "adaptive",
-    buy: { rsiMax: 40, rsiP: 25, d20Max: -3, d20P: 20, ddMin: -22, ddMax: -5,
-           rs3mMin: 0, vrMax: 1.0, volMax: 60, volP: 85 },
-    brk: { nearHigh: 3, rs3mMin: 0, vrMin: 1.2, rsiLo: 55, rsiHi: 78, d200Max: 15, d200P: 90 },
-    str: { rsiMin: 75, rsiP: 85, d200Min: 25, d200P: 92, pos52Min: 95, rs3mMax: 0, volP: 80 },
-    gate: { buy: true, brk: true, regime: true },
+    buy: { d20Max: -2.5, rsiMax: 42, ddMax: -18, posMax: 30, lowRise: 3, d5Min: 0 },
+    sell: { rsiP: 73, pos52: 78, d200Min: 5, exhRsi: 58, exhDD: -12, d5Max: 0 },
+    gate: {},
     limit: 50
   };
 
@@ -1668,10 +1653,8 @@
       if (raw) {
         const o = JSON.parse(raw);
         return {
-          mode: o.mode || SCR_DEFAULTS.mode,
           buy: Object.assign({}, SCR_DEFAULTS.buy, o.buy || {}),
-          brk: Object.assign({}, SCR_DEFAULTS.brk, o.brk || {}),
-          str: Object.assign({}, SCR_DEFAULTS.str, o.str || {}),
+          sell: Object.assign({}, SCR_DEFAULTS.sell, o.sell || {}),
           gate: Object.assign({}, SCR_DEFAULTS.gate, o.gate || {}),
           limit: o.limit || SCR_DEFAULTS.limit
         };
@@ -1713,61 +1696,49 @@
     '<path d="M3.2 6.4A5.2 5.2 0 1 1 3 9.4"/><path d="M3 2.9v3.7h3.7"/></svg>';
 
   function scrParams(tab) {
-    const ad = scrCfg.mode === "adaptive";
-    return SCR_DEFS.filter((d) => d.tab === tab &&
-      (d.mode === "both" || (ad ? d.mode === "pct" : d.mode === "abs")));
+    return SCR_DEFS.filter((d) => d.tab === tab);
   }
 
-  /* rule definitions: weight, chip text, config paths, pass test */
+  /* Rule definitions: weight, chip text, config paths, pass test.
+     The rules describe the SETUP only; the turn confirmation is a gate, so a
+     row that shows up here has already printed the confirming session. */
   function scrRules(tab) {
     const c = scrCfg;
-    const ad = c.mode === "adaptive";
     if (tab === "buy") return [
-      { w: 25, p: ad ? ["buy.rsiP"] : ["buy.rsiMax"], chip: (s) => "RSI " + s.rsi,
-        pass: (s) => s.rsi != null && (ad ? s.rsiP <= c.buy.rsiP : s.rsi <= c.buy.rsiMax) },
-      { w: 20, p: ad ? ["buy.d20P"] : ["buy.d20Max"], chip: (s) => pctS(s.d20, 1) + " " + L2("对 20 日线", "vs 20D"),
-        pass: (s) => s.d20 != null && (ad ? s.d20P <= c.buy.d20P : s.d20 <= c.buy.d20Max) },
-      { w: 15, p: ["buy.ddMin", "buy.ddMax"], chip: (s) => "DD " + pctS(s.dd52, 1),
-        pass: (s) => s.dd52 <= c.buy.ddMax && s.dd52 >= c.buy.ddMin },
-      { w: 15, p: ["buy.rs3mMin"], chip: (s) => "RS " + pctS(s.rs3m, 1),
-        pass: (s) => s.rs3m != null && s.rs3m >= c.buy.rs3mMin },
-      { w: 10, p: ["buy.vrMax"], chip: (s) => "VR " + (s.vr == null ? "—" : s.vr.toFixed(2)),
-        pass: (s) => s.vr != null && s.vr <= c.buy.vrMax },
-      { w: 15, p: ad ? ["buy.volP"] : ["buy.volMax"], chip: (s) => "σ " + s.vol + "%",
-        pass: (s) => s.vol != null && (ad ? s.volP <= c.buy.volP : s.vol <= c.buy.volMax) }
-    ];
-    if (tab === "brk") return [
-      { w: 30, p: ["brk.nearHigh"], chip: (s) => pctS(s.dd52, 1) + " " + L2("距高点", "from high"),
-        pass: (s) => s.dd52 >= -c.brk.nearHigh },
-      { w: 20, p: ["brk.rs3mMin"], chip: (s) => "RS " + pctS(s.rs3m, 1),
-        pass: (s) => s.rs3m != null && s.rs3m >= c.brk.rs3mMin },
-      { w: 15, p: ["brk.vrMin"], chip: (s) => "VR " + (s.vr == null ? "—" : s.vr.toFixed(2)),
-        pass: (s) => s.vr != null && s.vr >= c.brk.vrMin },
-      { w: 15, p: ["brk.rsiLo", "brk.rsiHi"], chip: (s) => "RSI " + s.rsi,
-        pass: (s) => s.rsi != null && s.rsi >= c.brk.rsiLo && s.rsi <= c.brk.rsiHi },
-      { w: 20, p: ad ? ["brk.d200P"] : ["brk.d200Max"], chip: (s) => pctS(s.d200, 1) + " " + L2("对 200 日线", "vs 200D"),
-        pass: (s) => s.d200 != null && (ad ? s.d200P <= c.brk.d200P : s.d200 <= c.brk.d200Max) }
+      { w: 50, kind: "dip", p: ["buy.d20Max", "buy.rsiMax"],
+        chip: (s) => pctS(s.d20, 1) + " " + L2("对 20 日线", "vs 20D"),
+        pass: (s) => s.d20 != null && s.d20 <= c.buy.d20Max &&
+          s.rsi != null && s.rsi <= c.buy.rsiMax },
+      { w: 50, kind: "rev", p: ["buy.ddMax", "buy.posMax"],
+        chip: (s) => "DD " + pctS(s.dd52, 1) + " · " + L2("区间 ", "range ") +
+          (s.pos52 == null ? "—" : Math.round(s.pos52)),
+        pass: (s) => s.dd52 != null && s.dd52 <= c.buy.ddMax &&
+          s.pos52 != null && s.pos52 <= c.buy.posMax }
     ];
     return [
-      { w: 25, p: ad ? ["str.rsiP"] : ["str.rsiMin"], chip: (s) => "RSI " + s.rsi,
-        pass: (s) => s.rsi != null && (ad ? s.rsiP >= c.str.rsiP : s.rsi >= c.str.rsiMin) },
-      { w: 25, p: ad ? ["str.d200P"] : ["str.d200Min"], chip: (s) => pctS(s.d200, 1) + " " + L2("对 200 日线", "vs 200D"),
-        pass: (s) => s.d200 != null && (ad ? s.d200P >= c.str.d200P : s.d200 >= c.str.d200Min) },
-      { w: 20, p: ["str.pos52Min"], chip: (s) => L2("区间 ", "range ") + (s.pos52 == null ? "—" : s.pos52.toFixed(0)),
-        pass: (s) => s.pos52 != null && s.pos52 >= c.str.pos52Min },
-      { w: 15, p: ["str.rs3mMax"], chip: (s) => L2("跑输 ", "lagging ") + pctS(s.rs3m, 1),
-        pass: (s) => s.rs3m != null && s.rs3m <= c.str.rs3mMax },
-      { w: 15, p: ["str.volP"], chip: (s) => L2("波动 ", "vol ") + s.vol + "%",
-        pass: (s) => s.volP != null && s.volP >= c.str.volP }
+      { w: 50, kind: "over", p: ["sell.rsiP", "sell.pos52", "sell.d200Min"],
+        chip: (s) => "RSI " + s.rsi + " · " + pctS(s.d200, 1) + " " + L2("对 200 日线", "vs 200D"),
+        pass: (s) => s.rsiP != null && s.rsiP >= c.sell.rsiP &&
+          s.pos52 != null && s.pos52 >= c.sell.pos52 &&
+          s.d200 != null && s.d200 >= c.sell.d200Min },
+      { w: 50, kind: "weak", p: ["sell.exhRsi", "sell.exhDD"],
+        chip: (s) => L2("距高点 ", "from high ") + pctS(s.dd52, 1),
+        pass: (s) => s.rsi != null && s.rsi >= c.sell.exhRsi &&
+          s.dd52 != null && s.dd52 >= c.sell.exhDD }
     ];
   }
 
-  function scrGatePass(s, tab) {
-    if (tab === "buy" && scrCfg.gate.buy) {
-      if (scrCfg.gate.regime && SCR && SCR.market_up === false) return false;
-      return s.d200 != null && s.d200 > 0 && (s.slope200 == null || s.slope200 > 0);
+  /* The confirmation gate: a setup alone is not a signal — the tape has to
+     turn first. This is what stops the list filling up mid-decline. */
+  function scrGatePass(s, tab, ignoreRegime) {
+    if (tab === "buy") {
+      if (s.chg == null || s.chg <= 0) return false;
+      if (s.d5 == null || s.d5 < scrCfg.buy.d5Min) return false;
+      if (s.offLow == null || s.offLow < scrCfg.buy.lowRise) return false;
+      return true;
     }
-    if (tab === "brk" && scrCfg.gate.brk) return s.ma50gt200 === 1;
+    if (s.chg == null || s.chg >= 0) return false;
+    if (s.d5 == null || s.d5 > scrCfg.sell.d5Max) return false;
     return true;
   }
 
@@ -1780,6 +1751,24 @@
       if (r.pass(s)) { got += r.w; passed.push(r); }
     });
     return { score: all ? Math.round((got / all) * 100) : 0, passed: passed, rules: rules };
+  }
+
+  /* the signal badge: which setup produced this row */
+  function sigBadge(kind, tab) {
+    const map = {
+      dip: ["scr.sig.dip", "up"], rev: ["scr.sig.rev", "up"],
+      over: ["scr.sig.over", "down"], weak: ["scr.sig.weak", "down"]
+    };
+    const m = map[kind];
+    if (!m) return '<span class="muted">—</span>';
+    return '<span class="sig-tag ' + m[1] + '">' + esc(t(m[0])) + "</span>";
+  }
+
+  /* In the modal the score is binary now, so show the signal instead of a bar. */
+  function sigStateHTML(sc, tab) {
+    if (!sc || sc.score < MARKER_MIN) return '<span class="sig-none">' + esc(t("scr.sig.none")) + "</span>";
+    return sc.passed.slice(0, tab === "buy" ? 2 : 1)
+      .map((x) => sigBadge(x.kind, tab)).join(" ");
   }
 
   function scoreBarHTML(score) {
@@ -1858,16 +1847,20 @@
         seg(t("scr.ev.a20"), ev.a20, b.a20) +
         seg(t("scr.ev.a60"), ev.a60, b.a60) +
         md(ev.mdd, b.mdd) +
+        "<span><em>" + t("scr.ev.capture") + "</em><b>" +
+          (ev.capture == null ? "—" : ev.capture.toFixed(0) + "%") + "</b>" +
+          (ev.turns ? "<em> (" + (ev.caught || 0).toLocaleString() + "/" +
+            ev.turns.toLocaleString() + ")</em>" : "") + "</span>" +
       "</div>" +
       '<span class="scr-ev-note">' +
-        esc(t(scrTab === "str" ? "scr.ev.str" : "scr.ev.buy")) + " " +
+        esc(t(scrTab === "sell" ? "scr.ev.sell" : "scr.ev.buy")) + " " +
         esc(t("scr.ev.warn")) + " " + esc(t("scr.ev.note")) +
       "</span>";
   }
 
   function renderScreener() {
     if (!SCR) return;
-    const tabs = [["buy", "scr.buy"], ["brk", "scr.brk"], ["str", "scr.str"]];
+    const tabs = [["buy", "scr.buy"], ["sell", "scr.sell"]];
     const tb = $("#scr-tabs");
     tb.innerHTML = tabs.map((x) => '<button data-tab="' + x[0] + '" class="' + (x[0] === scrTab ? "active" : "") + '">' + t(x[1]) + "</button>").join("");
     tb.querySelectorAll("button").forEach((b) => {
@@ -1893,16 +1886,9 @@
 
     renderScrEvidence();
 
+    /* the old per-tab gate no longer exists: confirmation is part of the rule */
     const gateWrap = $("#scr-gate-wrap");
-    if (scrTab === "str") {
-      gateWrap.style.display = "none";
-    } else {
-      gateWrap.style.display = "";
-      const g = $("#scr-gate");
-      g.checked = !!scrCfg.gate[scrTab];
-      $("#scr-gate-wrap span").textContent = t(scrTab === "buy" ? "scr.gateTrend" : "scr.gateMa");
-      g.onchange = () => { scrCfg.gate[scrTab] = g.checked; scrSave(); paintScreener(); };
-    }
+    if (gateWrap) gateWrap.style.display = "none";
 
     const lim = $("#scr-limit");
     lim.value = String(scrCfg.limit);
@@ -1960,15 +1946,14 @@
       // a search is a lookup, so it also returns names that fail the current screen
       if (!looking) {
         if (!scrGatePass(s, tab)) return;
-        if (r.score <= 0) return;
+        if (r.score < 50) return;          // no setup, no signal
       }
       rows.push({ s: s, score: r.score, passed: r.passed, rules: r.rules });
     });
     rows.sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
-      if (tab === "buy") return (a.s.rsi || 99) - (b.s.rsi || 99);
-      if (tab === "brk") return (b.s.dd52 || -99) - (a.s.dd52 || -99);
-      return (b.s.rsi || 0) - (a.s.rsi || 0);
+      if (tab === "buy") return (a.s.dd52 || 0) - (b.s.dd52 || 0);
+      return (b.s.dd52 || 0) - (a.s.dd52 || 0);
     });
     // a search is an explicit request for specific names, so do not truncate it hard
     const cap = state.scrQ ? Math.max(scrCfg.limit, 200) : scrCfg.limit;
@@ -1986,7 +1971,7 @@
 
     $("#scr-table").innerHTML = '<table class="scr"><thead><tr>' +
       '<th class="scr-rank"></th><th>' + t("scr.col.stock") + "</th><th>" + t("scr.col.sector") + "</th>" +
-      "<th>" + t("scr.col.price") + "</th><th>" + t("scr.col.chg") + "</th><th>" + t("scr.col.score") + "</th>" +
+      "<th>" + t("scr.col.price") + "</th><th>" + t("scr.col.chg") + "</th><th>" + t("scr.col.signal") + "</th>" +
       "<th>" + t("scr.col.signals") + "</th><th>" + t("scr.col.trend") + "</th></tr></thead><tbody>" +
       top.map((r, i) => {
         const s = r.s;
@@ -1998,7 +1983,8 @@
           '<td class="scr-sector">' + esc(sectorName(s.s)) + "</td>" +
           "<td>" + s.px.toFixed(2) + "</td>" +
           '<td class="' + clsOf(s.chg) + '">' + pctS(s.chg, 2) + "</td>" +
-          "<td>" + scoreBarHTML(r.score) + "</td>" +
+          "<td>" + r.passed.slice(0, tab === "buy" ? 2 : 1)
+            .map((x) => sigBadge(x.kind, tab)).join(" ") + "</td>" +
           '<td><div class="scr-chips">' + chips + "</div></td>" +
           '<td class="scr-spark">' + sparkline(s.spark, { tone: (s.chg || 0) >= 0 ? 1 : -1 }) + "</td></tr>";
       }).join("") + "</tbody></table>";
@@ -2014,7 +2000,7 @@
   /* ------------------------------------------------------- stock detail + backtest */
   const PX_CACHE = window.SIGNALYST_PX || (window.SIGNALYST_PX = {});
   const STK_RANGES = [["1Y", 1], ["3Y", 3], ["5Y", 5], ["MAX", 0]];
-  const MARKER_MIN = 80;
+  const MARKER_MIN = 50;
 
   const PX_DECODED = {};
 
@@ -2102,19 +2088,24 @@
 
   function buildCtx(px, bench) {
     const d = px.d, c = px.c, v = px.v || [];
-    const ma20 = smaArr(c, 20), ma50 = smaArr(c, 50), ma200 = smaArr(c, 200);
+    const ma5 = smaArr(c, 5), ma20 = smaArr(c, 20), ma50 = smaArr(c, 50), ma200 = smaArr(c, 200);
     const rsi = rsiArr(c, 14), vol = volArr(c, 20);
     const n = c.length;
     const d20 = new Array(n).fill(null), d200 = new Array(n).fill(null);
+    const d5 = new Array(n).fill(null), offLow = new Array(n).fill(null);
     const dd52 = new Array(n).fill(null), pos52 = new Array(n).fill(null);
     const vr = new Array(n).fill(null), slope200 = new Array(n).fill(null);
 
     for (let i = 0; i < n; i++) {
       if (ma20[i]) d20[i] = (c[i] / ma20[i] - 1) * 100;
+      if (ma5[i]) d5[i] = (c[i] / ma5[i] - 1) * 100;
       if (ma200[i]) d200[i] = (c[i] / ma200[i] - 1) * 100;
       const j0 = Math.max(0, i - 251);
       let hi = -Infinity, lo = Infinity;
       for (let j = j0; j <= i; j++) { if (c[j] > hi) hi = c[j]; if (c[j] < lo) lo = c[j]; }
+      let lo20 = Infinity;
+      for (let j = Math.max(0, i - 19); j <= i; j++) if (c[j] < lo20) lo20 = c[j];
+      if (isFinite(lo20) && lo20 > 0) offLow[i] = (c[i] / lo20 - 1) * 100;
       dd52[i] = (c[i] / hi - 1) * 100;
       pos52[i] = hi > lo ? (c[i] - lo) / (hi - lo) * 100 : 50;
       if (i >= 49) {
@@ -2136,8 +2127,9 @@
     }
 
     return {
-      d: d, c: c, v: v, n: n, ma20: ma20, ma50: ma50, ma200: ma200,
-      rsi: rsi, vol: vol, d20: d20, d200: d200, dd52: dd52, pos52: pos52,
+      d: d, c: c, v: v, n: n, ma5: ma5, ma20: ma20, ma50: ma50, ma200: ma200,
+      rsi: rsi, vol: vol, d20: d20, d5: d5, offLow: offLow,
+      d200: d200, dd52: dd52, pos52: pos52,
       vr: vr, slope200: slope200, rs3m: rs3m,
       pct: { rsi: expandingPct(rsi), d20: expandingPct(d20), d200: expandingPct(d200), vol: expandingPct(vol) }
     };
@@ -2148,6 +2140,8 @@
       rsi: ctx.rsi[i] == null ? null : Math.round(ctx.rsi[i] * 10) / 10,
       rsiP: ctx.pct.rsi[i],
       d20: ctx.d20[i], d20P: ctx.pct.d20[i],
+      d5: ctx.d5[i], offLow: ctx.offLow[i],
+      chg: i ? (ctx.c[i] / ctx.c[i - 1] - 1) * 100 : null,
       d200: ctx.d200[i], d200P: ctx.pct.d200[i],
       dd52: ctx.dd52[i], pos52: ctx.pos52[i],
       rs3m: ctx.rs3m[i], vr: ctx.vr[i],
@@ -2163,19 +2157,20 @@
     (SCR && SCR.bench ? SCR.bench : []).forEach((b, i) => { BENCH_IDX[b[0]] = i; });
   })();
 
+  /* Replay the live rule over one stock's history. A signal is the session
+     where the setup is already in place AND the tape confirms the turn; one
+     signal per episode, so a long decline cannot spam the chart. */
   function backtest(ctx, tab) {
-    const rules = scrRules(tab);
-    const all = rules.reduce((a, r) => a + r.w, 0);
     const hits = [];
-    let prev = false;
-    for (let i = 200; i < ctx.n; i++) {
+    let cool = -99;
+    for (let i = 210; i < ctx.n; i++) {
       const snap = daySnap(ctx, i);
-      if (!scrGatePass(snap, tab)) { prev = false; continue; }
-      let got = 0;
-      rules.forEach((r) => { if (r.pass(snap)) got += r.w; });
-      const on = Math.round((got / all) * 100) >= MARKER_MIN;
-      if (on && !prev) hits.push(i);
-      prev = on;
+      if (!scrGatePass(snap, tab, true)) continue;   // regime filter is a live-only toggle
+      const r = scrScore(snap, tab);
+      if (r.score < MARKER_MIN) continue;
+      if (i - cool <= 10) continue;                  // 10-session cooldown per episode
+      hits.push(i);
+      cool = i;
     }
     const bench = (SCR && SCR.bench) || [];
     // excess over the index: what the stock did that the market did not
@@ -2222,7 +2217,7 @@
     const pts = [];
     for (let i = start; i < ctx.n; i++) pts.push([ctx.d[i], ctx.c[i]]);
     const markers = bt.hits.filter((h) => h >= start)
-      .map((h) => ({ d: ctx.d[h], type: tab === "str" ? "sell" : "buy" }));
+      .map((h) => ({ d: ctx.d[h], type: tab === "sell" ? "sell" : "buy" }));
     drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: (s.chg || 0) >= 0 ? 1 : -1 },
       { height: 300, markers: markers, noWatermark: true });
   }
@@ -2244,8 +2239,8 @@
       '<span class="bt-count">' + L2("历史触发 ", "Triggers ") + bt.hits.length + L2(" 次", "") + "</span>" +
       seg(L2("之后 20 日超额", "20d excess"), bt.s20) +
       seg(L2("之后 60 日超额", "60d excess"), bt.s60) +
-      '<span class="bt-note">' + L2("超额 = 相对标普 500；评分 ≥ " + MARKER_MIN + " 记为触发；绿点=买入，红点=减仓",
-        "Excess is vs the S&P 500; score ≥ " + MARKER_MIN + " counts as a trigger; green = buy, red = trim") + "</span>";
+      '<span class="bt-note">' + L2("超额 = 相对标普 500；条件成立且当日确认转向才记为触发；绿点 = 买入，红点 = 卖出",
+        "Excess is vs the S&P 500; a signal needs the setup plus same-day confirmation; green = buy, red = sell") + "</span>";
   }
 
   function renderStockRules(s, tab) {
@@ -2314,6 +2309,9 @@
   function renderStockMode(s) {
     const box = $("#stk-mode");
     if (!box) return;
+    /* the percentile/absolute switch is gone: every threshold is now explicit */
+    box.style.display = "none";
+    return;
     const ad = scrCfg.mode === "adaptive";
     box.innerHTML = '<button data-m="adaptive" class="' + (ad ? "active" : "") + '">' + L2("分位", "pct") + "</button>" +
       '<button data-m="absolute" class="' + (!ad ? "active" : "") + '">' + L2("绝对", "abs") + "</button>";
@@ -2332,7 +2330,7 @@
   function renderStockTabs(s) {
     const tb = $("#stk-tabs");
     if (!tb) return;
-    const tabs = [["buy", "scr.buy"], ["brk", "scr.brk"], ["str", "scr.str"]];
+    const tabs = [["buy", "scr.buy"], ["sell", "scr.sell"]];
     tb.innerHTML = tabs.map((x) => '<button data-tab="' + x[0] + '" class="' +
       (x[0] === state.stockTab ? "active" : "") + '">' + t(x[1]) + "</button>").join("");
     tb.querySelectorAll("button").forEach((btn) => {
@@ -2362,7 +2360,7 @@
     });
     const sc = scrScore(s, tab);
     const box = $("#stk-score");
-    if (box) box.innerHTML = scoreBarHTML(sc.score);
+    if (box) box.innerHTML = sigStateHTML(sc, tab);
     renderStockResetState();
     if (state.stockCtx) {
       const bt = backtest(state.stockCtx, tab);
@@ -2395,7 +2393,7 @@
           '<span class="' + clsOf(s.r3m) + '"><em>3M</em>' + pctS(s.r3m, 1) + "</span>" +
           '<span class="' + clsOf(s.r12m) + '"><em>1Y</em>' + pctS(s.r12m, 1) + "</span>" +
         "</div>" +
-        '<div id="stk-score">' + scoreBarHTML(sc.score) + "</div>" +
+        '<div id="stk-score">' + sigStateHTML(sc, state.stockTab) + "</div>" +
         '<div class="ranges" id="stk-ranges"></div>' +
       "</div>" +
       '<div class="stk-bar">' +

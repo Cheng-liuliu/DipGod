@@ -461,13 +461,14 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         else:
             ev = json.load(open(ev_path, encoding="utf-8"))
             tabs = ev.get("tabs") or {}
-            if "buy" not in tabs or "str" not in tabs:
+            if "buy" not in tabs or "sell" not in tabs:
                 bad("信号回测证据", f"缺分榜统计: {sorted(tabs)}")
             else:
-                b, st = tabs["buy"], tabs["str"]
+                b, st = tabs["buy"], tabs["sell"]
                 ok("信号回测证据",
-                   f"买入榜 20d/60d 超额 {b['a20']:+.2f}%/{b['a60']:+.2f}% · "
-                   f"过热榜 {st['a20']:+.2f}%/{st['a60']:+.2f}% · "
+                   f"买入 20d/60d 超额 {b['a20']:+.2f}%/{b['a60']:+.2f}% "
+                   f"抓到底部 {b.get('capture')}% · 卖出 {st['a20']:+.2f}%/{st['a60']:+.2f}% "
+                   f"抓到顶部 {st.get('capture')}% · "
                    f"基准 {ev['baseline']['a20']:+.2f}%/{ev['baseline']['a60']:+.2f}%")
 
         mb = os.path.getsize(os.path.join(DATA, "screener.json")) / 1024 / 1024

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Signalyst — Read the market cycle, not the headlines</title>
-<meta name="description" content="One workspace for macro conditions, sector rotation, crypto positioning, institutional holdings and 2,883 US equities. Built on free public data, with every method documented.">
+<meta name="description" content="One workspace for macro conditions, sector rotation, crypto positioning, institutional holdings and 2,882 US equities. Built on free public data, with every method documented.">
 <meta name="theme-color" content="#17324d">
 <script>
 (function(){try{var p=localStorage.getItem("signalyst.theme")||"system";
@@ -58,6 +58,8 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
 <!-- ---------------------------------------------------------------- hero -->
 <section class="lp-hero">
+  <canvas class="lp-candles" id="heroCandles" aria-hidden="true"></canvas>
+  <div class="lp-hero-fade" aria-hidden="true"></div>
   <div class="lp-wrap">
     <div class="lp-grid2">
       <div>
@@ -72,7 +74,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         </h1>
         <p class="lp-sub" data-l="hero.sub">
           Macro conditions, sector rotation, crypto positioning, institutional holdings and
-          2,883 US equities — in one workspace, on free public data, with every method documented.
+          2,882 US equities — in one workspace, on free public data, with every method documented.
         </p>
         <div class="lp-cta">
           <a class="btn btn-primary btn-lg" href="app.html">
@@ -86,7 +88,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         </div>
         <div class="lp-facts">
           <div class="lp-fact"><b data-count="118">118</b><span data-l="fact.ind">Indicators</span></div>
-          <div class="lp-fact"><b data-count="2883">2,883</b><span data-l="fact.stk">US equities</span></div>
+          <div class="lp-fact"><b data-count="2882">2,882</b><span data-l="fact.stk">US equities</span></div>
           <div class="lp-fact"><b data-count="18">18</b><span data-l="fact.hold">Institutions tracked</span></div>
           <div class="lp-fact"><b>10<span data-l="fact.yrs"> yrs</span></b><span data-l="fact.hist">Daily history</span></div>
         </div>
@@ -146,7 +148,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <div class="lp-step reveal">
         <div class="lp-step-n">3</div>
         <h3 data-l="how.s3t">Locate the position</h3>
-        <p data-l="how.s3p">2,883 equities ranked on dip, breakout and stretched screens. Every signal names its trigger, every threshold is editable, and the chart re-runs as you type.</p>
+        <p data-l="how.s3p">2,882 equities ranked on dip, breakout and stretched screens. Every signal names its trigger, every threshold is editable, and the chart re-runs as you type.</p>
       </div>
     </div>
   </div>
@@ -187,7 +189,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       </a>
       <a class="lp-cap reveal" href="app.html#/screener">
         <div class="lp-cap-h"><svg class="i"><use href="#i-target"></use></svg><h4 data-l="mod.7t">Opportunities</h4></div>
-        <p data-l="mod.7p">2,883 equities on three technical screens, with historical triggers marked on the chart.</p>
+        <p data-l="mod.7p">2,882 equities on three technical screens, with historical triggers marked on the chart.</p>
       </a>
       <a class="lp-cap reveal" href="app.html#/research">
         <div class="lp-cap-h"><svg class="i"><use href="#i-book-open"></use></svg><h4 data-l="mod.8t">Research</h4></div>
@@ -261,7 +263,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
     <div class="lp-stats reveal">
       <div class="lp-stat"><b data-count="118">118</b><span data-l="st.1">Indicators · 11 dimensions</span></div>
-      <div class="lp-stat"><b data-count="2883">2,883</b><span data-l="st.2">Equities screened</span></div>
+      <div class="lp-stat"><b data-count="2882">2,882</b><span data-l="st.2">Equities screened</span></div>
       <div class="lp-stat"><b data-count="176">1.76M</b><span data-l="st.3">Backtest observations</span></div>
       <div class="lp-stat"><b data-count="9">9</b><span data-l="st.4">Free data sources</span></div>
     </div>

@@ -1,5 +1,34 @@
 # 自动化：每日数据更新（update.sh）
 
+## 2026-11-03 07:00 — 成功
+
+- `chmod +x update.sh` 后执行 `./update.sh`，退出码 0，全程无中断，耗时 17 分 11 秒。
+- 阶段顺序同常规：fetch → build → fetch_extra → build_extra → build_universe →
+  fetch_universe_long（本批实抓 400 只，2.5 min）→ build_screener（约 6.5 min，最慢一步）
+  → prune → verify。
+- verify 结果：**通过 43 · 警告 0 · 失败 0**（改文档后复跑仍 43/0/0）。
+- 抓取：核心源 94 ok / 0 failed；universe 批次 397/400 ok，失败 METAM、BBTX、BWBBP
+  （前两者 Nasdaq 无历史数据；BWBBP 是瞬时 IncompleteRead，重试即恢复）。
+- prune 释放 **0.0 MB**（SEC 与 universe_px 均无可清理项，上一轮已清空）。
+
+**as_of 快照**
+- catalog.json：宏观/FRED 最新 2026-11-02；市场 Cboe 2026-11-02、Yahoo 2026-10-30 ~ 2026-11-03；
+  综合指数 2026-11-02（score 43.7）。
+- global.json 2026-11-02 · holdings.json 2026-11-03 · screener.json 2026-10-30 · sectors.json 2026-11-02。
+
+**文档同步**：本次可筛只数 2883→2882，README + PRD + 落地页 11 处硬编码文案已改；
+覆盖数 2999→3002、冷却 98→101、存储表与抓取速率口径一并按实测校正。
+
+## 经验
+
+- `update.sh` 的 stdout 被 Python 块缓冲，重定向到日志文件时**中途看不到输出**，只能靠 `ps` 看当前进程判断阶段。
+- 每日跑批最大的时间成本是 `build_screener.py`（约 6–7 分钟），不是抓取。
+- 缓存新鲜度机制生效良好：全量 universe 价格文件无一需要重抓。
+- 落地页的股票数是**硬编码**在 `index.html` + `landing.js` 十种语言里的，不会随 screener 自动变，
+  每次可筛只数变动都要手工同步（本次改了 11 处）。
+- `du -sh` 的 4K 块占用比按字节累加大约多 6 MB；README 存储表统一按字节口径写。
+- `universe_state.json` 的 `cooldown` 是「连续失败 7 天内不重试」，会随死代码缓慢累积（当前 101 只）。
+
 ## 2026-11-02 10:30 — 成功
 
 - `chmod +x update.sh` 后执行 `./update.sh`，退出码 0，全流程无中断。

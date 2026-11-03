@@ -19,6 +19,7 @@ python3 pipeline/build_extra.py
 python3 pipeline/build_universe.py "$@"                 # 成分股并集（标普/纳指/罗素）
 python3 pipeline/fetch_universe_long.py --batch "$BATCH"   # 分批抓价，断点续传
 python3 pipeline/build_screener.py
+python3 pipeline/backtest_signals.py        # 信号证据（约 4-5 分钟）
 python3 pipeline/prune.py                   # 只保留最近 8 季 13F + 清理冗余缓存
 python3 pipeline/verify.py
 echo "完成：site/data 已更新，可运行 python3 serve.py 预览"
