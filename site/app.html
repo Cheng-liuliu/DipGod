@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signalyst · 工作台</title>
+<meta name="description" content="用免费公开数据构建的多市场周期仪表盘：美国宏观、板块轮动、加密货币、全球市场、13F 持仓与历史基准率。">
+<script>
+(function(){try{var p=localStorage.getItem("signalyst.theme")||"system";
+var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
+</script>
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2317324d'/><path d='M7 21l5-7 4 5 4-8 5 10' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+</head>
+<body>
+
+<a class="skip" href="#main" data-i18n="a11y.skip">跳到主内容</a>
+
+<div class="shell">
+  <aside class="sidebar" aria-label="Modules">
+    <a class="sb-brand" href="index.html">
+      <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#17324d"/>
+        <path d="M8 26.5l6.2-8.8 4.6 5.6 5.2-9.6L32 26.5" stroke="#fff" stroke-width="2.1"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="32" cy="26.5" r="2.4" fill="#e0b04a"/>
+      </svg>
+      <span class="sb-brand-t">Signalyst</span>
+    </a>
+    <nav class="sb-nav" id="sidebar-nav">
+      <a href="#/overview" data-route="overview"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span data-i18n="nav.overview">概览</span></a>
+      <a href="#/indicators" data-route="indicators"><svg class="i"><use href="#i-activity"></use></svg><span data-i18n="nav.indicators">指标</span></a>
+      <a href="#/sectors" data-route="sectors"><svg class="i"><use href="#i-grid-3x3"></use></svg><span data-i18n="nav.sectors">板块</span></a>
+      <a href="#/crypto" data-route="crypto"><svg class="i"><use href="#i-bitcoin"></use></svg><span data-i18n="nav.crypto">加密</span></a>
+      <a href="#/global" data-route="global"><svg class="i"><use href="#i-globe"></use></svg><span data-i18n="nav.global">全球</span></a>
+      <a href="#/holdings" data-route="holdings"><svg class="i"><use href="#i-briefcase"></use></svg><span data-i18n="nav.holdings">持仓</span></a>
+      <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">筛选</span></a>
+      <a href="#/research" data-route="research"><svg class="i"><use href="#i-book-open"></use></svg><span data-i18n="nav.research">研究</span></a>
+    </nav>
+    <div class="sb-foot">
+      <a href="index.html"><svg class="i i-14"><use href="#i-arrow-left"></use></svg><span data-i18n="nav.home">Home</span></a>
+    </div>
+  </aside>
+
+  <div class="shell-main">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="tb-left">
+          <button class="btn btn-icon btn-ghost sb-toggle" id="sbToggle" aria-label="Menu">
+            <svg class="i"><use href="#i-menu"></use></svg>
+          </button>
+          <div class="tb-crumb"><span id="crumb">Overview</span></div>
+          <span class="tb-sep"></span>
+        </div>
+        <div class="tb-search">
+          <svg class="i i-14"><use href="#i-search"></use></svg>
+          <input id="search" type="search" autocomplete="off"
+                 data-i18n-ph="search.ph" placeholder="Search indicators, tickers, companies">
+          <kbd>/</kbd>
+        </div>
+        <div class="tb-right">
+          <span class="tb-fresh"><span class="dot-live"></span><span id="freshness">—</span></span>
+
+          <div class="menu-wrap">
+            <button class="btn btn-icon btn-ghost" id="langBtn" aria-label="Language"
+                    aria-haspopup="true" aria-expanded="false">
+              <svg class="i"><use href="#i-languages"></use></svg>
+            </button>
+            <div class="pop" id="langMenu" role="menu"></div>
+            <select id="lang" hidden aria-hidden="true"></select>
+          </div>
+
+          <div class="menu-wrap">
+            <button class="btn btn-icon btn-ghost" id="themeBtn" aria-label="Theme"
+                    aria-haspopup="true" aria-expanded="false">
+              <svg class="i"><use href="#i-sun"></use></svg>
+            </button>
+            <div class="pop" id="themeMenu" role="menu"></div>
+            <select id="theme" hidden aria-hidden="true">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap" id="main">
+<main class="wrap">
+
+  <div class="view" id="view-overview">
+    <section class="hero">
+      <div class="hero-left">
+        <div class="eyebrow" data-i18n="hero.eyebrow">市场状态综合分 · 0–100（描述性）</div>
+        <div class="gauge-wrap" id="gauge"></div>
+        <div class="regime">
+          <span class="regime-name" id="regimeName">—</span>
+          <span class="regime-sub" id="regimeSub"></span>
+        </div>
+        <p class="hero-note" id="heroNote">…</p>
+      </div>
+      <div class="hero-right">
+        <div class="hist" id="hist"></div>
+        <div class="subs-wrap">
+          <div class="sub-head">
+            <span class="sub-title" data-i18n="hero.subTitle">分项构成</span>
+            <button class="info-btn" id="subInfo" aria-label="info" data-i18n-title="hero.infoTip">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="6.4" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M8 7.2v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="8" cy="5.1" r=".85" fill="currentColor"/>
+              </svg>
+            </button>
+          </div>
+          <div class="subs" id="subs"></div>
+        </div>
+      </div>
+      <div class="hero-strip" id="snapshot"></div>
+    </section>
+
+    <section class="quick" id="quick"></section>
+    <section class="block" id="movers"></section>
+
+    <section class="gaps solid" id="method"></section>
+  </div>
+
+  <div class="view" id="view-indicators" hidden>
+    <section class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 20 20" fill="none"><circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/><path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="search" type="search" data-i18n-ph="search.ph" placeholder="搜索指标：VIX、信用利差、净流动性…" autocomplete="off">
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="count" id="count"></div>
+    </section>
+    <div id="sections"></div>
+  </div>
+
+  <div class="view" id="view-sectors" hidden>
+    <div class="view-head">
+      <h1 data-i18n="sectors.title">板块轮动</h1>
+      <p data-i18n="sectors.desc">11 个 GICS 板块的收益、相对强弱与宽度。</p>
+    </div>
+    <section class="card-block">
+      <div class="block-head"><h3 data-i18n="sectors.map">板块地图</h3><span class="muted" id="sec-asof"></span></div>
+      <div id="sec-map"></div>
+      <p class="note" data-i18n="sectors.mapNote">面积 = 板块成分股数量，颜色 = 近 1 个月收益。</p>
+    </section>
+    <section class="card-block">
+      <div class="block-head"><h3 data-i18n="sectors.heat">板块热力图</h3></div>
+      <div class="table-wrap" id="sec-heat"></div>
+    </section>
+    <div class="two-col">
+      <section class="card-block">
+        <div class="block-head"><h3 data-i18n="sectors.rrg">相对轮动（RRG）</h3></div>
+        <div id="sec-rrg"></div>
+        <p class="note" data-i18n="sectors.rrgNote">横轴：3 个月相对标普的超额收益；纵轴：近 1 个月超额收益。</p>
+      </section>
+      <section class="card-block">
+        <div class="block-head"><h3 data-i18n="sectors.breadth">板块宽度</h3></div>
+        <div id="sec-breadth"></div>
+        <p class="note" data-i18n="sectors.breadthNote">板块内成分股站上 200 日均线的比例。</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="view" id="view-crypto" hidden>
+    <div class="view-head">
+      <h1 data-i18n="crypto.title">加密货币</h1>
+      <p data-i18n="crypto.desc">价格、杠杆与链上流动性，与美股用同一套框架对比。</p>
+    </div>
+    <section class="card-block" id="fng-panel" hidden>
+      <div class="block-head">
+        <h3 data-i18n="crypto.fng">恐惧 &amp; 贪婪指数</h3>
+        <span class="muted" id="fng-date"></span>
+      </div>
+      <div class="fng-grid">
+        <div class="fng-gauge" id="fng-gauge"></div>
+        <div class="fng-regimes" id="fng-regimes"></div>
+      </div>
+      <div class="fng-ranges" id="fng-ranges"></div>
+      <div class="chart-box" id="fng-chart"></div>
+      <p class="note" data-i18n="crypto.fngNote">左轴为恐惧 &amp; 贪婪指数（0–100），右轴为 BTC 价格。极端读数历史上更倾向于均值回归。</p>
+    </section>
+    <div class="stats-strip" id="crypto-stats"></div>
+    <div class="grid" id="crypto-grid"></div>
+  </div>
+
+  <div class="view" id="view-global" hidden>
+    <div class="view-head">
+      <h1 data-i18n="global.title">全球市场</h1>
+      <p data-i18n="global.desc">主要股指与汇率的近期表现，按 1 个月收益排序。</p>
+    </div>
+    <section class="card-block">
+      <div class="block-head">
+        <h3 data-i18n="global.heat">全球热力图</h3>
+        <div class="period-tabs" id="global-period"></div>
+      </div>
+      <div class="world-grid" id="global-heat"></div>
+      <p class="note" data-i18n="global.heatNote">按所选周期着色：绿 = 上涨，红 = 下跌；点击任一市场查看完整走势。</p>
+    </section>
+    <section class="card-block">
+      <div class="block-head"><h3 data-i18n="global.table">市场明细</h3><span class="muted" id="global-asof"></span></div>
+      <div class="table-wrap" id="global-table"></div>
+    </section>
+    <section class="card-block"><div class="block-head"><h3 data-i18n="global.fx">主要汇率</h3></div><div class="table-wrap" id="fx-table"></div></section>
+  </div>
+
+  <div class="view" id="view-holdings" hidden>
+    <div class="view-head">
+      <h1 data-i18n="holdings.title">机构持仓（13F）</h1>
+      <p data-i18n="holdings.desc">来自 SEC 13F 的公开持仓，季度披露，滞后约 45 天。</p>
+    </div>
+    <div class="filer-chips" id="filer-chips"></div>
+    <div id="holdings-body"></div>
+  </div>
+
+  <div class="view" id="view-screener" hidden>
+    <div class="view-head">
+      <h1 data-i18n="scr.title">技术条件筛选</h1>
+      <p data-i18n="scr.desc">用可解释的技术条件筛选美股：回调、突破、过热。每条只描述「条件是否满足」与历史同类状态的后验表现（含样本量与区间），不构成买卖建议。</p>
+    </div>
+    <section class="card-block">
+      <div class="block-head">
+        <div class="seg-tabs" id="scr-tabs"></div>
+        <div class="scr-actions">
+          <span class="muted" id="scr-asof"></span>
+          <button class="ghost-btn" id="scr-settings-btn" data-i18n="scr.settings">参数</button>
+        </div>
+      </div>
+      <div class="scr-settings" id="scr-settings" hidden>
+        <div class="scr-mode">
+          <span class="scr-mode-k" data-i18n="scr.mode">阈值模式</span>
+          <label><input type="radio" name="scrmode" value="adaptive"><span data-i18n="scr.adaptive">自适应（个股历史分位）</span></label>
+          <label><input type="radio" name="scrmode" value="absolute"><span data-i18n="scr.absolute">绝对阈值</span></label>
+        </div>
+        <div class="scr-grid" id="scr-params"></div>
+        <div class="scr-foot">
+          <button class="ghost-btn" id="scr-reset" data-i18n="scr.reset">恢复默认</button>
+          <span class="muted" data-i18n="scr.persist">参数保存在本地</span>
+        </div>
+      </div>
+      <div class="scr-toolbar">
+        <div class="scr-left">
+          <label class="scr-q">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>
+            <input type="search" id="scr-search" autocomplete="off" data-i18n-ph="scr.search">
+            <button type="button" id="scr-search-clear" aria-label="clear" hidden>&times;</button>
+          </label>
+          <div class="seg-tabs mini" id="scr-groups"></div>
+        </div>
+        <div class="scr-right">
+          <label class="scr-gate" id="scr-gate2-wrap"><input type="checkbox" id="scr-gate2"><span data-i18n="scr.gateRegime">大盘站上 200 日线</span></label>
+          <label class="scr-gate" id="scr-gate-wrap"><input type="checkbox" id="scr-gate"><span></span></label>
+          <label class="scr-show"><span data-i18n="scr.show">显示前</span>
+            <select id="scr-limit"><option>20</option><option selected>50</option><option>100</option><option>200</option></select>
+          </label>
+        </div>
+      </div>
+      <div class="scr-evidence" id="scr-evidence" hidden></div>
+      <div class="table-wrap" id="scr-table"></div>
+      <p class="note" data-i18n="scr.note">技术信号只描述价格状态，不含基本面与估值；成分股为当前名单，存在幸存者偏差。不构成投资建议。</p>
+    </section>
+  </div>
+
+  <div class="view" id="view-research" hidden>
+    <div class="view-head">
+      <h1 data-i18n="research.title">历史基准率</h1>
+      <p data-i18n="research.desc">把「现在这个读数」放回历史：同样的位置，之后发生了什么。</p>
+    </div>
+    <section class="card-block">
+      <div class="block-head">
+        <h3 data-i18n="research.base">条件基准率</h3>
+        <select id="base-select"></select>
+      </div>
+      <div class="table-wrap" id="base-table"></div>
+      <p class="note" data-i18n="research.baseNote">按指标历史十分位分组，统计之后 1/3/6/12 个月的标普 500 收益中位数与胜率（价格指数，不含股息）。</p>
+    </section>
+    <section class="card-block">
+      <div class="block-head"><h3 data-i18n="research.dd">回撤登记</h3></div>
+      <div class="table-wrap" id="dd-list"></div>
+    </section>
+    <section class="card-block">
+      <div class="block-head"><h3 data-i18n="research.season">季节性</h3></div>
+      <div id="season"></div>
+    </section>
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="site-foot-in">
+    <div>
+      <a class="lp-brand" href="index.html" style="display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);margin-bottom:10px">
+        <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true" style="width:24px;height:24px;border-radius:7px">
+          <rect width="40" height="40" rx="10" fill="#17324d"/>
+          <path d="M8 26.5l6.2-8.8 4.6 5.6 5.2-9.6L32 26.5" stroke="#fff" stroke-width="2.1"
+                stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="32" cy="26.5" r="2.4" fill="#e0b04a"/>
+        </svg>
+        <b style="font-size:15px;font-weight:700;letter-spacing:-.028em">Signalyst</b>
+      </a>
+      <p data-i18n="footer.about">Market structure and macro context, assembled into indicators you can compare and revisit.</p>
+    </div>
+    <div>
+      <h4 data-i18n="footer.src">Data sources</h4>
+      <a href="index.html#method">FRED · Cboe · CFTC · Nasdaq</a>
+      <a href="index.html#method">Binance · CoinMetrics · DefiLlama</a>
+      <a href="index.html#method">SEC EDGAR (13F) · Wikipedia (GICS)</a>
+    </div>
+    <div>
+      <h4 data-i18n="footer.conv">Reading conventions</h4>
+      <a href="index.html#method"><span class="up">&#9679;</span> <span data-i18n="footer.up">Green = up / supportive</span></a>
+      <a href="index.html#method"><span class="down">&#9679;</span> <span data-i18n="footer.down">Red = down / risk-off</span></a>
+      <a href="index.html#method" data-i18n="modal.recession">Shaded bands are NBER recessions</a>
+    </div>
+  </div>
+  <div class="site-foot-bot">
+    <span data-i18n="footer.disc">For research and education. Not investment advice.</span>
+    <span id="footStamp"></span>
+  </div>
+</footer>
+
+    </div>
+</div>
+
+
+  </div>
+</div>
+
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <div class="sheet-title-wrap">
+        <h2 id="sheetTitle">—</h2>
+        <div class="sheet-meta" id="sheetMeta"></div>
+      </div>
+      <div class="sheet-actions">
+        <button class="icon-btn" id="btnFull" aria-label="Fullscreen">
+          <svg viewBox="0 0 18 18" fill="none"><path d="M3 7V3h4M15 11v4h-4M11 3h4v4M7 15H3v-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="icon-btn" id="closeModal" aria-label="Close">
+          <svg viewBox="0 0 18 18" fill="none"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<nav class="tabbar" id="tabs" aria-label="Modules">
+  <a href="#/overview" data-route="overview"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span data-i18n="nav.overview">概览</span></a>
+  <a href="#/indicators" data-route="indicators"><svg class="i"><use href="#i-activity"></use></svg><span data-i18n="nav.indicators">指标</span></a>
+  <a href="#/sectors" data-route="sectors"><svg class="i"><use href="#i-grid-3x3"></use></svg><span data-i18n="nav.sectors">板块</span></a>
+  <a href="#/crypto" data-route="crypto"><svg class="i"><use href="#i-bitcoin"></use></svg><span data-i18n="nav.crypto">加密</span></a>
+  <a href="#/global" data-route="global"><svg class="i"><use href="#i-globe"></use></svg><span data-i18n="nav.global">全球</span></a>
+  <a href="#/holdings" data-route="holdings"><svg class="i"><use href="#i-briefcase"></use></svg><span data-i18n="nav.holdings">持仓</span></a>
+  <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">筛选</span></a>
+  <a href="#/research" data-route="research"><svg class="i"><use href="#i-book-open"></use></svg><span data-i18n="nav.research">研究</span></a>
+</nav>
+
+<script src="assets/icons.js"></script>
+<script src="assets/shell.js"></script>
+<script src="data/catalog.js"></script>
+<script src="data/sectors.js"></script>
+<script src="data/global.js"></script>
+<script src="data/research.js"></script>
+<script src="data/holdings.js"></script>
+<script src="data/crypto.js"></script>
+<script src="data/screener.js"></script>
+<script src="data/screener_evidence.js"></script>
+<script src="data/screener_portfolio.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/i18n-more.js"></script>
+<script src="assets/i18n-data.js"></script>
+<script src="assets/i18n-extra.js"></script>
+<script src="assets/i18n-add.js"></script>
+<script src="assets/i18n-crypto.js"></script>
+<script src="assets/i18n-long-1.js"></script>
+<script src="assets/i18n-long-2.js"></script>
+<script src="assets/i18n-long-3.js"></script>
+<script src="assets/i18n-long-4.js"></script>
+<script src="assets/i18n-long-crypto.js"></script>
+<script src="assets/i18n-deep-1.js"></script>
+<script src="assets/i18n-deep-2.js"></script>
+<script src="assets/i18n-deep-3.js"></script>
+<script src="assets/i18n-deep-4.js"></script>
+<script src="assets/i18n-deep-5.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

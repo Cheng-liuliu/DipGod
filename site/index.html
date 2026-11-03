@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signalyst — Read the market cycle, not the headlines</title>
+<meta name="description" content="One workspace for macro conditions, sector rotation, crypto positioning, institutional holdings and 2,883 US equities. Built on free public data, with every method documented.">
+<meta name="theme-color" content="#17324d">
+<script>
+(function(){try{var p=localStorage.getItem("signalyst.theme")||"system";
+var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
+</script>
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/landing.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2317324d'/><path d='M7 21l5-7 4 5 4-8 5 10' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+</head>
+<body class="lp">
+
+<header class="lp-nav">
+  <div class="lp-nav-in">
+    <a class="lp-brand" href="index.html" aria-label="Signalyst">
+      <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <rect width="40" height="40" rx="10" fill="#17324d"/>
+        <path d="M8 26.5l6.2-8.8 4.6 5.6 5.2-9.6L32 26.5" stroke="#fff" stroke-width="2.1"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="32" cy="26.5" r="2.4" fill="#e0b04a"/>
+      </svg>
+      <b>Signalyst</b>
+    </a>
+    <nav class="lp-links">
+      <a href="#how" data-l="nav.how">How it works</a>
+      <a href="#modules" data-l="nav.modules">Modules</a>
+      <a href="#live" data-l="nav.data">Data</a>
+      <a href="#method" data-l="nav.method">Method</a>
+    </nav>
+    <div class="lp-nav-right">
+      <div class="menu-wrap">
+        <button class="btn btn-icon btn-ghost" id="lpLangBtn" aria-label="Language" aria-haspopup="true" aria-expanded="false">
+          <svg class="i"><use href="#i-languages"></use></svg>
+        </button>
+        <div class="pop" id="lpLangMenu" role="menu"></div>
+      </div>
+      <div class="menu-wrap">
+        <button class="btn btn-icon btn-ghost" id="lpThemeBtn" aria-label="Theme" aria-haspopup="true" aria-expanded="false">
+          <svg class="i"><use href="#i-sun"></use></svg>
+        </button>
+        <div class="pop" id="lpThemeMenu" role="menu"></div>
+      </div>
+      <a class="btn btn-primary" href="app.html">
+        <span data-l="cta.open">Open workspace</span>
+        <svg class="i i-14"><use href="#i-arrow-right"></use></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ---------------------------------------------------------------- hero -->
+<section class="lp-hero">
+  <div class="lp-wrap">
+    <div class="lp-grid2">
+      <div>
+        <span class="lp-eyebrow">
+          <svg class="i"><use href="#i-sparkles"></use></svg>
+          <span data-l="hero.eyebrow">Free public data · No account needed</span>
+          <i></i>
+        </span>
+        <h1 class="lp-h1">
+          <span data-l="hero.h1a">Know where the cycle stands.</span><br>
+          <em data-l="hero.h1b">Then decide.</em>
+        </h1>
+        <p class="lp-sub" data-l="hero.sub">
+          Macro conditions, sector rotation, crypto positioning, institutional holdings and
+          2,883 US equities — in one workspace, on free public data, with every method documented.
+        </p>
+        <div class="lp-cta">
+          <a class="btn btn-primary btn-lg" href="app.html">
+            <span data-l="cta.open">Open workspace</span>
+            <svg class="i"><use href="#i-arrow-right"></use></svg>
+          </a>
+          <a class="btn btn-lg" href="#how">
+            <svg class="i"><use href="#i-chart-line"></use></svg>
+            <span data-l="cta.method">See how it works</span>
+          </a>
+        </div>
+        <div class="lp-facts">
+          <div class="lp-fact"><b data-count="118">118</b><span data-l="fact.ind">Indicators</span></div>
+          <div class="lp-fact"><b data-count="2883">2,883</b><span data-l="fact.stk">US equities</span></div>
+          <div class="lp-fact"><b data-count="18">18</b><span data-l="fact.hold">Institutions tracked</span></div>
+          <div class="lp-fact"><b>10<span data-l="fact.yrs"> yrs</span></b><span data-l="fact.hist">Daily history</span></div>
+        </div>
+      </div>
+
+      <div class="lp-preview" id="heroCard">
+        <div class="lp-prev-top">
+          <b data-l="card.title">Composite cycle index</b>
+          <span id="heroDate">—</span>
+        </div>
+        <div class="lp-prev-body">
+          <div class="lp-gauge-row">
+            <div class="lp-gauge-num" id="heroScore">—</div>
+            <div class="lp-gauge-meta">
+              <b id="heroRegime">—</b>
+              <span id="heroRegimeSub">—</span>
+            </div>
+          </div>
+          <svg class="lp-spark" id="heroSpark" viewBox="0 0 320 44" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="lp-mini" id="heroMini"></div>
+          <div class="lp-prev-list" id="heroList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------------------------------------------------------------- sources -->
+<div class="lp-marquee">
+  <div class="lp-marquee-in">
+    <span class="lp-marquee-label" data-l="mq.label">Built on</span>
+    <div class="lp-track" id="lpTrack"></div>
+  </div>
+</div>
+
+<!-- ---------------------------------------------------------------- how -->
+<section class="lp-sec" id="how">
+  <div class="lp-wrap">
+    <div class="lp-sec-head reveal">
+      <div class="lp-kicker" data-l="how.kicker">How it works</div>
+      <h2 class="lp-h2" data-l="how.h2">From a vague question to an answer you can audit.</h2>
+      <p class="lp-lead" data-l="how.lead">
+        No black-box score. Every reading opens into the inputs, the weights and the history behind it.
+      </p>
+    </div>
+    <div class="lp-steps">
+      <div class="lp-step reveal">
+        <div class="lp-step-n">1</div>
+        <h3 data-l="how.s1t">Read the regime</h3>
+        <p data-l="how.s1p">96 US indicators compress into one 0–100 reading with a ten-year percentile, so you know whether you are in fear, normal or euphoria before looking at anything else.</p>
+      </div>
+      <div class="lp-step reveal">
+        <div class="lp-step-n">2</div>
+        <h3 data-l="how.s2t">Follow the capital</h3>
+        <p data-l="how.s2p">Sector heatmaps and relative rotation show where money is moving. Quarterly 13F filings show where the largest managers actually put it.</p>
+      </div>
+      <div class="lp-step reveal">
+        <div class="lp-step-n">3</div>
+        <h3 data-l="how.s3t">Locate the position</h3>
+        <p data-l="how.s3p">2,883 equities ranked on dip, breakout and stretched screens. Every signal names its trigger, every threshold is editable, and the chart re-runs as you type.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------------------------------------------------------------- modules -->
+<section class="lp-sec alt" id="modules">
+  <div class="lp-wrap">
+    <div class="lp-sec-head reveal">
+      <div class="lp-kicker" data-l="mod.kicker">Modules</div>
+      <h2 class="lp-h2" data-l="mod.h2">Eight surfaces, one continuous workflow.</h2>
+      <p class="lp-lead" data-l="mod.lead">From the macro regime down to a single ticker, without changing tools.</p>
+    </div>
+    <div class="lp-caps">
+      <a class="lp-cap reveal" href="app.html#/overview">
+        <div class="lp-cap-h"><svg class="i"><use href="#i-layout-dashboard"></use></svg><h4 data-l="mod.1t">Overview</h4></div>
+        <p data-l="mod.1p">The composite gauge, its history, the component breakdown and today's largest moves.</p>
+      </a>
+      <a class="lp-cap reveal" href="app.html#/indicators">
+        <div class="lp-cap-h"><svg class="i"><use href="#i-activity"></use></svg><h4 data-l="mod.2t">Indicators</h4></div>
+        <p data-l="mod.2p">118 indicators across 11 dimensions, each with definition, construction, interpretation and limits.</p>
+      </a>
+      <a class="lp-cap reveal" href="app.html#/sectors">
+        <div class="lp-cap-h"><svg class="i"><use href="#i-grid-3x3"></use></svg><h4 data-l="mod.3t">Sectors</h4></div>
+        <p data-l="mod.3p">Eleven GICS sectors as a treemap, a heatmap, a rotation quadrant and a breadth gauge.</p>
+      </a>
+      <a class="lp-cap reveal" href="app.html#/crypto">
+        <div class="lp-cap-h"><svg class="i"><use href="#i-bitcoin"></use></svg><h4 data-l="mod.4t">Crypto</h4></div>
+        <p data-l="mod.4p">Fear and greed, Ahr999, MVRV Z-score, NUPL, exchange flows and dominance.</p>
+      </a>
+      <a class="lp-cap reveal" href="app.html#/global">
+        <div class="lp-cap-h"><svg class="i"><use href="#i-globe"></use></svg><h4 data-l="mod.5t">Global markets</h4></div>
+        <p data-l="mod.5p">Twelve indices and three FX pairs across seven horizons, each opening into full history.</p>
+      </a>
+      <a class="lp-cap reveal" href="app.html#/holdings">
+        <div class="lp-cap-h"><svg class="i"><use href="#i-briefcase"></use></svg><h4 data-l="mod.6t">Holdings</h4></div>
+        <p data-l="mod.6p">Eighteen institutions from 13F filings: treemaps, quarterly changes and sector mix.</p>
+      </a>
+      <a class="lp-cap reveal" href="app.html#/screener">
+        <div class="lp-cap-h"><svg class="i"><use href="#i-target"></use></svg><h4 data-l="mod.7t">Opportunities</h4></div>
+        <p data-l="mod.7p">2,883 equities on three technical screens, with historical triggers marked on the chart.</p>
+      </a>
+      <a class="lp-cap reveal" href="app.html#/research">
+        <div class="lp-cap-h"><svg class="i"><use href="#i-book-open"></use></svg><h4 data-l="mod.8t">Research</h4></div>
+        <p data-l="mod.8p">Conditional base rates, drawdown records and seasonality — what followed this reading before.</p>
+      </a>
+      <a class="lp-cap reveal" href="#method">
+        <div class="lp-cap-h"><svg class="i"><use href="#i-shield-check"></use></svg><h4 data-l="mod.9t">Method</h4></div>
+        <p data-l="mod.9p">How the index is built, where the data comes from, how often it refreshes.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ---------------------------------------------------------------- live -->
+<section class="lp-sec" id="live">
+  <div class="lp-wrap">
+    <div class="lp-sec-head reveal">
+      <div class="lp-kicker" data-l="live.kicker">Current values</div>
+      <h2 class="lp-h2" data-l="live.h2">The same numbers the workspace runs on.</h2>
+      <p class="lp-lead" data-l="live.lead">Updated with every data refresh — never a static screenshot.</p>
+    </div>
+    <div class="lp-live">
+      <div class="lp-panel reveal">
+        <div class="lp-panel-head"><b data-l="live.p1">Largest moves</b><span data-l="live.p1s">1-month change</span></div>
+        <div class="lp-panel-body" id="lpMovers"></div>
+      </div>
+      <div class="lp-panel reveal">
+        <div class="lp-panel-head"><b data-l="live.p2">Sector rotation</b><span data-l="live.p2s">3-month excess vs S&amp;P 500</span></div>
+        <div class="lp-heat" id="lpSectors"></div>
+      </div>
+      <div class="lp-panel reveal">
+        <div class="lp-panel-head"><b data-l="live.p3">Global markets</b><span data-l="live.p3s">1-month return</span></div>
+        <div class="lp-panel-body" id="lpGlobal"></div>
+      </div>
+      <div class="lp-panel reveal">
+        <div class="lp-panel-head"><b data-l="live.p4">Crypto positioning</b><span data-l="live.p4s">On-chain and valuation</span></div>
+        <div class="lp-panel-body" id="lpCrypto"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------------------------------------------------------------- method -->
+<section class="lp-sec alt" id="method">
+  <div class="lp-wrap">
+    <div class="lp-method">
+      <div class="reveal">
+        <div class="lp-kicker" data-l="me.kicker">Method</div>
+        <h2 class="lp-h2" data-l="me.h2">A formula you can argue with.</h2>
+        <p class="lp-lead" data-l="me.lead">The index is a weighted average of 96 indicators. The weights are in the code, and every page shows the breakdown.</p>
+      </div>
+      <div class="lp-method-list reveal">
+        <div class="lp-method-item">
+          <svg class="i"><use href="#i-check"></use></svg>
+          <div><b data-l="me.1t">Free public data only.</b> <span data-l="me.1p">FRED, Cboe, CFTC, Nasdaq, Binance, CoinMetrics, SEC EDGAR and DefiLlama. No paid feeds, no keys to request.</span></div>
+        </div>
+        <div class="lp-method-item">
+          <svg class="i"><use href="#i-check"></use></svg>
+          <div><b data-l="me.2t">Four sections per indicator.</b> <span data-l="me.2p">Definition, construction, interpretation and limits — the last one explains when the indicator stops working.</span></div>
+        </div>
+        <div class="lp-method-item">
+          <svg class="i"><use href="#i-check"></use></svg>
+          <div><b data-l="me.3t">Backtested, results published.</b> <span data-l="me.3p">3,001 equities over ten years, 1.76 million observations. The conclusion — right direction, small magnitude — is shown on the page itself.</span></div>
+        </div>
+        <div class="lp-method-item">
+          <svg class="i"><use href="#i-check"></use></svg>
+          <div><b data-l="me.4t">Conventions stated up front.</b> <span data-l="me.4p">Price indices exclude dividends, values are local currency, 13F data lags 45 days, Russell membership is approximated by market cap.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lp-stats reveal">
+      <div class="lp-stat"><b data-count="118">118</b><span data-l="st.1">Indicators · 11 dimensions</span></div>
+      <div class="lp-stat"><b data-count="2883">2,883</b><span data-l="st.2">Equities screened</span></div>
+      <div class="lp-stat"><b data-count="176">1.76M</b><span data-l="st.3">Backtest observations</span></div>
+      <div class="lp-stat"><b data-count="9">9</b><span data-l="st.4">Free data sources</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------------------------------------------------------------- final -->
+<section class="lp-final">
+  <div class="lp-wrap">
+    <h2 class="lp-h2 reveal" data-l="fin.h2">Start with the regime. End with a shortlist.</h2>
+    <p class="lp-lead reveal" data-l="fin.lead">Open the workspace — no sign-up, no paywall, nothing to install.</p>
+    <div class="lp-cta reveal">
+      <a class="btn btn-primary btn-lg" href="app.html">
+        <span data-l="cta.open">Open workspace</span>
+        <svg class="i"><use href="#i-arrow-right"></use></svg>
+      </a>
+      <a class="btn btn-lg" href="#modules"><span data-l="cta.browse">Browse the modules</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ---------------------------------------------------------------- footer -->
+<footer class="lp-foot">
+  <div class="lp-wrap">
+    <div class="lp-foot-in">
+      <div style="max-width:36ch">
+        <a class="lp-brand" href="index.html" style="margin-bottom:12px">
+          <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="#17324d"/>
+            <path d="M8 26.5l6.2-8.8 4.6 5.6 5.2-9.6L32 26.5" stroke="#fff" stroke-width="2.1"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="32" cy="26.5" r="2.4" fill="#e0b04a"/>
+          </svg>
+          <b>Signalyst</b>
+        </a>
+        <p data-l="foot.blurb">Market structure and macro context, assembled into indicators you can compare and revisit.</p>
+      </div>
+      <div class="lp-foot-cols">
+        <div class="lp-foot-col">
+          <b data-l="foot.mod">Modules</b>
+          <a href="app.html#/overview" data-l="nav.overview">Overview</a>
+          <a href="app.html#/indicators" data-l="nav.indicators">Indicators</a>
+          <a href="app.html#/screener" data-l="nav.screener">Opportunities</a>
+          <a href="app.html#/research" data-l="nav.research">Research</a>
+        </div>
+        <div class="lp-foot-col">
+          <b data-l="foot.markets">Markets</b>
+          <a href="app.html#/sectors" data-l="nav.sectors">Sectors</a>
+          <a href="app.html#/crypto" data-l="nav.crypto">Crypto</a>
+          <a href="app.html#/global" data-l="nav.global">Global</a>
+          <a href="app.html#/holdings" data-l="nav.holdings">Holdings</a>
+        </div>
+      </div>
+    </div>
+    <div class="lp-foot-bot">
+      <span data-l="foot.legal">For research and education. Not investment advice.</span>
+      <span id="footStamp"></span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/icons.js"></script>
+<script src="assets/i18n-data.js"></script>
+<script src="assets/i18n-crypto.js"></script>
+<script src="data/catalog.js"></script>
+<script src="data/sectors.js"></script>
+<script src="data/global.js"></script>
+<script src="data/crypto.js"></script>
+<script src="assets/landing.js"></script>
+</body>
+</html>

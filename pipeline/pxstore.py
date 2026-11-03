@@ -1,0 +1,113 @@
+"""Single-copy price store: day-offset encoding, readable by Python and the browser.
+
+One file per ticker, living at site/data/px/{T}.js, is the *only* copy of the
+price history. The browser loads it with a <script> tag; the build pipeline
+reads the same file by stripping the assignment wrapper.
+
+Format
+    window.SIGNALYST_PX=window.SIGNALYST_PX||{};
+    window.SIGNALYST_PX["AAPL"]={"b":"2016-01-04","d":[0,1,2,4],"c":[...],"v":[...]};
+
+  b  base date (first session), ISO
+  d  session offsets in calendar days from b (integers, ~3.5 chars vs 11)
+  c  split-adjusted close, 2 decimals
+  v  volume in thousands (ratios only need relative size)
+
+That is roughly 45 KB per stock for ten years, against ~130 KB when the same
+data was stored twice with full ISO dates.
+"""
+from __future__ import annotations
+
+import datetime
+import json
+import os
+import re
+
+PREFIX = 'window.SIGNALYST_PX=window.SIGNALYST_PX||{};'
+_ASSIGN = re.compile(r'window\.SIGNALYST_PX\["([^"]+)"\]=')
+
+
+def _d(s):
+    return datetime.date.fromisoformat(s)
+
+
+def encode(rows):
+    """rows: [(YYYY-MM-DD, close, volume)] sorted ascending -> compact dict."""
+    if not rows:
+        return None
+    base = _d(rows[0][0])
+    d, c, v = [], [], []
+    for day, close, vol in rows:
+        px = float(close)
+        if px <= 0:            # a sub-cent quote rounded to zero would break returns
+            continue
+        d.append((_d(day) - base).days)
+        c.append(round(px, 2) if px >= 1 else round(px, 4))
+        v.append(int(round(float(vol) / 1000.0)))
+    if not d:
+        return None
+    return {"b": rows[0][0], "d": d, "c": c, "v": v}
+
+
+def decode(obj):
+    """compact dict -> [(YYYY-MM-DD, close, volume)] ascending."""
+    if not obj or "b" not in obj:
+        return []
+    base = _d(obj["b"])
+    d, c, v = obj.get("d") or [], obj.get("c") or [], obj.get("v") or []
+    out = []
+    for i, off in enumerate(d):
+        if i >= len(c):
+            break
+        out.append(((base + datetime.timedelta(days=int(off))).isoformat(),
+                    float(c[i]), float(v[i]) * 1000.0 if i < len(v) else 0.0))
+    return out
+
+
+def write_js(path, ticker, rows):
+    obj = encode(rows)
+    if not obj:
+        return False
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(PREFIX)
+        f.write('window.SIGNALYST_PX["' + ticker + '"]=')
+        json.dump(obj, f, separators=(",", ":"))
+        f.write(";")
+    return True
+
+
+def read(path):
+    """Read a .js price file (or a plain .json fallback) into rows."""
+    if not os.path.exists(path):
+        return []
+    try:
+        raw = open(path, encoding="utf-8").read()
+    except OSError:
+        return []
+    m = _ASSIGN.search(raw)
+    if m:
+        body = raw[m.end():].rstrip().rstrip(";")
+        try:
+            return decode(json.loads(body))
+        except json.JSONDecodeError:
+            return []
+    try:
+        js = json.loads(raw)
+    except json.JSONDecodeError:
+        return []
+    if isinstance(js, dict) and "b" in js:
+        return decode(js)
+    # legacy: {"t","d":[dates],"c":[...],"v":[...]}
+    if isinstance(js, dict) and js.get("d") and isinstance(js["d"][0], str):
+        c = js.get("c") or []
+        v = js.get("v") or []
+        return [(js["d"][i], float(c[i]),
+                 float(v[i]) if i < len(v) and v[i] else 0.0)
+                for i in range(min(len(js["d"]), len(c)))]
+    return []
+
+
+def last_date(path):
+    rows = read(path)
+    return rows[-1][0] if rows else None

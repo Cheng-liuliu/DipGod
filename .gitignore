@@ -1,0 +1,11 @@
+# 生成物与缓存（可由 update.sh 重建）
+data/
+site/data/
+_archive/
+
+# 工具产物
+.screenshots/
+.trae-html-share-packages/
+__pycache__/
+*.pyc
+.DS_Store

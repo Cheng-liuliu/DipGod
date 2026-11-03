@@ -1,0 +1,236 @@
+/* Deep entries — part 4: liquidity + credit. */
+window.I18N_DEEP = window.I18N_DEEP || { zh: {}, en: {} };
+
+Object.assign(window.I18N_DEEP.zh, {
+  walcl: {
+    def: "美联储总资产（WALCL），来自每周 H.4.1 报告，是央行资产负债表规模的直接度量，也是全球美元流动性的源头。",
+    calc: "美联储持有的国债、MBS、贷款等资产的合计，每周四公布（截至周三）。QE 使其扩张，缩表（QT）使其收缩。",
+    read: "总资产扩张通常伴随风险资产走强，收缩则相反。但关键不是总量，而是它与 TGA、逆回购的相互作用，即「净流动性」。",
+    caveat: "总资产变化可能被 TGA 与 RRP 抵消，单看 WALCL 会误判；且资产结构（国债 vs MBS）比规模更重要。",
+  },
+  wresbal: {
+    def: "准备金余额，商业银行在美联储的存款，是银行体系可用于放贷与交易的「基础货币」核心部分。",
+    calc: "H.4.1 中「存款机构其他存款」减去非准备金负债，每周公布。",
+    read: "准备金充裕时银行体系流动性好、回购利率稳定；准备金稀缺会引发回购市场紧张（如 2019 年 9 月）。它是 QT 的「约束条件」。",
+    caveat: "「充足」与「稀缺」的阈值随监管与需求变化，难以精确判断；准备金分布不均也会造成局部紧张。",
+  },
+  rrp: {
+    def: "隔夜逆回购（ON RRP）规模，货币市场基金等机构把现金存入美联储的余额，是流动性的「蓄水池」。",
+    calc: "纽约联储每日公布 ON RRP 操作量，利率由美联储设定。",
+    read: "RRP 高说明体系内现金过剩、货币基金无处可去；RRP 快速下降意味着现金流向国库券或风险资产，通常伴随流动性改善。",
+    caveat: "RRP 下降既可能是「现金入场」也可能是「国库券发行抽水」，方向需结合 TGA 判断。",
+  },
+  tga: {
+    def: "财政部一般账户（TGA），美国财政部在美联储的现金账户，其增减直接影响银行体系准备金。",
+    calc: "财政部每日公布 TGA 余额。发债缴税使 TGA 上升（抽走流动性），财政支出使 TGA 下降（释放流动性）。",
+    read: "TGA 大幅上升会收紧流动性、压制风险资产；TGA 下降（财政投放）则相反。债务上限解决后的「补库」常是流动性冲击来源。",
+    caveat: "TGA 变动有强季节性（税期、债务上限）；它只是财政现金流的一部分，需与发债计划结合看。",
+  },
+  netliq: {
+    def: "净流动性 = 美联储总资产 − 财政部一般账户 − 隔夜逆回购，衡量真正留在银行体系、可用于风险资产的美元流动性。",
+    calc: "Net Liquidity = WALCL − TGA − RRP，三项均为每周数据。",
+    read: "它与风险资产（尤其纳斯达克与比特币）的相关性在部分时期很高。净流动性扩张常领先风险资产上涨，收缩则相反。",
+    caveat: "这是市场构造的指标，并非官方定义；相关性在不同周期强弱不一，且忽略了海外美元与非银杠杆。",
+  },
+  netliq_chg: {
+    def: "净流动性的变化率（通常为 4 周或 13 周变化），把水平值转换为「流入/流出」的速度，更贴近市场节奏。",
+    calc: "净流动性当前值减去 N 周前值，常以十亿美元表示。",
+    read: "变化率转正且加速时，风险资产通常获得支撑；持续为负则流动性在收缩。它比水平值更适合做短期择时参考。",
+    caveat: "对窗口选择敏感；单周数据受 TGA 与 RRP 跳动影响大，噪音高。",
+  },
+  m2_yoy: {
+    def: "M2 货币供应量同比，衡量广义货币（现金、存款、货币基金等）的增长，反映货币扩张速度。",
+    calc: "美联储月度发布 M2，计算同比变化百分比。",
+    read: "M2 增速长期约 6–7%。2020–21 年的 25% 增速对应了随后的大通胀；2022–23 年转负是罕见的收缩，与风险资产下跌同步。",
+    caveat: "M2 与名义 GDP、资产价格的关系不稳定；金融创新与货币基金迁移会扭曲口径。",
+  },
+  nfci: {
+    def: "芝加哥联储全国金融状况指数（NFCI），综合 105 个金融变量（利率、信用利差、杠杆、波动率）衡量金融条件的松紧。",
+    calc: "各变量标准化后加权平均，0 表示平均状况，正值表示比平均更紧，负值表示更松。",
+    read: "NFCI 上升说明金融条件收紧，通常领先经济增长放缓；它是美联储评估政策传导的重要参考。",
+    caveat: "它是滞后与同步变量的混合，转折确认较晚；权重基于历史，结构变化会影响解读。",
+  },
+  stlfsi: {
+    def: "圣路易斯联储金融压力指数（STLFSI），由 18 个金融变量合成，衡量金融市场的压力水平。",
+    calc: "对利率、利差、波动率等 18 个变量做主成分加权，0 为平均，正值表示压力高于平均。",
+    read: "读数快速上升是危机预警（如 2008、2020）；持续为负说明市场平静。它比 NFCI 更聚焦「压力」而非「条件」。",
+    caveat: "周频、修订较多；极端值常滞后于市场实际拐点。",
+  },
+  dxy: {
+    def: "美元指数（DXY），衡量美元对一篮子六种主要货币（欧元权重最大）的汇率，是全球金融条件的核心变量。",
+    calc: "对欧元、日元、英镑、加元、瑞典克朗、瑞士法郎的几何加权平均，1973 年 3 月为 100。",
+    read: "美元走强会收紧全球美元流动性、压制新兴市场与大宗商品；美元走弱则相反。它与风险资产常呈负相关。",
+    caveat: "篮子以欧洲货币为主，不能完全代表美元对亚洲货币的强弱；贸易加权美元（如 FRED 的 DTWEXBGS）更全面。",
+  },
+  hy_oas: {
+    def: "高收益债期权调整利差（HY OAS），高收益（垃圾）债收益率相对同期限国债的额外补偿，是信用风险定价的核心指标。",
+    calc: "ICE BofA 高收益债指数的收益率减去同期限国债收益率，按期权调整，每日公布。",
+    read: "利差走阔说明信用风险上升、避险情绪升温；收窄说明风险偏好改善。历史区间约 300–2000 个基点，400 以下为极度乐观。",
+    caveat: "指数成分会随发行变化；低利差可能反映「追逐收益」而非真实风险下降。危机时流动性差，报价可能失真。",
+  },
+  ig_oas: {
+    def: "投资级债期权调整利差（IG OAS），投资级公司债相对国债的额外补偿，衡量高质量企业的融资成本溢价。",
+    calc: "ICE BofA 投资级指数的 OAS，每日公布。",
+    read: "IG 利差通常较窄（80–200bp），走阔说明即使是优质企业也面临融资压力；它是信用周期的「第一层」预警。",
+    caveat: "久期长，对利率敏感；指数中巨头权重高，个别事件（如银行危机）会造成结构性偏移。",
+  },
+  bbb_oas: {
+    def: "BBB 级公司债利差，BBB 是投资级的最低档，也是「堕落天使」（被降级为高收益）风险最高的群体。",
+    calc: "ICE BofA BBB 级指数的 OAS，每日公布。",
+    read: "BBB 利差走阔往往是信用恶化的早期信号，因为最低档投资级最先感受到压力；它与 HY 利差的背离值得关注。",
+    caveat: "BBB 占投资级指数约一半，规模庞大；评级迁移与指数调整会影响利差。",
+  },
+  hy_ig: {
+    def: "高收益与投资级利差之差，衡量信用市场的「风险分层」：投资者要求为低质量借款人额外补偿多少。",
+    calc: "HY OAS − IG OAS，单位基点。",
+    read: "差值扩大说明市场在区分好坏企业、风险偏好下降；差值收窄说明「追逐收益」、信用市场乐观。它是信用周期的敏感温度计。",
+    caveat: "两端指数的久期与成分不同，差值并非纯信用信号；极端行情下流动性差异会放大读数。",
+  },
+  cc_delinq: {
+    def: "信用卡 delinquency（逾期率），衡量消费者信贷质量，通常指逾期 30 天以上的信用卡账户比例。",
+    calc: "美联储或银行财报统计的信用卡逾期率，季度更新。",
+    read: "逾期率从低位抬升是消费恶化的早期信号，通常领先失业率上升；超过疫情前水平值得警惕。",
+    caveat: "季度数据滞后；银行核销政策与账户增长会改变比率，低收入群体压力可能被平均掩盖。",
+  },
+  buffett: {
+    def: "「巴菲特指标」= 股市总市值 ÷ GDP，衡量股票市场相对经济规模的估值水平，因巴菲特称其为「最佳单一估值指标」而得名。",
+    calc: "Wilshire 5000 总市值（或标普 500 市值）÷ 美国 GDP × 100%。",
+    read: "长期均值约 100%，高于 150% 通常被视为高估、低于 80% 为低估。它适合判断长期回报，不适合短期择时。",
+    caveat: "全球化使美国公司海外利润占比上升，GDP 低估了分母；利率与利润率结构变化也会改变合理水平。",
+  },
+  oil: {
+    def: "WTI 原油价格，全球最重要的商品价格之一，既是通胀的领先指标，也是地缘政治与全球需求的温度计。",
+    calc: "WTI 轻质原油期货近月合约价格（美元/桶），在 NYMEX 交易。",
+    read: "油价上涨推升通胀、压缩消费；快速下跌则缓解通胀但可能反映需求崩塌。它与通胀预期、能源股高度相关。",
+    caveat: "受 OPEC+ 供给、地缘冲突与库存影响，未必反映需求；期货价格含展期与金融化因素。",
+  },
+  gold: {
+    def: "黄金价格，传统的避险与抗通胀资产，也是实际利率的镜像：实际利率越低，持有黄金的机会成本越低。",
+    calc: "伦敦金或 COMEX 黄金期货近月价格（美元/盎司）。",
+    read: "黄金与实际利率长期负相关。实际利率下行、美元走弱、地缘风险上升时，黄金通常走强。央行购金是近年新增的结构性需求。",
+    caveat: "黄金不产生现金流，估值缺乏锚；短期受投机与美元影响大，抗通胀效果在长周期才显著。",
+  },
+  copper_gold: {
+    def: "铜金比，铜价除以金价，被视为「增长 vs 避险」的比值，也是债券收益率的领先指标。",
+    calc: "铜价（美元/吨或磅）÷ 金价（美元/盎司），通常取对数或标准化后使用。",
+    read: "铜代表工业需求（增长），金代表避险与实际利率。比值上升说明增长预期改善、收益率可能上行；比值下跌则相反。",
+    caveat: "铜受供给扰动（罢工、矿山）影响大；金受央行购金与地缘影响，两者都可能偏离宏观基本面。",
+  },
+});
+
+Object.assign(window.I18N_DEEP.en, {
+  walcl: {
+    def: "Federal Reserve total assets (WALCL) from the weekly H.4.1 report directly measures the central bank balance sheet and is the source of global dollar liquidity.",
+    calc: "The sum of Treasuries, MBS and loans held by the Fed, published each Thursday as of Wednesday. QE expands it and QT shrinks it.",
+    read: "Expanding assets usually accompany stronger risk assets and shrinking assets the opposite. What matters is not the total but its interaction with the TGA and reverse repo, i.e. net liquidity.",
+    caveat: "Changes can be offset by the TGA and RRP, so WALCL alone misleads, and the asset mix (Treasuries versus MBS) matters more than size.",
+  },
+  wresbal: {
+    def: "Reserve balances are commercial banks' deposits at the Fed, the core base money the banking system can lend and trade with.",
+    calc: "Depository institution deposits in H.4.1 minus non-reserve liabilities, published weekly.",
+    read: "Ample reserves keep the banking system liquid and repo rates stable; scarce reserves cause repo stress, as in September 2019. It is the binding constraint on QT.",
+    caveat: "The ample-versus-scarce threshold shifts with regulation and demand, and uneven distribution can cause local stress.",
+  },
+  rrp: {
+    def: "Overnight reverse repo (ON RRP) is cash parked at the Fed by money market funds and others, the liquidity reservoir of the system.",
+    calc: "The New York Fed publishes the daily ON RRP operation size at a rate set by the Fed.",
+    read: "High RRP means excess cash with nowhere to go; a rapid fall means cash is moving into bills or risk assets, usually alongside easier liquidity.",
+    caveat: "A falling RRP can mean cash entering markets or bill issuance draining it, so the direction must be read with the TGA.",
+  },
+  tga: {
+    def: "The Treasury General Account is the Treasury's cash account at the Fed, and its swings directly move bank reserves.",
+    calc: "The Treasury publishes the TGA balance daily. Issuance and tax payments raise it (draining liquidity); spending lowers it (releasing liquidity).",
+    read: "A sharp TGA build tightens liquidity and pressures risk assets; a drawdown does the opposite. Post-debt-ceiling rebuilds are a common liquidity shock.",
+    caveat: "TGA moves are highly seasonal around tax dates and the debt ceiling, and it is only part of fiscal cash flow, so pair it with issuance plans.",
+  },
+  netliq: {
+    def: "Net liquidity is Fed total assets minus the Treasury General Account minus overnight reverse repo, the dollars actually left in the banking system for risk assets.",
+    calc: "Net Liquidity = WALCL minus TGA minus RRP, all weekly series.",
+    read: "It has been closely correlated with risk assets, especially the Nasdaq and bitcoin, in some periods. Expanding net liquidity often leads gains and contraction the opposite.",
+    caveat: "It is a market construct, not an official definition, correlation varies by cycle, and it ignores offshore dollars and non-bank leverage.",
+  },
+  netliq_chg: {
+    def: "The rate of change in net liquidity, usually a four- or thirteen-week change, converts the level into a flow and better matches market rhythm.",
+    calc: "Current net liquidity minus its value N weeks ago, often in billions of dollars.",
+    read: "A positive and accelerating change usually supports risk assets, while persistent negatives mean liquidity is draining. It is better for short-term timing than the level.",
+    caveat: "It is window-sensitive, and single weeks are noisy because TGA and RRP jump around.",
+  },
+  m2_yoy: {
+    def: "M2 money supply year-over-year measures broad money growth, including cash, deposits and money funds, reflecting the pace of monetary expansion.",
+    calc: "The Fed publishes M2 monthly; the year-over-year percentage change is used.",
+    read: "M2 growth has averaged about 6-7%. The 25% surge in 2020-21 preceded the inflation wave, and the rare 2022-23 contraction coincided with risk-asset declines.",
+    caveat: "The link to nominal GDP and asset prices is unstable, and financial innovation and money-fund migration distort the measure.",
+  },
+  nfci: {
+    def: "The Chicago Fed National Financial Conditions Index combines 105 financial variables such as rates, credit spreads, leverage and volatility into one measure of how tight or loose conditions are.",
+    calc: "Standardised variables are weighted into an index where zero is average, positive is tighter than average and negative is looser.",
+    read: "A rising NFCI means tightening conditions that usually lead slower growth, and it is a key input to how the Fed judges policy transmission.",
+    caveat: "It mixes lagging and coincident variables so turns confirm late, and weights are historical, so structural change affects interpretation.",
+  },
+  stlfsi: {
+    def: "The St. Louis Fed Financial Stress Index combines 18 financial variables into a single measure of stress in financial markets.",
+    calc: "A principal-component weighting of 18 series including rates, spreads and volatility, where zero is average and positive is above-average stress.",
+    read: "A rapid rise is a crisis warning, as in 2008 and 2020, while sustained negatives mean calm. It focuses on stress rather than conditions.",
+    caveat: "It is weekly with heavy revisions, and extremes often lag the actual market turn.",
+  },
+  dxy: {
+    def: "The US Dollar Index measures the dollar against a basket of six major currencies, with the euro the largest weight, and is a core driver of global financial conditions.",
+    calc: "A geometric weighted average of the euro, yen, pound, Canadian dollar, Swedish krona and Swiss franc, set to 100 in March 1973.",
+    read: "A stronger dollar tightens global dollar liquidity and pressures emerging markets and commodities; a weaker dollar does the opposite. It is often negatively correlated with risk assets.",
+    caveat: "The basket is Europe-heavy and does not represent the dollar against Asian currencies, so the trade-weighted dollar such as FRED's DTWEXBGS is broader.",
+  },
+  hy_oas: {
+    def: "The high-yield option-adjusted spread is the extra compensation junk bonds pay over Treasuries of similar maturity, the core measure of credit risk pricing.",
+    calc: "The ICE BofA high-yield index yield minus the Treasury yield, option-adjusted, published daily.",
+    read: "Widening means rising credit risk and risk aversion, tightening means improving appetite. The historical range is roughly 300-2,000bp, with below 400 extremely optimistic.",
+    caveat: "Index composition shifts with issuance, tight spreads can reflect yield chasing rather than lower risk, and quotes distort when liquidity dries up in crises.",
+  },
+  ig_oas: {
+    def: "The investment-grade option-adjusted spread is the extra compensation IG corporate bonds pay over Treasuries, measuring the funding premium for high-quality firms.",
+    calc: "The OAS of the ICE BofA investment-grade index, published daily.",
+    read: "IG spreads are usually narrow, about 80-200bp; widening means even strong firms face funding pressure, the first layer of credit-cycle warning.",
+    caveat: "Long duration makes it rate-sensitive, and megacap weights mean single events such as bank stress shift the index structurally.",
+  },
+  bbb_oas: {
+    def: "The BBB spread covers the lowest investment-grade tier, the group most at risk of falling-angel downgrades into high yield.",
+    calc: "The OAS of the ICE BofA BBB index, published daily.",
+    read: "BBB widening is often an early sign of credit deterioration because the lowest IG tier feels pressure first, and divergence from HY spreads is worth watching.",
+    caveat: "BBB is about half the IG index, so it is huge, and rating migration and index changes move the spread.",
+  },
+  hy_ig: {
+    def: "The gap between high-yield and investment-grade spreads measures credit-market risk stratification, how much extra investors demand from lower-quality borrowers.",
+    calc: "HY OAS minus IG OAS, in basis points.",
+    read: "A widening gap means the market is discriminating between strong and weak firms and risk appetite is falling; a narrowing gap means yield chasing and optimism. It is a sensitive credit-cycle thermometer.",
+    caveat: "The two indices differ in duration and composition, so the gap is not pure credit, and liquidity differences amplify readings in stress.",
+  },
+  cc_delinq: {
+    def: "Credit-card delinquency, usually the share of card accounts more than 30 days past due, measures consumer credit quality.",
+    calc: "Delinquency rates from the Fed or bank filings, updated quarterly.",
+    read: "Rising delinquencies from a low base are an early sign of consumer deterioration and usually lead unemployment higher; exceeding pre-pandemic levels is a warning.",
+    caveat: "It is quarterly and lags, charge-off policy and account growth change the ratio, and stress among low-income households can be hidden by averages.",
+  },
+  buffett: {
+    def: "The Buffett indicator is total stock market capitalisation divided by GDP, a valuation measure named after Buffett's description of it as the best single gauge.",
+    calc: "Wilshire 5000 or S&P 500 total market cap divided by US GDP, times 100.",
+    read: "The long-run average is near 100%; above 150% is usually rich and below 80% cheap. It suits long-run return expectations, not short-term timing.",
+    caveat: "Globalisation means US firms earn more abroad, so GDP understates the denominator, and shifts in rates and margins change the fair level.",
+  },
+  oil: {
+    def: "WTI crude is one of the most important commodity prices, a leading indicator of inflation and a thermometer for geopolitics and global demand.",
+    calc: "The front-month WTI light sweet crude futures price in dollars per barrel, traded on NYMEX.",
+    read: "Rising oil lifts inflation and squeezes consumers; a rapid fall eases inflation but may signal collapsing demand. It is closely tied to inflation expectations and energy stocks.",
+    caveat: "OPEC+ supply, conflict and inventories can dominate, so it may not reflect demand, and futures embed roll and financialisation effects.",
+  },
+  gold: {
+    def: "Gold is the traditional safe-haven and inflation-hedge asset and a mirror of real rates: the lower real yields are, the lower the opportunity cost of holding it.",
+    calc: "London spot or front-month COMEX gold futures in dollars per ounce.",
+    read: "Gold is negatively correlated with real rates over time, strengthening when real yields fall, the dollar weakens or geopolitical risk rises. Central-bank buying is a newer structural demand.",
+    caveat: "Gold generates no cash flow and lacks a valuation anchor, is heavily driven by speculation and the dollar short-term, and only hedges inflation over long horizons.",
+  },
+  copper_gold: {
+    def: "The copper-gold ratio divides copper by gold, a growth-versus-safety ratio and a leading indicator of bond yields.",
+    calc: "Copper price divided by gold price, usually used in logs or standardised.",
+    read: "Copper proxies industrial demand and gold proxies safety and real rates. A rising ratio means improving growth expectations and likely higher yields; falling means the opposite.",
+    caveat: "Copper is heavily affected by supply disruptions such as strikes and mines, and gold by central-bank buying and geopolitics, so both can drift from macro fundamentals.",
+  },
+});
