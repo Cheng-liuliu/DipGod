@@ -14,7 +14,8 @@
 | 文件 | 主题 | 状态 | 结论 |
 |---|---|---|---|
 | [quant-signal-system-proposal.md](quant-signal-system-proposal.md) | 外部提案：五层架构量化信号系统（趋势跟踪为主、均值回归为辅，三套策略 + 评分） | 待评估 | **部分可用**：Quality/Entry 双分、ATR 追踪止损、回测纪律值得吸收；「入场规则是胜率杠杆」「市场环境过滤能提高胜率」已被本项目实测否定 |
-| [tradingview-signals.md](tradingview-signals.md) | TradingView 主流买卖信号调研（ATR 止损翻转、振荡器交叉、SMC、KNN 分类） | 已调研 | **两类可用**：ATR 趋势状态、ATR 追踪止损；振荡器族排除；SMC 可用日线近似作位置过滤；全部脚本都没有非价格信息 |
+| [tradingview-signals.md](tradingview-signals.md) | TradingView 主流买卖信号调研（ATR 止损翻转、振荡器交叉、SMC、KNN 分类、SSL Hybrid、QQE、多指标投票、官方 Technical Ratings） | 已调研 | **两类可用**：ATR 趋势状态、ATR 追踪止损；振荡器族排除；SMC 可用日线近似作位置过滤；全部脚本都没有非价格信息 |
+| [adaptive-parameters-proposal.md](adaptive-parameters-proposal.md) | 外部提案：每只股票一套自适应指标参数（分位阈值 / 参数寻优 / 策略权重三层） | 已评估 | **第一层已实现且无效**（56.1% vs 55.7%，噪声内；滚动窗口版反而更差）；第二层样本量不足（每只股票 9 年约 30 个信号，胜率 CI ±18pp）；第三层同理 |
 
 ## 与主项目的关系
 
