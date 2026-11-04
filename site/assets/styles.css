@@ -787,13 +787,16 @@ table.scr tbody tr:hover td { background: var(--hover); }
 }
 
 /* backtest stats under the stock chart */
-.bt-stats { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin: 6px 0 2px; font-size: 12px; }
+.bt-stats { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 6px 0 2px; font-size: 12px; }
+.bt-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.bt-label { min-width: 74px; font-weight: 600; color: var(--ink-2); }
+.scr-ev-side { font-weight: 600; color: var(--ink-2); }
 .bt-count { color: var(--muted); }
 .bt-seg { display: inline-flex; align-items: baseline; gap: 6px; }
 .bt-seg em { font-style: normal; color: var(--muted); font-size: 11px; }
 .bt-seg b { font-variant-numeric: tabular-nums; font-size: 13px; }
 .bt-seg small { color: var(--muted); font-size: 10.5px; }
-.bt-note { color: var(--muted); font-size: 11px; margin-left: auto; }
+.bt-note { color: var(--muted); font-size: 11px; margin-left: 0; }
 
 /* per-stock modal: screen tabs + inline rule parameters */
 .stk-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 10px; flex-wrap: wrap; }

@@ -7,7 +7,7 @@
     en: {
       "scr.title": "Buy and sell signals",
       "scr.desc": "A signal prints only when the setup is already in place and the tape confirms the turn — never while the decline (or the rally) is still running.",
-      "scr.buy": "Buy signals", "scr.sell": "Sell signals",
+      "scr.tab.all": "All signals", "scr.buy": "Buy signals", "scr.sell": "Sell signals",
       "scr.col.signal": "Signal",
       "scr.sig.dip": "Pullback", "scr.sig.rev": "Reversal",
       "scr.sig.over": "Overheated", "scr.sig.weak": "Rolling over",
@@ -21,7 +21,7 @@
     "zh-CN": {
       "scr.title": "买入与卖出信号",
       "scr.desc": "只有在条件已经成立、且当天价格确认转向时才会出信号——下跌途中（或上涨途中）不会提前报点。",
-      "scr.buy": "买入信号", "scr.sell": "卖出信号",
+      "scr.tab.all": "全部信号", "scr.buy": "买入信号", "scr.sell": "卖出信号",
       "scr.col.signal": "信号",
       "scr.sig.dip": "回调买点", "scr.sig.rev": "反转买点",
       "scr.sig.over": "过热", "scr.sig.weak": "转弱",
@@ -35,7 +35,7 @@
     "zh-TW": {
       "scr.title": "買入與賣出訊號",
       "scr.desc": "只有在條件成立、且當天價格確認轉向時才會出訊號——下跌途中（或上漲途中）不會提前報點。",
-      "scr.buy": "買入訊號", "scr.sell": "賣出訊號",
+      "scr.tab.all": "全部訊號", "scr.buy": "買入訊號", "scr.sell": "賣出訊號",
       "scr.col.signal": "訊號",
       "scr.sig.dip": "回檔買點", "scr.sig.rev": "反轉買點",
       "scr.sig.over": "過熱", "scr.sig.weak": "轉弱",
@@ -49,7 +49,7 @@
     ja: {
       "scr.title": "買い・売りシグナル",
       "scr.desc": "セットアップが成立し、その日の値動きが転換を確認したときだけシグナルが出ます。下落途中では出ません。",
-      "scr.buy": "買いシグナル", "scr.sell": "売りシグナル",
+      "scr.tab.all": "すべて", "scr.buy": "買いシグナル", "scr.sell": "売りシグナル",
       "scr.col.signal": "シグナル",
       "scr.sig.dip": "押し目", "scr.sig.rev": "反転",
       "scr.sig.over": "過熱", "scr.sig.weak": "失速",
@@ -63,7 +63,7 @@
     ko: {
       "scr.title": "매수·매도 신호",
       "scr.desc": "조건이 성립하고 당일 가격이 전환을 확인할 때만 신호가 나옵니다. 하락 도중에는 표시되지 않습니다.",
-      "scr.buy": "매수 신호", "scr.sell": "매도 신호",
+      "scr.tab.all": "전체", "scr.buy": "매수 신호", "scr.sell": "매도 신호",
       "scr.col.signal": "신호",
       "scr.sig.dip": "눌림목", "scr.sig.rev": "반전",
       "scr.sig.over": "과열", "scr.sig.weak": "약화",
@@ -77,7 +77,7 @@
     de: {
       "scr.title": "Kauf- und Verkaufssignale",
       "scr.desc": "Ein Signal erscheint erst, wenn das Setup steht und der Kurs die Wende am selben Tag bestätigt — nicht mitten im Abverkauf.",
-      "scr.buy": "Kaufsignale", "scr.sell": "Verkaufssignale",
+      "scr.tab.all": "Alle", "scr.buy": "Kaufsignale", "scr.sell": "Verkaufssignale",
       "scr.col.signal": "Signal",
       "scr.sig.dip": "Rücksetzer", "scr.sig.rev": "Wende",
       "scr.sig.over": "Überhitzt", "scr.sig.weak": "Dreht ab",
@@ -91,7 +91,7 @@
     fr: {
       "scr.title": "Signaux d'achat et de vente",
       "scr.desc": "Un signal n'apparaît que si la configuration est en place et que le cours confirme le retournement le jour même — jamais pendant la baisse.",
-      "scr.buy": "Signaux d'achat", "scr.sell": "Signaux de vente",
+      "scr.tab.all": "Tous", "scr.buy": "Signaux d'achat", "scr.sell": "Signaux de vente",
       "scr.col.signal": "Signal",
       "scr.sig.dip": "Repli", "scr.sig.rev": "Retournement",
       "scr.sig.over": "Surchauffe", "scr.sig.weak": "S'essouffle",
@@ -105,7 +105,7 @@
     nl: {
       "scr.title": "Koop- en verkoopsignalen",
       "scr.desc": "Een signaal verschijnt pas als de opzet er staat en de koers de ommekeer dezelfde dag bevestigt — niet midden in de daling.",
-      "scr.buy": "Koopssignalen", "scr.sell": "Verkoopsignalen",
+      "scr.tab.all": "Alles", "scr.buy": "Koopssignalen", "scr.sell": "Verkoopsignalen",
       "scr.col.signal": "Signaal",
       "scr.sig.dip": "Terugval", "scr.sig.rev": "Ommekeer",
       "scr.sig.over": "Overhit", "scr.sig.weak": "Verzwakt",
@@ -119,7 +119,7 @@
     es: {
       "scr.title": "Señales de compra y venta",
       "scr.desc": "Una señal aparece solo cuando la configuración ya existe y el precio confirma el giro ese mismo día, nunca durante la caída.",
-      "scr.buy": "Señales de compra", "scr.sell": "Señales de venta",
+      "scr.tab.all": "Todas", "scr.buy": "Señales de compra", "scr.sell": "Señales de venta",
       "scr.col.signal": "Señal",
       "scr.sig.dip": "Recorte", "scr.sig.rev": "Giro",
       "scr.sig.over": "Sobrecalentado", "scr.sig.weak": "Se agota",
@@ -133,7 +133,7 @@
     ar: {
       "scr.title": "إشارات الشراء والبيع",
       "scr.desc": "تظهر الإشارة فقط عندما يكتمل الشرط ويؤكد السعر الانعكاس في اليوم نفسه، لا أثناء الهبوط.",
-      "scr.buy": "إشارات الشراء", "scr.sell": "إشارات البيع",
+      "scr.tab.all": "الكل", "scr.buy": "إشارات الشراء", "scr.sell": "إشارات البيع",
       "scr.col.signal": "الإشارة",
       "scr.sig.dip": "تصحيح", "scr.sig.rev": "انعكاس",
       "scr.sig.over": "سخونة مفرطة", "scr.sig.weak": "ضعف",

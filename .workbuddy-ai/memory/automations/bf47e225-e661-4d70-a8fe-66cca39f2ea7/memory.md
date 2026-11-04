@@ -1,5 +1,21 @@
 # 自动化：每日数据更新（update.sh）
 
+## 2026-11-04 07:00 — 成功
+
+- `chmod +x update.sh` 后执行 `./update.sh`，退出码 0，全程无中断，耗时 19 分 37 秒。
+- 阶段顺序同常规：fetch → build → fetch_extra → build_extra → build_universe →
+  fetch_universe_long（本批实抓 400/400 ok，2.5 min，3309 new rows，剩余 2501）→
+  build_screener → backtest_signals → backtest_trades → prune → verify。
+- verify 结果：**通过 43 · 警告 0 · 失败 0**。
+- 抓取：核心源 94 ok / 0 failed；universe 批次 400/400 ok，0 failed。
+- prune 释放 **0.0 MB**（SEC 与 universe_px 均无可清理项）。
+
+**as_of 快照**
+- catalog.json：FRED 宏观 2026-04-01 ~ 2026-11-03（多频）；Cboe 市场 2026-11-03；
+  Yahoo 2026-11-02 ~ 2026-11-04；加密 Binance/DefiLlama 2026-11-04；CFTC 2026-10-27；
+  综合指数 score=44.2 as_of 2026-11-03。
+- global.json 2026-11-03 · holdings.json 2026-11-04 · screener.json 2026-10-30。
+
 ## 2026-11-03 07:00 — 成功
 
 - `chmod +x update.sh` 后执行 `./update.sh`，退出码 0，全程无中断，耗时 17 分 11 秒。

@@ -391,7 +391,7 @@
   }
 
   /* ---------------------------------------------------------------- sections */
-  const state = { cat: null, q: "", current: null, range: "5Y", compare: "", full: false, market: null, marketKind: null, globalPeriod: "m", marketRange: "MAX", stock: null, stockTab: null, stockRange: "3Y", stockCtx: null, stockBt: null, scrQ: "", scrGroup: "all" };
+  const state = { cat: null, q: "", current: null, range: "5Y", compare: "", full: false, market: null, marketKind: null, globalPeriod: "m", marketRange: "MAX", stock: null, stockTab: null, stockRange: "3Y", stockCtx: null, stockBt: null, stockSig: null, scrQ: "", scrGroup: "all" };
 
   function renderSections() {
     const host = $("#sections");
@@ -487,7 +487,9 @@
     const X = (i) => m.l + (i * pw) / (pts.length - 1);
     const Y = (v) => m.t + ph - ((v - lo) / (hi - lo)) * ph;
     const dec = ind.dec != null ? ind.dec : 2;
-    const color = ind.tone > 0 ? "#0f7a5a" : ind.tone < 0 ? "#c02b21" : "#17324d";
+    /* a price line should stay quiet: colour is reserved for signals and for
+       the measured range, so callers can force a neutral stroke */
+    const color = opts.lineColor || (ind.tone > 0 ? "#0f7a5a" : ind.tone < 0 ? "#c02b21" : "#17324d");
     const cColor = "#b07d1e";
 
     let cvals = [], cLo = 0, cHi = 1;
@@ -555,7 +557,8 @@
       if (cd) s += `<path d="${cd}" fill="none" stroke="${cColor}" stroke-width="1.5" stroke-dasharray="4 3" opacity=".95"/>`;
     }
 
-    // signal markers: vertical guide + dot, green for buy screens, red for sell
+    // signals are triangles, not dots: buy points up from below the price,
+    // sell points down from above it, so the marker never hides the candle
     if (opts.markers && opts.markers.length) {
       const byDate = {};
       pts.forEach((q, i) => { byDate[q[0]] = i; });
@@ -563,11 +566,15 @@
         const i = byDate[mk.d];
         if (i == null) return;
         const mx = X(i), my = Y(pts[i][1]);
-        const col = mk.type === "sell" ? "#c02b21" : "#0f7a5a";
+        const sell = mk.type === "sell";
+        const col = sell ? "#c02b21" : "#0f7a5a";
+        const apex = Math.max(m.t + 2, Math.min(m.t + ph - 2, my + (sell ? -7 : 7)));
+        const base = Math.max(m.t + 2, Math.min(m.t + ph - 2, my + (sell ? -17 : 17)));
         s += `<line x1="${mx.toFixed(1)}" y1="${m.t}" x2="${mx.toFixed(1)}" y2="${(m.t + ph).toFixed(1)}"` +
-          ` stroke="${col}" stroke-width="1" opacity=".16"/>`;
-        s += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="4.2" fill="${col}"` +
-          ` stroke="#fff" stroke-width="1.4" opacity=".95"><title>${mk.d}</title></circle>`;
+          ` stroke="${col}" stroke-width="1" opacity=".10"/>`;
+        s += `<polygon points="${mx.toFixed(1)},${apex.toFixed(1)} ${(mx - 5).toFixed(1)},${base.toFixed(1)} ` +
+          `${(mx + 5).toFixed(1)},${base.toFixed(1)}" fill="${col}" stroke="#fff" stroke-width="1.2" ` +
+          `stroke-linejoin="round" opacity=".95"><title>${mk.d} · ${sell ? "sell" : "buy"}</title></polygon>`;
       });
     }
 
@@ -588,6 +595,14 @@
       s += `<text x="${lx + 20}" y="${m.t - 10}" font-size="11" fill="#3d4756">${indName(cmpInd)}</text>`;
     }
 
+    s += `<g id="sel" style="display:none">
+      <rect id="selRect" y="${m.t}" height="${ph}" fill="#0f7a5a" fill-opacity=".10"/>
+      <path id="selPath" fill="none" stroke="#0f7a5a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <line id="selL1" y1="${m.t}" y2="${m.t + ph}" stroke="#8b95a3" stroke-width="1" stroke-dasharray="3 3"/>
+      <line id="selL2" y1="${m.t}" y2="${m.t + ph}" stroke="#8b95a3" stroke-width="1" stroke-dasharray="3 3"/>
+      <circle id="selD1" r="3.8" fill="#fff" stroke="#0f7a5a" stroke-width="2"/>
+      <circle id="selD2" r="3.8" fill="#fff" stroke="#0f7a5a" stroke-width="2"/>
+    </g>`;
     s += `<g id="hover" style="display:none"><line id="hx" y1="${m.t}" y2="${m.t + ph}" stroke="#10151d" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>
       <circle id="hd" r="3.6" fill="${color}" stroke="#fff" stroke-width="1.6"/>
       <circle id="hd2" r="3.2" fill="${cColor}" stroke="#fff" stroke-width="1.4"/></g>`;
@@ -602,8 +617,66 @@
     const hd = host.querySelector("#hd");
     const hd2 = host.querySelector("#hd2");
     const hov = host.querySelector("#hover");
+    const selG = host.querySelector("#sel");
+    const selRect = host.querySelector("#selRect");
+    const selPath = host.querySelector("#selPath");
+    const selL1 = host.querySelector("#selL1"), selL2 = host.querySelector("#selL2");
+    const selD1 = host.querySelector("#selD1"), selD2 = host.querySelector("#selD2");
 
-    hit.addEventListener("pointermove", (ev) => {
+    /* ---- measure tool: drag across the plot to read the change over a range */
+    let selA = null, selB = null, dragging = false;
+
+    const idxAt = (ev) => {
+      const rect = svg.getBoundingClientRect();
+      const mx = (ev.clientX - rect.left) * (W / rect.width);
+      return Math.max(0, Math.min(pts.length - 1,
+        Math.round(((mx - m.l) / pw) * (pts.length - 1))));
+    };
+
+    function clearSel() {
+      selA = null; selB = null; dragging = false;
+      if (selG) selG.style.display = "none";
+      tip.classList.remove("on");
+    }
+
+    function drawSel() {
+      if (selA == null || selB == null || !selG) return;
+      const a = Math.min(selA, selB), b = Math.max(selA, selB);
+      const x0 = X(a), x1 = X(b);
+      const p0 = pts[a][1], p1 = pts[b][1];
+      const up = p1 >= p0;
+      const col = up ? "#0f7a5a" : "#c02b21";
+      selG.style.display = "";
+      selRect.setAttribute("x", x0.toFixed(1));
+      selRect.setAttribute("width", Math.max(1, x1 - x0).toFixed(1));
+      selRect.setAttribute("fill", col);
+      selL1.setAttribute("x1", x0.toFixed(1)); selL1.setAttribute("x2", x0.toFixed(1));
+      selL2.setAttribute("x1", x1.toFixed(1)); selL2.setAttribute("x2", x1.toFixed(1));
+      let d = "";
+      for (let i = a; i <= b; i++) {
+        d += (i === a ? "M" : "L") + X(i).toFixed(1) + "," + Y(pts[i][1]).toFixed(1);
+      }
+      selPath.setAttribute("d", d);
+      selPath.setAttribute("stroke", col);
+      selD1.setAttribute("cx", x0.toFixed(1)); selD1.setAttribute("cy", Y(p0).toFixed(1));
+      selD1.setAttribute("stroke", col);
+      selD2.setAttribute("cx", x1.toFixed(1)); selD2.setAttribute("cy", Y(p1).toFixed(1));
+      selD2.setAttribute("stroke", col);
+
+      const pct = p0 ? (p1 / p0 - 1) * 100 : 0;
+      const tone = pct >= 0 ? "#4ade80" : "#ff7a6b";
+      const html = '<b style="color:' + tone + '">' + (pct > 0 ? "+" : "") + pct.toFixed(2) + "%</b>" +
+        "<br>" + pts[a][0] + " → " + pts[b][0] +
+        "<br>" + fmtValue(ind, p0) + " → " + fmtValue(ind, p1);
+      const rect = svg.getBoundingClientRect();
+      tip.innerHTML = html;
+      tip.style.left = Math.min(rect.width - 60, Math.max(60, ((x0 + x1) / 2 / W) * rect.width)) + "px";
+      tip.style.top = (Math.min(Y(p0), Y(p1)) / H) * rect.height + "px";
+      tip.classList.add("on");
+      hov.style.display = "none";
+    }
+
+    function showHover(ev) {
       const rect = svg.getBoundingClientRect();
       const mx = (ev.clientX - rect.left) * (W / rect.width);
       let i = Math.round(((mx - m.l) / pw) * (pts.length - 1));
@@ -624,8 +697,45 @@
       tip.style.left = (x / W) * rect.width + "px";
       tip.style.top = (y / H) * rect.height + "px";
       tip.classList.add("on");
+    }
+
+    hit.addEventListener("pointerdown", (ev) => {
+      /* touch keeps scrolling; the measure tool is a pointer device affordance */
+      if (ev.pointerType && ev.pointerType !== "mouse") return;
+      ev.preventDefault();
+      dragging = true;
+      selA = selB = idxAt(ev);
+      try { hit.setPointerCapture(ev.pointerId); } catch (e) { /* older engines */ }
+      drawSel();
     });
-    hit.addEventListener("pointerleave", () => { tip.classList.remove("on"); hov.style.display = "none"; });
+
+    hit.addEventListener("pointermove", (ev) => {
+      if (dragging) { selB = idxAt(ev); drawSel(); return; }
+      if (selA != null) return;              // a measured range is pinned
+      showHover(ev);
+    });
+
+    hit.addEventListener("pointerup", (ev) => {
+      if (!dragging) return;
+      dragging = false;
+      selB = idxAt(ev);
+      if (selA === selB) clearSel(); else drawSel();
+    });
+
+    hit.addEventListener("pointerleave", () => {
+      if (dragging) {
+        dragging = false;
+        if (selA === selB) clearSel(); else drawSel();
+      } else if (selA == null) {
+        tip.classList.remove("on");
+        hov.style.display = "none";
+      }
+    });
+
+    /* a second click anywhere on the plot clears the pinned range */
+    hit.addEventListener("click", () => {
+      if (!dragging && selA != null && selA === selB) clearSel();
+    });
   }
 
   /* ---------------------------------------------------------------- modal */
@@ -810,7 +920,7 @@
   function closeModal() {
     $("#modal").hidden = true;
     document.body.style.overflow = "";
-    if (state.stock) { state.stock = null; state.stockCtx = null; state.stockBt = null; paintScreener(); }
+    if (state.stock) { state.stock = null; state.stockCtx = null; state.stockBt = null; state.stockSig = null; paintScreener(); }
     state.current = null;
     state.market = null;
     state.marketKind = null;
@@ -1663,7 +1773,7 @@
     return JSON.parse(JSON.stringify(SCR_DEFAULTS));
   }
   let scrCfg = scrLoad();
-  let scrTab = "buy";
+  let scrTab = "all";
 
   function scrSave() {
     try { localStorage.setItem(SCR_KEY, JSON.stringify(scrCfg)); } catch (e) { /* ignore */ }
@@ -1743,6 +1853,15 @@
   }
 
   function scrScore(s, tab) {
+    if (tab === "all") {
+      const passed = [];
+      [["buy"], ["sell"]].forEach(([side]) => {
+        if (!scrGatePass(s, side)) return;
+        const r = scrScore(s, side);
+        if (r.score >= MARKER_MIN) passed.push.apply(passed, r.passed);
+      });
+      return { score: passed.length ? 100 : 0, passed: passed, rules: [] };
+    }
     const rules = scrRules(tab);
     let got = 0, all = 0;
     const passed = [];
@@ -1822,8 +1941,8 @@
   function renderScrEvidence() {
     const box = $("#scr-evidence");
     if (!box) return;
-    if (!SCR_EV || !SCR_EV.tabs || !SCR_EV.tabs[scrTab]) { box.hidden = true; return; }
-    const ev = SCR_EV.tabs[scrTab];
+    const tabs = SCR_EV && SCR_EV.tabs;
+    if (!tabs) { box.hidden = true; return; }
     const b = SCR_EV.baseline || {};
     const num = (v) => (v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(2) + "%");
     const seg = (label, v, base) => {
@@ -1839,28 +1958,37 @@
         (base == null ? "" : '<em> (' + L2("基准 ", "base ") + base.toFixed(1) + "%)</em>") +
         "</span>";
     };
+    const statsOf = (ev) =>
+      "<span><em>" + t("scr.ev.n") + '</em><b>' + ev.n.toLocaleString() + "</b></span>" +
+      seg(t("scr.ev.a20"), ev.a20, b.a20) +
+      seg(t("scr.ev.a60"), ev.a60, b.a60) +
+      md(ev.mdd, b.mdd) +
+      "<span><em>" + t("scr.ev.capture") + "</em><b>" +
+        (ev.capture == null ? "—" : ev.capture.toFixed(0) + "%") + "</b>" +
+        (ev.turns ? "<em> (" + (ev.caught || 0).toLocaleString() + "/" +
+          ev.turns.toLocaleString() + ")</em>" : "") + "</span>";
+
+    /* "all" shows both sides, otherwise the evidence would vanish from the default view */
+    const sides = scrTab === "all" ? ["buy", "sell"] : [scrTab];
+    const rows = sides.filter((k) => tabs[k]).map((k) =>
+      '<div class="scr-ev-stats">' +
+        (scrTab === "all"
+          ? '<span class="scr-ev-side">' + esc(t(k === "buy" ? "scr.buy" : "scr.sell")) + "</span>"
+          : "") +
+        statsOf(tabs[k]) + "</div>");
+    if (!rows.length) { box.hidden = true; return; }
     box.hidden = false;
     box.innerHTML =
-      '<span class="scr-ev-head">' + t("scr.evidence") + "</span>" +
-      '<div class="scr-ev-stats">' +
-        "<span><em>" + t("scr.ev.n") + '</em><b>' + ev.n.toLocaleString() + "</b></span>" +
-        seg(t("scr.ev.a20"), ev.a20, b.a20) +
-        seg(t("scr.ev.a60"), ev.a60, b.a60) +
-        md(ev.mdd, b.mdd) +
-        "<span><em>" + t("scr.ev.capture") + "</em><b>" +
-          (ev.capture == null ? "—" : ev.capture.toFixed(0) + "%") + "</b>" +
-          (ev.turns ? "<em> (" + (ev.caught || 0).toLocaleString() + "/" +
-            ev.turns.toLocaleString() + ")</em>" : "") + "</span>" +
-      "</div>" +
+      '<span class="scr-ev-head">' + t("scr.evidence") + "</span>" + rows.join("") +
       '<span class="scr-ev-note">' +
-        esc(t(scrTab === "sell" ? "scr.ev.sell" : "scr.ev.buy")) + " " +
+        (scrTab === "all" ? "" : esc(t(scrTab === "sell" ? "scr.ev.sell" : "scr.ev.buy")) + " ") +
         esc(t("scr.ev.warn")) + " " + esc(t("scr.ev.note")) +
       "</span>";
   }
 
   function renderScreener() {
     if (!SCR) return;
-    const tabs = [["buy", "scr.buy"], ["sell", "scr.sell"]];
+    const tabs = [["all", "scr.tab.all"], ["buy", "scr.buy"], ["sell", "scr.sell"]];
     const tb = $("#scr-tabs");
     tb.innerHTML = tabs.map((x) => '<button data-tab="' + x[0] + '" class="' + (x[0] === scrTab ? "active" : "") + '">' + t(x[1]) + "</button>").join("");
     tb.querySelectorAll("button").forEach((b) => {
@@ -1945,15 +2073,19 @@
       const r = scrScore(s, tab);
       // a search is a lookup, so it also returns names that fail the current screen
       if (!looking) {
-        if (!scrGatePass(s, tab)) return;
-        if (r.score < 50) return;          // no setup, no signal
+        if (tab === "all") {
+          if (!r.passed.length) return;    // neither side has a confirmed signal
+        } else {
+          if (!scrGatePass(s, tab)) return;
+          if (r.score < 50) return;        // no setup, no signal
+        }
       }
       rows.push({ s: s, score: r.score, passed: r.passed, rules: r.rules });
     });
     rows.sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
-      if (tab === "buy") return (a.s.dd52 || 0) - (b.s.dd52 || 0);
-      return (b.s.dd52 || 0) - (a.s.dd52 || 0);
+      if (tab === "sell") return (b.s.dd52 || 0) - (a.s.dd52 || 0);
+      return (a.s.dd52 || 0) - (b.s.dd52 || 0);
     });
     // a search is an explicit request for specific names, so do not truncate it hard
     const cap = state.scrQ ? Math.max(scrCfg.limit, 200) : scrCfg.limit;
@@ -2160,6 +2292,17 @@
   /* Replay the live rule over one stock's history. A signal is the session
      where the setup is already in place AND the tape confirms the turn; one
      signal per episode, so a long decline cannot spam the chart. */
+  /* one entry point for the three tabs: "all" merges both sides */
+  function stockSignals(ctx, tab) {
+    const res = { buy: null, sell: null, hits: [] };
+    if (tab === "all" || tab === "buy") res.buy = backtest(ctx, "buy");
+    if (tab === "all" || tab === "sell") res.sell = backtest(ctx, "sell");
+    if (res.buy) res.buy.hits.forEach((i) => res.hits.push({ i: i, type: "buy" }));
+    if (res.sell) res.sell.hits.forEach((i) => res.hits.push({ i: i, type: "sell" }));
+    res.hits.sort((a, b) => a.i - b.i);
+    return res;
+  }
+
   function backtest(ctx, tab) {
     const hits = [];
     let cool = -99;
@@ -2204,7 +2347,7 @@
     return Math.max(0, i);
   }
 
-  function paintStockChart(s, tab, ctx, bt) {
+  function paintStockChart(s, tab, ctx, sig) {
     const host = $("#chart");
     if (!host) return;
     if (!ctx) {
@@ -2216,37 +2359,51 @@
     const start = stockRangeCut(ctx.d, state.stockRange);
     const pts = [];
     for (let i = start; i < ctx.n; i++) pts.push([ctx.d[i], ctx.c[i]]);
-    const markers = bt.hits.filter((h) => h >= start)
-      .map((h) => ({ d: ctx.d[h], type: tab === "sell" ? "sell" : "buy" }));
-    drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: (s.chg || 0) >= 0 ? 1 : -1 },
-      { height: 300, markers: markers, noWatermark: true });
+    const markers = sig.hits.filter((h) => h.i >= start)
+      .map((h) => ({ d: ctx.d[h.i], type: h.type }));
+    /* a stock's price line is neutral: colour only marks signals and ranges */
+    drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: 1 },
+      { height: 300, markers: markers, noWatermark: true, lineColor: "#10151d" });
   }
 
-  function renderBtStats(s, tab, bt) {
+  function renderBtStats(s, tab, sig) {
     const box = $("#bt-stats");
     if (!box) return;
-    if (!bt.hits.length) {
-      box.innerHTML = '<span class="muted">' + L2("该参数下历史没有触发点。", "No historical triggers under these parameters.") + "</span>";
-      return;
-    }
     const fmt = (x) => (x == null ? "—" : (x.med > 0 ? "+" : "") + x.med.toFixed(1) + "%");
     const col = (x) => (x == null ? "" : x.med > 0 ? "up" : "down");
     const seg = (label, st) => st
       ? '<span class="bt-seg"><em>' + label + '</em><b class="' + col(st) + '">' + fmt(st) +
         "</b><small>" + st.win.toFixed(0) + "% · n=" + st.n + "</small></span>"
       : "";
-    box.innerHTML =
-      '<span class="bt-count">' + L2("历史触发 ", "Triggers ") + bt.hits.length + L2(" 次", "") + "</span>" +
-      seg(L2("之后 20 日超额", "20d excess"), bt.s20) +
-      seg(L2("之后 60 日超额", "60d excess"), bt.s60) +
-      '<span class="bt-note">' + L2("超额 = 相对标普 500；条件成立且当日确认转向才记为触发；绿点 = 买入，红点 = 卖出",
-        "Excess is vs the S&P 500; a signal needs the setup plus same-day confirmation; green = buy, red = sell") + "</span>";
+    const row = (label, bt) => {
+      if (!bt) return "";
+      if (!bt.hits.length) {
+        return '<div class="bt-row"><span class="bt-label">' + label + "</span>" +
+          '<span class="muted">' + L2("该参数下历史没有触发点。", "No historical triggers under these parameters.") +
+          "</span></div>";
+      }
+      return '<div class="bt-row"><span class="bt-label">' + label + "</span>" +
+        '<span class="bt-count">' + L2("触发 ", "Triggers ") + bt.hits.length + L2(" 次", "") + "</span>" +
+        seg(L2("之后 20 日超额", "20d excess"), bt.s20) +
+        seg(L2("之后 60 日超额", "60d excess"), bt.s60) + "</div>";
+    };
+    const body = tab === "all"
+      ? row(t("scr.buy"), sig.buy) + row(t("scr.sell"), sig.sell)
+      : row("", tab === "sell" ? sig.sell : sig.buy);
+    box.innerHTML = body +
+      '<span class="bt-note">' + L2("超额 = 相对标普 500；条件成立且当日确认转向才记为触发；▲ = 买入，▼ = 卖出",
+        "Excess is vs the S&P 500; a signal needs the setup plus same-day confirmation; up triangle = buy, down = sell") + "</span>";
+  }
+
+  /* "all" is a view, not a rule set: it shows both sides stacked */
+  function scrRulesFor(tab) {
+    return tab === "all" ? scrRules("buy").concat(scrRules("sell")) : scrRules(tab);
   }
 
   function renderStockRules(s, tab) {
     const box = $("#stk-rules");
     if (!box) return;
-    const rules = scrRules(tab);
+    const rules = scrRulesFor(tab);
     const rows = rules.map((r, i) => {
       const ok = r.pass(s);
       const inputs = r.p.map((k) => {
@@ -2300,7 +2457,8 @@
   function renderStockResetState() {
     const btn = $("#stk-reset");
     if (!btn) return;
-    const keys = SCR_DEFS.filter((d) => d.tab === state.stockTab).map((d) => d.k);
+    const keys = SCR_DEFS.filter((d) => state.stockTab === "all" || d.tab === state.stockTab)
+      .map((d) => d.k);
     const dirty = scrDirty(keys);
     btn.disabled = !dirty;
     btn.classList.toggle("dirty", dirty);
@@ -2330,7 +2488,7 @@
   function renderStockTabs(s) {
     const tb = $("#stk-tabs");
     if (!tb) return;
-    const tabs = [["buy", "scr.buy"], ["sell", "scr.sell"]];
+    const tabs = [["all", "scr.tab.all"], ["buy", "scr.buy"], ["sell", "scr.sell"]];
     tb.innerHTML = tabs.map((x) => '<button data-tab="' + x[0] + '" class="' +
       (x[0] === state.stockTab ? "active" : "") + '">' + t(x[1]) + "</button>").join("");
     tb.querySelectorAll("button").forEach((btn) => {
@@ -2347,7 +2505,7 @@
   /* recompute score / ticks / chart / stats without rebuilding the inputs */
   function refreshStock(s) {
     const tab = state.stockTab;
-    const rules = scrRules(tab);
+    const rules = scrRulesFor(tab);
     const rows = document.querySelectorAll("#stk-rules tbody tr");
     rules.forEach((r, i) => {
       const tr = rows[i];
@@ -2358,15 +2516,24 @@
       const ok = r.pass(s);
       if (st) { st.className = "rk-state " + (ok ? "scr-ok" : "scr-no"); st.textContent = ok ? "✓" : "✗"; }
     });
-    const sc = scrScore(s, tab);
     const box = $("#stk-score");
-    if (box) box.innerHTML = sigStateHTML(sc, tab);
+    if (box) {
+      if (tab === "all") {
+        const parts = [sigStateHTML(scrScore(s, "buy"), "buy"),
+                       sigStateHTML(scrScore(s, "sell"), "sell")]
+          .filter((h) => h.indexOf("sig-none") < 0);
+        box.innerHTML = parts.length ? parts.join(" ")
+          : '<span class="sig-none">' + esc(t("scr.sig.none")) + "</span>";
+      } else {
+        box.innerHTML = sigStateHTML(scrScore(s, tab), tab);
+      }
+    }
     renderStockResetState();
     if (state.stockCtx) {
-      const bt = backtest(state.stockCtx, tab);
-      state.stockBt = bt;
-      paintStockChart(s, tab, state.stockCtx, bt);
-      renderBtStats(s, tab, bt);
+      const sig = stockSignals(state.stockCtx, tab);
+      state.stockSig = sig;
+      paintStockChart(s, tab, state.stockCtx, sig);
+      renderBtStats(s, tab, sig);
     }
   }
 
@@ -2375,7 +2542,7 @@
     state.market = null;
     state.marketKind = null;
     state.stock = s;
-    state.stockTab = tab || "buy";
+    state.stockTab = "all";        /* both sides by default, as asked */
     if (!state.stockRange) state.stockRange = "3Y";
     $("#modal").hidden = false;
     document.body.style.overflow = "hidden";
@@ -2420,7 +2587,7 @@
         state.stockRange = btn.dataset.r;
         rb.querySelectorAll(".range-btn").forEach((x) => x.classList.remove("active"));
         btn.classList.add("active");
-        paintStockChart(s, state.stockTab, state.stockCtx, state.stockBt);
+        if (state.stockSig) paintStockChart(s, state.stockTab, state.stockCtx, state.stockSig);
       });
     });
 
@@ -2432,7 +2599,8 @@
     const resetBtn = $("#stk-reset");
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
-        scrResetPaths(SCR_DEFS.filter((d) => d.tab === state.stockTab).map((d) => d.k));
+        scrResetPaths(SCR_DEFS.filter((d) => state.stockTab === "all" || d.tab === state.stockTab)
+          .map((d) => d.k));
         renderStockRules(s, state.stockTab);
         renderStockResetState();
         refreshStock(s);
