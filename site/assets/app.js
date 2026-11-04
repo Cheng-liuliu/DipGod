@@ -570,8 +570,6 @@
         const col = sell ? "#c02b21" : "#0f7a5a";
         const apex = Math.max(m.t + 2, Math.min(m.t + ph - 2, my + (sell ? -7 : 7)));
         const base = Math.max(m.t + 2, Math.min(m.t + ph - 2, my + (sell ? -17 : 17)));
-        s += `<line x1="${mx.toFixed(1)}" y1="${m.t}" x2="${mx.toFixed(1)}" y2="${(m.t + ph).toFixed(1)}"` +
-          ` stroke="${col}" stroke-width="1" opacity=".10"/>`;
         s += `<polygon points="${mx.toFixed(1)},${apex.toFixed(1)} ${(mx - 5).toFixed(1)},${base.toFixed(1)} ` +
           `${(mx + 5).toFixed(1)},${base.toFixed(1)}" fill="${col}" stroke="#fff" stroke-width="1.2" ` +
           `stroke-linejoin="round" opacity=".95"><title>${mk.d} · ${sell ? "sell" : "buy"}</title></polygon>`;
