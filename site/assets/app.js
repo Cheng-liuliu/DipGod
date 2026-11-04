@@ -353,7 +353,8 @@
     const y = (v) => H - p - ((v - lo) / (hi - lo)) * (H - 2 * p);
     let d = "";
     vals.forEach((v, i) => { d += (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1); });
-    const color = ind.tone > 0 ? "#0f7a5a" : ind.tone < 0 ? "#c02b21" : "#7b8694";
+    const C = chartInk();
+    const color = ind.tone > 0 ? C.bull : ind.tone < 0 ? C.bear : C.axis;
     const area = d + `L${x(pts.length - 1).toFixed(1)},${H} L${x(0).toFixed(1)},${H} Z`;
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
       <path d="${area}" fill="${color}" opacity=".07"/>
@@ -367,7 +368,8 @@
     c.tabIndex = 0;
     c.dataset.id = ind.id;
     const pct = ind.latest.pct_5y;
-    const toneColor = ind.tone > 0 ? "#0f7a5a" : ind.tone < 0 ? "#c02b21" : "#9aa4b1";
+    const CI = chartInk();
+    const toneColor = ind.tone > 0 ? CI.bull : ind.tone < 0 ? CI.bear : CI.axis;
     c.innerHTML = `
       <div class="card-top">
         <div class="card-name">${indName(ind)}</div>
@@ -469,6 +471,25 @@
     return res;
   }
 
+  /* SVG paint is written as literal attributes, so every chart resolves its own
+     palette. Without this a fixed dark stroke disappears on the dark canvas and
+     a fixed light grid glares on it. */
+  function chartInk() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    return {
+      dark: dark,
+      ink: dark ? "#dbe4ef" : "#10151d",      // series line, hover rule, needle
+      grid: dark ? "#1a2330" : "#eef1f6",     // horizontal rules: barely there
+      axis: dark ? "#7d8a9a" : "#8b95a3",     // tick and date labels
+      halo: dark ? "#0b1017" : "#ffffff",     // marker outline = canvas colour
+      band: dark ? "#8ab6e0" : "#17324d",     // recession / reference shading
+      legend: dark ? "#c8d2de" : "#3d4756",
+      bull: dark ? "#35cf9b" : "#0f7a5a",
+      bear: dark ? "#ff7a6b" : "#c02b21",
+      pane: dark ? "#0e141c" : "#fafbfd"
+    };
+  }
+
   function drawChart(host, pts, ind, opts) {
     opts = opts || {};
     if (!pts || pts.length < 2) {
@@ -489,8 +510,10 @@
     const dec = ind.dec != null ? ind.dec : 2;
     /* a price line should stay quiet: colour is reserved for signals and for
        the measured range, so callers can force a neutral stroke */
-    const color = opts.lineColor || (ind.tone > 0 ? "#0f7a5a" : ind.tone < 0 ? "#c02b21" : "#17324d");
-    const cColor = "#b07d1e";
+    const C = chartInk();
+    const color = opts.lineColor === "neutral" ? C.ink
+      : opts.lineColor || (ind.tone > 0 ? C.bull : ind.tone < 0 ? C.bear : C.ink);
+    const cColor = C.dark ? "#dfae52" : "#b07d1e";
 
     let cvals = [], cLo = 0, cHi = 1;
     const CY = (v) => m.t + ph - ((v - cLo) / (cHi - cLo)) * ph;
@@ -515,12 +538,12 @@
       for (let i = pts.length - 1; i >= 0; i--) { if (pts[i][0] <= b) { i1 = i; break; } }
       if (i1 < i0) i1 = i0;
       const x0 = X(Math.max(0, i0 - 0.5)), x1 = X(Math.min(pts.length - 1, i1 + 0.5));
-      s += `<rect x="${x0.toFixed(1)}" y="${m.t}" width="${Math.max(1, x1 - x0).toFixed(1)}" height="${ph}" fill="#17324d" opacity=".05"/>`;
+      s += `<rect x="${x0.toFixed(1)}" y="${m.t}" width="${Math.max(1, x1 - x0).toFixed(1)}" height="${ph}" fill="${C.band}" opacity=".05"/>`;
     });
 
     // faint watermark
     if (!opts.noWatermark) {
-      s += `<g fill="#10151d" opacity=".05" font-size="25" font-weight="600" letter-spacing="1">`;
+      s += `<g fill="${C.ink}" opacity=".05" font-size="25" font-weight="600" letter-spacing="1">`;
       [[0.2, 0.28], [0.52, 0.62], [0.83, 0.36]].forEach(([fx, fy]) => {
         const x = m.l + pw * fx, y = m.t + ph * fy;
         s += `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle" transform="rotate(-20 ${x.toFixed(0)} ${y.toFixed(0)})">Signalyst.com</text>`;
@@ -531,8 +554,8 @@
     niceTicks(lo, hi, 5).forEach((tk) => {
       const y = Y(tk);
       if (y < m.t - 1 || y > m.t + ph + 1) return;
-      s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="#eef1f6" stroke-width="1"/>`;
-      s += `<text x="${m.l - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${color}">${nf(tk, Math.abs(tk) >= 100 ? 0 : dec)}</text>`;
+      s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1"/>`;
+      s += `<text x="${m.l - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${C.axis}">${nf(tk, Math.abs(tk) >= 100 ? 0 : dec)}</text>`;
     });
     if (cmpInd && cvals.some((v) => v != null)) {
       niceTicks(cLo, cHi, 5).forEach((tk) => {
@@ -567,11 +590,11 @@
         if (i == null) return;
         const mx = X(i), my = Y(pts[i][1]);
         const sell = mk.type === "sell";
-        const col = sell ? "#c02b21" : "#0f7a5a";
+        const col = sell ? C.bear : C.bull;
         const apex = Math.max(m.t + 2, Math.min(m.t + ph - 2, my + (sell ? -7 : 7)));
         const base = Math.max(m.t + 2, Math.min(m.t + ph - 2, my + (sell ? -17 : 17)));
         s += `<polygon points="${mx.toFixed(1)},${apex.toFixed(1)} ${(mx - 5).toFixed(1)},${base.toFixed(1)} ` +
-          `${(mx + 5).toFixed(1)},${base.toFixed(1)}" fill="${col}" stroke="#fff" stroke-width="1.2" ` +
+          `${(mx + 5).toFixed(1)},${base.toFixed(1)}" fill="${col}" stroke="${C.halo}" stroke-width="1.2" ` +
           `stroke-linejoin="round" opacity=".95"><title>${mk.d} · ${sell ? "sell" : "buy"}</title></polygon>`;
       });
     }
@@ -582,28 +605,28 @@
       const dt = pts[i][0];
       const label = pts.length > 900 ? dt.slice(0, 4) : dt.slice(0, 7);
       const anchor = k === 0 ? "start" : k === nlab - 1 ? "end" : "middle";
-      s += `<text x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" font-size="10.5" fill="#8b95a3">${label}</text>`;
+      s += `<text x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" font-size="10.5" fill="${C.axis}">${label}</text>`;
     }
 
     s += `<circle cx="${m.l + 3}" cy="${m.t - 14}" r="3.2" fill="${color}"/>`;
-    s += `<text x="${m.l + 11}" y="${m.t - 10}" font-size="11" fill="#3d4756">${indName(ind)}</text>`;
+    s += `<text x="${m.l + 11}" y="${m.t - 10}" font-size="11" fill="${C.legend}">${indName(ind)}</text>`;
     if (cmpInd) {
       const lx = m.l + 20 + indName(ind).length * 7.4 + 18;
       s += `<line x1="${lx}" y1="${m.t - 14}" x2="${lx + 14}" y2="${m.t - 14}" stroke="${cColor}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-      s += `<text x="${lx + 20}" y="${m.t - 10}" font-size="11" fill="#3d4756">${indName(cmpInd)}</text>`;
+      s += `<text x="${lx + 20}" y="${m.t - 10}" font-size="11" fill="${C.legend}">${indName(cmpInd)}</text>`;
     }
 
     s += `<g id="sel" style="display:none">
-      <rect id="selRect" y="${m.t}" height="${ph}" fill="#0f7a5a" fill-opacity=".10"/>
-      <path id="selPath" fill="none" stroke="#0f7a5a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-      <line id="selL1" y1="${m.t}" y2="${m.t + ph}" stroke="#8b95a3" stroke-width="1" stroke-dasharray="3 3"/>
-      <line id="selL2" y1="${m.t}" y2="${m.t + ph}" stroke="#8b95a3" stroke-width="1" stroke-dasharray="3 3"/>
-      <circle id="selD1" r="3.8" fill="#fff" stroke="#0f7a5a" stroke-width="2"/>
-      <circle id="selD2" r="3.8" fill="#fff" stroke="#0f7a5a" stroke-width="2"/>
+      <rect id="selRect" y="${m.t}" height="${ph}" fill="${C.bull}" fill-opacity=".10"/>
+      <path id="selPath" fill="none" stroke="${C.bull}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+      <line id="selL1" y1="${m.t}" y2="${m.t + ph}" stroke="${C.axis}" stroke-width="1" stroke-dasharray="3 3"/>
+      <line id="selL2" y1="${m.t}" y2="${m.t + ph}" stroke="${C.axis}" stroke-width="1" stroke-dasharray="3 3"/>
+      <circle id="selD1" r="3.8" fill="${C.halo}" stroke="${C.bull}" stroke-width="2"/>
+      <circle id="selD2" r="3.8" fill="${C.halo}" stroke="${C.bull}" stroke-width="2"/>
     </g>`;
-    s += `<g id="hover" style="display:none"><line id="hx" y1="${m.t}" y2="${m.t + ph}" stroke="#10151d" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>
-      <circle id="hd" r="3.6" fill="${color}" stroke="#fff" stroke-width="1.6"/>
-      <circle id="hd2" r="3.2" fill="${cColor}" stroke="#fff" stroke-width="1.4"/></g>`;
+    s += `<g id="hover" style="display:none"><line id="hx" y1="${m.t}" y2="${m.t + ph}" stroke="${C.ink}" stroke-width="1" stroke-dasharray="3 3" opacity=".4"/>
+      <circle id="hd" r="3.6" fill="${color}" stroke="${C.halo}" stroke-width="1.6"/>
+      <circle id="hd2" r="3.2" fill="${cColor}" stroke="${C.halo}" stroke-width="1.4"/></g>`;
     s += `<rect id="hit" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent" style="cursor:crosshair"/>`;
     s += "</svg>";
 
@@ -643,11 +666,13 @@
       const x0 = X(a), x1 = X(b);
       const p0 = pts[a][1], p1 = pts[b][1];
       const up = p1 >= p0;
-      const col = up ? "#0f7a5a" : "#c02b21";
+      const ink = chartInk();
+      const col = up ? ink.bull : ink.bear;
       selG.style.display = "";
       selRect.setAttribute("x", x0.toFixed(1));
       selRect.setAttribute("width", Math.max(1, x1 - x0).toFixed(1));
       selRect.setAttribute("fill", col);
+      selRect.setAttribute("fill-opacity", ink.dark ? ".18" : ".10");
       selL1.setAttribute("x1", x0.toFixed(1)); selL1.setAttribute("x2", x0.toFixed(1));
       selL2.setAttribute("x1", x1.toFixed(1)); selL2.setAttribute("x2", x1.toFixed(1));
       let d = "";
@@ -1105,14 +1130,15 @@
     const W = 460, H = 360, cx = W / 2, cy = H / 2, pad = 24;
     const X = (v) => cx + (v / lim) * (W / 2 - pad);
     const Y = (v) => cy - (v / lim) * (H / 2 - pad);
+    const K = chartInk();
     let svg = `<svg viewBox="0 0 ${W} ${H}" class="rrg" role="img" aria-label="RRG">`;
-    svg += `<rect x="${pad}" y="${pad}" width="${W - pad * 2}" height="${H - pad * 2}" fill="#fafbfd" stroke="#eef1f6"/>`;
-    svg += `<line x1="${cx}" y1="${pad}" x2="${cx}" y2="${H - pad}" stroke="#e3e7ee" stroke-dasharray="3 3"/>`;
-    svg += `<line x1="${pad}" y1="${cy}" x2="${W - pad}" y2="${cy}" stroke="#e3e7ee" stroke-dasharray="3 3"/>`;
-    svg += `<text x="${cx + 8}" y="${pad + 16}" font-size="11" fill="#9aa1a9">${t("sectors.leading")}</text>`;
-    svg += `<text x="${cx + 8}" y="${H - pad - 8}" font-size="11" fill="#9aa1a9">${t("sectors.weakening")}</text>`;
-    svg += `<text x="${pad + 8}" y="${H - pad - 8}" font-size="11" fill="#9aa1a9">${t("sectors.lagging")}</text>`;
-    svg += `<text x="${pad + 8}" y="${pad + 16}" font-size="11" fill="#9aa1a9">${t("sectors.improving")}</text>`;
+    svg += `<rect x="${pad}" y="${pad}" width="${W - pad * 2}" height="${H - pad * 2}" fill="${K.pane}" stroke="${K.grid}"/>`;
+    svg += `<line x1="${cx}" y1="${pad}" x2="${cx}" y2="${H - pad}" stroke="${K.grid}" stroke-dasharray="3 3"/>`;
+    svg += `<line x1="${pad}" y1="${cy}" x2="${W - pad}" y2="${cy}" stroke="${K.grid}" stroke-dasharray="3 3"/>`;
+    svg += `<text x="${cx + 8}" y="${pad + 16}" font-size="11" fill="${K.axis}">${t("sectors.leading")}</text>`;
+    svg += `<text x="${cx + 8}" y="${H - pad - 8}" font-size="11" fill="${K.axis}">${t("sectors.weakening")}</text>`;
+    svg += `<text x="${pad + 8}" y="${H - pad - 8}" font-size="11" fill="${K.axis}">${t("sectors.lagging")}</text>`;
+    svg += `<text x="${pad + 8}" y="${pad + 16}" font-size="11" fill="${K.axis}">${t("sectors.improving")}</text>`;
     pts.forEach((p) => {
       const col = BANDS[p.x >= 0 ? (p.y >= 0 ? 1 : 3) : (p.y >= 0 ? 2 : 0)];
       if (p.s.trail && p.s.trail.length > 1) {
@@ -1120,7 +1146,7 @@
         svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.2" opacity=".35"/>`;
       }
       svg += `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="4.5" fill="${col}"/>`;
-      svg += `<text x="${(X(p.x) + 7).toFixed(1)}" y="${(Y(p.y) + 3.5).toFixed(1)}" font-size="10" fill="#3d4756">${p.s.etf}</text>`;
+      svg += `<text x="${(X(p.x) + 7).toFixed(1)}" y="${(Y(p.y) + 3.5).toFixed(1)}" font-size="10" fill="${K.legend}">${p.s.etf}</text>`;
     });
     svg += "</svg>";
     $("#sec-rrg").innerHTML = svg;
@@ -1391,7 +1417,7 @@
   };
 
   function treemapFill(v) {
-    if (v == null) return "#eef1f6";
+    if (v == null) return chartInk().grid;
     const a = Math.min(0.86, 0.16 + Math.abs(v) / 10 * 0.62);
     return v >= 0 ? "rgba(15,122,90," + a.toFixed(2) + ")" : "rgba(192,43,33," + a.toFixed(2) + ")";
   }
@@ -1605,19 +1631,20 @@
     lo -= pad; hi += pad;
     const X = (i) => m.l + (i * pw) / (pts.length - 1);
     const Y = (v) => m.t + ph - ((v - lo) / (hi - lo)) * ph;
+    const A = chartInk();
     let s = '<svg viewBox="0 0 ' + W + " " + H + '" class="aum" role="img" aria-label="AUM trend">';
     let d = "";
     pts.forEach((p, i) => { d += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p.v).toFixed(1); });
     s += '<path d="' + d + "L" + X(pts.length - 1).toFixed(1) + "," + (m.t + ph) +
-      " L" + m.l + "," + (m.t + ph) + ' Z" fill="#17324d" fill-opacity=".08"/>';
-    s += '<path d="' + d + '" fill="none" stroke="#17324d" stroke-width="1.8"/>';
+      " L" + m.l + "," + (m.t + ph) + ' Z" fill="' + A.ink + '" fill-opacity=".08"/>';
+    s += '<path d="' + d + '" fill="none" stroke="' + A.ink + '" stroke-width="1.8"/>';
     pts.forEach((p, i) => {
-      s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="3.4" fill="#17324d"/>';
+      s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="3.4" fill="' + A.ink + '"/>';
       const anc = i === 0 ? "start" : (i === pts.length - 1 ? "end" : "middle");
       s += '<text x="' + X(i).toFixed(1) + '" y="' + (Y(p.v) - 9).toFixed(1) +
-        '" text-anchor="' + anc + '" font-size="10" fill="#3d4756">$' + p.v.toFixed(0) + "B</text>";
+        '" text-anchor="' + anc + '" font-size="10" fill="' + A.legend + '">$' + p.v.toFixed(0) + "B</text>";
       s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 7).toFixed(1) +
-        '" text-anchor="' + anc + '" font-size="10" fill="#8b95a3">' + esc(p.q) + "</text>";
+        '" text-anchor="' + anc + '" font-size="10" fill="' + A.axis + '">' + esc(p.q) + "</text>";
     });
     s += "</svg>";
     return s;
@@ -1647,6 +1674,7 @@
                    [55, 74, "greed"], [75, 100, "extreme_greed"]];
     const ang = (x) => Math.PI * (1 - Math.max(0, Math.min(100, x)) / 100);
     const pt = (a) => [cx + r * Math.cos(a), cy - r * Math.sin(a)];
+    const G = chartInk();
     let s = '<svg viewBox="0 0 ' + W + " " + H + '" class="fng-g" role="img" aria-label="Fear and Greed">';
     bands.forEach((b) => {
       const p0 = pt(ang(b[1])), p1 = pt(ang(b[0]));
@@ -1657,14 +1685,14 @@
     const a = ang(v == null ? 50 : v);
     const nx = cx + (r - 18) * Math.cos(a), ny = cy - (r - 18) * Math.sin(a);
     s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + nx.toFixed(1) + '" y2="' + ny.toFixed(1) +
-      '" stroke="#17324d" stroke-width="3.2" stroke-linecap="round"/>';
-    s += '<circle cx="' + cx + '" cy="' + cy + '" r="5.5" fill="#17324d"/>';
+      '" stroke="' + G.ink + '" stroke-width="3.2" stroke-linecap="round"/>';
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="5.5" fill="' + G.ink + '"/>';
     s += '<text x="' + cx + '" y="' + (cy + 46) + '" text-anchor="middle" font-size="32"' +
-      ' font-weight="700" fill="#1b2430">' + (v == null ? "—" : v) + "</text>";
+      ' font-weight="700" fill="' + G.ink + '">' + (v == null ? "—" : v) + "</text>";
     s += '<text x="' + cx + '" y="' + (cy + 68) + '" text-anchor="middle" font-size="12"' +
-      ' fill="#6b7480">' + esc(fngLabel(v)) + "</text>";
-    s += '<text x="10" y="' + (cy + 16) + '" font-size="10" fill="#9aa1a9">0</text>';
-    s += '<text x="' + (W - 10) + '" y="' + (cy + 16) + '" text-anchor="end" font-size="10" fill="#9aa1a9">100</text>';
+      ' fill="' + G.axis + '">' + esc(fngLabel(v)) + "</text>";
+    s += '<text x="10" y="' + (cy + 16) + '" font-size="10" fill="' + G.axis + '">0</text>';
+    s += '<text x="' + (W - 10) + '" y="' + (cy + 16) + '" text-anchor="end" font-size="10" fill="' + G.axis + '">100</text>';
     s += "</svg>";
     return s;
   }
@@ -2361,7 +2389,7 @@
       .map((h) => ({ d: ctx.d[h.i], type: h.type }));
     /* a stock's price line is neutral: colour only marks signals and ranges */
     drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: 1 },
-      { height: 300, markers: markers, noWatermark: true, lineColor: "#10151d" });
+      { height: 300, markers: markers, noWatermark: true, lineColor: "neutral" });
   }
 
   function renderBtStats(s, tab, sig) {
@@ -2635,7 +2663,11 @@
     if (!$("#modal").hidden) {
       if (state.current) renderSheet(BY_ID[state.current]);
       else if (state.market) openMarketModal(state.market, state.marketKind);
-      else openCompositeInfo();
+      else if (state.stock) {
+        /* the chart paints its own colours, so it has to be redrawn; rebuilding
+           the whole sheet would throw away the tab and the range the user picked */
+        if (state.stockSig) paintStockChart(state.stock, state.stockTab, state.stockCtx, state.stockSig);
+      } else openCompositeInfo();
     }
   }
 
