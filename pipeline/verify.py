@@ -590,12 +590,17 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
 
     pp = os.path.join(DATA, "signal_params.json")
     if not os.path.exists(pp):
-        warn("冻结个股参数", "缺少 signal_params.json（跑 signal_params.py --freeze）")
+        bad("冻结个股参数", "缺少 signal_params.json（update.sh 应从 pipeline/seed 复制）")
     else:
         pm = json.load(open(pp, encoding="utf-8"))
         pst = pm.get("stocks") or {}
         cool = [v[1] for v in pst.values() if isinstance(v, list) and len(v) >= 2]
-        if (not pm.get("frozen") or len(pst) < 1000 or not pm.get("presets")
+        seed = os.path.join(ROOT, "pipeline", "seed", "signal_params.json")
+        same = (os.path.exists(seed)
+                and open(seed, "rb").read() == open(pp, "rb").read())
+        if not same:
+            bad("冻结个股参数", "site/data 与 pipeline/seed 里的冻结副本不一致")
+        elif (not pm.get("frozen") or len(pst) < 1000 or not pm.get("presets")
                 or not cool or min(cool) < 5 or max(cool) > 90):
             bad("冻结个股参数", "字段、覆盖或冷却期异常")
         else:

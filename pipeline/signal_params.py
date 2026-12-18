@@ -28,6 +28,7 @@ overfitting machine - see research/signals/adaptive-parameters-proposal.md)
 Output
 ------
   site/data/signal_params.json / .js   FROZEN, consumed by the browser
+  pipeline/seed/signal_params.json / .js   the committed copy update.sh restores
   data/raw/signal_params_validation.json   IS / OOS evidence
 
 Usage
@@ -49,7 +50,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
 from backtest_signals import sma, rsi_w, rolling  # noqa: E402
-from common import RAW, SITE_DATA, save_json  # noqa: E402
+from common import RAW, ROOT, SITE_DATA, save_json  # noqa: E402
 from fetch_etf import pct_fast  # noqa: E402
 
 PX = os.path.join(SITE_DATA, "px")
@@ -431,10 +432,13 @@ def main():
             "stocks": compact,
         }
         text = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
-        with open(os.path.join(SITE_DATA, "signal_params.json"), "w", encoding="utf-8") as f:
-            f.write(text)
-        with open(os.path.join(SITE_DATA, "signal_params.js"), "w", encoding="utf-8") as f:
-            f.write("window.SIGNALYST_PARAMS=" + text + ";")
+        # site/data is not in git, so the frozen copy lives in pipeline/seed and
+        # update.sh copies it into site/data on every run (CI starts empty)
+        for folder in (SITE_DATA, os.path.join(ROOT, "pipeline", "seed")):
+            with open(os.path.join(folder, "signal_params.json"), "w", encoding="utf-8") as f:
+                f.write(text)
+            with open(os.path.join(folder, "signal_params.js"), "w", encoding="utf-8") as f:
+                f.write("window.SIGNALYST_PARAMS=" + text + ";")
 
     v = validation
     print(f"stocks {v['stocks']} · OHLC available {v['ohlc_available']} · "
