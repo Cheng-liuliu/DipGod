@@ -78,19 +78,98 @@ def yahoo(sym: str, rng: str, path: str):
         return False
 
 
+# Binance answers a geo-blocked request (e.g. a US GitHub runner) with HTTP 451
+# and a small JSON *object*, which curl happily returns. Every endpoint used
+# here returns a JSON *list*, so anything else is a failure: never cache it.
+# Spot klines fall back to data-api.binance.vision, Binance's market-data-only
+# mirror, which serves the same API from anywhere.
+SPOT_HOSTS = ("https://api.binance.com", "https://data-api.binance.vision")
+
+
+def _json_list(data: bytes):
+    try:
+        js = json.loads(data)
+    except ValueError:
+        return None
+    return js if isinstance(js, list) else None
+
+
+def _cached_list_ok(p: str) -> bool:
+    try:
+        with open(p, "rb") as f:
+            return _json_list(f.read()) is not None
+    except OSError:
+        return False
+
+
 def binance(path_name: str, url: str):
     p = os.path.join(RAW, "crypto", f"{path_name}.json")
-    if not REFRESH and is_fresh(p, MAX_AGE):
+    if not REFRESH and is_fresh(p, MAX_AGE) and _cached_list_ok(p):
         return True
-    try:
-        data = http_get(url, tries=2, timeout=25)
+    urls = [url]
+    if url.startswith(SPOT_HOSTS[0]):
+        urls.append(SPOT_HOSTS[1] + url[len(SPOT_HOSTS[0]):])
+    err = ""
+    for u in urls:
+        try:
+            data = http_get(u, tries=2, timeout=25)
+        except Exception as e:  # noqa: BLE001
+            err = str(e)[:120]
+            continue
+        if _json_list(data) is None:
+            err = f"not a list from {u.split('/')[2]}: {data[:100]!r}"
+            continue
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "wb") as f:
             f.write(data)
         return True
-    except Exception as e:  # noqa: BLE001
-        print(f"  ! binance {path_name}: {e}")
-        return False
+    print(f"  ! binance {path_name}: {err}")
+    # A bad payload cached by an older run must not reach the builder.
+    if os.path.exists(p) and not _cached_list_ok(p):
+        os.remove(p)
+    return False
+
+
+def funding_archive(months: int = 36):
+    """BTCUSDT funding-rate history from data.binance.vision monthly archives.
+
+    Used only when fapi.binance.com is unreachable (it geo-blocks US runners).
+    Archives exist for complete months only, so this ends at the last month
+    end; finished months never change and are cached one file per month.
+    Writes crypto/funding_archive.json in fapi's own row shape.
+    """
+    import io
+    import zipfile
+    out_dir = os.path.join(RAW, "crypto", "funding_archive")
+    os.makedirs(out_dir, exist_ok=True)
+    today = dt.date.today().replace(day=1)
+    rows = []
+    for k in range(1, months + 1):
+        y, m = divmod(today.year * 12 + today.month - 1 - k, 12)
+        ym = f"{y}-{m + 1:02d}"
+        cache = os.path.join(out_dir, f"{ym}.json")
+        if os.path.exists(cache):
+            with open(cache, encoding="utf-8") as f:
+                rows += json.load(f)
+            continue
+        url = ("https://data.binance.vision/data/futures/um/monthly/fundingRate/BTCUSDT/"
+               f"BTCUSDT-fundingRate-{ym}.zip")
+        try:
+            data = http_get(url, tries=2, timeout=25)
+            z = zipfile.ZipFile(io.BytesIO(data))
+            lines = z.read(z.namelist()[0]).decode().splitlines()
+        except Exception as e:  # noqa: BLE001
+            print(f"  ! funding archive {ym}: {str(e)[:100]}")
+            continue
+        month = [{"fundingTime": int(t), "fundingRate": r}
+                 for t, _, r in (ln.split(",") for ln in lines[1:] if ln[:1].isdigit())]
+        with open(cache, "w", encoding="utf-8") as f:
+            json.dump(month, f)
+        rows += month
+    if rows:
+        with open(os.path.join(RAW, "crypto", "funding_archive.json"), "w", encoding="utf-8") as f:
+            json.dump(rows, f)
+    print(f"  funding archive: {len(rows)} rows from data.binance.vision")
 
 
 def json_get(name: str, url: str, ua: str | None = None):
@@ -175,13 +254,15 @@ def main():
         binance(f"btc_klines_p{k}", "https://api.binance.com/api/v3/klines?symbol=BTCUSDT"
                 f"&interval=1d&startTime={_start}&endTime={_end}&limit=1000")
     now_ms = int(time.time() * 1000)
+    live = 0
     for k in range(3):
         end = now_ms - k * 333 * 86400 * 1000
         start = end - 333 * 86400 * 1000
-        binance(f"funding_{k}",
-                f"https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT"
-                f"&startTime={start}&endTime={end}&limit=1000")
-    binance("oi", "https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=1d&limit=500")
+        live += binance(f"funding_{k}",
+                        f"https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT"
+                        f"&startTime={start}&endTime={end}&limit=1000")
+    if live < 3:
+        funding_archive()
     json_get("fng", "https://api.alternative.me/fng/?limit=0")
     json_get("stablecoins", "https://stablecoins.llama.fi/stablecoincharts/all?stablecoin=1")
     json_get("stable_total", "https://stablecoins.llama.fi/stablecoincharts/all")

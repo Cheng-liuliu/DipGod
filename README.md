@@ -328,7 +328,9 @@ ATR/ADX 预设只在 `data/raw/signal_params_validation.json` 里作研究对照
 | Reddit 提及榜 | 不缓存，每日一份快照 | 滚动 24h |
 
 - 未过期直接复用缓存，不重复下载；`--refresh` 强制全量重抓，`--max-age N` 临时改有效期。
-- **提供方限流**：Yahoo 常见 429（脚本 1.1s 节流 + 重试，失败不影响已有数据）、CoinGecko 部分端点需 Pro、SEC 要求 UA 带联系邮箱、`api.binance.com` 被墙时改用 `data-api` 镜像。
+- **提供方限流**：Yahoo 常见 429（脚本 1.1s 节流 + 重试，失败不影响已有数据）、CoinGecko 部分端点需 Pro、SEC 要求 UA 带联系邮箱、`api.binance.com` 被墙或对美国 IP 返回 451 时改用 `data-api.binance.vision` 镜像
+  （响应不是 JSON 列表一律当失败、不写缓存）；`fapi.binance.com` 拿不到资金费率时改读 `data.binance.vision`
+  月度归档，此时 BTC 资金费率只到上个月底（数据新鲜度会告警，不阻断发布）。
 - **自动更新**：GitHub Actions（`.github/workflows/daily-update.yml`）每天 23:00 UTC（北京时间 07:00）在云端跑 `update.sh`，
   通过 `verify.py` 后发布到 GitHub Pages；任何一步失败都不发布。也可在 Actions 页手动触发（可选强制全量、只构建不发布）。
 - **缓存与历史**：`data/raw` 与 `site/data/px` 放在 Actions 缓存里做增量抓取，丢了只是下一次变慢。

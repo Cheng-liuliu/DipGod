@@ -113,9 +113,18 @@ def fetch_cftc(key: str, code: str):
     where = quote(f"cftc_contract_market_code='{code}'")
     url = (f"https://publicreporting.cftc.gov/resource/6dca-aqww.json?"
            f"$where={where}&$order=report_date_as_yyyy_mm_dd&$limit=5000")
+    # The full history is ~2 MB; from CI runners the body has been seen cut
+    # off mid-stream with curl still exiting 0, so retry on a parse error.
     try:
-        data = http_get(url)
-        js = json.loads(data)
+        for attempt in range(3):
+            data = http_get(url, timeout=90)
+            try:
+                js = json.loads(data)
+                break
+            except ValueError:
+                if attempt == 2:
+                    raise
+                time.sleep(3 * (attempt + 1))
         if not js:
             return key, "EMPTY"
         os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -168,6 +177,9 @@ def main():
         futs.append(ex.submit(fetch_universe))
         for f in as_completed(futs):
             k, ok = f.result()
+            if k == "universe" and isinstance(ok, str) and ok.endswith(" tickers"):
+                print(f"  universe: {ok} (refreshed)")   # a success, not an error
+                ok = True
             results[k] = ok
             if ok is not True:
                 print(f"  ! {k}: {ok}")
