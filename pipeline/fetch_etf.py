@@ -10,7 +10,8 @@ of real US ETFs is ~3.6-4.2k. We ship a curated, size-verified mainstream list.
 This script:
   1. reads data/raw/etf/mainstream.json (129 verified ETFs, with category,
      net assets and 50-day volume from Nasdaq's summary endpoint);
-  2. keeps a single copy of each daily history in site/data/px/{T}.js - the
+  2. keeps a single copy of each daily history (from Yahoo, see
+     pipeline/yahoo.py) in site/data/px/{T}.js - the
      same store individual stocks use, so the browser can open a full chart
      and backtest for an ETF without any special path;
   3. emits site/data/extra_rows.{json,js}: rows structurally identical to
@@ -35,6 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
+import yahoo  # noqa: E402
 from backtest_signals import BUY, SELL, COOL, WARMUP, sma, rsi_w, rolling  # noqa: E402
 from build_screener import (sma as bs_sma, rsi_series, rolling_vol,  # noqa: E402
                             pct_rank, ret, spark_values)
@@ -44,97 +46,40 @@ import etf_universe  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ETFDIR = os.path.join(RAW, "etf")
 PX = os.path.join(SITE_DATA, "px")
-UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
 FROM = "2016-01-01"
 MIN_SESSIONS = 260          # same bar as build_screener.py (needs a 200DMA)
 
 
-def headers():
-    return {"Accept": "application/json", "Origin": "https://www.nasdaq.com",
-            "Referer": "https://www.nasdaq.com/"}
-
-
-def fetch_json(url, timeout=45):
-    # curl backend: urllib truncates Nasdaq's larger responses (IncompleteRead)
-    import subprocess
-    cmd = ["curl", "-sL", "--compressed", "--http1.1", "--retry", "1",
-           "--retry-delay", "1", "--max-time", str(timeout), "-A", UA]
-    for k, v in headers().items():
-        cmd += ["-H", f"{k}: {v}"]
-    cmd.append(url)
-    p = subprocess.run(cmd, capture_output=True)
-    if p.returncode != 0 or not p.stdout:
-        raise RuntimeError((p.stderr or b"").decode("utf-8", "ignore")[:120] or "empty response")
-    return json.loads(p.stdout.decode("utf-8", "ignore"))
-
-
-def num(s):
+def history(sym, frm):
+    """[(date, close, volume)] from Yahoo; [] when unreachable or unknown."""
     try:
-        return float(str(s).replace("$", "").replace(",", "").strip())
-    except (TypeError, ValueError):
-        return 0.0
-
-
-def parse_rows(payload):
-    rows = ((payload.get("data") or {}).get("tradesTable") or {}).get("rows") or []
-    out = []
-    for r in rows:
-        try:
-            d = datetime.datetime.strptime(r["date"], "%m/%d/%Y").strftime("%Y-%m-%d")
-            c = num(r.get("close"))
-            v = int(num(r.get("volume", 0)))
-        except (KeyError, ValueError, TypeError):
-            continue
-        if c > 0:
-            out.append((d, c, v))
-    out.sort(key=lambda x: x[0])
-    return out
-
-
-def history_url(sym, frm, assetclass):
-    to = datetime.date.today().isoformat()
-    return (f"https://api.nasdaq.com/api/quote/{sym}/historical?assetclass={assetclass}"
-            f"&fromdate={frm}&todate={to}&limit=9999")
+        return yahoo.closes(sym, frm)
+    except Exception:  # noqa: BLE001
+        return []
 
 
 def load_one(job, refresh):
     """job = (ticker, assetclass). Writes into the shared site/data/px store.
 
-    A Reddit ticker can be an ETF under a name that does not look like one, so
-    when the primary asset class returns nothing we try the other one too.
+    The asset class mattered for Nasdaq's endpoint; Yahoo serves ETFs and stocks
+    from the same URL, so it is kept only so callers need not change.
     """
-    sym, cls = job
+    sym, _cls = job
     path = os.path.join(PX, f"{sym}.js")
     if not refresh and os.path.exists(path) and is_fresh(path, 20.0):
         return sym, "fresh", len(pxstore.read(path))
-    frm = FROM
-    if not refresh and os.path.exists(path):
-        last = pxstore.last_date(path)
-        if last:
-            frm = (datetime.date.fromisoformat(last) - datetime.timedelta(days=6)).isoformat()
-    rows = []
-    windows = [frm] if frm == FROM else [frm, FROM]
-    for window in windows:
-        for asset in (cls, "stocks" if cls == "etf" else "etf"):
-            try:
-                rows = parse_rows(fetch_json(history_url(sym, window, asset)))
-            except Exception:  # noqa: BLE001
-                rows = []
-            if rows:
-                break
-        if rows:
-            frm = window
-            break
+    old = pxstore.read(path) if not refresh and os.path.exists(path) else []
+    if old:
+        frm = (datetime.date.fromisoformat(old[-1][0]) - datetime.timedelta(days=6)).isoformat()
+        rows = history(sym, frm)
+        have = {r[0]: r[1] for r in old}
+        if any(day in have and abs(close - have[day]) > max(0.01, have[day] * 0.01)
+               for day, close, _ in rows):
+            old, rows = [], history(sym, FROM)   # price basis changed: refetch in full
+    else:
+        rows = history(sym, FROM)
     if not rows:
-        return sym, "no data", 0
-    old = pxstore.read(path) if os.path.exists(path) else []
-    have = {r[0]: r[1] for r in old}
-    for day, close, _ in rows:
-        if day in have and abs(close - have[day]) > max(0.01, have[day] * 0.01):
-            if frm != FROM:
-                rows = parse_rows(fetch_json(history_url(sym, FROM, cls)))
-            break
+        return sym, "no data", len(old)      # leave any stored copy untouched
     merged = {r[0]: r for r in old}
     for r in rows:
         merged[r[0]] = r
@@ -439,7 +384,7 @@ def main():
     out = {
         "generated_at": datetime.datetime.now(datetime.timezone.utc)
                         .isoformat(timespec="seconds").replace("+00:00", "Z"),
-        "source": "Nasdaq ETF daily history; rules imported from backtest_signals.py",
+        "source": "Yahoo ETF daily history; rules imported from backtest_signals.py",
         "list_count": len(listing),
         "listed_count": ms.get("listed_count"),
         "history_count": len(by_etf),

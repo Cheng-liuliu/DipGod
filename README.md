@@ -44,7 +44,8 @@ pipeline/
   etf_universe.py    主流 ETF 候选清单（按资产类别）+ 规模门槛
   validate_etf_source.py 核验 ETF 数量口径、按净资产/成交量筛出主流清单
   fetch_etf.py       主流 ETF / 热议独有标的日线 + 主表格行 + 信号试跑
-  backfill_ohlc.py   Nasdaq 开/高/低补齐（研究用，分批、不动 px）
+  backfill_ohlc.py   开/高/低补齐（Yahoo，研究用，分批、不动 px）
+  yahoo.py           个股 / ETF / OHLC 日线的共用抓取（Yahoo chart，限流自动退避）
   validate_etf_edge.py  ETF 信号严格复核（聚类 bootstrap / 配对 / 样本外 / 成本）
   signal_params.py   按个股回测挑参数并冻结（--freeze 才写文件）
   build_watchlist.py 个股 / ETF / Reddit 三个来源按代码合并去重
@@ -271,12 +272,11 @@ ATR/ADX 预设只在 `data/raw/signal_params_validation.json` 里作研究对照
 | Yahoo Finance | 指数、ETF、商品 | `query1.finance.yahoo.com/v8/finance/chart` |
 | Yahoo Finance | **回撤路径长历史**（^GSPC 1927 起 / ^IXIC 1971 / ^DJI 1992，日线） | 同上，用 `period1/period2` 取全历史（`range=max` 只返回约 170 点） |
 | Wikipedia | 标普 500 成分股名单 | 页面表格 |
-| Nasdaq | **个股 10 年日线（已拆股调整）** | `api.nasdaq.com/api/quote/{T}/historical` |
-| Nasdaq | **全市场股票清单（名称/市值/行业）** | `api.nasdaq.com/api/screener/stocks` |
+| Yahoo Finance | **个股 / ETF 日线（2016 起，已拆股调整、未做股息调整）与 OHLC** | `query1.finance.yahoo.com/v8/finance/chart/{T}`（`pipeline/yahoo.py`） |
+| Nasdaq | **全市场股票清单（名称/市值/行业）**；连不上时沿用上次结果 | `api.nasdaq.com/api/screener/stocks` |
 | Nasdaq | **纳指 100 成分股** | `api.nasdaq.com/api/quote/list-type/nasdaq100` |
 | Nasdaq | **ETP 全表（5532 行，仅作口径核验，不上页面）** | `api.nasdaq.com/api/screener/etf` |
-| Nasdaq | **ETF 净资产 / 50 日均量（筛主流用）** | `api.nasdaq.com/api/quote/{T}/summary?assetclass=etf` |
-| Nasdaq | **ETF 10 年日线** | `api.nasdaq.com/api/quote/{T}/historical?assetclass=etf` |
+| Nasdaq | **ETF 净资产 / 50 日均量（筛主流用）**；连不上时沿用上次结果 | `api.nasdaq.com/api/quote/{T}/summary?assetclass=etf` |
 | ApeWisdom | **Reddit 股票类版块提及榜（滚动 24h）** | `apewisdom.io/api/v1.0/filter/all-stocks/page/1` |
 | Binance | 加密现货 / 永续合约 | `api.binance.com`、`data-api.binance.vision`（镜像） |
 | DefiLlama | 稳定币总量与 USDT 流通量 | `stablecoins.llama.fi` |
@@ -284,7 +284,19 @@ ATR/ADX 预设只在 `data/raw/signal_params_validation.json` 里作研究对照
 | alternative.me | 恐惧 & 贪婪指数 | `api.alternative.me/fng` |
 | SEC EDGAR | 13F 机构持仓 | `data.sec.gov/submissions` + `Archives/.../infotable` XML |
 
-**日线字段**：Nasdaq 的 historical 接口实际返回 `date / close / volume / open / high / low`。
+**为什么日线从 Nasdaq 换到 Yahoo（2026-12-18）**：`api.nasdaq.com` 不回应云机房的请求（GitHub 的运行机
+连上后一直挂到超时），云端第一次全量运行因此空跑两小时被强停；当天从本机也连不上。Yahoo 的 chart 接口免 key、
+云端可用，收盘价口径与 Nasdaq 相同（拆股调整、不含股息调整）：AAPL / NVDA / BRK-B / KO / SPY / TLT
+各约 2,500 个交易日逐日比对，**收盘价 0 处差异、交易日完全一致**；成交量个别日子差几个百分点（汇总口径不同）。
+Yahoo 会给完整浏览器 UA 回 429，所以 `yahoo.py` 只用 `Mozilla/5.0`；8 线程约 300 只/分钟未被限流。
+若连续 6 只都被限流，本轮剩下的直接跳过、留到下一轮（不进 7 天冷却），不会再耗到超时。
+Nasdaq 只剩股票清单与 ETF 规模核验两处元数据：每轮先用 12 秒探测一次，连不上就沿用上次结果，
+全新环境则用仓库里的 `pipeline/seed/universe_target.json` 与 `pipeline/seed/etf_mainstream.json`（2026-11-21 版）。
+沿用时市值按各股价格涨跌滚动更新；成分（含罗素近似分桶）只有在连得上 Nasdaq 的那一轮才会刷新。
+同一天起 `update.sh` 先抓个股日线再跑 `build.py`：市场宽度改读当天的价格（以前读的是前一天的），
+全新环境第一次运行也不会因为宽度样本为 0、ETF 与个股重复而校验失败。
+
+**日线字段**：Yahoo 的 chart 接口返回 `date / open / high / low / close / volume`。
 给浏览器和筛选器用的 `pxstore.py` 仍只留收盘价与成交量（单份 + 日序号编码，不改）。
 研究与回测另有一份 `data/raw/ohlc/{T}.json.gz`（gzip 压缩 OHLCV），由 `backfill_ohlc.py`
 分批补齐，`update.sh` 每天最多补 800 只尚未齐的。ATR、ADX、KDJ、布林带、缺口、Supertrend
@@ -328,7 +340,7 @@ ATR/ADX 预设只在 `data/raw/signal_params_validation.json` 里作研究对照
 | Reddit 提及榜 | 不缓存，每日一份快照 | 滚动 24h |
 
 - 未过期直接复用缓存，不重复下载；`--refresh` 强制全量重抓，`--max-age N` 临时改有效期。
-- **提供方限流**：Yahoo 常见 429（脚本 1.1s 节流 + 重试，失败不影响已有数据）、CoinGecko 部分端点需 Pro、SEC 要求 UA 带联系邮箱、`api.binance.com` 被墙或对美国 IP 返回 451 时改用 `data-api.binance.vision` 镜像
+- **提供方限流**：Yahoo 对完整浏览器 UA 回 429（只用 `Mozilla/5.0`；限流时全体线程一起退避，连续 6 只被限流就留到下一轮）、Nasdaq 不回应云机房（12 秒探测后沿用上次清单）、CoinGecko 部分端点需 Pro、SEC 要求 UA 带联系邮箱、`api.binance.com` 被墙或对美国 IP 返回 451 时改用 `data-api.binance.vision` 镜像
   （响应不是 JSON 列表一律当失败、不写缓存）；`fapi.binance.com` 拿不到资金费率时改读 `data.binance.vision`
   月度归档，此时 BTC 资金费率只到上个月底（数据新鲜度会告警，不阻断发布）。
 - **自动更新**：GitHub Actions（`.github/workflows/daily-update.yml`）每天 23:00 UTC（北京时间 07:00）在云端跑 `update.sh`，
@@ -340,9 +352,8 @@ ATR/ADX 预设只在 `data/raw/signal_params_validation.json` 里作研究对照
 
 ### 每日全量抓取（3001 只个股 + 129 只主流 ETF）
 
-Nasdaq 的公开接口**没有**「一天只能抓一次」「一次只能 400 只」这类限制——那两条是早期自己加的节流。
-实测 8 线程连发 24 个请求，24 个全部 200（10.6 秒）。所以改成 **每天 07:00 一次跑完整池**，
-不再拖 7–8 天轮一圈，全部抓取集中在这一轮：
+日线来自 Yahoo（`pipeline/yahoo.py`，见上文「为什么日线从 Nasdaq 换到 Yahoo」）。8 线程约 300 只/分钟，
+没有「一天只能抓一次」之类的限制，所以 **每天 07:00 一次跑完整池**：
 
 ```bash
 python3 pipeline/fetch_universe_long.py              # 默认一批 3200 只
@@ -350,13 +361,13 @@ python3 pipeline/fetch_universe_long.py --status      # 只看覆盖率
 SCREENER_BATCH=800 ./update.sh                       # 临时缩小批次
 ```
 
-- **耗时**：3001 只约 20 分钟（8 线程、约 160 只/分钟）；加上 Reddit 快照、ETF 规模核验与日线、构建、回测与校验，整轮约 30 分钟。
+- **耗时**：增量更新几分钟；全新环境首次全量 3001 只约 10 分钟（8 线程、约 300 只/分钟）。
 - **优先级**：先补齐从未抓过的，再按「最后交易日最早」更新已有文件。中途中断不丢进度。
 - **增量**：已有文件只请求 `last_date + 1` 之后的几天，响应从 ~400 KB 降到几百字节。回看 5 天重叠区间，若价格对不上（拆股/补发股息），自动改走全量重抓，避免把两套价格基准缝在一起。
-- **代码变体**：Nasdaq 对类别股有三种写法，`BRK-A` / `BRK.A` / `BRK/A` 会依次尝试。**空响应 ≠ 没数据**，换写法可能就有。
+- **代码写法**：类别股统一用 `BRK-B` 这种横杠写法，Yahoo 直接认。
 - **失败冷却**：连续失败的股票记入 `universe_state.json` 的 `cooldown`，**7 天内不再重试**，否则每批都会浪费额度在这几十个死代码上。成功抓取后自动清除。
 
-**当前覆盖**：目标 3001 只，个股价格文件 **3002 个**（含基准 `_BENCH`、`SPXC`），**105 只冷却中**（多数是 Nasdaq 根本没有历史数据的新上市/已退市代码）。其中 **2872 只历史 ≥260 个交易日**，进入可筛池；另有 136 只主流 ETF / 热议标的共用同一目录。
+**当前覆盖**：目标 3001 只，个股价格文件 **3002 个**（含基准 `_BENCH`、`SPXC`），**105 只冷却中**（多数是没有历史数据的新上市/已退市代码）。其中 **2872 只历史 ≥260 个交易日**，进入可筛池；另有 136 只主流 ETF / 热议标的共用同一目录。
 
 ### ETF 数量口径：为什么不是 5532 只
 

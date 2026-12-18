@@ -5,6 +5,14 @@ so the two Russell buckets are approximated by market-cap rank from Nasdaq's
 public screener list: ranks 1-1000 stand in for the Russell 1000, ranks
 1001-3000 for the Russell 2000. Membership is therefore close but not exact.
 
+When Nasdaq cannot be reached (it does not answer cloud data centres, so the
+scheduled GitHub run never reaches it) the last saved target is kept; on a
+fresh machine the copy committed at pipeline/seed/universe_target.json is used.
+Market caps in a kept copy are rolled forward with each stock's price change
+(cap_px keeps the close each cap was last measured at),
+so the cap column and the Russell ranks do not freeze; membership itself only
+changes on a run that reaches Nasdaq.
+
 Outputs:
   data/raw/universe_meta.json    full screener list (symbol, name, cap, sector)
   data/raw/universe_target.json  deduplicated union + per-ticker membership
@@ -19,7 +27,10 @@ import os
 import re
 import sys
 
-from common import RAW, http_get, is_fresh, save_json
+import shutil
+
+import pxstore
+from common import RAW, SITE_DATA, http_get, is_fresh, nasdaq_reachable, save_json, seed_path
 
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120 Safari/537.36")
@@ -119,12 +130,74 @@ def load_sp500():
     return out
 
 
+TARGET = os.path.join(RAW, "universe_target.json")
+PX = os.path.join(SITE_DATA, "px")
+
+
+def close_on_or_before(rows, day):
+    last = None
+    for d, c, _ in rows:
+        if d > day:
+            break
+        last = c
+    return last
+
+
+def keep_saved(reason):
+    """Nasdaq is out of reach: reuse the last target, caps rolled forward by price."""
+    try:
+        tgt = json.load(open(TARGET, encoding="utf-8"))
+    except (OSError, ValueError):
+        tgt = {}
+    if len(tgt.get("tickers") or []) < 2000:
+        shutil.copyfile(seed_path("universe_target.json"), TARGET)
+        tgt = json.load(open(TARGET, encoding="utf-8"))
+        reason += "; restored from pipeline/seed"
+    # cap_px[t] = the close each cap was last measured at; a ticker without one
+    # (no price file yet) is measured from the close on the list's own date
+    base = tgt.get("as_of")
+    caps = tgt.get("caps") or {}
+    cap_px = tgt.get("cap_px") or {}
+    moved = 0
+    for t, cap in list(caps.items()):
+        rows = pxstore.read(os.path.join(PX, f"{t}.js"))
+        if not rows or not cap:
+            continue
+        then = cap_px.get(t) or close_on_or_before(rows, base)
+        now = rows[-1][1]
+        if then and now != then:
+            caps[t] = cap * now / then
+            moved += 1
+        if then:
+            cap_px[t] = now
+    tgt["caps"], tgt["cap_px"] = caps, cap_px
+    tgt.pop("caps_as_of", None)
+    save_json(TARGET, tgt)
+    print(f"universe: {reason}; keeping {tgt['count']} tickers from {base} "
+          f"(caps rolled forward by price for {moved})")
+
+
 def main():
-    rows = load_screener()
-    if len(rows) < 2000:
-        print(f"universe: only {len(rows)} rows, aborting")
+    if not REFRESH and is_fresh(os.path.join(RAW, "nasdaq_screener.json"), AGE):
+        pass                       # today's list is already on disk
+    elif not nasdaq_reachable():
+        keep_saved("Nasdaq unreachable")
         return
-    ndx = set(load_ndx())
+    try:
+        rows = load_screener()
+    except Exception as exc:  # noqa: BLE001
+        keep_saved(f"screener failed ({str(exc)[:60]})")
+        return
+    if len(rows) < 2000:
+        keep_saved(f"screener returned only {len(rows)} rows")
+        return
+    try:
+        ndx = set(load_ndx())
+    except Exception:  # noqa: BLE001
+        prev = (json.load(open(TARGET, encoding="utf-8")).get("membership") or {}) \
+            if os.path.exists(TARGET) else {}
+        ndx = {t for t, g in prev.items() if "ndx" in g}
+
     spx = set(load_sp500())
 
     meta = {"as_of": datetime.date.today().isoformat(), "count": len(rows),

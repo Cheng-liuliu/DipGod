@@ -48,6 +48,35 @@ def http_get(url: str, tries: int = 3, timeout: int = 30, ua: str | None = None,
     raise RuntimeError(f"GET failed {url}: {last}")
 
 
+_NASDAQ_OK = None
+
+
+def nasdaq_reachable(timeout: int = 12) -> bool:
+    """One quick probe of api.nasdaq.com, remembered for the rest of the process.
+
+    Nasdaq does not answer cloud data centres (GitHub's runners included): it
+    leaves connections hanging until they time out. Scripts that still use it
+    for metadata ask here first and fall back to their last saved copy, so an
+    unreachable Nasdaq costs seconds instead of hours.
+    """
+    global _NASDAQ_OK
+    if _NASDAQ_OK is None:
+        import subprocess
+        p = subprocess.run(
+            ["curl", "-s", "--http1.1", "--compressed", "-o", "/dev/null",
+             "-w", "%{http_code}", "--max-time", str(timeout), "-A", UA,
+             "-H", "Accept: application/json", "-H", "Referer: https://www.nasdaq.com/",
+             "https://api.nasdaq.com/api/market-info"],
+            capture_output=True)
+        _NASDAQ_OK = p.stdout.strip() == b"200"
+    return _NASDAQ_OK
+
+
+def seed_path(name: str) -> str:
+    """A copy committed to the repo, used when a live source cannot be reached."""
+    return os.path.join(ROOT, "pipeline", "seed", name)
+
+
 def is_fresh(path: str, hours: float = 20.0) -> bool:
     """True when the cache file exists, has content, and is younger than `hours`."""
     try:

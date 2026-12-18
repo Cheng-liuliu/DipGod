@@ -1,22 +1,24 @@
 """Fetch split-adjusted daily history for the whole universe, in batches.
 
-Yahoo and Stooq block bulk requests, but Nasdaq's public quote API is keyless
-and returns full daily history. Two modes keep the load polite:
+Source: Yahoo's keyless chart API (pipeline/yahoo.py). Nasdaq's quote API was
+used until 2026-12; it serves the same split-adjusted closes but does not
+answer requests from cloud data centres, so the scheduled GitHub run could not
+use it. Two modes keep the load polite:
 
-  * missing tickers are fetched in full (ten years)
+  * missing tickers are fetched in full (since 2016)
   * tickers already on disk only ask for the days since their last session,
     and the response is appended. A five-day overlap is compared against the
     stored series, so a split or a re-adjusted dividend triggers a full refetch
     instead of silently stitching two incompatible price bases together.
 
-The default batch covers the whole universe in one daily run (Nasdaq has no
-documented per-day or per-batch cap; 8 workers x 24 requests measured 24/200).
-Progress is resumable: whatever is left stays pending for the next run.
+The default batch covers the whole universe in one daily run (8 workers run at
+about 300 tickers a minute without being throttled). Progress is resumable:
+whatever is left stays pending for the next run.
 
 Output: site/data/px/{T}.js (single copy, see pipeline/pxstore.py)
 
 Usage:
-  python3 pipeline/fetch_universe_long.py                 # 400 tickers, 8 workers
+  python3 pipeline/fetch_universe_long.py                 # whole universe, 8 workers
   python3 pipeline/fetch_universe_long.py --batch 1200 --workers 12
   python3 pipeline/fetch_universe_long.py --status        # coverage report only
   python3 pipeline/fetch_universe_long.py --force --batch 50
@@ -33,13 +35,12 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
+import yahoo  # noqa: E402
 from common import RAW, save_json  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PX = os.path.join(ROOT, "site", "data", "px")
 STATE = os.path.join(RAW, "universe_state.json")
-UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/120 Safari/537.36")
 
 FROM = "2016-01-01"
 BATCH = 3200          # whole universe in one run; override with --batch N
@@ -57,60 +58,12 @@ if "--from" in sys.argv:
     FROM = sys.argv[sys.argv.index("--from") + 1]
 
 
-def num(s):
-    return float(str(s).replace("$", "").replace(",", "").strip() or 0)
-
-
-def fetch(sym, frm, to):
-    import urllib.request
-    url = (f"https://api.nasdaq.com/api/quote/{sym}/historical?assetclass=stocks"
-           f"&fromdate={frm}&todate={to}&limit=9999")
-    req = urllib.request.Request(url, headers={
-        "User-Agent": UA, "Accept": "application/json",
-        "Origin": "https://www.nasdaq.com", "Referer": "https://www.nasdaq.com/",
-    })
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode("utf-8", "ignore"))
-
-
-def parse(payload):
-    rows = ((payload.get("data") or {}).get("tradesTable") or {}).get("rows") or []
-    out = []
-    for r in rows:
-        try:
-            d = datetime.datetime.strptime(r["date"], "%m/%d/%Y").strftime("%Y-%m-%d")
-            c = num(r["close"])
-            v = int(num(r.get("volume", 0)))
-        except (KeyError, ValueError, TypeError):
-            continue
-        if c > 0:
-            out.append((d, c, v))
-    out.sort(key=lambda x: x[0])
-    return out
-
-
-def symbols_for(t):
-    """Nasdaq spells class shares three ways: BRK-A, BRK.A, BRK/A."""
-    if "-" not in t:
-        return [t]
-    return [t, t.replace("-", "."), t.replace("-", "/")]
-
-
 def fetch_any(t, frm, to):
-    """Try every spelling; an empty payload for one does not mean no data."""
-    had_error = False
-    for sym in symbols_for(t):
-        for attempt in range(2):
-            try:
-                rows = parse(fetch(sym, frm, to))
-                if rows:
-                    return rows
-                break                      # valid response, just no rows: next spelling
-            except Exception:  # noqa: BLE001
-                had_error = True
-                time.sleep(1.0 * (attempt + 1))
-    # None = could not reach the endpoint, [] = reached it and there is nothing
-    return None if had_error else []
+    """None = could not reach Yahoo, [] = reached it and there is nothing."""
+    try:
+        return yahoo.closes(t, frm, to)
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def full_fetch(t):
@@ -247,7 +200,14 @@ def main():
     elapsed = time.time() - t0
     remaining = len(full) + len(inc) - len(todo)
     retry = (datetime.date.today() + datetime.timedelta(days=7)).isoformat()
-    for t in fails:
+    if yahoo.blocked():
+        # throttled, not missing: leave them pending for the next run
+        print("Yahoo throttled this run; failures are retried next run, not cooled down",
+              flush=True)
+        fails_cool = []
+    else:
+        fails_cool = fails
+    for t in fails_cool:
         cooldown[t] = retry
     for t, _ in todo:
         if t not in fails:

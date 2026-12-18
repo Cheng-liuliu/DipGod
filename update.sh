@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # 一键更新：抓取 -> 计算 -> 清理 -> 校验
 #
-# 每天 07:00 一次跑完整个股票池：Nasdaq 接口没有「一天只能抓一次」或
-# 「一次 400 只」的限制，那些是早期自己加的节流。实测 8 线程 24 请求全 200，
-# 3001 只约 20 分钟，集中跑完比拖 7-8 天轮一圈更及时、也更好排查。
+# 每天 07:00 一次跑完整个股票池：日线来自 Yahoo（pipeline/yahoo.py，8 线程约 300 只/分钟），
+# 增量几分钟，全新环境首次全量约 10 分钟。Nasdaq 不回应云机房，只剩股票清单与 ETF 规模核验
+# 两处元数据，连不上时沿用上次结果或 pipeline/seed/ 里的副本。
 # 中途中断不丢进度（已落盘的会被跳过），可用 SCREENER_BATCH 临时缩小批次。
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -12,12 +12,14 @@ BATCH="${SCREENER_BATCH:-3200}"
 
 # 缓存按新鲜度自动刷新（默认 20 小时；CFTC 6 天、SEC 7 天），--refresh 强制全量
 python3 pipeline/fetch.py --skip-universe "$@"
+python3 pipeline/fetch_extra.py "$@"                    # 也下载 build_universe 要用的维基标普名单
+# 个股日线要在 build.py 之前：宽度指标读当天的 px；冷启动时 px 也已就位，fetch_etf 也有股票清单可去重
+python3 pipeline/build_universe.py "$@"                 # 成分股并集（标普/纳指/罗素）
+python3 pipeline/fetch_universe_long.py --batch "$BATCH"   # 一次抓完全池，断点续传
 # 从 Yahoo SPY 缓存重建 _BENCH.js。它不进 git，冷启动（例如全新 CI runner）
 # 没有这份基准会让 build_screener / fetch_etf 直接失败，所以每次都确保它在。
 python3 pipeline/ensure_benchmark.py
 python3 pipeline/build.py
-
-python3 pipeline/fetch_extra.py "$@"
 python3 pipeline/build_extra.py
 
 python3 pipeline/fetch_panic.py "$@"                      # ^GSPC/^IXIC/^DJI 长历史（回撤路径）
@@ -27,8 +29,6 @@ python3 pipeline/fetch_reddit.py                        # Reddit 提及榜前 10
 python3 pipeline/validate_etf_source.py                 # 核验 ETF 口径 + 按规模筛出主流清单
 python3 pipeline/fetch_etf.py                           # 主流 ETF / 热议独有标的日线 + 分组行 + 信号试跑
 python3 pipeline/backfill_ohlc.py --limit 800           # OHLC 研究数据，每天补一批直至齐
-python3 pipeline/build_universe.py "$@"                 # 成分股并集（标普/纳指/罗素）
-python3 pipeline/fetch_universe_long.py --batch "$BATCH"   # 一次抓完全池，断点续传
 python3 pipeline/build_screener.py
 python3 pipeline/build_watchlist.py                     # 个股 / ETF / Reddit 合并去重
 python3 pipeline/backtest_signals.py        # 信号证据（约 4-5 分钟）

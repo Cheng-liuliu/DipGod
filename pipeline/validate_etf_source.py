@@ -15,6 +15,12 @@ Two questions from the user, answered with reproducible numbers:
         keep only those clearing a size/liquidity bar. The numbers are saved
         so the choice can be audited.
 
+When Nasdaq cannot be reached (it does not answer cloud data centres, so the
+scheduled GitHub run never reaches it) the last verified list is kept, or the
+copy committed at pipeline/seed/etf_mainstream.json on a fresh machine. The
+size check is a guard against delistings, not a daily signal, so a list a few
+weeks old is fine.
+
 Output:
   data/raw/etf/source_validation.json   (the audit record)
   data/raw/etf/mainstream.json          (ticker -> {category, assets, volume})
@@ -29,13 +35,14 @@ import datetime
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import etf_universe  # noqa: E402
-from common import RAW, is_fresh, save_json  # noqa: E402
+from common import RAW, is_fresh, nasdaq_reachable, save_json, seed_path  # noqa: E402
 
 ETFDIR = os.path.join(RAW, "etf")
 SUMMARY_DIR = os.path.join(ETFDIR, "summary")
@@ -145,9 +152,44 @@ def summary_of(sym, refresh):
     return sym, rec
 
 
+def _usable(path, check):
+    try:
+        return check(json.load(open(path, encoding="utf-8")))
+    except (OSError, ValueError):
+        return False
+
+
+def keep_saved(reason):
+    """Nasdaq is out of reach: keep the last verified list, or restore the seed.
+
+    A saved copy written by a run that could not reach Nasdaq (0 ETFs kept, no
+    screener row count) is not a verified list, so it is replaced as well.
+    """
+    os.makedirs(ETFDIR, exist_ok=True)
+    pairs = [("mainstream.json", "etf_mainstream.json",
+              lambda d: (d.get("count") or 0) >= 50),
+             ("source_validation.json", "etf_source_validation.json",
+              lambda d: bool((d.get("nasdaq_screener") or {}).get("row_count"))
+              and (d.get("kept_count") or 0) >= 50)]
+    seeded = False
+    for name, seed, check in pairs:
+        path = os.path.join(ETFDIR, name)
+        if not _usable(path, check):
+            shutil.copyfile(seed_path(seed), path)
+            seeded = True
+    if seeded:
+        reason += "; restored from pipeline/seed"
+    ms = json.load(open(os.path.join(ETFDIR, "mainstream.json"), encoding="utf-8"))
+    print(f"etf-validate: {reason}; keeping the {ms.get('count')} ETFs verified "
+          f"{str(ms.get('generated_at'))[:10]}", flush=True)
+
+
 def main():
     refresh = "--refresh" in sys.argv
     os.makedirs(SUMMARY_DIR, exist_ok=True)
+    if not nasdaq_reachable():
+        keep_saved("Nasdaq unreachable")
+        return
     members = etf_universe.members()
 
     # --- 1. what Nasdaq's "ETF" screener really contains
@@ -158,6 +200,9 @@ def main():
         universe = {"endpoint": LIST_URL, "row_count": None, "error": str(exc)[:160],
                     "symbols": []}
     listed = set(universe.get("symbols") or [])
+    if not listed:
+        keep_saved("Nasdaq ETF list empty")
+        return
     names = universe.get("names") or {}
 
     # --- 2. objective size check for every candidate

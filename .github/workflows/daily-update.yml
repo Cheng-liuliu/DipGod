@@ -41,7 +41,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120          # 冷启动全池约 30 分钟，留足余量
+    timeout-minutes: 90           # 冷启动全池约 25 分钟（Yahoo 约 300 只/分钟），留足余量
     steps:
       - name: 检出代码
         uses: actions/checkout@v4
