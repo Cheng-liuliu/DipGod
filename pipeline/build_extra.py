@@ -110,6 +110,19 @@ def load_json(name, folder="extra"):
     return json.load(open(p)) if os.path.exists(p) else None
 
 
+def load_list(name, folder="crypto"):
+    """A cached exchange response that must be a JSON list.
+
+    Geo-blocked or rate-limited endpoints answer with an error object; treat
+    that like a missing file so one blocked source drops one indicator
+    instead of crashing the whole build."""
+    try:
+        js = load_json(name, folder)
+    except ValueError:
+        return []
+    return js if isinstance(js, list) else []
+
+
 def load_series(sid):
     p = os.path.join(SITE_DATA, "series", f"{sid}.json")
     return json.load(open(p))["points"] if os.path.exists(p) else []
@@ -181,7 +194,7 @@ def build_sectors():
 # ------------------------------------------------------------------ crypto
 def build_crypto():
     out = []
-    klines = load_json("btc_klines", "crypto") or []
+    klines = load_list("btc_klines")
     btc = btc_daily()
     eth = load_yahoo("ETH-USD")
 
@@ -207,7 +220,15 @@ def build_crypto():
 
     fund = []
     for k in range(3):
-        fund += load_json(f"funding_{k}", "crypto") or []
+        fund += load_list(f"funding_{k}")
+    # data.binance.vision monthly archive: the fallback when fapi is blocked.
+    # Rows are summed per day below, so overlap must not double-count: key
+    # each settlement by its hour (archive stamps carry a few ms of jitter),
+    # and let live rows win.
+    by_hour = {}
+    for f in load_list("funding_archive") + fund:
+        by_hour[round(int(f["fundingTime"]) / 3_600_000)] = f
+    fund = list(by_hour.values())
     if fund:
         daily = {}
         for f in fund:
@@ -569,9 +590,9 @@ def build_global():
 
 def btc_daily():
     """Full daily BTC close history, merging the paginated Binance klines."""
-    klines = load_json("btc_klines", "crypto") or []
+    klines = load_list("btc_klines")
     for k in range(5):
-        klines += load_json(f"btc_klines_p{k}", "crypto") or []
+        klines += load_list(f"btc_klines_p{k}")
     uniq = {}
     for k in klines:
         uniq[k[0]] = k
@@ -629,7 +650,7 @@ def build_alt_season(btc):
     """Share of liquid alts that beat BTC over the trailing 90 days (0-100)."""
     alts = []
     for sym in ALT_SYMBOLS:
-        rows = load_json(f"alt_{sym}", "crypto") or []
+        rows = load_list(f"alt_{sym}")
         p = []
         for k in rows:
             p.append([datetime.fromtimestamp(k[0] / 1000, timezone.utc).strftime("%Y-%m-%d"),
