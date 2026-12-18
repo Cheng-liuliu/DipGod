@@ -1,0 +1,187 @@
+name: Signalyst 每日数据更新与发布
+
+# 这是项目自带的调度器，取代了以前 WorkBuddy 里那个只在本机生效的定时任务。
+# 站点是纯静态的：页面只读 site/data/*.js，数据全部由本 workflow 在构建期生成。
+#
+# 时区：GitHub 的 cron 一律按 UTC。23:00 UTC = 北京时间次日 07:00，
+# 美股收盘（20:00/21:00 UTC，视夏令时）之后 2-3 小时，能抓到当天收盘数据。
+# 要改时间只改下面这一行，其他不用动。
+on:
+  schedule:
+    - cron: '0 23 * * *'
+  push:
+    branches: [main]
+    # 只在这些文件变化时重建；改 README / 文档不触发 30 分钟的抓取
+    paths:
+      - 'site/**'
+      - 'pipeline/**'
+      - 'update.sh'
+      - '.github/workflows/daily-update.yml'
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: '强制全量重抓（忽略缓存，会慢很多）'
+        type: boolean
+        default: false
+      skip_deploy:
+        description: '只构建校验，不发布（排查用）'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write     # 只用于把 Reddit 每日快照推到 data-history 分支
+  pages: write
+  id-token: write
+
+# 定时和手动/推送撞在一起时排队，不互相打断，避免两份数据交叉覆盖
+concurrency:
+  group: signalyst-daily
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120          # 冷启动全池约 30 分钟，留足余量
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 准备 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'   # 项目只用标准库，3.10+ 即可
+
+      - name: 准备 Node（verify.py 用它做 JS 语法检查）
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # data/raw 与 site/data/px 都不进 git（见 .gitignore）。缓存这两处，
+      # 让每天只做增量抓取：已抓过的价格文件只请求 last_date 之后几天。
+      # key 带 run_id 保证每次写一份新快照，restore-keys 取最近一份。
+      - name: 恢复数据缓存
+        id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/raw
+            site/data/px
+          key: signalyst-data-${{ github.run_id }}
+          restore-keys: |
+            signalyst-data-
+
+      # Reddit 提及榜只能抓「当天」的，历史一旦丢就补不回来，所以不能只放在
+      # 上面的 Actions 缓存里（7 天没被访问就会被清掉）。它另存在孤儿分支
+      # data-history 的 reddit/daily/ 下：运行前取回，运行后把新快照提交回去。
+      # 每天这一次提交也让仓库保持活跃，避免 GitHub 在 60 天无活动后停用定时任务。
+      - name: 取回 Reddit 历史快照
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin data-history >/dev/null; then
+            git fetch --depth=1 origin data-history
+            git worktree add _history FETCH_HEAD
+          else
+            echo "data-history 分支不存在，首次运行时创建"
+            git worktree add --detach _history
+            git -C _history checkout --orphan data-history
+            git -C _history rm -rfq .
+          fi
+          mkdir -p data/raw/reddit/daily _history/reddit/daily
+          cp -n _history/reddit/daily/*.json data/raw/reddit/daily/ 2>/dev/null || true
+          echo "已有快照：$(ls data/raw/reddit/daily | wc -l) 天"
+
+      - name: 执行每日更新（抓取 → 构建 → 清理 → 校验）
+        shell: bash
+        run: |
+          chmod +x update.sh
+          if [ "${{ inputs.refresh }}" = "true" ]; then
+            ./update.sh --refresh
+          else
+            ./update.sh
+          fi
+        # update.sh 用 set -euo pipefail：任何一步失败即退出，
+        # 本 job 失败 → deploy 被跳过 → 绝不发布半成品。
+
+      - name: 组装发布目录
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          cp -a site _site
+          touch _site/.nojekyll
+          # site/data 被 .gitignore 排除，这里逐项确认它确实被带上了，
+          # 防止以后改 .gitignore 或 artifact 行为时静默发布一个空壳站。
+          for f in \
+            _site/index.html _site/app.html \
+            _site/data/catalog.js _site/data/screener.js \
+            _site/data/screener_evidence.js _site/data/signal_params.js \
+            _site/data/extra_rows.js _site/data/etf_list.js \
+            _site/data/etf_signals.js _site/data/watchlist.js \
+            _site/data/site_stats.js _site/assets/stale.js \
+            _site/data/px/_BENCH.js _site/data/px/SPY.js ; do
+            if [ ! -s "$f" ]; then
+              echo "::error::发布目录缺少或为空：$f"
+              exit 1
+            fi
+          done
+          n=$(find _site/data/px -name '*.js' | wc -l)
+          echo "价格文件：$n 个"
+          if [ "$n" -lt 2500 ]; then
+            echo "::error::价格文件只有 $n 个，抓取不完整，拒绝发布"
+            exit 1
+          fi
+          echo "发布目录大小：$(du -sh _site | cut -f1)"
+
+      - name: 配置 Pages
+        if: ${{ inputs.skip_deploy != true }}
+        uses: actions/configure-pages@v5
+
+      - name: 上传站点产物
+        if: ${{ inputs.skip_deploy != true }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site/
+          retention-days: 7
+
+      - name: 保存 Reddit 历史快照
+        if: ${{ always() }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ -d _history ] || exit 0
+          cp -n data/raw/reddit/daily/*.json _history/reddit/daily/ 2>/dev/null || true
+          cd _history
+          git add -A reddit
+          if git diff --cached --quiet; then
+            echo "没有新快照"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898299+github-actions[bot]@users.noreply.github.com" \
+              commit -qm "Reddit snapshot $(date -u +%F)"
+          git push origin HEAD:refs/heads/data-history
+
+      # 即使构建失败也保存已抓到的部分，下次可断点续传
+      - name: 保存数据缓存
+        if: ${{ always() && steps.restore.outputs.cache-hit != 'true' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/raw
+            site/data/px
+          key: signalyst-data-${{ github.run_id }}
+
+  deploy:
+    needs: build                 # build 失败就不会走到这里
+    if: ${{ inputs.skip_deploy != true }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

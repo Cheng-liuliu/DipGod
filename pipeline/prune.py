@@ -4,6 +4,9 @@
    infotable XML is ~700 KB, so 18 filers x 4 quarters a year adds ~50 MB/yr.
 2. universe_px: the 2-year Yahoo cache is superseded by the single-copy price
    store in site/data/px; keep only tickers the store still lacks.
+3. etf/px: an early duplicate of ETF histories. fetch_etf.py now writes ETF
+   histories straight into the shared site/data/px store, so this folder is
+   redundant (only removed once the matching file exists in the store).
 
 Usage: python3 pipeline/prune.py [--keep-quarters 8] [--dry-run]
 """
@@ -95,6 +98,32 @@ def prune_universe_px():
     return removed, freed
 
 
+def prune_etf_px():
+    """Drop the legacy ETF history copies now that ETFs share site/data/px."""
+    px = os.path.join(RAW, "etf", "px")
+    store = os.path.normpath(os.path.join(os.path.dirname(RAW), "..", "site", "data", "px"))
+    if not os.path.isdir(px):
+        return 0, 0
+    freed = removed = 0
+    for f in glob.glob(os.path.join(px, "*.js")):
+        # never delete a copy unless the shared store really has it
+        if not os.path.exists(os.path.join(store, os.path.basename(f))):
+            continue
+        try:
+            freed += os.path.getsize(f)
+            if not DRY:
+                os.remove(f)
+            removed += 1
+        except OSError:
+            pass
+    if not DRY:
+        try:
+            os.rmdir(px)        # only succeeds once the folder is empty
+        except OSError:
+            pass
+    return removed, freed
+
+
 def main():
     tag = "（演练）" if DRY else ""
     print(f"清理缓存{tag}")
@@ -102,7 +131,9 @@ def main():
     print(f"  SEC 旧申报: 删除 {n1} 个文件，释放 {mb(b1):.1f} MB")
     n2, b2 = prune_universe_px()
     print(f"  universe_px 冗余: 删除 {n2} 个文件，释放 {mb(b2):.1f} MB")
-    print(f"合计释放 {mb(b1 + b2):.1f} MB")
+    n3, b3 = prune_etf_px()
+    print(f"  etf/px 旧副本: 删除 {n3} 个文件，释放 {mb(b3):.1f} MB")
+    print(f"合计释放 {mb(b1 + b2 + b3):.1f} MB")
 
 
 if __name__ == "__main__":

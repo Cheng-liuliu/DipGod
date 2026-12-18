@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Signalyst — Read the market cycle, not the headlines</title>
-<meta name="description" content="One workspace for macro conditions, sector rotation, crypto positioning, institutional holdings and 2,882 US equities. Built on free public data, with every method documented.">
+<meta name="description" content="One workspace for macro conditions, sector rotation, crypto positioning, institutional holdings and 3,000+ instruments (US equities, mainstream ETFs, the Reddit 100). Built on free public data, with every method documented.">
 <meta name="theme-color" content="#17324d">
 <script>
 (function(){try{var p=localStorage.getItem("signalyst.theme")||"system";
@@ -74,7 +74,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         </h1>
         <p class="lp-sub" data-l="hero.sub">
           Macro conditions, sector rotation, crypto positioning, institutional holdings and
-          2,882 US equities — in one workspace, on free public data, with every method documented.
+          3,000+ instruments — US equities, 129 mainstream ETFs and the Reddit 100 — in one workspace, on free public data, with every method documented.
         </p>
         <div class="lp-cta">
           <a class="btn btn-primary btn-lg" href="app.html">
@@ -87,9 +87,9 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
           </a>
         </div>
         <div class="lp-facts">
-          <div class="lp-fact"><b data-count="118">118</b><span data-l="fact.ind">Indicators</span></div>
-          <div class="lp-fact"><b data-count="2882">2,882</b><span data-l="fact.stk">US equities</span></div>
-          <div class="lp-fact"><b data-count="18">18</b><span data-l="fact.hold">Institutions tracked</span></div>
+          <div class="lp-fact"><b data-stat="indicators" data-count="118">118</b><span data-l="fact.ind">Indicators</span></div>
+          <div class="lp-fact"><b data-stat="instruments" data-count="3007">3,007</b><span data-l="fact.stk">Instruments</span></div>
+          <div class="lp-fact"><b data-stat="holders" data-count="18">18</b><span data-l="fact.hold">Institutions tracked</span></div>
           <div class="lp-fact"><b>10<span data-l="fact.yrs"> yrs</span></b><span data-l="fact.hist">Daily history</span></div>
         </div>
       </div>
@@ -138,7 +138,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <div class="lp-step reveal">
         <div class="lp-step-n">1</div>
         <h3 data-l="how.s1t">Read the regime</h3>
-        <p data-l="how.s1p">96 US indicators compress into one 0–100 reading with a ten-year percentile, so you know whether you are in fear, normal or euphoria before looking at anything else.</p>
+        <p data-l="how.s1p">118 indicators are grouped into 10 categories; 22 of them feed five pillars that compress into one 0–100 reading with a ten-year percentile, so you know whether you are in fear, normal or euphoria before looking at anything else.</p>
       </div>
       <div class="lp-step reveal">
         <div class="lp-step-n">2</div>
@@ -148,7 +148,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <div class="lp-step reveal">
         <div class="lp-step-n">3</div>
         <h3 data-l="how.s3t">Locate the position</h3>
-        <p data-l="how.s3p">2,882 equities ranked on dip, breakout and stretched screens. Every signal names its trigger, every threshold is editable, and the chart re-runs as you type.</p>
+        <p data-l="how.s3p">3,000+ instruments — US equities, 129 size-verified mainstream ETFs and the Reddit 100 — listed against buy and sell signals (a setup plus a same-day turn confirmation). Every signal names its trigger, every threshold is editable, and the chart re-runs as you type.</p>
       </div>
     </div>
   </div>
@@ -169,7 +169,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       </a>
       <a class="lp-cap reveal" href="app.html#/indicators">
         <div class="lp-cap-h"><svg class="i"><use href="#i-activity"></use></svg><h4 data-l="mod.2t">Indicators</h4></div>
-        <p data-l="mod.2p">118 indicators across 11 dimensions, each with definition, construction, interpretation and limits.</p>
+        <p data-l="mod.2p">118 indicators across 10 categories, each with definition, construction, interpretation and limits.</p>
       </a>
       <a class="lp-cap reveal" href="app.html#/sectors">
         <div class="lp-cap-h"><svg class="i"><use href="#i-grid-3x3"></use></svg><h4 data-l="mod.3t">Sectors</h4></div>
@@ -189,7 +189,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       </a>
       <a class="lp-cap reveal" href="app.html#/screener">
         <div class="lp-cap-h"><svg class="i"><use href="#i-target"></use></svg><h4 data-l="mod.7t">Opportunities</h4></div>
-        <p data-l="mod.7p">2,882 equities on three technical screens, with historical triggers marked on the chart.</p>
+        <p data-l="mod.7p">3,000+ instruments with buy/sell signals, filterable by index, ETF and Reddit 100. Historical triggers are marked on the chart.</p>
       </a>
       <a class="lp-cap reveal" href="app.html#/research">
         <div class="lp-cap-h"><svg class="i"><use href="#i-book-open"></use></svg><h4 data-l="mod.8t">Research</h4></div>
@@ -239,12 +239,12 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <div class="reveal">
         <div class="lp-kicker" data-l="me.kicker">Method</div>
         <h2 class="lp-h2" data-l="me.h2">A formula you can argue with.</h2>
-        <p class="lp-lead" data-l="me.lead">The index is a weighted average of 96 indicators. The weights are in the code, and every page shows the breakdown.</p>
+        <p class="lp-lead" data-l="me.lead">The index is a weighted average of five pillars built from 22 indicators. The weights are in the code, and every page shows the breakdown.</p>
       </div>
       <div class="lp-method-list reveal">
         <div class="lp-method-item">
           <svg class="i"><use href="#i-check"></use></svg>
-          <div><b data-l="me.1t">Free public data only.</b> <span data-l="me.1p">FRED, Cboe, CFTC, Nasdaq, Binance, CoinMetrics, SEC EDGAR and DefiLlama. No paid feeds, no keys to request.</span></div>
+          <div><b data-l="me.1t">Free public data only.</b> <span data-l="me.1p">FRED, Cboe, CFTC, Yahoo, Nasdaq, SEC EDGAR, ApeWisdom, Binance, DefiLlama, CoinMarketCap and more — 12 independent sources. No paid feeds, no keys to request.</span></div>
         </div>
         <div class="lp-method-item">
           <svg class="i"><use href="#i-check"></use></svg>
@@ -252,7 +252,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         </div>
         <div class="lp-method-item">
           <svg class="i"><use href="#i-check"></use></svg>
-          <div><b data-l="me.3t">Backtested, results published.</b> <span data-l="me.3p">3,001 equities over ten years, 1.76 million observations. The conclusion — right direction, small magnitude — is shown on the page itself.</span></div>
+          <div><b data-l="me.3t">Backtested, results published.</b> <span data-l="me.3p">Thousands of equities over ten years, millions of observations. The published conclusion is negative: in-sample, small magnitude, and every interval spans zero. It is shown on the page itself.</span></div>
         </div>
         <div class="lp-method-item">
           <svg class="i"><use href="#i-check"></use></svg>
@@ -262,10 +262,10 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     </div>
 
     <div class="lp-stats reveal">
-      <div class="lp-stat"><b data-count="118">118</b><span data-l="st.1">Indicators · 11 dimensions</span></div>
-      <div class="lp-stat"><b data-count="2882">2,882</b><span data-l="st.2">Equities screened</span></div>
-      <div class="lp-stat"><b data-count="176">1.76M</b><span data-l="st.3">Backtest observations</span></div>
-      <div class="lp-stat"><b data-count="9">9</b><span data-l="st.4">Free data sources</span></div>
+      <div class="lp-stat"><b data-stat="indicators" data-count="118">118</b><span data-l="st.1">Indicators · 10 categories</span></div>
+      <div class="lp-stat"><b data-stat="instruments" data-count="3007">3,007</b><span data-l="st.2">Instruments screened</span></div>
+      <div class="lp-stat"><b data-stat="obs_m" data-count="1.80" data-suffix="M" data-decimals="2">1.80M</b><span data-l="st.3">Backtest observations</span></div>
+      <div class="lp-stat"><b data-count="12">12</b><span data-l="st.4">Free data sources</span></div>
     </div>
   </div>
 </section>
@@ -329,6 +329,8 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="assets/i18n-data.js"></script>
 <script src="assets/i18n-crypto.js"></script>
 <script src="data/catalog.js"></script>
+<script src="data/site_stats.js"></script>
+<script src="assets/stale.js"></script>
 <script src="data/sectors.js"></script>
 <script src="data/global.js"></script>
 <script src="data/crypto.js"></script>

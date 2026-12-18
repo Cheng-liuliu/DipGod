@@ -505,7 +505,30 @@
     let lo = Math.min(...vals), hi = Math.max(...vals);
     const pad = (hi - lo) * 0.08 || 1;
     lo -= pad; hi += pad;
-    const X = (i) => m.l + (i * pw) / (pts.length - 1);
+    /* compact() keeps daily points for the recent years but only MONTHLY
+       samples for older history. Spacing points equally by index would give
+       30 years the same width as one recent year, so X follows real calendar
+       time instead. All hover / drag / label lookups resolve through times[]. */
+    const firstD = pts[0][0], lastD = pts[pts.length - 1][0];
+    const T = (d) => Date.parse(d + "T00:00:00Z");
+    const times = pts.map((p) => T(p[0]));
+    const timeOK = times.every((t) => Number.isFinite(t)) &&
+      times[times.length - 1] > times[0] &&
+      times.every((t, i) => i === 0 || t >= times[i - 1]);
+    const t0 = times[0], tSpan = timeOK ? times[times.length - 1] - t0 : 1;
+    // fall back to index spacing if a series ever ships unparseable dates
+    const X = timeOK ? (i) => m.l + ((times[i] - t0) / tSpan) * pw
+                     : (i) => m.l + (i * pw) / (pts.length - 1);
+    const Xd = (d) => m.l + ((T(d) - t0) / tSpan) * pw;
+    const nearestIdx = (x) => {
+      if (!timeOK) return Math.max(0, Math.min(pts.length - 1,
+        Math.round(((x - m.l) / pw) * (pts.length - 1))));
+      const want = t0 + ((x - m.l) / pw) * tSpan;
+      let a = 0, b = times.length - 1;
+      while (a < b) { const mid = (a + b) >> 1; if (times[mid] < want) a = mid + 1; else b = mid; }
+      if (a > 0 && Math.abs(times[a - 1] - want) < Math.abs(times[a] - want)) a--;
+      return a;
+    };
     const Y = (v) => m.t + ph - ((v - lo) / (hi - lo)) * ph;
     const dec = ind.dec != null ? ind.dec : 2;
     /* a price line should stay quiet: colour is reserved for signals and for
@@ -529,15 +552,10 @@
 
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${indName(ind)}">`;
 
-    const firstD = pts[0][0], lastD = pts[pts.length - 1][0];
-    (CAT.recessions || []).forEach(([a, b]) => {
+    if (timeOK) (CAT.recessions || []).forEach(([a, b]) => {
       if (b < firstD || a > lastD) return;
-      let i0 = 0;
-      for (let i = 0; i < pts.length; i++) { if (pts[i][0] >= a) { i0 = i; break; } }
-      let i1 = pts.length - 1;
-      for (let i = pts.length - 1; i >= 0; i--) { if (pts[i][0] <= b) { i1 = i; break; } }
-      if (i1 < i0) i1 = i0;
-      const x0 = X(Math.max(0, i0 - 0.5)), x1 = X(Math.min(pts.length - 1, i1 + 0.5));
+      const x0 = Xd(a < firstD ? firstD : a);
+      const x1 = Xd(b > lastD ? lastD : b);
       s += `<rect x="${x0.toFixed(1)}" y="${m.t}" width="${Math.max(1, x1 - x0).toFixed(1)}" height="${ph}" fill="${C.band}" opacity=".05"/>`;
     });
 
@@ -599,14 +617,42 @@
       });
     }
 
+    /* ticks are evenly spaced in TIME, not in point count. Long ranges get
+       round calendar years at their true position; short ranges get month
+       marks at equal time intervals. */
     const nlab = 6;
-    for (let k = 0; k < nlab; k++) {
-      const i = Math.round((k * (pts.length - 1)) / (nlab - 1));
-      const dt = pts[i][0];
-      const label = pts.length > 900 ? dt.slice(0, 4) : dt.slice(0, 7);
-      const anchor = k === 0 ? "start" : k === nlab - 1 ? "end" : "middle";
-      s += `<text x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" font-size="10.5" fill="${C.axis}">${label}</text>`;
+    const spanYears = tSpan / (365.2425 * 86400000);
+    const ticks = [];
+    if (!timeOK) {
+      for (let k = 0; k < nlab; k++) {
+        const i = Math.round((k * (pts.length - 1)) / (nlab - 1));
+        ticks.push({ x: X(i), label: pts[i][0].slice(0, pts.length > 900 ? 4 : 7) });
+      }
+    } else if (spanYears > 4) {
+      const yr0 = new Date(t0).getUTCFullYear();
+      const yr1 = new Date(t0 + tSpan).getUTCFullYear();
+      let step = spanYears > 30 ? 10 : spanYears > 14 ? 5 : spanYears > 7 ? 2 : 1;
+      let ys = [];
+      for (let y = Math.ceil(yr0 / step) * step; y <= yr1; y += step) ys.push(y);
+      while (ys.length > nlab) {
+        step *= 2; ys = [];
+        for (let y = Math.ceil(yr0 / step) * step; y <= yr1; y += step) ys.push(y);
+      }
+      ys.forEach((y) => ticks.push({
+        x: m.l + ((Date.UTC(y, 0, 1) - t0) / tSpan) * pw, label: String(y)
+      }));
+    } else {
+      for (let k = 0; k < nlab; k++) {
+        const at = t0 + (k * tSpan) / (nlab - 1);
+        ticks.push({ x: m.l + (k * pw) / (nlab - 1),
+                     label: new Date(at).toISOString().slice(0, 7) });
+      }
     }
+    ticks.forEach(({ x, label }) => {
+      if (x < m.l - 1 || x > m.l + pw + 1) return;
+      const anchor = x < m.l + 26 ? "start" : x > m.l + pw - 26 ? "end" : "middle";
+      s += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" font-size="10.5" fill="${C.axis}">${label}</text>`;
+    });
 
     s += `<circle cx="${m.l + 3}" cy="${m.t - 14}" r="3.2" fill="${color}"/>`;
     s += `<text x="${m.l + 11}" y="${m.t - 10}" font-size="11" fill="${C.legend}">${indName(ind)}</text>`;
@@ -650,8 +696,7 @@
     const idxAt = (ev) => {
       const rect = svg.getBoundingClientRect();
       const mx = (ev.clientX - rect.left) * (W / rect.width);
-      return Math.max(0, Math.min(pts.length - 1,
-        Math.round(((mx - m.l) / pw) * (pts.length - 1))));
+      return nearestIdx(mx);
     };
 
     function clearSel() {
@@ -702,8 +747,7 @@
     function showHover(ev) {
       const rect = svg.getBoundingClientRect();
       const mx = (ev.clientX - rect.left) * (W / rect.width);
-      let i = Math.round(((mx - m.l) / pw) * (pts.length - 1));
-      i = Math.max(0, Math.min(pts.length - 1, i));
+      const i = nearestIdx(mx);
       const x = X(i), y = Y(pts[i][1]);
       hov.style.display = "";
       hx.setAttribute("x1", x); hx.setAttribute("x2", x);
@@ -1013,11 +1057,13 @@
   const SECTORS = window.SIGNALYST_SECTORS || null;
   const GLOBAL = window.SIGNALYST_GLOBAL || null;
   const RESEARCH = window.SIGNALYST_RESEARCH || null;
+  const PANIC = window.SIGNALYST_PANIC || null;
   const HOLDINGS = window.SIGNALYST_HOLDINGS || null;
   const ROUTES = ["overview", "indicators", "sectors", "crypto", "global", "holdings", "screener", "research"];
   const rendered = {};
   let filerIdx = 0;
   let baseIdx = 0;
+  let panicKey = "spx";
 
   const pctS = (v, d) => (v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(d == null ? 1 : d) + "%");
   const clsOf = (v) => (v == null ? "flat" : v > 0 ? "up" : v < 0 ? "down" : "flat");
@@ -1032,7 +1078,9 @@
     "Real Estate": "房地产", "Utilities": "公用事业", "Consumer Staples": "必需消费",
     "Consumer Discretionary": "可选消费", "Communication Services": "通信服务"
   };
-  const sectorName = (n) => (loc === "zh-CN" || loc === "zh-TW") ? (SECTOR_ZH[n] || n) : n;
+  const ETF_CAT_ZH = (window.SIGNALYST_EXTRA && window.SIGNALYST_EXTRA.categories) || {};
+  const sectorName = (n) => (loc === "zh-CN" || loc === "zh-TW")
+    ? (SECTOR_ZH[n] || ETF_CAT_ZH[n] || (n === "Reddit" ? "Reddit 热议" : n)) : n;
   const MARKET_ZH = {
     us: "美国", jp: "日本", de: "德国", gb: "英国", fr: "法国", cn: "中国内地",
     hk: "中国香港", kr: "韩国", in: "印度", au: "澳大利亚", br: "巴西", ca: "加拿大"
@@ -1340,8 +1388,158 @@
   }
 
   /* ---------------------------------------------------------------- research */
+  /* ---------------------------------------------------------------- drawdown paths */
+  /* x is trading days since the peak, not calendar time: every past fall is
+     stacked on the same clock, so "day 33" means the same thing in 1929 and now. */
+
+  function panicMY(d) {
+    try {
+      return new Intl.DateTimeFormat(loc, { month: "short", year: "numeric", timeZone: "UTC" })
+        .format(new Date(d + "T00:00:00Z"));
+    } catch (e) { return d.slice(0, 7); }
+  }
+
+  function panicDate(d) {
+    try {
+      return new Intl.DateTimeFormat(loc, { month: "short", day: "numeric", year: "numeric",
+        timeZone: "UTC" }).format(new Date(d + "T00:00:00Z"));
+    } catch (e) { return d; }
+  }
+
+  function renderPanic() {
+    const box = $("#panic-stats");
+    if (!box || !PANIC || !PANIC.markets || !PANIC.markets.length) return;
+    /* #/research?m=ndx deep-links a market, so a specific chart can be shared */
+    const qs = (location.hash.split("?")[1] || "");
+    const want = /(?:^|&)m=([a-z]+)/.exec(qs);
+    if (want && PANIC.markets.some((m) => m.k === want[1])) panicKey = want[1];
+    const tabs = $("#panic-tabs");
+    tabs.innerHTML = PANIC.markets.map((m) =>
+      `<button class="chip${m.k === panicKey ? " active" : ""}" data-k="${m.k}">${esc(m.name)}</button>`
+    ).join("");
+    tabs.querySelectorAll("button").forEach((b) => {
+      b.addEventListener("click", () => { panicKey = b.dataset.k; renderPanic(); });
+    });
+    paintPanic();
+  }
+
+  function paintPanic() {
+    const mk = PANIC.markets.find((m) => m.k === panicKey) || PANIC.markets[0];
+    const st = mk.stats, cur = mk.current, C = chartInk();
+    const blue = C.dark ? "#6aa9e9" : "#1f5c99";
+    const navy = C.dark ? "#8ab6e0" : "#17324d";
+    const amber = C.dark ? "#e0b04a" : "#b07d1e";
+    const ofFalls = t("panic.ofFalls", { n: st.n });
+
+    const cards = [];
+    if (cur) {
+      cards.push([t("panic.card.now"), pctS(cur.depth, 1),
+        t("panic.card.highOn", { d: panicDate(cur.peak) }), C.bear]);
+      cards.push([t("panic.card.since"), String(cur.days),
+        t("panic.sessions"), navy]);
+    }
+    cards.push([t("panic.card.median"), pctS(st.medDepth, 1),
+      t("panic.medianSub", { n: st.medDays }), C.bear]);
+    cards.push([t("panic.card.worst20"), st.worst20 + " / " + st.n, ofFalls, amber]);
+    cards.push([t("panic.card.bottomed", { n: st.nowDays }),
+      st.bottomedBy + " / " + st.n, ofFalls, C.bull]);
+
+    $("#panic-stats").innerHTML = cards.map(([k, v, sub, bar]) =>
+      `<div class="pstat" style="--bar:${bar}"><span class="k">${esc(k)}</span>` +
+      `<span class="v">${v}</span><span class="s">${sub}</span></div>`).join("");
+
+    /* ---- chart */
+    const maxDay = PANIC.maxDay || 150;
+    const W = 1000, H = 392;
+    const m = { l: 50, r: 104, t: 20, b: 38 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const yTop = 2, yBot = -40;
+    const X = (d) => m.l + Math.min(d, maxDay) / maxDay * pw;
+    const Y = (v) => m.t + (yTop - v) / (yTop - yBot) * ph;
+    const pathD = (p, stop) => {
+      let d = "";
+      for (let i = 0; i < p.length; i++) {
+        if (stop != null && p[i][0] > stop) break;
+        d += (i ? "L" : "M") + X(p[i][0]).toFixed(1) + "," + Y(p[i][1]).toFixed(1);
+      }
+      return d;
+    };
+
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(mk.name)}">`;
+    [0, -10, -20, -30, -40].forEach((v) => {
+      const y = Y(v);
+      s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1"/>`;
+      s += `<text x="${m.l - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${C.axis}">${v}%</text>`;
+    });
+    s += `<text x="${W - m.r + 10}" y="${(Y(-10) + 3.5).toFixed(1)}" font-size="10" fill="${C.axis}">${esc(t("panic.correction"))}</text>`;
+    s += `<text x="${W - m.r + 10}" y="${(Y(-20) + 3.5).toFixed(1)}" font-size="10" fill="${C.axis}">${esc(t("panic.bear"))}</text>`;
+    [0, 25, 50, 75, 100, 125, 150].forEach((d) => {
+      if (d > maxDay) return;
+      s += `<text x="${X(d).toFixed(1)}" y="${H - 16}" text-anchor="middle" font-size="10.5" fill="${C.axis}">${d}</text>`;
+    });
+    s += `<text x="${(m.l + pw / 2).toFixed(0)}" y="${H - 2}" text-anchor="middle" font-size="10.5" fill="${C.axis}">${esc(t("panic.xaxis"))}</text>`;
+    s += `<defs><clipPath id="pclip"><rect x="${m.l}" y="${m.t - 6}" width="${pw}" height="${ph + 12}"/></clipPath></defs>`;
+
+    /* stop each past line a little past its own low: the long crawl back to the
+       old high is the least informative part and turns the plot into a hairball */
+    s += `<g clip-path="url(#pclip)" fill="none" stroke="${C.axis}" stroke-width="1" opacity=".26">`;
+    mk.past.forEach((e) => { s += `<path d="${pathD(e.path, e.days + 12)}"/>`; });
+    s += "</g>";
+
+    mk.past.forEach((e) => {
+      if (e.days > maxDay || e.depth < yBot) return;
+      s += `<circle cx="${X(e.days).toFixed(1)}" cy="${Y(e.depth).toFixed(1)}" r="3.1" fill="${C.halo}" ` +
+        `stroke="${C.axis}" stroke-width="1.2" opacity=".8"/>`;
+    });
+
+    /* label the deepest visible falls plus the two most recent: enough to orient
+       the eye without turning the plot into a word cloud */
+    const visible = mk.past.filter((e) => e.days <= maxDay && e.depth >= yBot);
+    const picks = [];
+    visible.slice().sort((a, b) => a.depth - b.depth).slice(0, 3).forEach((e) => picks.push(e));
+    visible.slice(-2).forEach((e) => { if (picks.indexOf(e) < 0) picks.push(e); });
+    const placed = [];
+    picks.forEach((e) => {
+      if (e.days > maxDay || e.depth < yBot) return;
+      const x = X(e.days) + 7, y0 = Y(e.depth) + 3.5;
+      let y = y0;
+      for (let k = 0; k < 5; k++) {
+        if (!placed.some((p) => Math.abs(p.x - x) < 78 && Math.abs(p.y - y) < 12)) break;
+        y += (k % 2 ? -1 : 1) * 13;
+      }
+      placed.push({ x: x, y: y });
+      s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="10.5" fill="${C.axis}">${esc(panicMY(e.low))}</text>`;
+    });
+
+    if (cur && cur.path.length) {
+      s += `<path d="${pathD(cur.path)}" fill="none" stroke="${blue}" stroke-width="2.2" ` +
+        `stroke-linejoin="round" stroke-linecap="round"/>`;
+      const ld = cur.path[cur.path.length - 1];
+      const cx = X(ld[0]), cy = Y(ld[1]);
+      s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.6" fill="${blue}" ` +
+        `stroke="${C.halo}" stroke-width="1.5"/>`;
+      const label = t("panic.now") + " " + pctS(ld[1], 1) + ", " +
+        t("panic.dayN", { n: cur.days });
+      const flip = cx > m.l + pw * 0.6;
+      s += `<text x="${(cx + (flip ? -10 : 10)).toFixed(1)}" y="${(cy + 4).toFixed(1)}" ` +
+        `text-anchor="${flip ? "end" : "start"}" font-size="11.5" font-weight="650" fill="${blue}">${esc(label)}</text>`;
+    }
+    s += "</svg>";
+    $("#panic-chart").innerHTML = s;
+
+    $("#panic-legend").innerHTML =
+      `<span><i style="border-color:${blue}"></i>${esc(t("panic.now"))}</span>` +
+      `<span><i style="border-color:${C.axis};opacity:.6"></i>${esc(t("panic.legend.past", { n: st.n }))}</span>` +
+      `<span><span class="dot" style="border-color:${C.axis}"></span>${esc(t("panic.legend.low"))}</span>`;
+
+    const extra = (st.deeperNow != null && cur)
+      ? " " + t("panic.deeper", { d: st.nowDays, a: st.deeperNow, b: st.n }) : "";
+    $("#panic-note").textContent = t("panic.note", { n: st.n, from: mk.from.slice(0, 4) }) + extra;
+  }
+
   function renderResearch() {
     if (!RESEARCH) return;
+    renderPanic();
     const sel = $("#base-select");
     sel.innerHTML = RESEARCH.base.map((b, i) => {
       const ind = BY_ID[b.id];
@@ -1349,15 +1547,37 @@
     }).join("");
     sel.addEventListener("change", () => { baseIdx = +sel.value; paintBase(); });
     paintBase();
-    $("#dd-list").innerHTML = `<table class="data">
-      <thead><tr><th>${t("research.peak")}</th><th>${t("research.trough")}</th><th>${t("research.depth")}</th>
-      <th>${t("research.days")}</th><th>${t("research.recover")}</th></tr></thead>
-      <tbody>${RESEARCH.drawdowns.slice().reverse().map((d) => `<tr>
-        <td>${d.peak}</td><td>${d.trough}</td>
-        <td class="down">${d.depth.toFixed(1)}%</td>
-        <td>${d.days}</td>
-        <td>${d.recover_days == null ? "—" : d.recover_days + " " + t("research.d")}</td>
-      </tr>`).join("")}</tbody></table>`;
+    /* the registry below must be the same episode set the chart draws, otherwise
+       the table and the plot disagree on how many falls there have been */
+    const pmk = PANIC && PANIC.markets ? (PANIC.markets.find((m) => m.k === "spx") || PANIC.markets[0]) : null;
+    if (pmk) {
+      const rows = pmk.past.slice().reverse().map((e) => ({
+        peak: e.peak, low: e.low, depth: e.depth, days: e.days, rec: e.rec, now: false
+      }));
+      if (pmk.current) {
+        rows.unshift({ peak: pmk.current.peak, low: pmk.current.low, depth: pmk.current.depth,
+          days: pmk.current.days, rec: null, now: true });
+      }
+      $("#dd-list").innerHTML = `<table class="data">
+        <thead><tr><th>${t("research.peak")}</th><th>${t("research.trough")}</th><th>${t("research.depth")}</th>
+        <th>${t("research.days")}</th><th>${t("research.recover")}</th></tr></thead>
+        <tbody>${rows.map((d) => `<tr>
+          <td>${d.peak}</td><td>${d.low}</td>
+          <td class="down">${d.depth.toFixed(1)}%</td>
+          <td>${d.days}</td>
+          <td>${d.rec == null ? (d.now ? t("research.ongoing") : "—") : d.rec + " " + t("research.d")}</td>
+        </tr>`).join("")}</tbody></table>`;
+    } else {
+      $("#dd-list").innerHTML = `<table class="data">
+        <thead><tr><th>${t("research.peak")}</th><th>${t("research.trough")}</th><th>${t("research.depth")}</th>
+        <th>${t("research.days")}</th><th>${t("research.recover")}</th></tr></thead>
+        <tbody>${RESEARCH.drawdowns.slice().reverse().map((d) => `<tr>
+          <td>${d.peak}</td><td>${d.trough}</td>
+          <td class="down">${d.depth.toFixed(1)}%</td>
+          <td>${d.days}</td>
+          <td>${d.recover_days == null ? "—" : d.recover_days + " " + t("research.d")}</td>
+        </tr>`).join("")}</tbody></table>`;
+    }
 
     const mx = Math.max(...RESEARCH.seasonality.map((s) => Math.abs(s.avg || 0)));
     $("#season").innerHTML = `<div class="season">${RESEARCH.seasonality.map((s) => `
@@ -1754,8 +1974,63 @@
 
   /* ---------------------------------------------------------------- screener */
   const SCR = window.SIGNALYST_SCREENER || null;
+  const EXTRA = window.SIGNALYST_EXTRA || null;
+  /* One deduplicated pool: individual stocks, mainstream ETFs and the Reddit
+     top-100 share a ticker key. ETFs bring their own full metric row (same
+     shape as a stock row, so every screen and the detail modal just work);
+     a Reddit mention only adds a tag to an existing row instead of duplicating
+     it. Only ~130 size-verified ETFs are shipped, not Nasdaq's 5,532 ETPs. */
+  const SCR_ROWS = (() => {
+    const pool = (SCR ? SCR.stocks : []).slice();
+    const seen = new Set(pool.map((s) => s.t));
+    ((EXTRA && EXTRA.rows) || []).forEach((r) => {
+      if (!seen.has(r.t)) { pool.push(r); seen.add(r.t); }
+    });
+    const reddit = new Set((EXTRA && EXTRA.reddit) || []);
+    return pool.map((s) => {
+      const g = (s.g || []).slice();
+      if (reddit.has(s.t) && g.indexOf("reddit") < 0) g.push("reddit");
+      return g.length === (s.g || []).length ? s : Object.assign({}, s, { g: g });
+    });
+  })();
   const SCR_EV = window.SIGNALYST_EVIDENCE || null;
   const SCR_KEY = "signalyst.screener";
+  /* Per-stock rules are FROZEN in site/data/signal_params.js: fitted once on a
+     fixed training window, never regenerated by the daily pipeline. That is
+     what keeps historical markers from moving between visits. */
+  const SCR_PARAMS = window.SIGNALYST_PARAMS || null;
+  const PARAM_PATHS = {
+    d20: "buy.d20Max", rsi: "buy.rsiMax", dd: "buy.ddMax", pos: "buy.posMax",
+    lowRise: "buy.lowRise", d5: "buy.d5Min",
+    rsiP: "sell.rsiP", pos52: "sell.pos52", d200: "sell.d200Min",
+    exRsi: "sell.exhRsi", exDD: "sell.exhDD", sellD5: "sell.d5Max"
+  };
+  function setPath(obj, path, v) {
+    const p = path.split(".");
+    let o = obj;
+    for (let i = 0; i < p.length - 1; i++) o = o[p[i]];
+    o[p[p.length - 1]] = v;
+  }
+  function cfgFor(t) {
+    const cfg = JSON.parse(JSON.stringify(SCR_DEFAULTS));
+    cfg.cooldown = 10;
+    if (SCR_PARAMS) {
+      const rec = t ? SCR_PARAMS.stocks[t] : null;
+      const name = rec ? SCR_PARAMS.preset_names[rec[0]] : SCR_PARAMS.defaults.preset;
+      const p = SCR_PARAMS.presets[name];
+      if (p) {
+        Object.keys(PARAM_PATHS).forEach((k) => {
+          const v = (k in p.buy ? p.buy[k] : p.sell[k]);
+          if (v != null) setPath(cfg, PARAM_PATHS[k], v);
+        });
+        cfg.cooldown = rec ? rec[1] : (p.cooldown || 10);
+      }
+    }
+    // thresholds the user edited in this browser still take precedence
+    SCR_DEFS.forEach((d) => { if (scrDirty([d.k])) setPath(cfg, d.k, scrGet(d.k)); });
+    return cfg;
+  }
+  let scrActive = null;
   const L2 = (zh, en) => (loc === "zh-CN" || loc === "zh-TW" ? zh : en);
 
   /* Every adjustable threshold. A buy is a setup plus a turn confirmation;
@@ -1839,7 +2114,7 @@
      The rules describe the SETUP only; the turn confirmation is a gate, so a
      row that shows up here has already printed the confirming session. */
   function scrRules(tab) {
-    const c = scrCfg;
+    const c = scrActive || scrCfg;
     if (tab === "buy") return [
       { w: 50, kind: "dip", p: ["buy.d20Max", "buy.rsiMax"],
         chip: (s) => pctS(s.d20, 1) + " " + L2("对 20 日线", "vs 20D"),
@@ -1867,18 +2142,22 @@
   /* The confirmation gate: a setup alone is not a signal — the tape has to
      turn first. This is what stops the list filling up mid-decline. */
   function scrGatePass(s, tab, ignoreRegime) {
+    // daySnap() has no ticker; keep the rule set already chosen by the caller
+    if (s && s.t) scrActive = cfgFor(s.t);
+    const c = scrActive || scrCfg;
     if (tab === "buy") {
       if (s.chg == null || s.chg <= 0) return false;
-      if (s.d5 == null || s.d5 < scrCfg.buy.d5Min) return false;
-      if (s.offLow == null || s.offLow < scrCfg.buy.lowRise) return false;
+      if (s.d5 == null || s.d5 < c.buy.d5Min) return false;
+      if (s.offLow == null || s.offLow < c.buy.lowRise) return false;
       return true;
     }
     if (s.chg == null || s.chg >= 0) return false;
-    if (s.d5 == null || s.d5 > scrCfg.sell.d5Max) return false;
+    if (s.d5 == null || s.d5 > c.sell.d5Max) return false;
     return true;
   }
 
   function scrScore(s, tab) {
+    if (s && s.t) scrActive = cfgFor(s.t);
     if (tab === "all") {
       const passed = [];
       [["buy"], ["sell"]].forEach(([side]) => {
@@ -1923,15 +2202,21 @@
   }
 
   const SCR_GROUPS = [["all", "scr.grp.all"], ["sp500", "scr.grp.sp500"], ["ndx", "scr.grp.ndx"],
-                      ["r1000", "scr.grp.r1000"], ["r2000", "scr.grp.r2000"]];
-  const GRP_BADGE = { sp500: "S&P", ndx: "NDX" };
+                      ["r1000", "scr.grp.r1000"], ["r2000", "scr.grp.r2000"],
+                      ["etf", "scr.grp.etf"], ["reddit", "scr.grp.reddit"]];
+  const GRP_BADGE = { sp500: "S&P", ndx: "NDX", etf: "ETF", reddit: "Reddit" };
 
   function renderScrGroups() {
     const box = $("#scr-groups");
     if (!box) return;
-    const counts = SCR.groups || {};
+    // count from the merged pool so a stock in two groups is counted once
+    // per group, and ETF / Reddit chips get their real numbers too
+    const counts = { all: SCR_ROWS.length };
+    SCR_ROWS.forEach((s) => new Set(s.g || []).forEach((g) => {
+      if (g !== "all") counts[g] = (counts[g] || 0) + 1;
+    }));
     box.innerHTML = SCR_GROUPS.map((g) => {
-      const n = g[0] === "all" ? SCR.count : (counts[g[0]] || 0);
+      const n = g[0] === "all" ? SCR_ROWS.length : (counts[g[0]] || 0);
       return '<button data-g="' + g[0] + '" class="' + (g[0] === state.scrGroup ? "active" : "") +
         '">' + t(g[1]) + '<em>' + n + "</em></button>";
     }).join("");
@@ -1939,6 +2224,8 @@
       b.addEventListener("click", () => {
         state.scrGroup = b.dataset.g;
         box.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+        renderScrEvidence();
+        renderWatchStrip();
         paintScreener();
       });
     });
@@ -1964,9 +2251,54 @@
     }
   }
 
+  /* ETF rows replay the same rules but have their own pooled track record;
+     showing the individual-stock evidence under the ETF chip would be wrong. */
+  function renderExtEvidence(box) {
+    const ev = EXTRA && EXTRA.evidence;
+    if (state.scrGroup === "reddit" || !ev || !ev.summary) {
+      box.hidden = false;
+      box.innerHTML = '<span class="scr-ev-head">' +
+        t(state.scrGroup === "reddit" ? "scr.grp.reddit" : "scr.grp.etf") + '</span>' +
+        '<span class="scr-ev-note">' +
+        L2("沿用个股的冻结参数与买卖规则；回测口径见「全部」分组，信号仅作状态标注，不构成买卖建议。",
+           "Same frozen rules as individual stocks; see the All tab for the backtest. "
+           + "Signals are status labels, not recommendations.") + '</span>';
+      return;
+    }
+    const b = ev.baseline || {};
+    const num = (v) => (v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(2) + "%");
+    const sides = scrTab === "all" ? ["buy", "sell"] : [scrTab];
+    const rows = sides.filter((k) => ev.summary[k]).map((k) => {
+      const s = ev.summary[k];
+      const gap = (b.win20 != null) ? (s.win20 - b.win20) : null;
+      return '<div class="scr-ev-stats">' +
+        (scrTab === "all" ? '<span class="scr-ev-side">' +
+          esc(t(k === "buy" ? "scr.buy" : "scr.sell")) + "</span>" : "") +
+        '<span><em>' + t("scr.ev.n") + '</em><b>' + s.signals.toLocaleString() + "</b></span>" +
+        '<span><em>' + L2("20 日胜率", "20d win") + '</em><b>' + s.win20 + "%</b>" +
+        (gap == null ? "" : '<em> (' + L2("基准 ", "base ") + b.win20 + "%, " +
+          (gap > 0 ? "+" : "") + gap.toFixed(1) + "pp)</em>") + "</span>" +
+        '<span><em>' + L2("20 日中位", "20d median") + '</em><b>' + num(s.med20) + "</b></span>" +
+        "</div>";
+    });
+    if (!rows.length) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = '<span class="scr-ev-head">' +
+      L2("ETF 历史回测（合并口径，样本内）", "ETF backtest (pooled, in-sample)") + "</span>" +
+      rows.join("") +
+      '<span class="scr-ev-note">' +
+      L2("把每只 ETF 的每次信号合在一起统计；按 ETF 逐个平均会把小样本放大。严格复核未发现可利用的 edge，信号仅作状态标注。",
+         "Pooled across every signal; averaging per-ETF inflates small samples. "
+         + "Validation found no usable edge, so marks are status labels only.") + "</span>";
+  }
+
   function renderScrEvidence() {
     const box = $("#scr-evidence");
     if (!box) return;
+    if (state.scrGroup === "etf" || state.scrGroup === "reddit") {
+      renderExtEvidence(box);
+      return;
+    }
     const tabs = SCR_EV && SCR_EV.tabs;
     if (!tabs) { box.hidden = true; return; }
     const b = SCR_EV.baseline || {};
@@ -2012,6 +2344,163 @@
       "</span>";
   }
 
+  /* One deduplicated universe: individual stocks, ETFs and the Reddit top-100
+     share a ticker key, so SPY (Reddit + ETF) is one row, not two. ETF buy/sell
+     marks are status labels - the clustered bootstrap found no usable edge. */
+  let ETF_LIST = null, ETF_SIG = null, WATCH = null, EXT_LOADING = false;
+  /* ~1 MB of external data is injected only when the screener page opens. */
+  function ensureExtData(cb) {
+    if (WATCH) { cb(); return; }
+    if (EXT_LOADING) return;
+    EXT_LOADING = true;
+    const files = ["watchlist.js", "etf_list.js", "etf_signals.js"];
+    let left = files.length;
+    const done = () => {
+      if (--left) return;
+      WATCH = window.SIGNALYST_WATCH || null;
+      ETF_LIST = window.SIGNALYST_ETFLIST || null;
+      ETF_SIG = window.SIGNALYST_ETF || null;
+      EXT_LOADING = false;
+      cb();
+    };
+    files.forEach((f) => {
+      const sc = document.createElement("script");
+      sc.src = "data/" + f;
+      sc.onload = done;
+      sc.onerror = done;     // a missing file must not leave the panel stuck
+      document.head.appendChild(sc);
+    });
+  }
+
+  function renderWatchStrip() {
+    const box = $("#scr-etf");
+    if (!box) return;
+    if (!WATCH) { box.hidden = true; return; }
+    box.hidden = false;
+    const o = WATCH.overlap || {}, s = WATCH.sources || {};
+    const buys = (WATCH.etf_today || {}).buy || [];
+    const sells = (WATCH.etf_today || {}).sell || [];
+    const base = ETF_SIG && ETF_SIG.baseline ? ETF_SIG.baseline.win20 : null;
+    const buyWin = ETF_SIG && ETF_SIG.summary && ETF_SIG.summary.buy
+      ? ETF_SIG.summary.buy.win20 : null;
+    const redditRows = SCR_ROWS.filter((x) => (x.g || []).includes("reddit")).length;
+    const etfRows = SCR_ROWS.filter((x) => (x.g || []).includes("etf")).length;
+    const listed = (ETF_LIST && ETF_LIST.listed_count) || 0;
+    box.innerHTML =
+      '<span class="scr-ev-head">' + L2("外部清单与信号", "External lists & signals") + '</span>' +
+      '<span>' + L2("Reddit 热议 100 只，", "Reddit top 100, ") + redditRows +
+        L2(" 只有行情可出信号", " with price history for signals") + '</span>' +
+      '<span>' + L2("主流 ETF ", "Mainstream ETFs ") + etfRows +
+        L2(" 只 · 今日买入 ", " · today buy ") + (buys.length ? buys.join(", ") : "—") +
+        L2(" · 卖出 ", " · sell ") + (sells.length ? sells.join(", ") : "—") + '</span>' +
+      '<span>' + L2("去重后 ", "deduped ") + (o.dedup_total || 0).toLocaleString() +
+        L2(" 只（去掉 ", " · removed ") + (o.removed_duplicates || 0) +
+        L2(" 个重复）", " duplicates") + '</span>' +
+      '<button type="button" class="ghost-btn" id="etf-open">' +
+        L2("查看清单与信号", "Open lists & signals") + '</button>' +
+      '<span class="scr-ev-note">' +
+        L2("Nasdaq 接口返回 ", "Nasdaq's screener returns ") + listed.toLocaleString() +
+        L2(" 条「交易所交易产品」，混有 ETN、单股 2X/3X 杠杆与结构化票据；行业口径的真实美股 ETF 约 3,600–4,200 只。",
+           " exchange-traded products, mixing ETNs, single-stock 2x/3x and structured notes; the industry count of real US ETFs is ~3,600-4,200.") +
+        L2("本站只保留按净资产与成交量核验过的 ", " We keep only ") + etfRows +
+        L2(" 只主流品种。", " size-verified mainstream funds.") +
+        L2(" ETF 买入信号合并胜率 ", " ETF buy pooled win ") +
+        (buyWin == null ? "—" : buyWin + "%") + L2(" vs 随机日 ", " vs random day ") +
+        (base == null ? "—" : base + "%") +
+        L2("；复核无可利用的 edge，信号仅作状态标注。",
+           "; validation found no usable edge, marks are status labels only.") +
+      '</span>';
+    const btn = $("#etf-open");
+    if (btn) btn.onclick = openWatchPanel;
+  }
+
+  function openWatchPanel() {
+    $("#modal").hidden = false;
+    document.body.style.overflow = "hidden";
+    $("#btnFull").style.display = "none";
+    $("#sheetTitle").textContent = L2("清单与信号（已去重）", "Lists & signals (deduped)");
+    $("#sheetMeta").innerHTML = "<span>" + esc(WATCH.as_of || "") + "</span><span>" +
+      (WATCH.count || 0).toLocaleString() + L2(" 只", " tickers") + "</span>";
+    const tabs = [["all", L2("全部（去重）", "All (deduped)")],
+                  ["reddit", L2("Reddit 100", "Reddit 100")],
+                  ["etf", L2("ETF 信号", "ETF signals")]];
+    $("#sheetBody").innerHTML =
+      '<div class="stk-bar">' +
+        '<div class="seg-tabs mini" id="watch-tabs"></div>' +
+        '<label class="scr-q"><input type="search" id="watch-q" autocomplete="off" placeholder="' +
+          L2("搜索代码或名称", "Search ticker or name") + '"></label>' +
+        '<span class="muted" id="watch-count"></span>' +
+      '</div>' +
+      '<div class="table-wrap" id="watch-table"></div>' +
+      '<p class="note">' +
+        L2("三个来源按代码合并去重：同一只股票只占一行，来源列标明它出现在哪里。"
+           + "ETF 的买入/卖出沿用个股那套规则试跑；严格复核未发现可利用的 edge，"
+           + "仅作状态标注，不构成买卖建议。",
+           "Sources are merged by ticker; each instrument appears once, with source badges. "
+           + "ETF marks reuse the stock rule; strict validation found no usable edge, so they "
+           + "are status labels, not recommendations.") +
+      '</p>';
+    let view = "all";
+    const tb = $("#watch-tabs");
+    const paintTabs = () => {
+      tb.innerHTML = tabs.map((x) => '<button data-v="' + x[0] + '" class="' +
+        (x[0] === view ? "active" : "") + '">' + esc(x[1]) + '</button>').join("");
+      tb.querySelectorAll("button").forEach((b) => {
+        b.onclick = () => { view = b.dataset.v; paintTabs(); paint(); };
+      });
+    };
+    const badge = (src) => {
+      const parts = [];
+      if (src & 1) parts.push(L2("个股", "Stock"));
+      if (src & 2) parts.push("ETF");
+      if (src & 4) parts.push("Reddit");
+      return parts.map((p) => '<em class="mb">' + esc(p) + '</em>').join("");
+    };
+    const sigTag = (v) => v === "b"
+      ? '<span class="sig-tag up">' + L2("买入", "Buy") + '</span>'
+      : v === "s" ? '<span class="sig-tag down">' + L2("卖出", "Sell") + '</span>' : "—";
+    const stats = WATCH.etf_stats || {};
+    const paint = () => {
+      const q = (($("#watch-q") || {}).value || "").trim().toLowerCase();
+      let list = (WATCH.items || []).filter((e) => !q ||
+        e[0].toLowerCase().indexOf(q) >= 0 || (e[1] || "").toLowerCase().indexOf(q) >= 0);
+      if (view === "reddit") {
+        list = list.filter((e) => e[2] & 4)
+          .sort((a, b) => (a[3] == null ? 9999 : a[3]) - (b[3] == null ? 9999 : b[3]));
+      } else if (view === "etf") {
+        list = list.filter((e) => e[2] & 2).sort((a, b) => {
+          const sa = stats[a[0]] || {}, sb = stats[b[0]] || {};
+          return (b[6] ? 1 : 0) - (a[6] ? 1 : 0) ||
+            (sb.trig || 0) - (sa.trig || 0);
+        });
+      }
+      const top = list.slice(0, 100);
+      $("#watch-count").textContent = L2("显示 ", "showing ") + top.length + " / " +
+        list.length.toLocaleString();
+      $("#watch-table").innerHTML = '<table class="scr"><thead><tr>' +
+        '<th>' + L2("代码", "Ticker") + '</th><th>' + L2("名称", "Name") + '</th>' +
+        '<th>' + L2("来源", "Sources") + '</th><th>' + L2("今日信号", "Today") + '</th>' +
+        '<th>' + L2("Reddit 排名", "Reddit #") + '</th><th>' + L2("提及", "Mentions") + '</th>' +
+        '<th>' + L2("24h 前", "24h ago") + '</th>' +
+        '<th>' + L2("ETF 20 日胜率", "ETF 20d win") + '</th>' +
+        '</tr></thead><tbody>' + top.map((e) => {
+          const st = stats[e[0]];
+          return '<tr><td><span class="scr-tick">' + esc(e[0]) + '</span></td>' +
+            '<td class="scr-name">' + esc(e[1] || "") + '</td>' +
+            '<td>' + badge(e[2]) + '</td>' +
+            '<td>' + sigTag(e[6]) + '</td>' +
+            '<td>' + (e[3] == null ? "—" : e[3]) + '</td>' +
+            '<td>' + (e[4] == null ? "—" : e[4]) + '</td>' +
+            '<td>' + (e[5] == null ? "—" : e[5]) + '</td>' +
+            '<td>' + (st && st.win != null ? st.win.toFixed(0) + "%" : "—") + '</td></tr>';
+        }).join("") + '</tbody></table>';
+    };
+    const inp = $("#watch-q");
+    if (inp) inp.addEventListener("input", paint);
+    paintTabs();
+    paint();
+  }
+
   function renderScreener() {
     if (!SCR) return;
     const tabs = [["all", "scr.tab.all"], ["buy", "scr.buy"], ["sell", "scr.sell"]];
@@ -2039,6 +2528,7 @@
     }
 
     renderScrEvidence();
+    ensureExtData(renderWatchStrip);
 
     /* the old per-tab gate no longer exists: confirmation is part of the rule */
     const gateWrap = $("#scr-gate-wrap");
@@ -2094,7 +2584,7 @@
     const tab = scrTab;
     const rows = [];
     const looking = !!state.scrQ;
-    SCR.stocks.forEach((s) => {
+    SCR_ROWS.forEach((s) => {
       if (!scrMatch(s)) return;
       const r = scrScore(s, tab);
       // a search is a lookup, so it also returns names that fail the current screen
@@ -2119,7 +2609,10 @@
 
     const asof = $("#scr-asof");
     if (asof) {
-      asof.textContent = SCR.as_of + " · " + rows.length + " / " + SCR.count + " " + L2("只", "stocks");
+      const inGroup = state.scrGroup === "all" ? SCR_ROWS.length :
+        SCR_ROWS.filter((s) => (s.g || []).includes(state.scrGroup)).length;
+      asof.textContent = SCR.as_of + " · " + rows.length + " / " + inGroup + " " +
+        L2("只", "instruments");
     }
 
     if (!top.length) {
@@ -2149,7 +2642,7 @@
 
     $("#scr-table").querySelectorAll("tr[data-t]").forEach((tr) => {
       tr.addEventListener("click", () => {
-        const s = SCR.stocks.find((x) => x.t === tr.dataset.t);
+        const s = SCR_ROWS.find((x) => x.t === tr.dataset.t);
         if (s) openStockModal(s, tab);
       });
     });
@@ -2332,12 +2825,16 @@
   function backtest(ctx, tab) {
     const hits = [];
     let cool = -99;
+    // daySnap() carries no ticker, so pin the frozen rule set for this stock
+    // before replaying its history.
+    scrActive = cfgFor(state.stock ? state.stock.t : "");
+    const coolDays = scrActive.cooldown || 10;
     for (let i = 210; i < ctx.n; i++) {
       const snap = daySnap(ctx, i);
       if (!scrGatePass(snap, tab, true)) continue;   // regime filter is a live-only toggle
       const r = scrScore(snap, tab);
       if (r.score < MARKER_MIN) continue;
-      if (i - cool <= 10) continue;                  // 10-session cooldown per episode
+      if (i - cool <= coolDays) continue;            // per-stock frozen cooldown
       hits.push(i);
       cool = i;
     }
@@ -2429,6 +2926,7 @@
   function renderStockRules(s, tab) {
     const box = $("#stk-rules");
     if (!box) return;
+    scrActive = cfgFor(s.t);
     const rules = scrRulesFor(tab);
     const rows = rules.map((r, i) => {
       const ok = r.pass(s);
@@ -2531,6 +3029,7 @@
   /* recompute score / ticks / chart / stats without rebuilding the inputs */
   function refreshStock(s) {
     const tab = state.stockTab;
+    scrActive = cfgFor(s.t);
     const rules = scrRulesFor(tab);
     const rows = document.querySelectorAll("#stk-rules tbody tr");
     rules.forEach((r, i) => {

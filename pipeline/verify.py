@@ -11,6 +11,7 @@ import glob
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 from datetime import date, datetime, timezone
@@ -444,11 +445,17 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         pxdir = os.path.join(DATA, "px")
         n_px = len([f for f in os.listdir(pxdir) if f.endswith(".js")]) if os.path.isdir(pxdir) else 0
         denom = (tgt or {}).get("count") or sc.get("count", 1)
-        cov = n_px / max(1, denom)
+        # ETF / Reddit-only histories live in the same single-copy store
+        extra_px = 0
+        ex_path = os.path.join(DATA, "extra_rows.json")
+        if os.path.exists(ex_path):
+            extra_px = len(json.load(open(ex_path, encoding="utf-8")).get("rows") or [])
+        cov = (n_px - extra_px) / max(1, denom)
         if cov < 0.95:
-            warn("个股序列", f"{n_px} 个文件 / {sc.get('count')} 只（{cov * 100:.0f}%）")
+            warn("个股序列", f"{n_px - extra_px} 个文件 / {denom} 只（{cov * 100:.0f}%）")
         else:
-            ok("个股序列", f"{n_px} 个单份价格文件（图表 + 历史回测），覆盖 {cov * 100:.0f}%")
+            ok("个股序列", f"{n_px - extra_px} 只个股 + {extra_px} 只 ETF/热议共用单份价格文件，"
+                          f"个股覆盖 {cov * 100:.0f}%")
         if tgt:
             no_member = [x["t"] for x in sc["stocks"] if not x.get("g")]
             if no_member:
@@ -476,6 +483,124 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             warn("筛选索引体积", f"screener.json {mb:.1f} MB")
         else:
             ok("筛选索引体积", f"screener.json {mb:.1f} MB")
+
+    # ---------------------------------------------------------- reddit / etf
+    rp = os.path.join(RAW, "reddit", "latest.json")
+    if not os.path.exists(rp):
+        warn("Reddit 提及榜", "缺少 latest.json（跑 fetch_reddit.py）")
+    else:
+        rd = json.load(open(rp, encoding="utf-8"))
+        ss = rd.get("stocks") or []
+        if rd.get("count") != 100 or len(ss) != 100 or not ss[0].get("t"):
+            bad("Reddit 提及榜", f"应为 100 只，实际 {len(ss)}")
+        else:
+            ok("Reddit 提及榜", f"100 只 · as_of {rd.get('as_of')} · 榜首 {ss[0]['t']}")
+
+    # --- ETF source audit: is the 5,532 number explained and the list small?
+    vp = os.path.join(RAW, "etf", "source_validation.json")
+    mp = os.path.join(RAW, "etf", "mainstream.json")
+    if not os.path.exists(vp) or not os.path.exists(mp):
+        warn("ETF 来源核验", "缺少 source_validation.json / mainstream.json（跑 validate_etf_source.py）")
+    else:
+        vd = json.load(open(vp, encoding="utf-8"))
+        md = json.load(open(mp, encoding="utf-8"))
+        ns = vd.get("nasdaq_screener") or {}
+        kept = vd.get("kept") or {}
+        too_small = [t for t, r in kept.items()
+                     if r.get("net_assets", 0) < 300_000_000
+                     and r.get("avg_volume_50d", 0) < 50_000]
+        if (not ns.get("row_count") or not vd.get("public_etf_counts")
+                or ns.get("has_assets_or_volume_columns")
+                or vd.get("kept_count", 0) > 200 or too_small):
+            bad("ETF 来源核验", f"口径或规模门槛异常: rows={ns.get('row_count')} "
+                              f"kept={vd.get('kept_count')} 不达标={too_small[:5]}")
+        else:
+            ok("ETF 来源核验",
+               f"Nasdaq ETP 全表 {ns['row_count']} 行 / 仅 {len(ns.get('columns') or [])} 列、"
+               f"无规模与成交量；对照 ICI 等 {len(vd['public_etf_counts'])} 个公开口径，"
+               f"仅保留规模核验过的 {vd['kept_count']} 只主流 ETF")
+        if md.get("count") != vd.get("kept_count"):
+            bad("主流 ETF 清单", f"mainstream.json {md.get('count')} ≠ 核验 {vd.get('kept_count')}")
+        else:
+            ok("主流 ETF 清单", f"{md['count']} 只 / 挂牌总数 {md.get('listed_count')} · "
+                              "按净资产 ≥$300M 或 50 日均量 ≥5万股 核验")
+
+    ep = os.path.join(DATA, "etf_signals.json")
+    if not os.path.exists(ep):
+        warn("ETF 信号数据", "缺少 etf_signals.json（跑 fetch_etf.py）")
+    else:
+        et = json.load(open(ep, encoding="utf-8"))
+        summary = et.get("summary") or {}
+        elp = os.path.join(DATA, "etf_list.json")
+        el = json.load(open(elp, encoding="utf-8")) if os.path.exists(elp) else None
+        if (et.get("history_count", 0) < 20 or not et.get("baseline")
+                or not summary.get("buy") or not el
+                or el.get("count") != et.get("list_count")
+                or not os.path.exists(os.path.join(DATA, "etf_list.js"))
+                or (el and el["count"] > 200)):
+            bad("ETF 信号数据", "字段、样本或浏览器清单缺失（或仍含全量 5,532 只）")
+        else:
+            b = et["baseline"]
+            ok("ETF 信号数据",
+               f"{et['history_count']} 只 / 清单 {el['count']} 只（页面可见） · "
+               f"买入 20d {summary['buy']['win20']}% vs 基准 {b['win20']}%")
+
+    # --- rows that make ETF / Reddit visible in the main screener table
+    xp = os.path.join(DATA, "extra_rows.json")
+    if not os.path.exists(xp):
+        warn("ETF/热议主表格行", "缺少 extra_rows.json（跑 fetch_etf.py）")
+    else:
+        xr = json.load(open(xp, encoding="utf-8"))
+        rows = xr.get("rows") or []
+        scr_t = {s["t"] for s in (mod("screener") or {}).get("stocks", [])}
+        dup = sorted(scr_t & {r["t"] for r in rows})
+        need = {"t", "n", "s", "g", "px", "chg", "rsi", "rsiP", "d20", "d5",
+                "offLow", "d200", "dd52", "pos52", "spark", "hist"}
+        thin = [r["t"] for r in rows if need - set(r)] or [
+            r["t"] for r in rows if any(r.get(k) is None for k in
+                                        ("px", "chg", "rsi", "d20", "d5", "offLow", "d200"))]
+        app = open(os.path.join(SITE, "assets", "app.js"), encoding="utf-8").read()
+        html = open(os.path.join(SITE, "app.html"), encoding="utf-8").read()
+        i18n = open(os.path.join(SITE, "assets", "i18n-extra.js"), encoding="utf-8").read()
+        wired = ("SCR_ROWS" in app and '"scr.grp.etf"' in app
+                 and "scr.grp.etf" in i18n and "extra_rows.js" in html)
+        if dup or thin or not wired or not xr.get("reddit") or not xr.get("evidence"):
+            bad("ETF/热议主表格行", f"重复={dup[:5]} 字段缺失={thin[:5]} 前端接线={wired}")
+        else:
+            ok("ETF/热议主表格行",
+               f"{len(rows)} 行（ETF {xr.get('etf_count')} + 热议独有 "
+               f"{len(rows) - xr.get('etf_count', 0)}）· Reddit 榜 {len(xr['reddit'])} 只 · "
+               "按代码去重、字段与个股同构、分组 chip 与证据条已接线")
+
+    wp = os.path.join(DATA, "watchlist.json")
+    if not os.path.exists(wp):
+        warn("去重标的池", "缺少 watchlist.json（跑 build_watchlist.py）")
+    else:
+        wl = json.load(open(wp, encoding="utf-8"))
+        ov = wl.get("overlap") or {}
+        if (wl.get("count", 0) < 1000 or not ov.get("dedup_total")
+                or ov["dedup_total"] != wl["count"]
+                or ov.get("sum_before_dedup", 0) - ov.get("removed_duplicates", 0)
+                != wl["count"]):
+            bad("去重标的池", "条数或去重统计不自洽")
+        else:
+            ok("去重标的池",
+               f"{ov['sum_before_dedup']} → {wl['count']} 只（去重 {ov['removed_duplicates']}）· "
+               f"Reddit 重叠 个股 {ov['reddit_in_stock']} + ETF {ov['reddit_in_etf']}")
+
+    pp = os.path.join(DATA, "signal_params.json")
+    if not os.path.exists(pp):
+        warn("冻结个股参数", "缺少 signal_params.json（跑 signal_params.py --freeze）")
+    else:
+        pm = json.load(open(pp, encoding="utf-8"))
+        pst = pm.get("stocks") or {}
+        cool = [v[1] for v in pst.values() if isinstance(v, list) and len(v) >= 2]
+        if (not pm.get("frozen") or len(pst) < 1000 or not pm.get("presets")
+                or not cool or min(cool) < 5 or max(cool) > 90):
+            bad("冻结个股参数", "字段、覆盖或冷却期异常")
+        else:
+            ok("冻结个股参数", f"{len(pst)} 只 · 冷却 {min(cool)}–{max(cool)} 日 · "
+                              f"冻结于 {pm.get('frozen_at')}")
 
     # ---------------------------------------------------------- storage
     def dirsize(p):
@@ -536,11 +661,163 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         else:
             ok("控件规范", "按钮/下拉/输入共用 --ctl-h 控件尺寸与统一圆角")
 
+        # The landing page hard-codes several headline numbers. They used to
+        # drift out of sync with the generated data (2,882 stocks, 96
+        # indicators, 11 dimensions...). Check them against the real files.
+        landing = open(os.path.join(SITE, "assets", "landing.js"), encoding="utf-8").read()
+        n_ind = len(inds)
+        n_cat = len(cat["categories"])
+        n_stocks = (mod("screener") or {}).get("count", 0)
+        n_extra = (mod("extra_rows") or {}).get("count", 0)
+        n_total = n_stocks + n_extra
+        ev = mod("screener_evidence") or {}
+        n_obs = (ev.get("baseline") or {}).get("n", 0)
+        obs_m = round(n_obs / 1e6, 2)
+        readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+        src_block = readme.split("## 数据来源")[1].split("**日线字段**")[0]
+        src_rows = [l for l in src_block.splitlines()
+                    if l.startswith("|") and not l.startswith("|---") and "来源 |" not in l]
+        n_src = len({re.sub(r"（.*?）", "", l.split("|")[1]).strip() for l in src_rows})
+        # Counts that move with the daily data (instruments, observations,
+        # indicators, institutions) are filled at runtime from site_stats.js,
+        # so check that file and the [data-stat] hooks, not the HTML fallback.
+        # Counts that only change with code (categories, sources) stay in HTML.
+        expect = {
+            "分类数": (f"{n_cat} categories", n_cat),
+            "数据源数": (f'data-count="{n_src}"', n_src),
+        }
+        stale = [f"{k} 应为 {v}" for k, (needle, v) in expect.items() if needle not in lph]
+        st_path = os.path.join(DATA, "site_stats.json")
+        st = json.load(open(st_path, encoding="utf-8")) if os.path.exists(st_path) else {}
+        n_hold = len((mod("holdings") or {}).get("filers") or [])
+        live = {"indicators": n_ind, "instruments": n_total, "obs_m": obs_m, "holders": n_hold}
+        if not st:
+            stale.append("缺少 site_stats.json（build_site_stats.py 未运行）")
+        else:
+            stale += [f"site_stats.{k}={st.get(k)} 应为 {v}" for k, v in live.items()
+                      if st.get(k) != v]
+        hooks = set(re.findall(r'data-stat="(\w+)"', lph))
+        if not hooks or not hooks <= set(live):
+            stale.append(f"落地页 data-stat 钩子异常：{sorted(hooks)}")
+        literal = re.findall(r"\d[\d,]{3,} (?:instruments|equities)|\d{4} 只标的", landing + lph)
+        if literal:
+            stale.append(f"文案里写死了标的数 {literal[:3]}，应改用 {{n}} 占位")
+        if "data/site_stats.js" not in lph or "applyStats()" not in landing:
+            stale.append("落地页未加载 / 未应用 site_stats.js")
+        for old in ("回调、突破、过热三类条件", "96 个指标", "11 个维度",
+                    "2,882", "11 dimensions", "96 US indicators", "1.76M",
+                    "96 indicators", "3,001 equities"):
+            if old in lph or old in landing:
+                stale.append(f"残留旧文案 {old}")
+        if stale:
+            bad("落地页数字一致", "; ".join(stale[:6]))
+        else:
+            ok("落地页数字一致",
+               f"{n_ind} 指标 / {n_cat} 分类 / {n_total} 标的 / {n_src} 数据源 / "
+               f"{obs_m:.2f}M 观测，与实际数据一致")
+
+        # charts must map X from calendar time, not from point index:
+        # compact() keeps daily points for recent years but monthly ones for
+        # older history, so index spacing would distort decades.
+        appjs = open(os.path.join(SITE, "assets", "app.js"), encoding="utf-8").read()
+        i0 = appjs.find("function drawChart(")
+        i1 = appjs.find("/* ---------------------------------------------------------------- modal */")
+        chart = appjs[i0:i1] if i0 >= 0 and i1 > i0 else ""
+        want = ["const times = pts.map((p) => T(p[0]));",
+                "((times[i] - t0) / tSpan) * pw",
+                "nearestIdx(mx)",
+                "const Xd = (d)",
+                "const timeOK = times.every",   # guarded fallback for bad dates
+                "spanYears > 4"]                # even calendar-year ticks
+        miss = [w for w in want if w not in chart]
+        # index spacing is allowed ONLY inside the timeOK fallback
+        legacy = chart.count("(i * pw) / (pts.length - 1)")
+        if not chart or miss or legacy > 1:
+            bad("图表时间轴", f"drawChart 未使用日历时间映射，缺 {miss} / 旧映射 {legacy} 处")
+        else:
+            ok("图表时间轴", "X / 刻度 / 悬浮 / 拖选均按真实日期映射，长短跨度等距")
+
     crypto = [i for i in inds if i["cat"] == "crypto"]
     if len(crypto) < 5:
         bad("加密分类", f"{len(crypto)} 个指标")
     else:
         ok("加密分类", f"{len(crypto)} 个指标，最新 {max(i['latest']['date'] for i in crypto)}")
+
+    # ---------------------------------------------------------- drawdown paths
+    pj = os.path.join(DATA, "panic.json")
+    pjs = os.path.join(DATA, "panic.js")
+    pan = None
+    if not os.path.exists(pj) or not os.path.exists(pjs):
+        warn("回撤路径文件", "缺少 panic.json / panic.js")
+    else:
+        pan = json.load(open(pj, encoding="utf-8"))
+        if len(pan.get("markets") or []) < 3:
+            bad("回撤路径市场", f"{len(pan.get('markets') or [])} 个市场")
+        else:
+            ok("回撤路径市场", " · ".join(f"{m['k']} {len(m['past'])}" for m in pan["markets"]))
+
+    if pan:
+        bad_ep = []
+        for m in pan["markets"]:
+            for e in m["past"]:
+                if e["depth"] > -pan["thr"]:
+                    bad_ep.append(f"{m['k']} {e['low']} 跌幅 {e['depth']}")
+                # the path runs from the peak through the low and on to recovery,
+                # so it must cover the fall and never exceed the chart's width
+                n_path = len(e["path"]) - 1
+                if n_path < min(e["days"], pan["maxDay"]) or n_path > pan["maxDay"]:
+                    bad_ep.append(f"{m['k']} {e['low']} 路径 {n_path} vs 跌幅 {e['days']} 日")
+                xs = [p[0] for p in e["path"]]
+                if xs != sorted(xs) or xs[0] != 0:
+                    bad_ep.append(f"{m['k']} {e['low']} 路径 X 非升序或非从 0 开始")
+        if bad_ep:
+            bad("回撤路径口径", "; ".join(bad_ep[:4]))
+        else:
+            n = sum(len(m["past"]) for m in pan["markets"])
+            ok("回撤路径口径", f"{n} 段落均为 ≥{pan['thr']:.0f}%，路径从第 0 个交易日递增")
+
+        spx = next((m for m in pan["markets"] if m["k"] == "spx"), None)
+        if spx and spx.get("current"):
+            last = spx["current"]["path"][-1][1]
+            if abs(last - spx["current"]["depth"]) > 0.3:
+                bad("回撤当前值", f"路径末点 {last}% vs depth {spx['current']['depth']}%")
+            else:
+                ok("回撤当前值", f"{spx['current']['depth']}% · 第 {spx['current']['days']} 个交易日")
+            if spx["stats"]["n"] != len(spx["past"]):
+                bad("回撤计数", f"stats.n {spx['stats']['n']} vs {len(spx['past'])} 段")
+            else:
+                ok("回撤计数", f"{spx['stats']['n']} 段历史 + 1 段进行中")
+        # the long-history file must agree with Cboe's SPX on the newest close
+        cboe = os.path.join(RAW, "cboe", "SPX.csv")
+        if spx and os.path.exists(cboe):
+            rows = open(cboe, encoding="utf-8").read().strip().splitlines()
+            d_c, v_c = rows[-1].split(",")[0], float(rows[-1].split(",")[1])
+            mo, dd, y = d_c.split("/")          # Cboe writes MM/DD/YYYY
+            iso = f"{y}-{int(mo):02d}-{int(dd):02d}"
+            if iso == pan["as_of"] and abs(v_c - spx["last"]) > 0.5:
+                bad("回撤价格交叉校验", f"Yahoo {spx['last']} vs Cboe {v_c} @ {iso}")
+            elif iso == pan["as_of"]:
+                ok("回撤价格交叉校验", f"Yahoo 与 Cboe 同为 {v_c} @ {iso}")
+            else:
+                warn("回撤价格交叉校验", f"日期不一致 Yahoo {pan['as_of']} vs Cboe {iso}")
+
+        i18n_panic = os.path.join(SITE, "assets", "i18n-panic.js")
+        if not os.path.exists(i18n_panic):
+            bad("回撤文案", "缺少 i18n-panic.js")
+        else:
+            txt = open(i18n_panic, encoding="utf-8").read()
+            n_loc = txt.count('"panic.title"')
+            if n_loc < 10:
+                bad("回撤文案", f"仅 {n_loc}/10 种语言有 panic.title")
+            else:
+                ok("回撤文案", "10 种语言 × 20 条")
+        html = open(os.path.join(SITE, "app.html"), encoding="utf-8").read()
+        miss = [s for s in ('id="panic-stats"', 'id="panic-chart"', 'data/panic.js',
+                            "assets/i18n-panic.js") if s not in html]
+        if miss:
+            bad("回撤挂载点", f"app.html 缺少 {miss}")
+        else:
+            ok("回撤挂载点", "区块、图表容器、数据与文案均已挂载")
 
     # ---------------------------------------------------------- report
     print("=" * 72)
