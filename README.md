@@ -199,7 +199,10 @@ data/raw/            原始数据缓存（可删除后重下）
 
 **为什么冻结**：每天用新数据重算参数，历史信号点就会跟着变，用户每次进来看到图都不一样。
 `site/data/signal_params.json` 由 `python3 pipeline/signal_params.py --freeze` **手工生成一次**，
-`update.sh` 不碰它；文件里带 `frozen_at` 与 `train_end=2023-10-31`。要改必须显式重跑。
+不随每日数据重算；文件里带 `frozen_at` 与 `train_end=2023-10-31`。要改必须显式重跑。
+`site/data/` 不进 git，所以冻结文件的正本放在 `pipeline/seed/signal_params.{json,js}`（`--freeze` 两处同时写），
+`update.sh` 每次原样复制到 `site/data/`，`verify.py` 核对两份逐字节一致。
+（2026-12-18 云端第一次跑通更新时，就因为这份文件只在本机、云端没有而没能发布。）
 
 **怎么定**：10 套全局预设（阈值 + 冷却期）里给每只股票挑一套，只用 2016-10-31→2023-10-31
 训练期，并把训练期再切两半、按较差那半打分；分数 = 扣 0.30% 成本后的 20 日期望
