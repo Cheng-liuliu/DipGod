@@ -44,8 +44,8 @@
       "cta.open": "Open workspace", "cta.method": "See how it works", "cta.browse": "Browse the modules",
       "hero.eyebrow": "Free public data · No account needed",
       "hero.h1a": "Know where the cycle stands.", "hero.h1b": "Then decide.",
-      "hero.sub": "Macro conditions, sector rotation, crypto positioning, institutional holdings and 2,882 US equities — in one workspace, on free public data, with every method documented.",
-      "fact.ind": "Indicators", "fact.stk": "US equities", "fact.hold": "Institutions tracked",
+      "hero.sub": "Macro conditions, sector rotation, crypto positioning, institutional holdings and {n} instruments (US equities, mainstream ETFs and the Reddit 100) — in one workspace, on free public data, with every method documented.",
+      "fact.ind": "Indicators", "fact.stk": "Instruments", "fact.hold": "Institutions tracked",
       "fact.yrs": " yrs", "fact.hist": "Daily history",
       "card.title": "Composite state index",
       "mq.label": "Built on",
@@ -53,20 +53,20 @@
       "how.h2": "From a vague question to an answer you can audit.",
       "how.lead": "No black-box score. Every reading opens into the inputs, the weights and the history behind it.",
       "how.s1t": "Read the regime",
-      "how.s1p": "96 US indicators compress into one 0–100 reading with a ten-year percentile, so you know whether you are in fear, normal or euphoria before looking at anything else.",
+      "how.s1p": "118 indicators are grouped into 10 categories; 22 of them feed five pillars that compress into one 0–100 reading with a ten-year percentile, so you know whether you are in fear, normal or euphoria before looking at anything else.",
       "how.s2t": "Follow the capital",
       "how.s2p": "Sector heatmaps and relative rotation show where money is moving. Quarterly 13F filings show where the largest managers actually put it.",
       "how.s3t": "Locate the position",
-      "how.s3p": "2,882 equities listed against pullback, breakout and stretched conditions. Each row shows whether the condition is met and how the same state resolved historically — with sample size and interval, not a recommendation.",
+      "how.s3p": "{n} instruments — US equities, {etf} size-verified mainstream ETFs and the Reddit 100 — listed against buy and sell signals (a setup plus a same-day turn confirmation). Each row shows which condition fired and how the same state resolved historically — with sample size and interval, not a recommendation.",
       "mod.kicker": "Modules", "mod.h2": "Eight surfaces, one continuous workflow.",
       "mod.lead": "From the macro regime down to a single ticker, without changing tools.",
       "mod.1t": "Overview", "mod.1p": "The composite gauge, its history, the component breakdown and today's largest moves.",
-      "mod.2t": "Indicators", "mod.2p": "118 indicators across 11 dimensions, each with definition, construction, interpretation and limits.",
+      "mod.2t": "Indicators", "mod.2p": "118 indicators across 10 categories, each with definition, construction, interpretation and limits.",
       "mod.3t": "Sectors", "mod.3p": "Eleven GICS sectors as a treemap, a heatmap, a rotation quadrant and a breadth gauge.",
       "mod.4t": "Crypto", "mod.4p": "Fear and greed, Ahr999, MVRV Z-score, NUPL, exchange flows and dominance.",
       "mod.5t": "Global markets", "mod.5p": "Twelve indices and three FX pairs across seven horizons, each opening into full history.",
       "mod.6t": "Holdings", "mod.6p": "Eighteen institutions from 13F filings: treemaps, quarterly changes and sector mix.",
-      "mod.7t": "Screens", "mod.7p": "2,882 equities in three technical screens, with historical triggers marked on the chart and in-sample outcomes shown next to them.",
+      "mod.7t": "Screens", "mod.7p": "{n} instruments with buy/sell signals, filterable by index, ETF and Reddit 100. Historical triggers are marked on the chart with in-sample outcomes alongside.",
       "mod.8t": "Research", "mod.8p": "Conditional base rates, drawdown records and seasonality — what followed this reading before.",
       "mod.9t": "Method", "mod.9p": "How the index is built, where the data comes from, how often it refreshes.",
       "live.kicker": "Current values", "live.h2": "The same numbers the workspace runs on.",
@@ -76,16 +76,16 @@
       "live.p3": "Global markets", "live.p3s": "1-month return",
       "live.p4": "Crypto positioning", "live.p4s": "On-chain and valuation",
       "me.kicker": "Method", "me.h2": "A formula you can argue with.",
-      "me.lead": "The index is a weighted average of 96 indicators. The weights are in the code, and every page shows the breakdown.",
+      "me.lead": "The index is a weighted average of five pillars built from 22 indicators. The weights are in the code, and every page shows the breakdown.",
       "me.1t": "Free public data only.",
-      "me.1p": "FRED, Cboe, CFTC, Nasdaq, Binance, CoinMetrics, SEC EDGAR and DefiLlama. No paid feeds, no keys to request.",
+      "me.1p": "FRED, Cboe, CFTC, Yahoo, Nasdaq, SEC EDGAR, ApeWisdom, Binance, DefiLlama, CoinMarketCap and more — 12 independent sources. No paid feeds, no keys to request.",
       "me.2t": "Four sections per indicator.",
       "me.2p": "Definition, construction, interpretation and limits — the last one explains when the indicator stops working.",
       "me.3t": "Backtested, results published.",
-      "me.3p": "3,001 equities over ten years, 1.76 million observations. The published conclusion is negative: in-sample, small magnitude, and every interval spans zero. It is shown on the page itself.",
+      "me.3p": "{eq} equities over ten years, {obs} million observations. The published conclusion is negative: in-sample, small magnitude, and every interval spans zero. It is shown on the page itself.",
       "me.4t": "Conventions stated up front.",
       "me.4p": "Price indices exclude dividends, values are local currency, 13F data lags 45 days, Russell membership is approximated by market cap.",
-      "st.1": "Indicators · 11 dimensions", "st.2": "Equities screened",
+      "st.1": "Indicators · 10 categories", "st.2": "Instruments screened",
       "st.3": "Backtest observations", "st.4": "Free data sources",
       "fin.h2": "Start with the regime. End with a screened list.",
       "fin.lead": "Open the workspace — no sign-up, no paywall, nothing to install.",
@@ -101,8 +101,8 @@
       "cta.open": "进入工作台", "cta.method": "看看怎么做的", "cta.browse": "浏览功能模块",
       "hero.eyebrow": "免费公开数据 · 无需注册",
       "hero.h1a": "先看清周期在哪。", "hero.h1b": "再做决定。",
-      "hero.sub": "宏观环境、板块轮动、加密仓位、机构持仓与 2882 只美股——同一个工作台，全部基于免费公开数据，每个方法都写在明面上。",
-      "fact.ind": "指标", "fact.stk": "只美股", "fact.hold": "家机构持仓",
+      "hero.sub": "宏观环境、板块轮动、加密仓位、机构持仓与 {n} 只标的（美股、{etf} 只主流 ETF 与 Reddit 热议 100）——同一个工作台，全部基于免费公开数据，每个方法都写在明面上。",
+      "fact.ind": "指标", "fact.stk": "只标的", "fact.hold": "家机构持仓",
       "fact.yrs": " 年", "fact.hist": "日线历史",
       "card.title": "综合状态指数",
       "mq.label": "数据来源",
@@ -110,20 +110,20 @@
       "how.h2": "从一个模糊的问题，到一个可以自己复核的答案。",
       "how.lead": "没有黑箱评分。每个读数都能展开看到输入、权重和它背后的历史。",
       "how.s1t": "看清所处的环境",
-      "how.s1p": "96 个美股指标压缩成一个 0–100 的读数，并给出十年分位。先知道现在是恐慌、常态还是亢奋，再看别的。",
+      "how.s1p": "118 个指标按 10 个分类组织，其中 22 个构成指标汇成五个分项，压缩成一个 0–100 的读数并给出十年分位。先知道现在是恐慌、常态还是亢奋，再看别的。",
       "how.s2t": "看清资金往哪走",
       "how.s2p": "板块热力图与相对轮动显示资金流向，季度 13F 文件显示大型机构真正把仓位放在哪里。",
       "how.s3t": "看清这只票所处的位置",
-      "how.s3p": "2882 只美股按回调、突破、过热三类条件列出。每行只说明条件是否满足，以及历史同类状态的后验表现（含样本量与区间），不是买卖建议。",
+      "how.s3p": "{n} 只标的——美股、{etf} 只按规模核验过的主流 ETF 与 Reddit 热议 100——按买入 / 卖出信号列出（条件成立 + 当日转向确认）。每行说明触发了什么条件，以及历史同类状态的后验表现（含样本量与区间），不是买卖建议。",
       "mod.kicker": "功能模块", "mod.h2": "八个界面，一条连续的研究路径。",
       "mod.lead": "从宏观环境一直到单只股票，不用换工具。",
       "mod.1t": "概览", "mod.1p": "综合指数仪表盘、历史对比、分项拆解与当日异动。",
-      "mod.2t": "指标", "mod.2p": "118 个指标、11 个维度，每个都有定义、构造、解读与局限。",
+      "mod.2t": "指标", "mod.2p": "118 个指标、10 个分类，每个都有定义、构造、解读与局限。",
       "mod.3t": "板块", "mod.3p": "11 个 GICS 板块的矩形树图、热力表、相对轮动与宽度。",
       "mod.4t": "加密", "mod.4p": "恐惧贪婪、Ahr999、MVRV Z、NUPL、交易所流量与市值占比。",
       "mod.5t": "全球市场", "mod.5p": "12 个股指与 3 组汇率、7 个周期，点开可看完整历史。",
       "mod.6t": "机构持仓", "mod.6p": "18 家机构的 13F：矩形树图、季度变动与行业分布。",
-      "mod.7t": "筛选", "mod.7p": "2882 只美股的三类技术条件，历史触发点标在走势图上，旁边是样本内的后验结果。",
+      "mod.7t": "筛选", "mod.7p": "{n} 只标的的买入 / 卖出信号，可按指数、ETF、Reddit 100 分组；历史触发点标在走势图上，旁边是样本内的后验结果。",
       "mod.8t": "研究", "mod.8p": "条件基准率、回撤登记与季节性——同样的读数，历史上之后发生了什么。",
       "mod.9t": "方法", "mod.9p": "指数怎么算、数据从哪来、多久更新一次。",
       "live.kicker": "实时数据", "live.h2": "和工作台运行的是同一份数字。",
@@ -133,16 +133,16 @@
       "live.p3": "全球市场", "live.p3s": "近 1 个月收益",
       "live.p4": "加密仓位", "live.p4s": "链上与估值",
       "me.kicker": "方法", "me.h2": "一套可以反驳的公式。",
-      "me.lead": "综合指数是 96 个指标的加权平均。权重写在代码里，每个页面都能看到分项拆解。",
+      "me.lead": "综合指数是由 22 个构成指标合成的五个分项加权而成。权重写在代码里，每个页面都能看到分项拆解。",
       "me.1t": "只用免费公开数据。",
-      "me.1p": "FRED、Cboe、CFTC、Nasdaq、Binance、CoinMetrics、SEC EDGAR 与 DefiLlama。没有付费源，也不需要申请 key。",
+      "me.1p": "FRED、Cboe、CFTC、Yahoo、Nasdaq、SEC EDGAR、ApeWisdom、Binance、DefiLlama、CoinMarketCap 等 12 个独立来源。没有付费源，也不需要申请 key。",
       "me.2t": "每个指标四段说明。",
       "me.2p": "定义、构造方式、如何解读、局限与陷阱——最后一段讲的是它什么时候会失效。",
       "me.3t": "经过回测，结果公开。",
-      "me.3p": "3001 只股票、十年、176 万次观测。公开的结论是负面的：样本内、幅度很小，所有区间都跨 0。结果直接展示在筛选页上。",
+      "me.3p": "{eq} 只个股、十年、{obs_wan} 万次观测。公开的结论是负面的：样本内、幅度很小，所有区间都跨 0。结果直接展示在筛选页上。",
       "me.4t": "口径写清楚。",
       "me.4p": "价格指数不含股息，本币计价，13F 滞后 45 天，罗素成分用市值排名近似。",
-      "st.1": "指标 · 11 个维度", "st.2": "只股票参与筛选",
+      "st.1": "指标 · 10 个分类", "st.2": "只标的参与筛选",
       "st.3": "回测观测", "st.4": "个免费数据源",
       "fin.h2": "从环境出发，落到一份条件清单。",
       "fin.lead": "直接进入工作台——不用注册，没有付费墙，无需安装。",
@@ -169,12 +169,29 @@
   try { lang = localStorage.getItem(LANG_KEY) || "en"; } catch (e) {}
   if (!L10N[lang]) lang = "en";
 
+  /* Copy that quotes a live count uses {n} (instruments), {etf}, {eq}
+     (backtested equities) and {obs}/{obs_wan} (observations, M / 万); the
+     values come from data/site_stats.js so the prose never drifts from the
+     data. Without the stats file the placeholders fall back to plain words. */
+  function fillCounts(str) {
+    if (str.indexOf("{") < 0) return str;
+    var st = window.SIGNALYST_STATS || {};
+    var zh = lang.indexOf("zh") === 0;
+    var n = st.instruments ? (zh ? String(st.instruments) : st.instruments.toLocaleString("en-US")) : (zh ? "数千" : "thousands of");
+    var etf = st.etfs ? String(st.etfs) : (zh ? "上百" : "100+");
+    var eq = st.equities ? (zh ? String(st.equities) : st.equities.toLocaleString("en-US")) : (zh ? "数千" : "thousands of");
+    var obs = st.obs_m ? st.obs_m.toFixed(2) : "1+";
+    var obsWan = st.obs_m ? String(Math.round(st.obs_m * 100)) : "上百";
+    return str.replace(/\{n\}/g, n).replace(/\{etf\}/g, etf).replace(/\{eq\}/g, eq)
+      .replace(/\{obs\}/g, obs).replace(/\{obs_wan\}/g, obsWan);
+  }
+
   function applyLang(code) {
     lang = L10N[code] ? code : "en";
     var dict = L10N[lang];
     document.querySelectorAll("[data-l]").forEach(function (el) {
       var k = el.getAttribute("data-l");
-      if (dict[k] != null) el.textContent = dict[k];
+      if (dict[k] != null) el.textContent = fillCounts(dict[k]);
     });
     document.documentElement.lang = lang;
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
@@ -460,6 +477,23 @@
      check also runs on scroll/resize and once on load. */
   /* Cards animate in via CSS (see .reveal); nothing here can hide content. */
 
+  /* Headline counters come from data/site_stats.js, rebuilt every run by
+     pipeline/build_site_stats.py; the numbers in index.html are only a no-JS
+     fallback, so daily changes in the universe never leave them stale. */
+  function applyStats() {
+    var st = window.SIGNALYST_STATS;
+    if (!st) return;
+    document.querySelectorAll("[data-stat]").forEach(function (el) {
+      var v = st[el.getAttribute("data-stat")];
+      if (typeof v !== "number" || !isFinite(v)) return;
+      var dec = parseInt(el.getAttribute("data-decimals") || "0", 10);
+      el.setAttribute("data-count", String(v));
+      el.textContent = el.getAttribute("data-suffix")
+        ? v.toFixed(dec) + el.getAttribute("data-suffix")
+        : (v >= 1000 ? v.toLocaleString("en-US") : String(v));
+    });
+  }
+
   function countUp() {
     var nodes = document.querySelectorAll("[data-count]");
     if (!("IntersectionObserver" in window)) return;
@@ -469,7 +503,14 @@
         var el = en.target;
         io.unobserve(el);
         var target = parseFloat(el.getAttribute("data-count"));
-        var fmtv = function (v) { return v >= 1000 ? v.toLocaleString("en-US") : String(v); };
+        /* data-suffix keeps abbreviated counters (e.g. 1.80M) intact instead
+           of letting the animation overwrite them with the raw integer. */
+        var suffix = el.getAttribute("data-suffix") || "";
+        var dec = parseInt(el.getAttribute("data-decimals") || "0", 10);
+        var fmtv = function (v) {
+          if (suffix) return Number(v).toFixed(dec) + suffix;
+          return v >= 1000 ? v.toLocaleString("en-US") : String(v);
+        };
         var done = false;
         function finish() {
           if (done) return;
@@ -481,7 +522,7 @@
           if (done) return;
           var p = Math.min(1, (t - start) / dur);
           var eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = fmtv(Math.round(target * eased));
+          el.textContent = fmtv(suffix ? target * eased : Math.round(target * eased));
           if (p < 1) requestAnimationFrame(step);
           else finish();
         }
@@ -755,6 +796,7 @@
   crypto();
   marquee();
   stamp();
+  applyStats();
   countUp();
   parallax();
 })();

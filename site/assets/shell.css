@@ -626,3 +626,17 @@ html[data-theme="dark"] .toolbar .chip.active { color: #08111c; }
 .heat .heat-cell { color: var(--ink); }
 html[data-theme="dark"] .heat .heat-cell { color: #e8eff7; }
 html[data-theme="dark"] .heat .h-name { color: var(--ink); }
+
+/* Stale-data banner (assets/stale.js): shown only when the daily update has
+   fallen more than three weekdays behind. */
+.stale-banner {
+  position: relative;
+  z-index: 60;
+  padding: 8px 16px;
+  font-size: var(--t-sm);
+  line-height: 1.45;
+  text-align: center;
+  color: var(--ink);
+  background: var(--hit);
+  border-bottom: 1px solid var(--warn);
+}

@@ -9,9 +9,9 @@ and returns full daily history. Two modes keep the load polite:
     stored series, so a split or a re-adjusted dividend triggers a full refetch
     instead of silently stitching two incompatible price bases together.
 
-Each invocation handles at most --batch tickers, so the work is spread across
-runs instead of hammering the endpoint in one burst. Progress is resumable:
-whatever is left stays pending for the next run.
+The default batch covers the whole universe in one daily run (Nasdaq has no
+documented per-day or per-batch cap; 8 workers x 24 requests measured 24/200).
+Progress is resumable: whatever is left stays pending for the next run.
 
 Output: site/data/px/{T}.js (single copy, see pipeline/pxstore.py)
 
@@ -42,7 +42,7 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120 Safari/537.36")
 
 FROM = "2016-01-01"
-BATCH = 400
+BATCH = 3200          # whole universe in one run; override with --batch N
 WORKERS = 8
 FORCE = "--force" in sys.argv
 STATUS_ONLY = "--status" in sys.argv

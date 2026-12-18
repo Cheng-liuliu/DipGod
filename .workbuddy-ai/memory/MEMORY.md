@@ -6,7 +6,9 @@
 
 - 改指标/页面 → 更新 `README.md` 信息架构表、指标覆盖表、总数
 - 改数据源/频率/缓存 → 更新 `README.md` 数据来源与「数据更新与缓存」
-- 加校验项 → 更新 `README.md` 验证章节的项数
+- 标的池/指标/观测/机构数由 `build_site_stats.py` → `site/data/site_stats.js` 运行时填入，文案用
+  `{n}`/`{etf}`/`{eq}`/`{obs}` 占位，不写死数字；只有分类数/数据源数变化才手改 HTML 与 landing.js
+- 加校验项 → 更新 `README.md` 验证章节项数、`docs/PRD.md` 的质量表与架构图
 - 功能状态变化 → 更新 `docs/PRD.md` MVP 表
 - 结构性决策 → 在 `.workbuddy-ai/memory/YYYY-MM-DD.md` 记一条（原因 + 坑）
 
@@ -20,4 +22,5 @@
   个股 10 年日线走 Nasdaq `api.nasdaq.com/api/quote/{sym}/historical`（免 key，代码位 `-` 要换 `.`）。
 - 广度与筛选统一读 `data/raw/universe_long`（compact d/c/v），`universe_px` 仅作 4 只回退。
 - 个股序列按需加载 `site/data/px/{T}.js`（用 script 注入，避开 file:// 的 fetch 限制）。
-- 每日 07:00 定时任务跑 `update.sh`。
+- 每日 07:00（北京）由 GitHub Actions 跑 `update.sh` 并发布到 GitHub Pages；本机 WorkBuddy 定时任务已停用（2026-11-21 后未再运行）。
+- Reddit 每日快照存孤儿分支 `data-history`，不能只放 Actions 缓存（7 天未访问即清除，且无法重抓）。

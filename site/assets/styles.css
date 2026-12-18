@@ -916,3 +916,47 @@ html[data-theme="dark"] .mb { background: rgba(138,182,224,.12); border-color: r
 .scr-ev-stats span em { font-style: normal; color: var(--muted); }
 .scr-ev-stats b { font-variant-numeric: tabular-nums; margin-left: 4px; }
 .scr-ev-note { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+
+/* research: drawdown paths */
+.panic-stats {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px; margin-bottom: 12px;
+}
+#panic-block .block-head { align-items: flex-start; }
+#panic-block .block-head > div:first-child { min-width: 0; }
+#panic-tabs { flex: 0 0 auto; flex-wrap: nowrap; }
+#panic-tabs .chip { white-space: nowrap; }
+.pstat {
+  background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--bar, var(--navy));
+  border-radius: 10px; padding: 9px 12px 10px; min-width: 0;
+}
+.pstat .k {
+  display: block; font-size: 10px; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--muted); font-weight: 600; line-height: 1.35; min-height: 27px;
+}
+.pstat .v {
+  display: block; margin-top: 3px; font-size: 21px; font-weight: 680; letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums; line-height: 1.15;
+}
+.pstat .v small { font-size: 12px; font-weight: 600; margin-left: 3px; letter-spacing: 0; }
+.pstat .s { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+.pstat .s b { color: var(--ink-2); font-weight: 600; }
+.panic-chart { margin: 2px -4px 0; }
+.panic-chart svg { display: block; width: 100%; height: auto; }
+.panic-legend {
+  display: flex; gap: 14px; flex-wrap: wrap; align-items: center;
+  margin: 8px 0 0; font-size: 11.5px; color: var(--muted);
+}
+.panic-legend i { display: inline-block; width: 14px; height: 0; border-top: 2px solid; margin-right: 5px; vertical-align: middle; }
+.panic-legend .dot { width: 7px; height: 7px; border-radius: 50%; border: 1.4px solid; display: inline-block; margin-right: 5px; vertical-align: middle; }
+@media (max-width: 1100px) {
+  .panic-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .panic-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pstat .v { font-size: 18px; }
+  #panic-tabs { flex-wrap: wrap; }
+  /* a 150-day overlay needs the width: swipe rather than squash it */
+  .panic-chart { overflow-x: auto; }
+  .panic-chart svg { min-width: 680px; }
+}

@@ -69,7 +69,6 @@ Object.assign(window.I18N.extra, {
     "unit.tn": "$tn", "unit.kbtc": "k BTC", "unit.btc": "BTC",
     "unit.day": "days", "unit.sigma": "sigma", "nav.research": "Research",
     "scr.title": "Technical condition screens",
-    "scr.desc": "Descriptive technical screens across 3,000 US stocks: pullback, breakout and stretched conditions. Each row shows whether a condition is met and how the same state resolved historically — with sample size and interval. Not a buy or sell recommendation.",
     "scr.buy": "Dip buying", "scr.brk": "Breakout", "scr.str": "Overbought",
     "scr.settings": "Parameters", "scr.mode": "Thresholds",
     "scr.adaptive": "Adaptive (own history percentile)", "scr.absolute": "Absolute",
@@ -86,6 +85,7 @@ Object.assign(window.I18N.extra, {
     "scr.search": "Search ticker or company",
     "scr.grp.all": "All", "scr.grp.sp500": "S&P 500", "scr.grp.ndx": "Nasdaq 100",
     "scr.grp.r1000": "Russell 1000", "scr.grp.r2000": "Russell 2000",
+    "scr.grp.etf": "ETF", "scr.grp.reddit": "Reddit 100",
     "scr.gateRegime": "Broad market above its 200-day",
     "scr.evidence": "Backtest (default parameters, in-sample)",
     "scr.ev.n": "triggers",
@@ -149,7 +149,6 @@ Object.assign(window.I18N.extra, {
     "unit.tn": "万亿美元", "unit.kbtc": "万枚", "unit.btc": "枚",
     "unit.day": "天", "unit.sigma": "σ", "nav.research": "研究",
     "scr.title": "技术条件筛选",
-    "scr.desc": "用可解释的技术条件筛选美股：回调、突破、过热。每行只描述「条件是否满足」，以及历史同类状态的后验表现（含样本量与区间）。不构成买卖建议。",
     "scr.buy": "买入", "scr.brk": "突破", "scr.str": "超买",
     "scr.settings": "参数", "scr.mode": "阈值模式",
     "scr.adaptive": "自适应（个股历史分位）", "scr.absolute": "绝对阈值",
@@ -166,6 +165,7 @@ Object.assign(window.I18N.extra, {
     "scr.search": "搜索代码或公司名",
     "scr.grp.all": "全部", "scr.grp.sp500": "标普500", "scr.grp.ndx": "纳指100",
     "scr.grp.r1000": "罗素1000", "scr.grp.r2000": "罗素2000",
+    "scr.grp.etf": "ETF", "scr.grp.reddit": "Reddit 100",
     "scr.gateRegime": "大盘站上 200 日线",
     "scr.evidence": "样本内后验（默认参数，未扣成本）",
     "scr.ev.n": "次触发",
@@ -505,7 +505,6 @@ Object.assign(window.I18N.extra, {
   en: Object.assign(window.I18N.extra.en, {
     "nav.screener": "Screens",
     "scr.title": "Technical condition screens",
-    "scr.desc": "Descriptive technical screens across 3,000 US stocks: pullback, breakout and stretched conditions. Each row shows whether a condition is met and how the same state resolved historically — with sample size and interval. Not a buy or sell recommendation.",
     "scr.buy": "Dip buying", "scr.brk": "Breakout", "scr.str": "Overbought",
     "scr.note": "Price conditions only — no fundamentals or valuation. Backtests are in-sample, use current constituents (survivorship bias), exclude costs, and their intervals all span zero. Not investment advice.",
     "scr.evidence": "In-sample history (default parameters, before costs)",
@@ -529,7 +528,6 @@ Object.assign(window.I18N.extra, {
   "zh-CN": Object.assign(window.I18N.extra["zh-CN"], {
     "nav.screener": "筛选",
     "scr.title": "技术条件筛选",
-    "scr.desc": "用可解释的技术条件筛选美股：回调、突破、过热。每行只描述「条件是否满足」，以及历史同类状态的后验表现（含样本量与区间）。不构成买卖建议。",
     "scr.buy": "买入", "scr.brk": "突破", "scr.str": "超买",
     "scr.note": "这里只描述价格状态，不含基本面与估值。回测为样本内、当前成分股（存在生存偏差）、未扣成本，区间均跨 0。不构成投资建议。",
     "scr.evidence": "样本内后验（默认参数，未扣成本）",
@@ -553,7 +551,6 @@ Object.assign(window.I18N.extra, {
   "zh-TW": Object.assign(window.I18N.extra["zh-TW"], {
     "nav.screener": "篩選",
     "scr.title": "技術條件篩選",
-    "scr.desc": "用可解釋的技術條件篩選美股：回調、突破、過熱。每列只描述「條件是否滿足」，以及歷史同類狀態的後驗表現（含樣本量與區間）。不構成買賣建議。",
     "scr.buy": "買入", "scr.brk": "突破", "scr.str": "超買",
     "scr.note": "這裡只描述價格狀態，不含基本面與估值。回測為樣本內、當前成分股（存在生存偏差）、未扣成本，區間均跨 0。不構成投資建議。",
     "scr.evidence": "樣本內後驗（預設參數，未扣成本）",
@@ -577,7 +574,6 @@ Object.assign(window.I18N.extra, {
   ja: Object.assign(window.I18N.extra.ja, {
     "nav.screener": "スクリーナー",
     "scr.title": "テクニカル条件スクリーナー",
-    "scr.desc": "米国株3,000銘柄をテクニカル条件で一覧化：押し目、ブレイクアウト、過熱。各行は「条件を満たすか」と同条件の過去の後験（サンプル数と区間付き）だけを示します。売買推奨ではありません。",
     "scr.buy": "買い", "scr.brk": "ブレイクアウト", "scr.str": "買われすぎ",
     "scr.note": "価格状態のみで、ファンダメンタルズやバリュエーションは含みません。バックテストはサンプル内・現在の構成銘柄（生存者バイアス）・コスト控除前で、区間はすべて0を跨ぎます。投資助言ではありません。",
     "scr.evidence": "サンプル内の後験（既定パラメータ、コスト控除前）",
@@ -601,7 +597,6 @@ Object.assign(window.I18N.extra, {
   ko: Object.assign(window.I18N.extra.ko, {
     "nav.screener": "스크리너",
     "scr.title": "기술적 조건 스크리너",
-    "scr.desc": "미국 주식 3,000개를 기술적 조건으로 나열합니다: 조정, 돌파, 과열. 각 행은 '조건 충족 여부'와 동일 상태의 과거 결과(표본 수와 구간 포함)만 보여줍니다. 매매 권유가 아닙니다.",
     "scr.buy": "매수", "scr.brk": "돌파", "scr.str": "과매수",
     "scr.note": "가격 상태만 설명하며 펀더멘털과 밸류에이션은 포함하지 않습니다. 백테스트는 표본 내·현재 구성종목(생존 편향)·비용 미반영이며 모든 구간이 0을 가로지릅니다. 투자 조언이 아닙니다.",
     "scr.evidence": "표본 내 결과(기본 파라미터, 비용 미반영)",
@@ -625,7 +620,6 @@ Object.assign(window.I18N.extra, {
   de: Object.assign(window.I18N.extra.de, {
     "nav.screener": "Screener",
     "scr.title": "Technische Screening-Bedingungen",
-    "scr.desc": "Beschreibende technische Screens für 3.000 US-Aktien: Rücksetzer, Ausbrüche, überdehnte Titel. Jede Zeile zeigt nur, ob eine Bedingung erfüllt ist, und wie derselbe Zustand historisch ausging — mit Stichprobe und Intervall. Keine Kauf-/Verkaufsempfehlung.",
     "scr.buy": "Kaufen", "scr.brk": "Ausbruch", "scr.str": "Überkauft",
     "scr.note": "Nur Preisbedingungen — keine Fundamentaldaten oder Bewertung. Backtests sind in-sample, nutzen aktuelle Konstituenten (Survivorship Bias), ohne Kosten; alle Intervalle umfassen null. Keine Anlageberatung.",
     "scr.evidence": "In-sample-Historie (Standardparameter, vor Kosten)",
@@ -649,7 +643,6 @@ Object.assign(window.I18N.extra, {
   fr: Object.assign(window.I18N.extra.fr, {
     "nav.screener": "Filtres",
     "scr.title": "Filtres techniques",
-    "scr.desc": "Filtres techniques descriptifs sur 3 000 actions américaines : repli, cassure, titres surétendus. Chaque ligne indique seulement si une condition est remplie et comment le même état a évolué historiquement — avec taille d'échantillon et intervalle. Pas une recommandation d'achat ou de vente.",
     "scr.buy": "Achat", "scr.brk": "Cassure", "scr.str": "Surachat",
     "scr.note": "Uniquement des conditions de prix — sans fondamentaux ni valorisation. Les backtests sont in-sample, sur les constituants actuels (biais de survie), hors coûts, et tous les intervalles contiennent zéro. Pas un conseil en investissement.",
     "scr.evidence": "Historique in-sample (paramètres par défaut, hors coûts)",
@@ -673,7 +666,6 @@ Object.assign(window.I18N.extra, {
   nl: Object.assign(window.I18N.extra.nl, {
     "nav.screener": "Screener",
     "scr.title": "Technische conditionscreens",
-    "scr.desc": "Beschrijvende technische screens over 3.000 Amerikaanse aandelen: terugval, uitbraak en overstrekt. Elke rij toont alleen of een voorwaarde geldt en hoe dezelfde toestand historisch afliep — met steekproef en interval. Geen koop- of verkoopadvies.",
     "scr.buy": "Kopen", "scr.brk": "Uitbraak", "scr.str": "Overkocht",
     "scr.note": "Alleen prijsvoorwaarden — geen fundamentals of waardering. Backtests zijn in-sample, met huidige samenstelling (survivorship bias), zonder kosten; alle intervallen bevatten nul. Geen beleggingsadvies.",
     "scr.evidence": "In-sample historie (standaardparameters, voor kosten)",
@@ -697,7 +689,6 @@ Object.assign(window.I18N.extra, {
   es: Object.assign(window.I18N.extra.es, {
     "nav.screener": "Filtros",
     "scr.title": "Filtros técnicos",
-    "scr.desc": "Filtros técnicos descriptivos sobre 3.000 acciones de EE. UU.: retroceso, ruptura y títulos sobrextendidos. Cada fila solo indica si se cumple una condición y cómo resolvió históricamente el mismo estado — con tamaño de muestra e intervalo. No es una recomendación de compra o venta.",
     "scr.buy": "Compra", "scr.brk": "Ruptura", "scr.str": "Sobrecompra",
     "scr.note": "Solo condiciones de precio — sin fundamentales ni valoración. Los backtests son in-sample, con constituyentes actuales (sesgo de supervivencia), sin costes, y todos los intervalos contienen cero. No es asesoramiento de inversión.",
     "scr.evidence": "Histórico in-sample (parámetros por defecto, antes de costes)",
@@ -721,7 +712,6 @@ Object.assign(window.I18N.extra, {
   ar: Object.assign(window.I18N.extra.ar, {
     "nav.screener": "المصفّي",
     "scr.title": "فلاتر الشروط الفنية",
-    "scr.desc": "فلاتر فنية وصفية على 3,000 سهم أمريكي: تراجع، اختراق، حالة إفراط. كل صف يبيّن فقط هل الشرط متحقق وكيف انتهت الحالة نفسها تاريخياً — مع حجم العينة والفاصل. ليس توصية شراء أو بيع.",
     "scr.buy": "الشراء", "scr.brk": "الاختراق", "scr.str": "التشبع الشرائي",
     "scr.note": "شروط سعرية فقط — بلا أساسيات أو تقييم. الاختبارات داخل العينة، بمكوّنات حالية (تحيّز البقاء)، قبل التكاليف، وكل الفواصل تشمل الصفر. ليست نصيحة استثمارية.",
     "scr.evidence": "تاريخ داخل العينة (معايير افتراضية، قبل التكاليف)",
