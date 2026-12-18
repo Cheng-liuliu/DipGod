@@ -1,0 +1,1040 @@
+{
+ "generated_at": "2026-11-21T07:10:59Z",
+ "as_of": "11/19/2026 7:59:00 PM",
+ "count": 129,
+ "listed_count": 5520,
+ "etfs": {
+  "SPY": {
+   "t": "SPY",
+   "cat": "US Broad Market",
+   "n": "State Street SPDR S&P 500 ETF Trust Unit",
+   "net_assets": 633001959800.0,
+   "avg_volume_50d": 73685133.0,
+   "listed_on_nasdaq": true
+  },
+  "IVV": {
+   "t": "IVV",
+   "cat": "US Broad Market",
+   "n": "iShares Core S&P 500 ETF",
+   "net_assets": 211466244000.0,
+   "avg_volume_50d": 6101637.0,
+   "listed_on_nasdaq": true
+  },
+  "VOO": {
+   "t": "VOO",
+   "cat": "US Broad Market",
+   "n": "Vanguard S&P 500 ETF",
+   "net_assets": 65527449500.0,
+   "avg_volume_50d": 6241957.0,
+   "listed_on_nasdaq": true
+  },
+  "VTI": {
+   "t": "VTI",
+   "cat": "US Broad Market",
+   "n": "Vanguard Morningstar Total Stock Market ETF",
+   "net_assets": 153985536000.0,
+   "avg_volume_50d": 3751013.0,
+   "listed_on_nasdaq": true
+  },
+  "ITOT": {
+   "t": "ITOT",
+   "cat": "US Broad Market",
+   "n": "iShares Core S&P Total U.S. Stock Market ETF",
+   "net_assets": 2186252250.0,
+   "avg_volume_50d": 2132545.0,
+   "listed_on_nasdaq": true
+  },
+  "SCHB": {
+   "t": "SCHB",
+   "cat": "US Broad Market",
+   "n": "Schwab U.S. Broad Market ETF",
+   "net_assets": 1936578000.0,
+   "avg_volume_50d": 5414852.0,
+   "listed_on_nasdaq": true
+  },
+  "QQQ": {
+   "t": "QQQ",
+   "cat": "US Broad Market",
+   "n": "Invesco QQQ Trust Series 1",
+   "net_assets": 435681470146.0,
+   "avg_volume_50d": 51025613.0,
+   "listed_on_nasdaq": true
+  },
+  "QQQM": {
+   "t": "QQQM",
+   "cat": "US Broad Market",
+   "n": "Invesco NASDAQ 100 ETF",
+   "net_assets": 98838604160.0,
+   "avg_volume_50d": 2257480.0,
+   "listed_on_nasdaq": true
+  },
+  "DIA": {
+   "t": "DIA",
+   "cat": "US Broad Market",
+   "n": "State Street SPDR Dow Jones Industrial Average ETF Trust Unit",
+   "net_assets": 36266738400.0,
+   "avg_volume_50d": 4232972.0,
+   "listed_on_nasdaq": true
+  },
+  "IWM": {
+   "t": "IWM",
+   "cat": "US Broad Market",
+   "n": "iShares Russell 2000 ETF",
+   "net_assets": 67926213750.0,
+   "avg_volume_50d": 31909332.0,
+   "listed_on_nasdaq": true
+  },
+  "IWB": {
+   "t": "IWB",
+   "cat": "US Broad Market",
+   "n": "iShares Russell 1000 ETF",
+   "net_assets": 34094142000.0,
+   "avg_volume_50d": 949970.0,
+   "listed_on_nasdaq": true
+  },
+  "RSP": {
+   "t": "RSP",
+   "cat": "US Broad Market",
+   "n": "Invesco S&P 500 Equal Weight ETF",
+   "net_assets": 21026112294.0,
+   "avg_volume_50d": 7532094.0,
+   "listed_on_nasdaq": true
+  },
+  "VTV": {
+   "t": "VTV",
+   "cat": "US Broad Market",
+   "n": "Vanguard Morningstar Value ETF",
+   "net_assets": 37046292000.0,
+   "avg_volume_50d": 2824820.0,
+   "listed_on_nasdaq": true
+  },
+  "VUG": {
+   "t": "VUG",
+   "cat": "US Broad Market",
+   "n": "Vanguard Morningstar Growth ETF",
+   "net_assets": 11897415500.0,
+   "avg_volume_50d": 7138935.0,
+   "listed_on_nasdaq": true
+  },
+  "VV": {
+   "t": "VV",
+   "cat": "US Broad Market",
+   "n": "Vanguard Morningstar Large-Cap ETF",
+   "net_assets": 19061344440.0,
+   "avg_volume_50d": 333954.0,
+   "listed_on_nasdaq": true
+  },
+  "VB": {
+   "t": "VB",
+   "cat": "US Broad Market",
+   "n": "Vanguard Morningstar Small-Cap ETF",
+   "net_assets": 22186320000.0,
+   "avg_volume_50d": 738183.0,
+   "listed_on_nasdaq": true
+  },
+  "VO": {
+   "t": "VO",
+   "cat": "US Broad Market",
+   "n": "Vanguard Morningstar Mid-Cap ETF",
+   "net_assets": 5267203000.0,
+   "avg_volume_50d": 2876200.0,
+   "listed_on_nasdaq": true
+  },
+  "VXUS": {
+   "t": "VXUS",
+   "cat": "US Broad Market",
+   "n": "Vanguard Total International Stock ETF",
+   "net_assets": 158030990283.0,
+   "avg_volume_50d": 4454058.0,
+   "listed_on_nasdaq": true
+  },
+  "VT": {
+   "t": "VT",
+   "cat": "US Broad Market",
+   "n": "Vanguard Total World Stock Index ETF",
+   "net_assets": 8314605000.0,
+   "avg_volume_50d": 2553295.0,
+   "listed_on_nasdaq": true
+  },
+  "SCHD": {
+   "t": "SCHD",
+   "cat": "Dividend & Factor",
+   "n": "Schwab US Dividend Equity ETF",
+   "net_assets": 1574202000.0,
+   "avg_volume_50d": 13706331.0,
+   "listed_on_nasdaq": true
+  },
+  "VYM": {
+   "t": "VYM",
+   "cat": "Dividend & Factor",
+   "n": "Vanguard High Dividend Yield ETF",
+   "net_assets": 19337955000.0,
+   "avg_volume_50d": 1466989.0,
+   "listed_on_nasdaq": true
+  },
+  "DVY": {
+   "t": "DVY",
+   "cat": "Dividend & Factor",
+   "n": "iShares Select Dividend ETF",
+   "net_assets": 23524146823.0,
+   "avg_volume_50d": 625561.0,
+   "listed_on_nasdaq": true
+  },
+  "VIG": {
+   "t": "VIG",
+   "cat": "Dividend & Factor",
+   "n": "Vanguard Div Appreciation ETF",
+   "net_assets": 61505010000.0,
+   "avg_volume_50d": 1253501.0,
+   "listed_on_nasdaq": true
+  },
+  "DGRO": {
+   "t": "DGRO",
+   "cat": "Dividend & Factor",
+   "n": "iShares Core Dividend Growth ETF",
+   "net_assets": 44957756250.0,
+   "avg_volume_50d": 1807703.0,
+   "listed_on_nasdaq": true
+  },
+  "NOBL": {
+   "t": "NOBL",
+   "cat": "Dividend & Factor",
+   "n": "ProShares S&P 500 Dividend Aristocrats ETF",
+   "net_assets": 157235000.0,
+   "avg_volume_50d": 1214254.0,
+   "listed_on_nasdaq": true
+  },
+  "JEPI": {
+   "t": "JEPI",
+   "cat": "Dividend & Factor",
+   "n": "JPMorgan Equity Premium Income ETF",
+   "net_assets": 45347260500.0,
+   "avg_volume_50d": 3952159.0,
+   "listed_on_nasdaq": true
+  },
+  "JEPQ": {
+   "t": "JEPQ",
+   "cat": "Dividend & Factor",
+   "n": "JPMorgan Nasdaq Equity Premium Income ETF",
+   "net_assets": 39477242274.0,
+   "avg_volume_50d": 0.0,
+   "listed_on_nasdaq": true
+  },
+  "QUAL": {
+   "t": "QUAL",
+   "cat": "Dividend & Factor",
+   "n": "iShares MSCI USA Quality Factor ETF",
+   "net_assets": 337266000.0,
+   "avg_volume_50d": 1467974.0,
+   "listed_on_nasdaq": true
+  },
+  "MTUM": {
+   "t": "MTUM",
+   "cat": "Dividend & Factor",
+   "n": "iShares MSCI USA Momentum Factor ETF",
+   "net_assets": 250040000.0,
+   "avg_volume_50d": 942141.0,
+   "listed_on_nasdaq": true
+  },
+  "VLUE": {
+   "t": "VLUE",
+   "cat": "Dividend & Factor",
+   "n": "iShares MSCI USA Value Factor ETF",
+   "net_assets": 400631000.0,
+   "avg_volume_50d": 763253.0,
+   "listed_on_nasdaq": true
+  },
+  "USMV": {
+   "t": "USMV",
+   "cat": "Dividend & Factor",
+   "n": "iShares MSCI USA Min Vol Factor ETF",
+   "net_assets": 6878250000.0,
+   "avg_volume_50d": 2760460.0,
+   "listed_on_nasdaq": true
+  },
+  "SPLV": {
+   "t": "SPLV",
+   "cat": "Dividend & Factor",
+   "n": "Invesco S&P 500 Low Volatility ETF",
+   "net_assets": 8639106000.0,
+   "avg_volume_50d": 2888631.0,
+   "listed_on_nasdaq": true
+  },
+  "TLT": {
+   "t": "TLT",
+   "cat": "Bond & Credit",
+   "n": "iShares 20+ Year Treasury Bond ETF",
+   "net_assets": 47878386180.0,
+   "avg_volume_50d": 32247914.0,
+   "listed_on_nasdaq": true
+  },
+  "IEF": {
+   "t": "IEF",
+   "cat": "Bond & Credit",
+   "n": "iShares 7-10 Year Treasury Bond ETF",
+   "net_assets": 42471815080.0,
+   "avg_volume_50d": 8499774.0,
+   "listed_on_nasdaq": true
+  },
+  "SHY": {
+   "t": "SHY",
+   "cat": "Bond & Credit",
+   "n": "iShares 1-3 Year Treasury Bond ETF",
+   "net_assets": 27285946020.0,
+   "avg_volume_50d": 4691034.0,
+   "listed_on_nasdaq": true
+  },
+  "AGG": {
+   "t": "AGG",
+   "cat": "Bond & Credit",
+   "n": "iShares Core U.S. Aggregate Bond ETF",
+   "net_assets": 14521234500.0,
+   "avg_volume_50d": 8608552.0,
+   "listed_on_nasdaq": true
+  },
+  "BND": {
+   "t": "BND",
+   "cat": "Bond & Credit",
+   "n": "Vanguard Total Bond Market ETF",
+   "net_assets": 162089936922.0,
+   "avg_volume_50d": 7157917.0,
+   "listed_on_nasdaq": true
+  },
+  "LQD": {
+   "t": "LQD",
+   "cat": "Bond & Credit",
+   "n": "iShares iBoxx $ Investment Grade Corporate Bond ETF",
+   "net_assets": 14925229000.0,
+   "avg_volume_50d": 25592576.0,
+   "listed_on_nasdaq": true
+  },
+  "HYG": {
+   "t": "HYG",
+   "cat": "Bond & Credit",
+   "n": "iShares iBoxx $ High Yield Corporate Bond ETF",
+   "net_assets": 10951344000.0,
+   "avg_volume_50d": 39903930.0,
+   "listed_on_nasdaq": true
+  },
+  "JNK": {
+   "t": "JNK",
+   "cat": "Bond & Credit",
+   "n": "State Street SPDR Bloomberg High Yield Bond ETF",
+   "net_assets": 22792849200.0,
+   "avg_volume_50d": 6470242.0,
+   "listed_on_nasdaq": true
+  },
+  "TIP": {
+   "t": "TIP",
+   "cat": "Bond & Credit",
+   "n": "iShares TIPS Bond ETF",
+   "net_assets": 12125407000.0,
+   "avg_volume_50d": 3040133.0,
+   "listed_on_nasdaq": true
+  },
+  "BIL": {
+   "t": "BIL",
+   "cat": "Bond & Credit",
+   "n": "State Street SPDR Bloomberg 1-3 Month T-Bill ETF",
+   "net_assets": 1938511040.0,
+   "avg_volume_50d": 8119884.0,
+   "listed_on_nasdaq": true
+  },
+  "SGOV": {
+   "t": "SGOV",
+   "cat": "Bond & Credit",
+   "n": "iShares 0-3 Month Treasury Bond ETF",
+   "net_assets": 116537185524.0,
+   "avg_volume_50d": 7834958.0,
+   "listed_on_nasdaq": true
+  },
+  "VCSH": {
+   "t": "VCSH",
+   "cat": "Bond & Credit",
+   "n": "Vanguard Short-Term Corporate Bond ETF",
+   "net_assets": 50932140210.0,
+   "avg_volume_50d": 4897430.0,
+   "listed_on_nasdaq": true
+  },
+  "VCIT": {
+   "t": "VCIT",
+   "cat": "Bond & Credit",
+   "n": "Vanguard Intermediate-Term Corporate Bond ETF",
+   "net_assets": 68991263361.0,
+   "avg_volume_50d": 7940937.0,
+   "listed_on_nasdaq": true
+  },
+  "VCLT": {
+   "t": "VCLT",
+   "cat": "Bond & Credit",
+   "n": "Vanguard Long-Term Corporate Bond ETF",
+   "net_assets": 8901959826.0,
+   "avg_volume_50d": 2857559.0,
+   "listed_on_nasdaq": true
+  },
+  "BNDX": {
+   "t": "BNDX",
+   "cat": "Bond & Credit",
+   "n": "Vanguard Total International Bond ETF",
+   "net_assets": 83426349183.0,
+   "avg_volume_50d": 3552226.0,
+   "listed_on_nasdaq": true
+  },
+  "EMB": {
+   "t": "EMB",
+   "cat": "Bond & Credit",
+   "n": "iShares J.P. Morgan USD Emerging Markets Bond ETF",
+   "net_assets": 13064710460.0,
+   "avg_volume_50d": 6782476.0,
+   "listed_on_nasdaq": true
+  },
+  "MUB": {
+   "t": "MUB",
+   "cat": "Bond & Credit",
+   "n": "iShares National Muni Bond ETF",
+   "net_assets": 3049243500.0,
+   "avg_volume_50d": 4680220.0,
+   "listed_on_nasdaq": true
+  },
+  "SHV": {
+   "t": "SHV",
+   "cat": "Bond & Credit",
+   "n": "iShares Trust iShares 0-1 Year Treasury Bond ETF",
+   "net_assets": 23501442109.0,
+   "avg_volume_50d": 3374769.0,
+   "listed_on_nasdaq": true
+  },
+  "XLK": {
+   "t": "XLK",
+   "cat": "Sector & Industry",
+   "n": "State Street Technology Select Sector SPDR ETF",
+   "net_assets": 55754464500.0,
+   "avg_volume_50d": 14333290.0,
+   "listed_on_nasdaq": true
+  },
+  "XLF": {
+   "t": "XLF",
+   "cat": "Sector & Industry",
+   "n": "State Street Financial Select Sector SPDR ETF",
+   "net_assets": 49474197500.0,
+   "avg_volume_50d": 45605625.0,
+   "listed_on_nasdaq": true
+  },
+  "XLV": {
+   "t": "XLV",
+   "cat": "Sector & Industry",
+   "n": "State Street Health Care Select Sector SPDR ETF",
+   "net_assets": 30584528900.0,
+   "avg_volume_50d": 10155266.0,
+   "listed_on_nasdaq": true
+  },
+  "XLI": {
+   "t": "XLI",
+   "cat": "Sector & Industry",
+   "n": "State Street Industrial Select Sector SPDR ETF",
+   "net_assets": 26911402400.0,
+   "avg_volume_50d": 10134794.0,
+   "listed_on_nasdaq": true
+  },
+  "XLE": {
+   "t": "XLE",
+   "cat": "Sector & Industry",
+   "n": "State Street Energy Select Sector SPDR ETF",
+   "net_assets": 6148738050.0,
+   "avg_volume_50d": 42170484.0,
+   "listed_on_nasdaq": true
+  },
+  "XLB": {
+   "t": "XLB",
+   "cat": "Sector & Industry",
+   "n": "State Street Materials Select Sector SPDR ETF",
+   "net_assets": 5587421100.0,
+   "avg_volume_50d": 12361356.0,
+   "listed_on_nasdaq": true
+  },
+  "XLRE": {
+   "t": "XLRE",
+   "cat": "Sector & Industry",
+   "n": "State Street Real Estate Select Sector SPDR ETF",
+   "net_assets": 8441070750.0,
+   "avg_volume_50d": 6460813.0,
+   "listed_on_nasdaq": true
+  },
+  "XLU": {
+   "t": "XLU",
+   "cat": "Sector & Industry",
+   "n": "State Street Utilities Select Sector SPDR ETF",
+   "net_assets": 5768412300.0,
+   "avg_volume_50d": 26769369.0,
+   "listed_on_nasdaq": true
+  },
+  "XLP": {
+   "t": "XLP",
+   "cat": "Sector & Industry",
+   "n": "State Street Consumer Staples Select Sector SPDR ETF",
+   "net_assets": 11638957800.0,
+   "avg_volume_50d": 13490742.0,
+   "listed_on_nasdaq": true
+  },
+  "XLY": {
+   "t": "XLY",
+   "cat": "Sector & Industry",
+   "n": "State Street Consumer Discretionary Select Sector SPDR ETF",
+   "net_assets": 10190997500.0,
+   "avg_volume_50d": 10513767.0,
+   "listed_on_nasdaq": true
+  },
+  "XLC": {
+   "t": "XLC",
+   "cat": "Sector & Industry",
+   "n": "State Street Communication Services Select Sector SPDR ETF",
+   "net_assets": 21815388000.0,
+   "avg_volume_50d": 5954841.0,
+   "listed_on_nasdaq": true
+  },
+  "VGT": {
+   "t": "VGT",
+   "cat": "Sector & Industry",
+   "n": "Vanguard Information Tech ETF",
+   "net_assets": 5977017000.0,
+   "avg_volume_50d": 4822161.0,
+   "listed_on_nasdaq": true
+  },
+  "VHT": {
+   "t": "VHT",
+   "cat": "Sector & Industry",
+   "n": "Vanguard Health Care ETF",
+   "net_assets": 9602332000.0,
+   "avg_volume_50d": 243132.0,
+   "listed_on_nasdaq": true
+  },
+  "VFH": {
+   "t": "VFH",
+   "cat": "Sector & Industry",
+   "n": "Vanguard Financials ETF",
+   "net_assets": 6100957000.0,
+   "avg_volume_50d": 610378.0,
+   "listed_on_nasdaq": true
+  },
+  "VIS": {
+   "t": "VIS",
+   "cat": "Sector & Industry",
+   "n": "Vanguard Industrials ETF",
+   "net_assets": 5226480000.0,
+   "avg_volume_50d": 101289.0,
+   "listed_on_nasdaq": true
+  },
+  "VCR": {
+   "t": "VCR",
+   "cat": "Sector & Industry",
+   "n": "Vanguard Consumer Discretion ETF",
+   "net_assets": 4866566000.0,
+   "avg_volume_50d": 79589.0,
+   "listed_on_nasdaq": true
+  },
+  "VDC": {
+   "t": "VDC",
+   "cat": "Sector & Industry",
+   "n": "Vanguard Consumer Staples ETF",
+   "net_assets": 3730500000.0,
+   "avg_volume_50d": 154492.0,
+   "listed_on_nasdaq": true
+  },
+  "VPU": {
+   "t": "VPU",
+   "cat": "Sector & Industry",
+   "n": "Vanguard Utilities ETF",
+   "net_assets": 3295248000.0,
+   "avg_volume_50d": 237117.0,
+   "listed_on_nasdaq": true
+  },
+  "VAW": {
+   "t": "VAW",
+   "cat": "Sector & Industry",
+   "n": "Vanguard Materials ETF",
+   "net_assets": 2559312000.0,
+   "avg_volume_50d": 78417.0,
+   "listed_on_nasdaq": true
+  },
+  "VOX": {
+   "t": "VOX",
+   "cat": "Sector & Industry",
+   "n": "Vanguard Communication Services  ETF",
+   "net_assets": 1268424000.0,
+   "avg_volume_50d": 238061.0,
+   "listed_on_nasdaq": true
+  },
+  "IGV": {
+   "t": "IGV",
+   "cat": "Sector & Industry",
+   "n": "iShares Expanded Tech-Software Sector ETF",
+   "net_assets": 1500456000.0,
+   "avg_volume_50d": 7334338.0,
+   "listed_on_nasdaq": true
+  },
+  "IYT": {
+   "t": "IYT",
+   "cat": "Sector & Industry",
+   "n": "iShares Trust iShares U.S. Transportation ETF",
+   "net_assets": 520636500.0,
+   "avg_volume_50d": 666035.0,
+   "listed_on_nasdaq": true
+  },
+  "XME": {
+   "t": "XME",
+   "cat": "Sector & Industry",
+   "n": "State Street SPDR S&P Metals & Mining ETF",
+   "net_assets": 1474824000.0,
+   "avg_volume_50d": 3070615.0,
+   "listed_on_nasdaq": true
+  },
+  "XOP": {
+   "t": "XOP",
+   "cat": "Sector & Industry",
+   "n": "State Street SPDR S&P Oil & Gas Exploration & Production ETF",
+   "net_assets": 2261588000.0,
+   "avg_volume_50d": 4483216.0,
+   "listed_on_nasdaq": true
+  },
+  "KBE": {
+   "t": "KBE",
+   "cat": "Sector & Industry",
+   "n": "State Street SPDR S&P Bank ETF",
+   "net_assets": 5269352225.0,
+   "avg_volume_50d": 2373109.0,
+   "listed_on_nasdaq": true
+  },
+  "PFF": {
+   "t": "PFF",
+   "cat": "Sector & Industry",
+   "n": "iShares Preferred and Income Securities ETF",
+   "net_assets": 11594431362.0,
+   "avg_volume_50d": 3922160.0,
+   "listed_on_nasdaq": true
+  },
+  "VNQ": {
+   "t": "VNQ",
+   "cat": "Sector & Industry",
+   "n": "Vanguard Real Estate ETF",
+   "net_assets": 28639620000.0,
+   "avg_volume_50d": 4482260.0,
+   "listed_on_nasdaq": true
+  },
+  "SMH": {
+   "t": "SMH",
+   "cat": "Thematic",
+   "n": "VanEck Semiconductor ETF",
+   "net_assets": 56385594709.0,
+   "avg_volume_50d": 8798792.0,
+   "listed_on_nasdaq": true
+  },
+  "SOXX": {
+   "t": "SOXX",
+   "cat": "Thematic",
+   "n": "iShares PHLX SOX Semiconductor Sector Index Fund",
+   "net_assets": 11833139369.0,
+   "avg_volume_50d": 4942377.0,
+   "listed_on_nasdaq": true
+  },
+  "IBB": {
+   "t": "IBB",
+   "cat": "Thematic",
+   "n": "iShares Biotechnology ETF",
+   "net_assets": 10865868540.0,
+   "avg_volume_50d": 1792714.0,
+   "listed_on_nasdaq": true
+  },
+  "XBI": {
+   "t": "XBI",
+   "cat": "Thematic",
+   "n": "State Street SPDR S&P Biotech ETF",
+   "net_assets": 1307636000.0,
+   "avg_volume_50d": 10091094.0,
+   "listed_on_nasdaq": true
+  },
+  "KRE": {
+   "t": "KRE",
+   "cat": "Thematic",
+   "n": "State Street SPDR S&P Regional Banking ETF",
+   "net_assets": 4347528081.0,
+   "avg_volume_50d": 14502521.0,
+   "listed_on_nasdaq": true
+  },
+  "XHB": {
+   "t": "XHB",
+   "cat": "Thematic",
+   "n": "State Street SPDR S&P Homebuilders ETF",
+   "net_assets": 6324749000.0,
+   "avg_volume_50d": 2870897.0,
+   "listed_on_nasdaq": true
+  },
+  "ITB": {
+   "t": "ITB",
+   "cat": "Thematic",
+   "n": "iShares U.S. Home Construction ETF",
+   "net_assets": 6624112000.0,
+   "avg_volume_50d": 2751916.0,
+   "listed_on_nasdaq": true
+  },
+  "XRT": {
+   "t": "XRT",
+   "cat": "Thematic",
+   "n": "State Street SPDR S&P Retail ETF",
+   "net_assets": 0.0,
+   "avg_volume_50d": 5499918.0,
+   "listed_on_nasdaq": true
+  },
+  "GDX": {
+   "t": "GDX",
+   "cat": "Thematic",
+   "n": "VanEck Gold Miners ETF",
+   "net_assets": 15686915975.0,
+   "avg_volume_50d": 23105795.0,
+   "listed_on_nasdaq": true
+  },
+  "GDXJ": {
+   "t": "GDXJ",
+   "cat": "Thematic",
+   "n": "VanEck Junior Gold Miners ETF",
+   "net_assets": 5335847000.0,
+   "avg_volume_50d": 6137400.0,
+   "listed_on_nasdaq": true
+  },
+  "ARKK": {
+   "t": "ARKK",
+   "cat": "Thematic",
+   "n": "ARK Innovation ETF",
+   "net_assets": 9460059089.0,
+   "avg_volume_50d": 14937717.0,
+   "listed_on_nasdaq": true
+  },
+  "ARKW": {
+   "t": "ARKW",
+   "cat": "Thematic",
+   "n": "ARK Next Generation Internet ETF",
+   "net_assets": 2576208526.0,
+   "avg_volume_50d": 443591.0,
+   "listed_on_nasdaq": true
+  },
+  "SKYY": {
+   "t": "SKYY",
+   "cat": "Thematic",
+   "n": "First Trust Cloud Computing ETF",
+   "net_assets": 3047040294.0,
+   "avg_volume_50d": 292125.0,
+   "listed_on_nasdaq": true
+  },
+  "ICLN": {
+   "t": "ICLN",
+   "cat": "Thematic",
+   "n": "iShares Global Clean Energy ETF",
+   "net_assets": 2046838565.0,
+   "avg_volume_50d": 4474660.0,
+   "listed_on_nasdaq": true
+  },
+  "TAN": {
+   "t": "TAN",
+   "cat": "Thematic",
+   "n": "Invesco Solar ETF",
+   "net_assets": 1143124050.0,
+   "avg_volume_50d": 1173423.0,
+   "listed_on_nasdaq": true
+  },
+  "JETS": {
+   "t": "JETS",
+   "cat": "Thematic",
+   "n": "U.S. Global Jets ETF",
+   "net_assets": 0.0,
+   "avg_volume_50d": 4358422.0,
+   "listed_on_nasdaq": true
+  },
+  "EEM": {
+   "t": "EEM",
+   "cat": "International",
+   "n": "iShares MSCI Emerging Index Fund",
+   "net_assets": 43251273000.0,
+   "avg_volume_50d": 32671492.0,
+   "listed_on_nasdaq": true
+  },
+  "EFA": {
+   "t": "EFA",
+   "cat": "International",
+   "n": "iShares MSCI EAFE ETF",
+   "net_assets": 82521231000.0,
+   "avg_volume_50d": 18160725.0,
+   "listed_on_nasdaq": true
+  },
+  "VEA": {
+   "t": "VEA",
+   "cat": "International",
+   "n": "Vanguard FTSE Developed Markets ETF",
+   "net_assets": 34398000000.0,
+   "avg_volume_50d": 13453043.0,
+   "listed_on_nasdaq": true
+  },
+  "VWO": {
+   "t": "VWO",
+   "cat": "International",
+   "n": "Vanguard FTSE Emerging Markets ETF",
+   "net_assets": 56235791500.0,
+   "avg_volume_50d": 10936722.0,
+   "listed_on_nasdaq": true
+  },
+  "FXI": {
+   "t": "FXI",
+   "cat": "International",
+   "n": "iShares China Large-Cap ETF",
+   "net_assets": 5132291637.0,
+   "avg_volume_50d": 37138754.0,
+   "listed_on_nasdaq": true
+  },
+  "EWJ": {
+   "t": "EWJ",
+   "cat": "International",
+   "n": "iShares MSCI Japan Index Fund",
+   "net_assets": 109025568000.0,
+   "avg_volume_50d": 6015154.0,
+   "listed_on_nasdaq": true
+  },
+  "EWG": {
+   "t": "EWG",
+   "cat": "International",
+   "n": "iShares MSCI Germany Index Fund",
+   "net_assets": 8196133500.0,
+   "avg_volume_50d": 2593373.0,
+   "listed_on_nasdaq": true
+  },
+  "EWU": {
+   "t": "EWU",
+   "cat": "International",
+   "n": "iShares MSCI United Kingdom ETF",
+   "net_assets": 9897173000.0,
+   "avg_volume_50d": 2244091.0,
+   "listed_on_nasdaq": true
+  },
+  "INDA": {
+   "t": "INDA",
+   "cat": "International",
+   "n": "iShares MSCI India ETF",
+   "net_assets": 6197400000.0,
+   "avg_volume_50d": 4804395.0,
+   "listed_on_nasdaq": true
+  },
+  "EWZ": {
+   "t": "EWZ",
+   "cat": "International",
+   "n": "iShares Inc iShares MSCI Brazil ETF",
+   "net_assets": 2955810000.0,
+   "avg_volume_50d": 26516543.0,
+   "listed_on_nasdaq": true
+  },
+  "ACWI": {
+   "t": "ACWI",
+   "cat": "International",
+   "n": "iShares MSCI ACWI ETF",
+   "net_assets": 31461517391.0,
+   "avg_volume_50d": 3693295.0,
+   "listed_on_nasdaq": true
+  },
+  "IEFA": {
+   "t": "IEFA",
+   "cat": "International",
+   "n": "iShares Core MSCI EAFE ETF",
+   "net_assets": 2887422000.0,
+   "avg_volume_50d": 10737828.0,
+   "listed_on_nasdaq": true
+  },
+  "IEMG": {
+   "t": "IEMG",
+   "cat": "International",
+   "n": "iShares Core MSCI Emerging Markets ETF",
+   "net_assets": 5378140000.0,
+   "avg_volume_50d": 12890522.0,
+   "listed_on_nasdaq": true
+  },
+  "MCHI": {
+   "t": "MCHI",
+   "cat": "International",
+   "n": "iShares MSCI China ETF",
+   "net_assets": 5838887323.0,
+   "avg_volume_50d": 4102421.0,
+   "listed_on_nasdaq": true
+  },
+  "KWEB": {
+   "t": "KWEB",
+   "cat": "International",
+   "n": "KraneShares Trust KraneShares CSI China Internet ETF",
+   "net_assets": 84150340.0,
+   "avg_volume_50d": 21269055.0,
+   "listed_on_nasdaq": true
+  },
+  "VGK": {
+   "t": "VGK",
+   "cat": "International",
+   "n": "Vanguard FTSEEuropean ETF",
+   "net_assets": 23752852500.0,
+   "avg_volume_50d": 3764809.0,
+   "listed_on_nasdaq": true
+  },
+  "EZU": {
+   "t": "EZU",
+   "cat": "International",
+   "n": "iShares MSCI Eurozone ETF",
+   "net_assets": 16119700000.0,
+   "avg_volume_50d": 2838810.0,
+   "listed_on_nasdaq": true
+  },
+  "GLD": {
+   "t": "GLD",
+   "cat": "Commodity",
+   "n": "SPDR Gold Shares",
+   "net_assets": 102543588000.0,
+   "avg_volume_50d": 9036843.0,
+   "listed_on_nasdaq": true
+  },
+  "SLV": {
+   "t": "SLV",
+   "cat": "Commodity",
+   "n": "iShares Silver Trust",
+   "net_assets": 0.0,
+   "avg_volume_50d": 26596305.0,
+   "listed_on_nasdaq": true
+  },
+  "IAU": {
+   "t": "IAU",
+   "cat": "Commodity",
+   "n": "iShares Gold Trust Shares of the iShares Gold Trust",
+   "net_assets": 44771591855.0,
+   "avg_volume_50d": 7618902.0,
+   "listed_on_nasdaq": true
+  },
+  "SGOL": {
+   "t": "SGOL",
+   "cat": "Commodity",
+   "n": "abrdn Physical Gold Shares ETF",
+   "net_assets": 339256500.0,
+   "avg_volume_50d": 3337416.0,
+   "listed_on_nasdaq": true
+  },
+  "USO": {
+   "t": "USO",
+   "cat": "Commodity",
+   "n": "United States Oil Fund",
+   "net_assets": 2400030000.0,
+   "avg_volume_50d": 6260858.0,
+   "listed_on_nasdaq": true
+  },
+  "UNG": {
+   "t": "UNG",
+   "cat": "Commodity",
+   "n": "United States Natural Gas Fund LP",
+   "net_assets": 0.0,
+   "avg_volume_50d": 7740095.0,
+   "listed_on_nasdaq": true
+  },
+  "DBC": {
+   "t": "DBC",
+   "cat": "Commodity",
+   "n": "Invesco DB Commodity Index Tracking Fund",
+   "net_assets": 6838317000.0,
+   "avg_volume_50d": 1772579.0,
+   "listed_on_nasdaq": true
+  },
+  "PDBC": {
+   "t": "PDBC",
+   "cat": "Commodity",
+   "n": "Invesco Optimum Yield Diversified Commodity Strategy No K-1 ET",
+   "net_assets": 7382982273.0,
+   "avg_volume_50d": 5519664.0,
+   "listed_on_nasdaq": true
+  },
+  "DBA": {
+   "t": "DBA",
+   "cat": "Commodity",
+   "n": "Invesco DB Agriculture Fund",
+   "net_assets": 1417872000.0,
+   "avg_volume_50d": 935252.0,
+   "listed_on_nasdaq": true
+  },
+  "TQQQ": {
+   "t": "TQQQ",
+   "cat": "Leveraged & Volatility",
+   "n": "ProShares UltraPro QQQ",
+   "net_assets": 26180388260.0,
+   "avg_volume_50d": 187084141.0,
+   "listed_on_nasdaq": true
+  },
+  "SQQQ": {
+   "t": "SQQQ",
+   "cat": "Leveraged & Volatility",
+   "n": "ProShares UltraPro Short QQQ",
+   "net_assets": 2407821916.0,
+   "avg_volume_50d": 17983838.0,
+   "listed_on_nasdaq": true
+  },
+  "SOXL": {
+   "t": "SOXL",
+   "cat": "Leveraged & Volatility",
+   "n": "Direxion Daily Semiconductor Bull 3X ETF",
+   "net_assets": 32388000945.0,
+   "avg_volume_50d": 83458641.0,
+   "listed_on_nasdaq": true
+  },
+  "SOXS": {
+   "t": "SOXS",
+   "cat": "Leveraged & Volatility",
+   "n": "Direxion Daily Semiconductor Bear 3X ETF",
+   "net_assets": 1182691430.0,
+   "avg_volume_50d": 8280093.0,
+   "listed_on_nasdaq": true
+  },
+  "UPRO": {
+   "t": "UPRO",
+   "cat": "Leveraged & Volatility",
+   "n": "ProShares UltraPro S&P 500",
+   "net_assets": 5991278852.0,
+   "avg_volume_50d": 6901040.0,
+   "listed_on_nasdaq": true
+  },
+  "SPXU": {
+   "t": "SPXU",
+   "cat": "Leveraged & Volatility",
+   "n": "ProShares UltraPro Short S&P500",
+   "net_assets": 835068552.0,
+   "avg_volume_50d": 3668441.0,
+   "listed_on_nasdaq": true
+  },
+  "TNA": {
+   "t": "TNA",
+   "cat": "Leveraged & Volatility",
+   "n": "Direxion Daily Small Cap Bull 3X ETF",
+   "net_assets": 3379758052.0,
+   "avg_volume_50d": 12935534.0,
+   "listed_on_nasdaq": true
+  },
+  "TZA": {
+   "t": "TZA",
+   "cat": "Leveraged & Volatility",
+   "n": "Direxion Daily Small Cap Bear 3X ETF",
+   "net_assets": 768446793.0,
+   "avg_volume_50d": 4132135.0,
+   "listed_on_nasdaq": true
+  },
+  "UVXY": {
+   "t": "UVXY",
+   "cat": "Leveraged & Volatility",
+   "n": "ProShares Trust Ultra VIX Short Term Futures ETF",
+   "net_assets": 0.0,
+   "avg_volume_50d": 3156428.0,
+   "listed_on_nasdaq": true
+  },
+  "VXX": {
+   "t": "VXX",
+   "cat": "Leveraged & Volatility",
+   "n": "iPath S&P 500 VIX Short-Term Futures ETN",
+   "net_assets": 538180213.0,
+   "avg_volume_50d": 5018729.0,
+   "listed_on_nasdaq": true
+  }
+ }
+}

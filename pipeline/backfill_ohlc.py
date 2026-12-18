@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Backfill the full OHLCV history that pxstore deliberately dropped.
 
-Nasdaq's historical endpoint returns date/open/high/low/close/volume, but
-pxstore only kept close+volume. ATR, ADX, KDJ, Bollinger bands, gaps and
+Yahoo's chart endpoint (pipeline/yahoo.py) returns date/open/high/low/close/
+volume, but pxstore only keeps close+volume. ATR, ADX, KDJ, Bollinger bands, gaps and
 Supertrend all need high/low, so this script keeps a separate compressed copy
 in data/raw/ohlc/. It never writes to site/data/px, so the browser, the
 screener build and every existing backtest stay byte-for-byte untouched.
@@ -27,45 +27,12 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import RAW, save_json  # noqa: E402
-from fetch_etf import fetch_json  # noqa: E402  curl-backed: urllib truncates 400KB responses
-from fetch_universe_long import symbols_for, load_tickers  # noqa: E402
+import yahoo  # noqa: E402
+from fetch_universe_long import load_tickers  # noqa: E402
 
 OUT = os.path.join(RAW, "ohlc")
 FROM = "2016-01-01"
 WORKERS = 8
-
-
-def num(s):
-    try:
-        return float(str(s).replace("$", "").replace(",", "").strip())
-    except (TypeError, ValueError):
-        return 0.0
-
-
-def parse_full(payload):
-    rows = ((payload.get("data") or {}).get("tradesTable") or {}).get("rows") or []
-    out = []
-    for r in rows:
-        try:
-            d = datetime.datetime.strptime(r["date"], "%m/%d/%Y").strftime("%Y-%m-%d")
-            c = num(r.get("close"))
-            o, h, l = num(r.get("open")), num(r.get("high")), num(r.get("low"))
-            v = int(num(r.get("volume", 0)))
-        except (KeyError, ValueError, TypeError):
-            continue
-        if c <= 0:
-            continue
-        # occasional gaps in the feed: keep the bar usable rather than dropping it
-        if o <= 0:
-            o = c
-        if h <= 0:
-            h = max(c, o)
-        if l <= 0:
-            l = min(c, o)
-        h, l = max(h, c, o), min(l, c, o)
-        out.append((d, round(o, 2), round(h, 2), round(l, 2), round(c, 2), v))
-    out.sort(key=lambda x: x[0])
-    return out
 
 
 def read_cached(path):
@@ -77,19 +44,12 @@ def read_cached(path):
 
 
 def fetch_rows(sym, frm):
-    to = datetime.date.today().isoformat()
-    for alt in symbols_for(sym):
-        for attempt in range(2):
-            try:
-                url = (f"https://api.nasdaq.com/api/quote/{alt}/historical"
-                       f"?assetclass=stocks&fromdate={frm}&todate={to}&limit=9999")
-                rows = parse_full(fetch_json(url, timeout=45))
-                if rows:
-                    return rows
-                break                      # valid but empty response: try next spelling
-            except Exception:  # noqa: BLE001
-                time.sleep(0.8 * (attempt + 1))
-    return []
+    try:
+        rows = yahoo.daily(sym, frm)
+    except Exception:  # noqa: BLE001
+        return []
+    return [(d, round(o, 2), round(h, 2), round(l, 2), round(c, 2), v)
+            for d, o, h, l, c, v in rows]
 
 
 def write_rows(path, tk, rows):
