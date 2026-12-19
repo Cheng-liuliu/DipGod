@@ -346,6 +346,10 @@ Nasdaq 只剩股票清单与 ETF 规模核验两处元数据：每轮先用 12 �
 - **提供方限流**：Yahoo 对完整浏览器 UA 回 429（只用 `Mozilla/5.0`；限流时全体线程一起退避，连续 6 只被限流就留到下一轮）、Nasdaq 不回应云机房（12 秒探测后沿用上次清单）、CoinGecko 部分端点需 Pro、SEC 要求 UA 带联系邮箱、`api.binance.com` 被墙或对美国 IP 返回 451 时改用 `data-api.binance.vision` 镜像
   （响应不是 JSON 列表一律当失败、不写缓存）；`fapi.binance.com` 拿不到资金费率时改读 `data.binance.vision`
   月度归档，此时 BTC 资金费率只到上个月底（数据新鲜度会告警，不阻断发布）。
+- **错误页不当数据**：`http_get` 带 `--fail`，HTTP 4xx/5xx 一律算失败；FRED / Cboe / Yahoo 核心数据写缓存前还要核对内容
+  （表头、至少一行、没被截断），缓存里已有的坏文件即使没过期也会重抓。FRED 的 CDN 会随机回 403，
+  零星失败隔一会儿再试（最多 3 轮、共 5 分钟）；连续 10 次被拒就停手，多发请求没有用。没抓到的沿用上次的好数据
+  （日志里以 `~` 开头），下一次运行从最旧的开始抓，避免总是同一批序列落后。
 - **自动更新**：GitHub Actions（`.github/workflows/daily-update.yml`）每天 23:00 UTC（北京时间 07:00）在云端跑 `update.sh`，
   通过 `verify.py` 后发布到 GitHub Pages；任何一步失败都不发布。也可在 Actions 页手动触发（可选强制全量、只构建不发布）。
 - **缓存与历史**：`data/raw` 与 `site/data/px` 放在 Actions 缓存里做增量抓取，丢了只是下一次变慢。

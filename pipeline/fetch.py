@@ -18,7 +18,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from common import RAW, cached_get, http_get, is_fresh
+from common import RAW, cached_get, http_get, is_fresh, keep_last_good
 
 REFRESH = "--refresh" in sys.argv
 SKIP_UNIVERSE = "--skip-universe" in sys.argv
@@ -27,6 +27,12 @@ SKIP_UNIVERSE = "--skip-universe" in sys.argv
 MAX_AGE = 20.0
 if "--max-age" in sys.argv:
     MAX_AGE = float(sys.argv[sys.argv.index("--max-age") + 1])
+# FRED's CDN answers some requests with 403 "Access Denied". A few stray ones
+# succeed on a later round, but once it is refusing nearly everything more
+# requests do not help: stop and use the last good copies.
+FRED_ROUNDS = 3
+FRED_BUDGET = 300.0   # seconds
+FRED_GIVE_UP = 10     # failures in a row
 CFTC_AGE = 144.0      # weekly release
 UNIVERSE_AGE = 168.0  # weekly membership refresh
 
@@ -68,23 +74,93 @@ CFTC_MARKETS = {
 }
 
 
-def fetch_fred(sid: str):
-    path = os.path.join(RAW, "fred", f"{sid}.csv")
+def csv_ok(data: bytes, header: bytes) -> bool:
+    """Right header, at least one row, and not cut off mid-line."""
+    return (data[:len(header)].upper() == header.upper() and data.endswith(b"\n")
+            and data.count(b"\n") >= 2)
+
+
+def yahoo_ok(data: bytes) -> bool:
     try:
-        cached_get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}", path, REFRESH, max_age=MAX_AGE)
-        return sid, True
-    except Exception as e:  # noqa: BLE001
-        return sid, f"ERR {e}"
+        return bool(json.loads(data)["chart"]["result"])
+    except (ValueError, KeyError, TypeError):
+        return False
+
+
+def failed(name: str, path: str, valid, err):
+    """Result for a failed download: fine if a good older copy is still there."""
+    kept = keep_last_good(path, valid)
+    if kept:
+        print(f"  ~ {name}: using the copy from {kept} ({str(err)[:120]})")
+        return name, True
+    return name, f"ERR {err}"
+
+
+def fetch_fred_all(rounds: int = FRED_ROUNDS, budget: float = FRED_BUDGET, pause: float = 15.0,
+                   give_up: int = FRED_GIVE_UP):
+    """All FRED series -> [(sid, True | "ERR ...")].
+
+    Oldest copies go first, so when only some requests get through, the same
+    series are not left behind every day.
+    """
+    deadline = time.time() + budget
+    errs, out = {}, []
+    streak = [0]          # failures in a row, across both workers
+
+    def stopped():
+        return time.time() > deadline or streak[0] >= give_up
+
+    def path(sid):
+        return os.path.join(RAW, "fred", f"{sid}.csv")
+
+    def valid(sid):
+        return lambda data: csv_ok(data, f"observation_date,{sid}".encode())
+
+    def age_key(sid):
+        return os.path.getmtime(path(sid)) if os.path.exists(path(sid)) else 0.0
+
+    def one(sid):
+        if stopped():
+            errs.setdefault(sid, "not requested, FRED is refusing this run or too slow")
+            return False
+        try:
+            cached_get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}", path(sid),
+                       REFRESH, max_age=MAX_AGE, valid=valid(sid), tries=1)
+            streak[0] = 0
+            return True
+        except Exception as e:  # noqa: BLE001
+            errs[sid] = e
+            streak[0] += 1
+            return False
+
+    todo = sorted(dict.fromkeys(FRED_SERIES), key=age_key)
+    for n in range(rounds):
+        if n:
+            print(f"  FRED: {len(todo)} series failed, retrying (round {n + 1} of {rounds})",
+                  flush=True)
+            time.sleep(pause * n)
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            done = list(ex.map(one, todo))
+        out += [(sid, True) for sid, ok in zip(todo, done) if ok]
+        todo = [sid for sid, ok in zip(todo, done) if not ok]
+        if not todo or stopped():
+            break
+    if todo and stopped():
+        print(f"  FRED: stopped early, {len(todo)} series not downloaded this run", flush=True)
+    return out + [failed(sid, path(sid), valid(sid), errs[sid]) for sid in todo]
 
 
 def fetch_cboe(name: str):
     path = os.path.join(RAW, "cboe", f"{name}.csv")
     url = f"https://cdn.cboe.com/api/global/us_indices/daily_prices/{name}_History.csv"
+
+    def valid(data):
+        return csv_ok(data, b"DATE,")
     try:
-        cached_get(url, path, REFRESH, max_age=MAX_AGE)
+        cached_get(url, path, REFRESH, max_age=MAX_AGE, valid=valid)
         return name, True
     except Exception as e:  # noqa: BLE001
-        return name, f"ERR {e}"
+        return failed(name, path, valid, e)
 
 
 def fetch_yahoo(sym: str, rng: str = "25y"):
@@ -94,15 +170,11 @@ def fetch_yahoo(sym: str, rng: str = "25y"):
            f"{sym.replace('^', '%5E').replace('=', '%3D')}?range={rng}&interval=1d"
            f"&includePrePost=false&events=div%2Csplit")
     try:
-        cached_get(url, path, REFRESH, ua="Mozilla/5.0", max_age=MAX_AGE)
+        cached_get(url, path, REFRESH, ua="Mozilla/5.0", max_age=MAX_AGE, valid=yahoo_ok)
         time.sleep(1.1)
-        with open(path, "r", encoding="utf-8") as f:
-            js = json.load(f)
-        if not js.get("chart", {}).get("result"):
-            return sym, "EMPTY"
         return sym, True
     except Exception as e:  # noqa: BLE001
-        return sym, f"ERR {e}"
+        return failed(sym, path, yahoo_ok, e)
 
 
 def fetch_cftc(key: str, code: str):
@@ -169,9 +241,9 @@ def main():
     print(f"refresh={REFRESH}")
     results = {}
 
-    with ThreadPoolExecutor(max_workers=2) as ex:
-        futs = [ex.submit(fetch_fred, s) for s in dict.fromkeys(FRED_SERIES)]
-        futs += [ex.submit(fetch_cboe, s) for s in CBOE_SERIES]
+    with ThreadPoolExecutor(max_workers=1) as fred_ex, ThreadPoolExecutor(max_workers=2) as ex:
+        fred = fred_ex.submit(fetch_fred_all)      # its own two workers and retry rounds
+        futs = [ex.submit(fetch_cboe, s) for s in CBOE_SERIES]
         futs += [ex.submit(fetch_yahoo, s) for s in YAHOO_SYMBOLS]
         futs += [ex.submit(fetch_cftc, k, v) for k, v in CFTC_MARKETS.items()]
         futs.append(ex.submit(fetch_universe))
@@ -180,6 +252,10 @@ def main():
             if k == "universe" and isinstance(ok, str) and ok.endswith(" tickers"):
                 print(f"  universe: {ok} (refreshed)")   # a success, not an error
                 ok = True
+            results[k] = ok
+            if ok is not True:
+                print(f"  ! {k}: {ok}")
+        for k, ok in fred.result():
             results[k] = ok
             if ok is not True:
                 print(f"  ! {k}: {ok}")
