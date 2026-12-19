@@ -438,7 +438,7 @@
   function marquee() {
     var track = $("lpTrack");
     if (!track) return;
-    var src = ["FRED", "Cboe", "CFTC", "Nasdaq", "Binance", "CoinMetrics",
+    var src = ["FRED", "Cboe", "CFTC", "Yahoo Finance", "Nasdaq", "Binance", "CoinMetrics",
       "SEC EDGAR", "DefiLlama", "Wikipedia"];
     var row = src.map(function (s) { return "<span>" + s + "</span>"; }).join("");
     track.innerHTML = row + row;   /* duplicated for a seamless loop */
