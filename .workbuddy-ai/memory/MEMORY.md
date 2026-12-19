@@ -27,3 +27,4 @@
 - 每日 07:00（北京）由 GitHub Actions 跑 `update.sh` 并发布到 GitHub Pages；本机 WorkBuddy 定时任务已停用（2026-11-21 后未再运行）。
 - Reddit 每日快照存孤儿分支 `data-history`，不能只放 Actions 缓存（7 天未访问即清除，且无法重抓）。
 - 冻结的个股信号参数正本在 `pipeline/seed/signal_params.{json,js}`：`site/data/` 不进 git，`update.sh` 每次复制过去，不要在流水线里重算。
+- 下载必须校验内容再写缓存（`common.cached_get(valid=…)`）：FRED 会随机回 403 HTML，曾被当数据缓存。FRED 用 curl 默认 UA，换成浏览器 UA 会一直挂起。
