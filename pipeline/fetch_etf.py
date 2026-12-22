@@ -66,7 +66,7 @@ def load_one(job, refresh):
     """
     sym, _cls = job
     path = os.path.join(PX, f"{sym}.js")
-    if not refresh and os.path.exists(path) and is_fresh(path, 20.0):
+    if not refresh and os.path.exists(path) and is_fresh(path):
         return sym, "fresh", len(pxstore.read(path))
     old = pxstore.read(path) if not refresh and os.path.exists(path) else []
     if old:

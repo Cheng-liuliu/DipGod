@@ -17,14 +17,14 @@
 ## 架构要点
 
 - 纯静态站：`site/` 由 `pipeline/` 批处理生成，无后端。`update.sh` 串联 抓取→构建→清理→校验。
-- 缓存按新鲜度（`common.is_fresh`）：默认 20h，CFTC 6 天，SEC 7 天；`--refresh` 强制全量。
+- 缓存按新鲜度（`common.is_fresh`）：默认 20h（`SIGNALYST_MAX_AGE`，云端定时运行为 1h），CFTC 6 天，SEC 7 天；`--refresh` 强制全量。
 - 数据源限制：Yahoo 常 429、CoinGecko 部分端点需 Pro、Stooq 有 JS 挑战、SEC 要 UA 带邮箱；
   个股 / ETF / OHLC 日线走 Yahoo chart（`pipeline/yahoo.py`，只能用 `Mozilla/5.0` 这个 UA，完整浏览器 UA 会被 429）。
   Nasdaq 不回应云机房（GitHub 运行机），2026-12-18 本机也连不上：只剩股票清单与 ETF 规模核验两处，先 12 秒探测，
   连不上就沿用上次结果或 `pipeline/seed/` 里的副本。
 - 广度与筛选统一读 `data/raw/universe_long`（compact d/c/v），`universe_px` 仅作 4 只回退。
 - 个股序列按需加载 `site/data/px/{T}.js`（用 script 注入，避开 file:// 的 fetch 限制）。
-- 每日 07:00（北京）由 GitHub Actions 跑 `update.sh` 并发布到 GitHub Pages；本机 WorkBuddy 定时任务已停用（2026-11-21 后未再运行）。
+- 每日 06:17 和 10:47（北京，会排队延迟）由 GitHub Actions 跑 `update.sh` 并发布到 GitHub Pages；本机 WorkBuddy 定时任务已停用（2026-11-21 后未再运行）。
 - Reddit 每日快照存孤儿分支 `data-history`，不能只放 Actions 缓存（7 天未访问即清除，且无法重抓）。
 - 冻结的个股信号参数正本在 `pipeline/seed/signal_params.{json,js}`：`site/data/` 不进 git，`update.sh` 每次复制过去，不要在流水线里重算。
-- 下载必须校验内容再写缓存（`common.cached_get(valid=…)`）：FRED 会随机回 403 HTML，曾被当数据缓存。FRED 用 curl 默认 UA，换成浏览器 UA 会一直挂起。
+- 下载必须校验内容再写缓存（`common.cached_get(valid=…)`）：FRED 会随机回 403 HTML，曾被当数据缓存。FRED 优先走官方 API（Secret `FRED_API_KEY`，绝不能进日志：用 `http_get(secret=…)`），网站 CSV 只作后备；网站 CSV 用 curl 默认 UA，换成浏览器 UA 会一直挂起。

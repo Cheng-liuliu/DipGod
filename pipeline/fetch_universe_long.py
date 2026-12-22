@@ -36,7 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
 import yahoo  # noqa: E402
-from common import RAW, save_json  # noqa: E402
+from common import MAX_AGE, RAW, save_json  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PX = os.path.join(ROOT, "site", "data", "px")
@@ -137,7 +137,7 @@ def plan(tickers, cooldown=None):
             full.append(t)
             continue
         age = (time.time() - os.path.getmtime(path)) / 3600.0
-        if age < 20:
+        if age < MAX_AGE:
             continue
         inc.append((last, t))
     inc.sort()

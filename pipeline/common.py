@@ -25,14 +25,21 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
 
 Point = list  # [date_str, float]
 
+# Hours a daily download counts as fresh. Scheduled cloud runs set this to 1:
+# with 20, a run started by a daytime merge made that night's run skip everything.
+MAX_AGE = float(os.environ.get("SIGNALYST_MAX_AGE") or 20)
+
 
 # ---------------------------------------------------------------- http
 def http_get(url: str, tries: int = 3, timeout: int = 30, ua: str | None = None,
-             headers: dict | None = None) -> bytes:
+             headers: dict | None = None, secret: str = "") -> bytes:
     """Download via curl (more robust than urllib on this network).
 
     An HTTP error status is a failure (--fail): without it curl exits 0 and
     hands back the error page, which then gets cached as if it were data.
+
+    `secret` is appended to the URL but passed on stdin and left out of error
+    messages, so a key never shows up in the process list or in a public log.
     """
     import subprocess
     last = ""
@@ -43,11 +50,15 @@ def http_get(url: str, tries: int = 3, timeout: int = 30, ua: str | None = None,
             cmd += ["-A", ua]
         for k, v in (headers or {}).items():
             cmd += ["-H", f"{k}: {v}"]
-        cmd.append(url)
-        p = subprocess.run(cmd, capture_output=True)
+        if secret:
+            p = subprocess.run(cmd + ["--config", "-"], capture_output=True,
+                               input=f'url = "{url}{secret}"\n'.encode())
+        else:
+            p = subprocess.run(cmd + [url], capture_output=True)
         if p.returncode == 0 and p.stdout and not p.stdout.startswith(b"Too Many Requests"):
             return p.stdout
-        last = ((p.stderr or b"").decode("utf-8", "ignore").strip()[:160]
+        err = (p.stderr or b"").decode("utf-8", "ignore")
+        last = ((err.replace(secret, "") if secret else err).strip()[:160]
                 or ("throttled" if p.stdout else f"empty response, exit {p.returncode}"))
         if i < tries - 1:
             time.sleep(2.0 * (i + 1))
@@ -83,7 +94,7 @@ def seed_path(name: str) -> str:
     return os.path.join(ROOT, "pipeline", "seed", name)
 
 
-def is_fresh(path: str, hours: float = 20.0) -> bool:
+def is_fresh(path: str, hours: float = MAX_AGE) -> bool:
     """True when the cache file exists, has content, and is younger than `hours`."""
     try:
         if not os.path.exists(path) or os.path.getsize(path) <= 0:
@@ -104,18 +115,19 @@ def _read_valid(path: str, valid) -> bytes | None:
 
 
 def cached_get(url: str, path: str, refresh: bool = False, ua: str | None = None,
-               max_age: float = 20.0, valid=None, tries: int = 3) -> bytes:
+               max_age: float = MAX_AGE, valid=None, tries: int = 3, get=None) -> bytes:
     """Cached download. `valid(bytes) -> bool` says whether a body is real data.
 
     A cached file that fails `valid` is never reused, however fresh it is, and
     a new body that fails it is never written, so the last good copy survives.
+    `get()`, when given, produces the body instead of downloading `url`.
     Raises when the download fails; see keep_last_good().
     """
     if not refresh and is_fresh(path, max_age):
         data = _read_valid(path, valid)
         if data is not None:
             return data
-    data = http_get(url, ua=ua, tries=tries)
+    data = get() if get else http_get(url, ua=ua, tries=tries)
     if valid is not None and not valid(data):
         raise RuntimeError(f"not the expected data ({len(data)} bytes, {data[:60]!r}) {url}")
     os.makedirs(os.path.dirname(path), exist_ok=True)

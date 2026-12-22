@@ -3,12 +3,14 @@ name: Signalyst 每日数据更新与发布
 # 这是项目自带的调度器，取代了以前 WorkBuddy 里那个只在本机生效的定时任务。
 # 站点是纯静态的：页面只读 site/data/*.js，数据全部由本 workflow 在构建期生成。
 #
-# 时区：GitHub 的 cron 一律按 UTC。23:00 UTC = 北京时间次日 07:00，
-# 美股收盘（20:00/21:00 UTC，视夏令时）之后 2-3 小时，能抓到当天收盘数据。
-# 要改时间只改下面这一行，其他不用动。
+# 时区：GitHub 的 cron 一律按 UTC。每天两次：
+#   22:17 UTC（北京 06:17）美股收盘（20:00/21:00 UTC，视夏令时）之后，先更新个股和指数；
+#   02:47 UTC（北京 10:47）Cboe 约 02:10-02:20 UTC 才上传当天的 VIX / SPX 文件，这次补上。
+# 避开整点：整点排队的人最多，23:00 那次实际要到 01:30-01:46 才开始。GitHub 不保证准点。
 on:
   schedule:
-    - cron: '0 23 * * *'
+    - cron: '17 22 * * *'
+    - cron: '47 2 * * *'
   push:
     branches: [main]
     # 只在这些文件变化时重建；改 README / 文档不触发 30 分钟的抓取
@@ -93,6 +95,11 @@ jobs:
 
       - name: 执行每日更新（抓取 → 构建 → 清理 → 校验）
         shell: bash
+        env:
+          # 可选。没设这个 Secret 时为空，fetch.py 自动改走 FRED 网站 CSV
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          # 定时运行只认 1 小时内的缓存：否则白天合并触发过一次，当晚就会整轮跳过抓取
+          SIGNALYST_MAX_AGE: ${{ github.event_name == 'schedule' && '1' || '20' }}
         run: |
           chmod +x update.sh
           if [ "${{ inputs.refresh }}" = "true" ]; then
