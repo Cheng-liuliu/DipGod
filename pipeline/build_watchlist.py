@@ -114,7 +114,7 @@ def main():
     with open(os.path.join(SITE_DATA, "watchlist.json"), "w", encoding="utf-8") as f:
         f.write(text)
     with open(os.path.join(SITE_DATA, "watchlist.js"), "w", encoding="utf-8") as f:
-        f.write("window.SIGNALYST_WATCH=" + text + ";")
+        f.write("window.SIGNALREGIME_WATCH=" + text + ";")
     save_json(os.path.join(RAW, "watchlist_stats.json"), {
         "generated_at": out["generated_at"], "as_of": out["as_of"],
         "sources": out["sources"], "overlap": overlap,

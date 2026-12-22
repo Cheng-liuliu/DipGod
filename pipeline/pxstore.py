@@ -5,8 +5,8 @@ price history. The browser loads it with a <script> tag; the build pipeline
 reads the same file by stripping the assignment wrapper.
 
 Format
-    window.SIGNALYST_PX=window.SIGNALYST_PX||{};
-    window.SIGNALYST_PX["AAPL"]={"b":"2016-01-04","d":[0,1,2,4],"c":[...],"v":[...]};
+    window.SIGNALREGIME_PX=window.SIGNALREGIME_PX||{};
+    window.SIGNALREGIME_PX["AAPL"]={"b":"2016-01-04","d":[0,1,2,4],"c":[...],"v":[...]};
 
   b  base date (first session), ISO
   d  session offsets in calendar days from b (integers, ~3.5 chars vs 11)
@@ -19,12 +19,14 @@ data was stored twice with full ISO dates.
 from __future__ import annotations
 
 import datetime
+import glob
 import json
 import os
 import re
+import sys
 
-PREFIX = 'window.SIGNALYST_PX=window.SIGNALYST_PX||{};'
-_ASSIGN = re.compile(r'window\.SIGNALYST_PX\["([^"]+)"\]=')
+PREFIX = 'window.SIGNALREGIME_PX=window.SIGNALREGIME_PX||{};'
+_ASSIGN = re.compile(r'window\.SIGNALREGIME_PX\["([^"]+)"\]=')
 
 
 def _d(s):
@@ -71,7 +73,7 @@ def write_js(path, ticker, rows):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(PREFIX)
-        f.write('window.SIGNALYST_PX["' + ticker + '"]=')
+        f.write('window.SIGNALREGIME_PX["' + ticker + '"]=')
         json.dump(obj, f, separators=(",", ":"))
         f.write(";")
     return True
@@ -111,3 +113,34 @@ def read(path):
 def last_date(path):
     rows = read(path)
     return rows[-1][0] if rows else None
+
+
+OLD_NAME, NEW_NAME = "SIGNALYST_", "SIGNALREGIME_"
+
+
+def migrate(root):
+    """Rewrite data files that still carry the pre-rename (2026-12) global names.
+
+    CI restores site/data/px from a cache written before the rename. read()
+    would treat those files as empty and the browser would never see them.
+    Only the wrapper before the data can hold the name, so files already
+    migrated are skipped after reading their first bytes.
+    """
+    n = 0
+    for path in glob.glob(os.path.join(root, "**", "*.js"), recursive=True):
+        with open(path, encoding="utf-8") as f:
+            if OLD_NAME not in f.read(200):
+                continue
+            f.seek(0)
+            text = f.read()
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(text.replace(OLD_NAME, NEW_NAME))
+        os.replace(tmp, path)
+        n += 1
+    return n
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["--migrate"]:
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    print(f"px store: {migrate(os.path.join(here, 'site', 'data'))} files moved to the new name")

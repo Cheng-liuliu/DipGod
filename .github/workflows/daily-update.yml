@@ -1,4 +1,4 @@
-name: Signalyst 每日数据更新与发布
+name: SignalRegime 每日数据更新与发布
 
 # 这是项目自带的调度器，取代了以前 WorkBuddy 里那个只在本机生效的定时任务。
 # 站点是纯静态的：页面只读 site/data/*.js，数据全部由本 workflow 在构建期生成。
@@ -37,7 +37,7 @@ permissions:
 
 # 定时和手动/推送撞在一起时排队，不互相打断，避免两份数据交叉覆盖
 concurrency:
-  group: signalyst-daily
+  group: signalregime-daily
   cancel-in-progress: false
 
 jobs:
@@ -68,8 +68,10 @@ jobs:
           path: |
             data/raw
             site/data/px
-          key: signalyst-data-${{ github.run_id }}
+          key: signalregime-data-${{ github.run_id }}
+          # 第二个是改名前的缓存：第一次运行接着用，不必冷启动重抓
           restore-keys: |
+            signalregime-data-
             signalyst-data-
 
       # Reddit 提及榜只能抓「当天」的，历史一旦丢就补不回来，所以不能只放在
@@ -98,8 +100,10 @@ jobs:
         env:
           # 可选。没设这个 Secret 时为空，fetch.py 自动改走 FRED 网站 CSV
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          # 换域名时在仓库 Settings → Variables 里设 SITE_URL；没设就用 GitHub Pages 地址
+          SITE_URL: ${{ vars.SITE_URL }}
           # 定时运行只认 1 小时内的缓存：否则白天合并触发过一次，当晚就会整轮跳过抓取
-          SIGNALYST_MAX_AGE: ${{ github.event_name == 'schedule' && '1' || '20' }}
+          SIGNALREGIME_MAX_AGE: ${{ github.event_name == 'schedule' && '1' || '20' }}
         run: |
           chmod +x update.sh
           if [ "${{ inputs.refresh }}" = "true" ]; then
@@ -121,6 +125,7 @@ jobs:
           # 防止以后改 .gitignore 或 artifact 行为时静默发布一个空壳站。
           for f in \
             _site/index.html _site/app.html \
+            _site/sitemap.xml _site/robots.txt _site/stocks/AAPL.html _site/indicators/vix.html \
             _site/data/catalog.js _site/data/screener.js \
             _site/data/screener_evidence.js _site/data/signal_params.js \
             _site/data/extra_rows.js _site/data/etf_list.js \
@@ -179,7 +184,7 @@ jobs:
           path: |
             data/raw
             site/data/px
-          key: signalyst-data-${{ github.run_id }}
+          key: signalregime-data-${{ github.run_id }}
 
   deploy:
     needs: build                 # build 失败就不会走到这里

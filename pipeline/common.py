@@ -27,7 +27,7 @@ Point = list  # [date_str, float]
 
 # Hours a daily download counts as fresh. Scheduled cloud runs set this to 1:
 # with 20, a run started by a daytime merge made that night's run skip everything.
-MAX_AGE = float(os.environ.get("SIGNALYST_MAX_AGE") or 20)
+MAX_AGE = float(os.environ.get("SIGNALREGIME_MAX_AGE") or 20)
 
 
 # ---------------------------------------------------------------- http

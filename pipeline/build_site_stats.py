@@ -70,7 +70,7 @@ def main():
     with open(os.path.join(SITE_DATA, "site_stats.json"), "w", encoding="utf-8") as f:
         f.write(body)
     with open(os.path.join(SITE_DATA, "site_stats.js"), "w", encoding="utf-8") as f:
-        f.write(f"window.SIGNALYST_STATS={body};\n")
+        f.write(f"window.SIGNALREGIME_STATS={body};\n")
     print(f"site_stats: {stats['instruments']} instruments · {stats['indicators']} indicators · "
           f"{stats['obs_m']}M obs · as of {stats['as_of']} · macro as of {stats['macro_as_of']}")
 

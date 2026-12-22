@@ -470,7 +470,7 @@ def main():
             json.dump(ev, f, ensure_ascii=False, separators=(",", ":"))
         js = args.json[:-5] + ".js" if args.json.endswith(".json") else args.json + ".js"
         with open(js, "w", encoding="utf-8") as f:
-            f.write("window.SIGNALYST_EVIDENCE=")
+            f.write("window.SIGNALREGIME_EVIDENCE=")
             json.dump(ev, f, ensure_ascii=False, separators=(",", ":"))
             f.write(";")
         print(f"evidence -> {args.json}\n")

@@ -1,4 +1,4 @@
-# Signalyst 项目长期约定
+# SignalRegime 项目长期约定
 
 ## 文档维护（硬性要求）
 
@@ -17,7 +17,7 @@
 ## 架构要点
 
 - 纯静态站：`site/` 由 `pipeline/` 批处理生成，无后端。`update.sh` 串联 抓取→构建→清理→校验。
-- 缓存按新鲜度（`common.is_fresh`）：默认 20h（`SIGNALYST_MAX_AGE`，云端定时运行为 1h），CFTC 6 天，SEC 7 天；`--refresh` 强制全量。
+- 缓存按新鲜度（`common.is_fresh`）：默认 20h（`SIGNALREGIME_MAX_AGE`，云端定时运行为 1h），CFTC 6 天，SEC 7 天；`--refresh` 强制全量。
 - 数据源限制：Yahoo 常 429、CoinGecko 部分端点需 Pro、Stooq 有 JS 挑战、SEC 要 UA 带邮箱；
   个股 / ETF / OHLC 日线走 Yahoo chart（`pipeline/yahoo.py`，只能用 `Mozilla/5.0` 这个 UA，完整浏览器 UA 会被 429）。
   Nasdaq 不回应云机房（GitHub 运行机），2026-12-18 本机也连不上：只剩股票清单与 ETF 规模核验两处，先 12 秒探测，

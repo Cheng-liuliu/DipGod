@@ -323,13 +323,13 @@ def main():
     # JS wrappers so the site also works when opened directly from disk (file://)
     save_json(os.path.join(SITE_DATA, "catalog.json"), cat_obj)
     with open(os.path.join(SITE_DATA, "catalog.js"), "w", encoding="utf-8") as f:
-        f.write("window.SIGNALYST_CATALOG=")
+        f.write("window.SIGNALREGIME_CATALOG=")
         json.dump(cat_obj, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";")
     for sid, obj in series_out.items():
         with open(os.path.join(SITE_DATA, "series", f"{sid}.js"), "w", encoding="utf-8") as f:
-            f.write(f'window.SIGNALYST_SERIES=window.SIGNALYST_SERIES||{{}};'
-                    f'window.SIGNALYST_SERIES["{sid}"]=')
+            f.write(f'window.SIGNALREGIME_SERIES=window.SIGNALREGIME_SERIES||{{}};'
+                    f'window.SIGNALREGIME_SERIES["{sid}"]=')
             json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
             f.write(";")
 

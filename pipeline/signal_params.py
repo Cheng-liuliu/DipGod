@@ -438,7 +438,7 @@ def main():
             with open(os.path.join(folder, "signal_params.json"), "w", encoding="utf-8") as f:
                 f.write(text)
             with open(os.path.join(folder, "signal_params.js"), "w", encoding="utf-8") as f:
-                f.write("window.SIGNALYST_PARAMS=" + text + ";")
+                f.write("window.SIGNALREGIME_PARAMS=" + text + ";")
 
     v = validation
     print(f"stocks {v['stocks']} · OHLC available {v['ohlc_available']} · "
