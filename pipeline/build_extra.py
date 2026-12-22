@@ -7,6 +7,7 @@ Usage: python3 pipeline/build_extra.py
 from __future__ import annotations
 
 import bisect
+import html
 import math
 import json
 import os
@@ -865,14 +866,58 @@ def parse_info(path):
     for r in rows:
         def g(tag):
             m = re.search(rf"<(?:\w+:)?{tag}[^>]*>(.*?)</(?:\w+:)?{tag}>", r, re.S)
-            return m.group(1).strip() if m else ""
+            return html.unescape(m.group(1)).strip() if m else ""   # "S&amp;P" -> "S&P"
         try:
             val = float(g("value"))
             sh = float(g("sshPrnamt"))
         except ValueError:
             continue
+        # puts and calls are filed at the notional value of the underlying shares, so
+        # they are not holdings: counted in, a put reads as a long position and
+        # Citadel looks five times its size. The page says "no options"; keep it true.
+        if g("putCall"):
+            continue
         out.append({"name": g("nameOfIssuer"), "cusip": g("cusip"), "value": val,
-                    "shares": sh, "putcall": g("putCall")})
+                    "shares": sh})
+    return out
+
+
+def issuer_key(r):
+    """First six CUSIP characters. Filers respell names between quarters, and by name
+    "Bank America" -> "Bank of Amer" read as one position sold and another opened."""
+    return r["cusip"][:6].upper() or norm_name(r["name"])
+
+
+def traded_value(cur, prev):
+    """issuer -> (change in shares, that change in dollars), summed over its securities.
+
+    Priced at the quarter-end price, because the change in value mixes in the price move
+    and shows a trimmed winner as a purchase. Worked out per security because convertible
+    bonds are filed by face amount, which cannot be added to a share count.
+    """
+    def by_security(rows):
+        out = {}
+        for r in rows:
+            e = out.setdefault((issuer_key(r), r["cusip"].upper()), [0.0, 0.0])
+            e[0] += r["shares"]
+            e[1] += r["value"]
+        return out
+
+    now, before, out = by_security(cur), by_security(prev), {}
+    for key in now.keys() | before.keys():
+        sh, val = now.get(key, (0, 0))
+        psh, pval = before.get(key, (0, 0))
+        if sh and psh and val and pval:
+            drop = (pval / psh) / (val / sh)
+            if drop >= 1.8 and abs(sh / psh / drop - 1) < 0.35:
+                psh *= round(drop)          # a share split, not a purchase
+        d = sh - psh
+        if not d:
+            continue
+        px = val / sh if sh else pval / psh
+        e = out.setdefault(key[0], [0.0, 0.0])
+        e[0] += d
+        e[1] += d * px
     return out
 
 
@@ -918,32 +963,26 @@ def build_holdings():
             continue
         agg = {}
         for r in cur:
-            k = norm_name(r["name"])
+            k = issuer_key(r)
             a = agg.setdefault(k, {"name": r["name"], "value": 0.0, "shares": 0.0})
             a["value"] += r["value"]
             a["shares"] += r["shares"]
         pagg = {}
         for r in prev:
-            k = norm_name(r["name"])
+            k = issuer_key(r)
             a = pagg.setdefault(k, {"name": r["name"], "value": 0.0, "shares": 0.0})
             a["value"] += r["value"]
             a["shares"] += r["shares"]
         total = sum(a["value"] for a in agg.values())
         top = sorted(agg.items(), key=lambda kv: -kv[1]["value"])[:10]
         changes = []
-        for k, a in agg.items():
-            p = pagg.get(k)
-            if not p:
-                changes.append({"name": a["name"], "action": "new", "dsh": a["shares"],
-                                "dval": a["value"], "value": a["value"]})
-            elif a["shares"] != p["shares"]:
-                d = a["shares"] - p["shares"]
-                changes.append({"name": a["name"], "action": "add" if d > 0 else "trim",
-                                "dsh": d, "dval": a["value"] - p["value"], "value": a["value"]})
-        for k, p in pagg.items():
-            if k not in agg:
-                changes.append({"name": p["name"], "action": "exit", "dsh": -p["shares"],
-                                "dval": -p["value"], "value": 0})
+        # without last quarter's filing every position would look newly opened
+        traded = traded_value(cur, prev) if pagg else {}
+        for k, (dsh, dval) in traded.items():
+            a, p = agg.get(k), pagg.get(k)
+            action = "new" if not p else "exit" if not a else "add" if dval > 0 else "trim"
+            changes.append({"name": (a or p)["name"], "action": action, "dsh": dsh,
+                            "dval": dval, "value": a["value"] if a else 0})
         changes.sort(key=lambda x: -abs(x["dval"]))
         sectors = {}
         for a in agg.values():
@@ -1011,8 +1050,8 @@ def main():
             obj = {"id": sid, "unit": item[3], "dec": item[4], "points": compact(pts, 5)}
             save_json(os.path.join(SITE_DATA, "series", f"{sid}.json"), obj)
             with open(os.path.join(SITE_DATA, "series", f"{sid}.js"), "w", encoding="utf-8") as f:
-                f.write('window.SIGNALYST_SERIES=window.SIGNALYST_SERIES||{};'
-                        f'window.SIGNALYST_SERIES["{sid}"]=')
+                f.write('window.SIGNALREGIME_SERIES=window.SIGNALREGIME_SERIES||{};'
+                        f'window.SIGNALREGIME_SERIES["{sid}"]=')
                 json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
                 f.write(";")
 
@@ -1032,7 +1071,7 @@ def main():
 
     save_json(catalog_path, cat)
     with open(os.path.join(SITE_DATA, "catalog.js"), "w", encoding="utf-8") as f:
-        f.write("window.SIGNALYST_CATALOG=")
+        f.write("window.SIGNALREGIME_CATALOG=")
         json.dump(cat, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";")
 
@@ -1046,16 +1085,16 @@ def main():
             f.write(";")
 
     panel = build_fng_panel()
-    dump("crypto", panel, "SIGNALYST_CRYPTO")
+    dump("crypto", panel, "SIGNALREGIME_CRYPTO")
 
     sectors = build_sectors()
-    dump("sectors", sectors, "SIGNALYST_SECTORS")
+    dump("sectors", sectors, "SIGNALREGIME_SECTORS")
     glob = build_global()
-    dump("global", glob, "SIGNALYST_GLOBAL")
+    dump("global", glob, "SIGNALREGIME_GLOBAL")
     research = build_research()
-    dump("research", research, "SIGNALYST_RESEARCH")
+    dump("research", research, "SIGNALREGIME_RESEARCH")
     hold = build_holdings()
-    dump("holdings", hold, "SIGNALYST_HOLDINGS")
+    dump("holdings", hold, "SIGNALREGIME_HOLDINGS")
 
     print(f"crypto +{added}; sectors={len(sectors['sectors']) if sectors else 0}; "
           f"global={len(glob['markets']) if glob else 0}; "

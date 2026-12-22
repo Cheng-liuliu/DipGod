@@ -24,9 +24,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 class Server(http.server.ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 128   # the default of 5 resets connections in that burst
     allow_reuse_address = True
 
 
 with Server(("127.0.0.1", PORT), Handler) as httpd:
-    print(f"Signalyst -> http://127.0.0.1:{PORT}/")
+    print(f"SignalRegime -> http://127.0.0.1:{PORT}/")
     httpd.serve_forever()

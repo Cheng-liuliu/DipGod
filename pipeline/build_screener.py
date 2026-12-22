@@ -238,7 +238,7 @@ def main():
     with open(os.path.join(SITE_DATA, "screener.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(SITE_DATA, "screener.js"), "w", encoding="utf-8") as f:
-        f.write("window.SIGNALYST_SCREENER=")
+        f.write("window.SIGNALREGIME_SCREENER=")
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";")
 

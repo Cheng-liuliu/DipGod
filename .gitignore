@@ -1,6 +1,10 @@
 # 生成物与缓存（可由 update.sh 重建）
 data/
 site/data/
+site/stocks/
+site/indicators/
+site/sitemap.xml
+site/robots.txt
 _archive/
 
 # 工具产物

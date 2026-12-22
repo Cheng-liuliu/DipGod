@@ -1,10 +1,10 @@
-/* Workspace shell: drawer, language/theme menus, breadcrumb.
+/* Workspace shell: drawer, language/theme menus.
    Language and theme stay driven by the native <select> elements that app.js
    owns — the menus only mirror and dispatch, so there is one source of truth. */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var LANG_KEY = "signalyst.lang";
-  var THEME_KEY = "signalyst.theme";
+  var LANG_KEY = "signalregime.lang";
+  var THEME_KEY = "signalregime.theme";
 
   /* ------------------------------------------------------------------ drawer */
   function setupDrawer() {
@@ -77,7 +77,7 @@
   }
 
   var THEME_ICON = { system: "monitor", light: "sun", dark: "moon" };
-  var THEME_LABEL = { system: "System", light: "Light", dark: "Dark" };
+  var tr = function (k, en) { return window.SIGNALREGIME_T ? window.SIGNALREGIME_T(k) : en; };
 
   function paintThemeBtn() {
     var btn = $("themeBtn");
@@ -96,7 +96,7 @@
     menu.innerHTML = ["system", "light", "dark"].map(function (v) {
       return '<button class="pop-item" role="menuitemradio" aria-checked="' + (v === cur) +
         '" data-v="' + v + '"><svg class="i i-14"><use href="#i-' + THEME_ICON[v] +
-        '"></use></svg><span>' + THEME_LABEL[v] + "</span>" + tick() + "</button>";
+        '"></use></svg><span>' + tr("theme." + v, v) + "</span>" + tick() + "</button>";
     }).join("");
     menu.querySelectorAll("[data-v]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -108,23 +108,11 @@
     });
   }
 
-  /* ------------------------------------------------------------------ chrome */
-  function syncCrumb() {
-    var el = $("crumb");
-    if (!el) return;
-    var a = document.querySelector(".sb-nav a.active") ||
-      document.querySelector(".tabbar a.active");
-    if (!a) return;
-    var label = a.querySelector("span:not([class])");
-    if (label && el.textContent !== label.textContent) el.textContent = label.textContent;
-  }
-
   document.addEventListener("DOMContentLoaded", function () {
     setupDrawer();
     wire("langBtn", "langMenu", buildLang);
     wire("themeBtn", "themeMenu", buildTheme);
     paintThemeBtn();
-    setInterval(syncCrumb, 350);
     // keep the theme icon honest when the system preference flips
     if (window.matchMedia) {
       try {

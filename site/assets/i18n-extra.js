@@ -168,7 +168,7 @@ Object.assign(window.I18N.extra, {
     "scr.grp.etf": "ETF", "scr.grp.reddit": "Reddit 100",
     "scr.gateRegime": "大盘站上 200 日线",
     "scr.evidence": "样本内后验（默认参数，未扣成本）",
-    "scr.ev.n": "次触发",
+    "scr.ev.n": "触发次数",
     "scr.ev.a20": "20 日超额",
     "scr.ev.a60": "60 日超额",
     "scr.ev.mdd": "60 日内最大回撤",

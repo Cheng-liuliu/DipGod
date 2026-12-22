@@ -313,7 +313,7 @@ def main():
     with open(os.path.join(SITE_DATA, "etf_list.json"), "w", encoding="utf-8") as f:
         f.write(wtext)
     with open(os.path.join(SITE_DATA, "etf_list.js"), "w", encoding="utf-8") as f:
-        f.write("window.SIGNALYST_ETFLIST=" + wtext + ";")
+        f.write("window.SIGNALREGIME_ETFLIST=" + wtext + ";")
     print(f"etf: list {len(listing)} mainstream ETFs (+ browser copy)", flush=True)
 
     # ---- 2. rows for the main screener table
@@ -338,7 +338,7 @@ def main():
         with open(os.path.join(SITE_DATA, "extra_rows.json"), "w", encoding="utf-8") as f:
             f.write(etext)
         with open(os.path.join(SITE_DATA, "extra_rows.js"), "w", encoding="utf-8") as f:
-            f.write("window.SIGNALYST_EXTRA=" + etext + ";")
+            f.write("window.SIGNALREGIME_EXTRA=" + etext + ";")
 
     write_extra()
     print(f"etf: {len(rows_out)} screener rows ({extra['etf_count']} ETF + "
@@ -404,7 +404,7 @@ def main():
     with open(os.path.join(SITE_DATA, "etf_signals.json"), "w", encoding="utf-8") as f:
         f.write(text)
     with open(os.path.join(SITE_DATA, "etf_signals.js"), "w", encoding="utf-8") as f:
-        f.write("window.SIGNALYST_ETF=" + text + ";")
+        f.write("window.SIGNALREGIME_ETF=" + text + ";")
     # the ETF chip needs its own evidence numbers available synchronously
     extra["evidence"] = {"baseline": baseline, "summary": summary,
                          "note": out["note"]}

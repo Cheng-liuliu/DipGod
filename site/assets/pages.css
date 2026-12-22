@@ -1,0 +1,37 @@
+/* Static stock and indicator pages (pipeline/build_pages.py). Colours come from styles.css. */
+.pg { margin: 0; background: var(--bg); color: var(--ink-2); font: 15px/1.6 var(--font, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif); }
+.pg > header, .pg > main, .pg > footer { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+.pg > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 20px; }
+.pg nav { display: flex; gap: 18px; }
+.pg a { color: var(--blue); text-decoration: none; }
+.pg a:hover { text-decoration: underline; }
+.pg > header a { color: var(--ink-2); }
+.pg .pg-brand { color: var(--ink); font-weight: 650; }
+.pg-trail { margin: 36px 0 6px; font-size: 13px; color: var(--muted); }
+.pg h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.25; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
+.pg h2 { margin: 36px 0 10px; font-size: 18px; line-height: 1.35; color: var(--ink); }
+.pg p { margin: 0 0 12px; }
+.pg b { color: var(--ink); }
+.pg small { color: var(--muted); font-size: 13px; }
+.pg-lead { font-size: 17px; }
+.pg figure { margin: 24px 0 0; }
+.pg figure svg { display: block; width: 100%; height: auto; }
+.pg polyline { fill: none; stroke: var(--ink-2); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.pg path.buy { fill: var(--bull); }
+.pg path.sell { fill: var(--bear); }
+.pg figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.pg dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 32px; margin: 0; }
+.pg dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); }
+.pg dt { color: var(--muted); }
+.pg dd { margin: 0; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pg-scroll { overflow-x: auto; margin-bottom: 14px; }
+.pg table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pg th, .pg td { padding: 8px 16px 8px 0; text-align: left; font-weight: 400; vertical-align: baseline; border-bottom: 1px solid var(--line-soft); }
+.pg thead th { font-size: 13px; color: var(--muted); }
+.pg tbody th { color: var(--ink); white-space: nowrap; }
+.pg td small { white-space: nowrap; }
+.pg .up { color: var(--bull); }
+.pg .down { color: var(--bear); }
+.pg ul { margin: 0; padding: 0; list-style: none; columns: 230px; column-gap: 28px; }
+.pg li { padding: 3px 0; break-inside: avoid; }
+.pg > footer { margin-top: 56px; padding-top: 16px; padding-bottom: 32px; font-size: 13px; color: var(--muted); }

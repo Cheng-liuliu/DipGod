@@ -6,7 +6,8 @@
   var add = {
     en: {
       "scr.title": "Buy and sell signals",
-      "scr.desc": "A signal prints only when the setup is already in place and the tape confirms the turn — never while the decline (or the rally) is still running.",
+      "scr.desc": "Listed once the setup is in place and the day's price confirms the turn.",
+      "scr.about": "Backtest and data notes",
       "scr.tab.all": "All signals", "scr.buy": "Buy signals", "scr.sell": "Sell signals",
       "scr.col.signal": "Signal",
       "scr.sig.dip": "Pullback", "scr.sig.rev": "Reversal",
@@ -20,7 +21,8 @@
     },
     "zh-CN": {
       "scr.title": "买入与卖出信号",
-      "scr.desc": "只有在条件已经成立、且当天价格确认转向时才会出信号——下跌途中（或上涨途中）不会提前报点。",
+      "scr.desc": "条件成立，且当天价格确认转向后才列出。",
+      "scr.about": "回测与数据说明",
       "scr.tab.all": "全部信号", "scr.buy": "买入信号", "scr.sell": "卖出信号",
       "scr.col.signal": "信号",
       "scr.sig.dip": "回调买点", "scr.sig.rev": "反转买点",
@@ -34,7 +36,8 @@
     },
     "zh-TW": {
       "scr.title": "買入與賣出訊號",
-      "scr.desc": "只有在條件成立、且當天價格確認轉向時才會出訊號——下跌途中（或上漲途中）不會提前報點。",
+      "scr.desc": "條件成立，且當天價格確認轉向後才列出。",
+      "scr.about": "回測與資料說明",
       "scr.tab.all": "全部訊號", "scr.buy": "買入訊號", "scr.sell": "賣出訊號",
       "scr.col.signal": "訊號",
       "scr.sig.dip": "回檔買點", "scr.sig.rev": "反轉買點",
@@ -48,7 +51,8 @@
     },
     ja: {
       "scr.title": "買い・売りシグナル",
-      "scr.desc": "セットアップが成立し、その日の値動きが転換を確認したときだけシグナルが出ます。下落途中では出ません。",
+      "scr.desc": "条件が成立し、当日の値動きが転換を確認した銘柄だけを表示します。",
+      "scr.about": "バックテストとデータについて",
       "scr.tab.all": "すべて", "scr.buy": "買いシグナル", "scr.sell": "売りシグナル",
       "scr.col.signal": "シグナル",
       "scr.sig.dip": "押し目", "scr.sig.rev": "反転",
@@ -62,7 +66,8 @@
     },
     ko: {
       "scr.title": "매수·매도 신호",
-      "scr.desc": "조건이 성립하고 당일 가격이 전환을 확인할 때만 신호가 나옵니다. 하락 도중에는 표시되지 않습니다.",
+      "scr.desc": "조건이 성립하고 당일 가격이 전환을 확인한 종목만 표시합니다.",
+      "scr.about": "백테스트 및 데이터 설명",
       "scr.tab.all": "전체", "scr.buy": "매수 신호", "scr.sell": "매도 신호",
       "scr.col.signal": "신호",
       "scr.sig.dip": "눌림목", "scr.sig.rev": "반전",
@@ -76,7 +81,8 @@
     },
     de: {
       "scr.title": "Kauf- und Verkaufssignale",
-      "scr.desc": "Ein Signal erscheint erst, wenn das Setup steht und der Kurs die Wende am selben Tag bestätigt — nicht mitten im Abverkauf.",
+      "scr.desc": "Gelistet, sobald das Setup steht und der Tageskurs die Wende bestätigt.",
+      "scr.about": "Hinweise zu Backtest und Daten",
       "scr.tab.all": "Alle", "scr.buy": "Kaufsignale", "scr.sell": "Verkaufssignale",
       "scr.col.signal": "Signal",
       "scr.sig.dip": "Rücksetzer", "scr.sig.rev": "Wende",
@@ -90,7 +96,8 @@
     },
     fr: {
       "scr.title": "Signaux d'achat et de vente",
-      "scr.desc": "Un signal n'apparaît que si la configuration est en place et que le cours confirme le retournement le jour même — jamais pendant la baisse.",
+      "scr.desc": "Affiché une fois la configuration en place et le retournement confirmé par le cours du jour.",
+      "scr.about": "Notes sur le backtest et les données",
       "scr.tab.all": "Tous", "scr.buy": "Signaux d'achat", "scr.sell": "Signaux de vente",
       "scr.col.signal": "Signal",
       "scr.sig.dip": "Repli", "scr.sig.rev": "Retournement",
@@ -104,7 +111,8 @@
     },
     nl: {
       "scr.title": "Koop- en verkoopsignalen",
-      "scr.desc": "Een signaal verschijnt pas als de opzet er staat en de koers de ommekeer dezelfde dag bevestigt — niet midden in de daling.",
+      "scr.desc": "Getoond zodra de opzet er staat en de dagkoers de ommekeer bevestigt.",
+      "scr.about": "Toelichting op backtest en data",
       "scr.tab.all": "Alles", "scr.buy": "Koopssignalen", "scr.sell": "Verkoopsignalen",
       "scr.col.signal": "Signaal",
       "scr.sig.dip": "Terugval", "scr.sig.rev": "Ommekeer",
@@ -118,7 +126,8 @@
     },
     es: {
       "scr.title": "Señales de compra y venta",
-      "scr.desc": "Una señal aparece solo cuando la configuración ya existe y el precio confirma el giro ese mismo día, nunca durante la caída.",
+      "scr.desc": "Aparece cuando la configuración está completa y el precio del día confirma el giro.",
+      "scr.about": "Notas sobre el backtest y los datos",
       "scr.tab.all": "Todas", "scr.buy": "Señales de compra", "scr.sell": "Señales de venta",
       "scr.col.signal": "Señal",
       "scr.sig.dip": "Recorte", "scr.sig.rev": "Giro",
@@ -132,7 +141,8 @@
     },
     ar: {
       "scr.title": "إشارات الشراء والبيع",
-      "scr.desc": "تظهر الإشارة فقط عندما يكتمل الشرط ويؤكد السعر الانعكاس في اليوم نفسه، لا أثناء الهبوط.",
+      "scr.desc": "تُدرج عند اكتمال الشرط وتأكيد سعر اليوم للانعكاس.",
+      "scr.about": "ملاحظات الاختبار والبيانات",
       "scr.tab.all": "الكل", "scr.buy": "إشارات الشراء", "scr.sell": "إشارات البيع",
       "scr.col.signal": "الإشارة",
       "scr.sig.dip": "تصحيح", "scr.sig.rev": "انعكاس",

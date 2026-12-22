@@ -1,4 +1,4 @@
-"""Verification suite for the Signalyst dataset and site.
+"""Verification suite for the SignalRegime dataset and site.
 
 Checks structure, freshness, numeric sanity, cross-source agreement and
 front-end consistency. Exit code 0 = all good.
@@ -287,7 +287,7 @@ const enKeys=Object.keys(I.ui.en);
 const missing={};
 locs.forEach(c=>{const k=new Set([...Object.keys(I.ui[c]||{}),...Object.keys((I.extra||{})[c]||{})]);const m=enKeys.filter(kk=>!k.has(kk));if(m.length)missing[c]=m.length;});
 const nameCounts={};locs.forEach(c=>nameCounts[c]=N[c]?Object.keys(N[c]).length:0);
-const ids=window.SIGNALYST_CATALOG.indicators.map(i=>i.id);
+const ids=window.SIGNALREGIME_CATALOG.indicators.map(i=>i.id);
 const longMissing={zh:ids.filter(id=>!(L.zh[id]&&L.zh[id].d&&L.zh[id].r)).length,
                    en:ids.filter(id=>!(L.en[id]&&L.en[id].d&&L.en[id].r)).length};
 const avgLen=Math.round(ids.reduce((a,id)=>a+((L.zh[id]?L.zh[id].d.length+L.zh[id].r.length:0)),0)/ids.length);
@@ -823,6 +823,43 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             bad("回撤挂载点", f"app.html 缺少 {miss}")
         else:
             ok("回撤挂载点", "区块、图表容器、数据与文案均已挂载")
+
+    # ---------------------------------------------------------- old project name
+    old = re.compile("signalyst", re.I)
+    stale = [os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(SITE, "**", "*"), recursive=True)
+             if p.endswith((".html", ".js", ".css", ".json", ".xml", ".txt"))
+             and old.search(open(p, encoding="utf-8").read(400_000))]
+    if stale:
+        bad("旧名称", f"{len(stale)} 个站点文件仍含旧名，例如 {stale[:3]}")
+    else:
+        ok("旧名称", "站点文件里没有残留的旧名称")
+
+    # ---------------------------------------------------------- static pages + sitemap
+    smp = os.path.join(SITE, "sitemap.xml")
+    if not os.path.exists(smp):
+        bad("站点地图", "缺少 sitemap.xml，先跑 build_pages.py")
+    else:
+        locs = re.findall(r"<loc>([^<]+)</loc>", open(smp, encoding="utf-8").read())
+        root = locs[0].rstrip("/") if locs else ""
+        rel = [u[len(root) + 1:] for u in locs]
+        lost = [p for p in rel if p and not os.path.exists(os.path.join(SITE, p))]
+        on_disk = {os.path.relpath(p, SITE) for d in ("stocks", "indicators")
+                   for p in glob.glob(os.path.join(SITE, d, "*.html"))}
+        orphan = on_disk - set(rel)
+        n_ind = sum(p.startswith("indicators/") for p in rel) - 1
+        n_stk = sum(p.startswith("stocks/") for p in rel) - 1
+        if lost or orphan or len(set(locs)) != len(locs):
+            bad("站点地图", f"缺文件 {lost[:3]}，未收录 {sorted(orphan)[:3]}，重复 {len(locs) - len(set(locs))}")
+        elif n_ind != len(inds) or n_stk < 450:
+            bad("站点地图", f"{n_ind}/{len(inds)} 个指标页，{n_stk} 个个股页（应 ≥ 450）")
+        else:
+            ok("站点地图", f"{len(locs)} 个网址 = {n_ind} 个指标 + {n_stk} 只个股 + 4 个入口，与文件一一对应")
+        wrong = [p for p in on_disk
+                 if f'<link rel="canonical" href="{root}/{p}">' not in open(os.path.join(SITE, p), encoding="utf-8").read()]
+        if wrong:
+            bad("规范网址", f"{len(wrong)} 页 canonical 与站点地图不一致，例如 {wrong[0]}")
+        else:
+            ok("规范网址", f"{len(on_disk)} 页 canonical 与站点地图一致")
 
     # ---------------------------------------------------------- report
     print("=" * 72)

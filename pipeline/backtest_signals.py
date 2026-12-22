@@ -279,7 +279,7 @@ def main():
     with open(os.path.join(SITE_DATA, "screener_evidence.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(SITE_DATA, "screener_evidence.js"), "w", encoding="utf-8") as f:
-        f.write("window.SIGNALYST_EVIDENCE=")
+        f.write("window.SIGNALREGIME_EVIDENCE=")
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";")
 
