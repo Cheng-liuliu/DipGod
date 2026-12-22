@@ -28,6 +28,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
 from common import RAW, ROOT  # noqa: E402
+from yahoo import fill_pending_close  # noqa: E402
 
 PX = os.path.join(ROOT, "site", "data", "px")
 BENCH = os.path.join(PX, "_BENCH.js")
@@ -41,7 +42,7 @@ def rows_from_yahoo():
     res = (js.get("chart") or {}).get("result") or []
     if not res:
         return []
-    q = res[0]
+    q = fill_pending_close(res[0], os.path.getmtime(YAHOO_SPY))
     ts = q.get("timestamp") or []
     quote = ((q.get("indicators") or {}).get("quote") or [{}])[0]
     closes = quote.get("close") or []
