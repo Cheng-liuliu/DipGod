@@ -115,11 +115,42 @@ def chart(sym, frm, to=None, timeout=30, tries=4):
     raise RuntimeError(f"{sym}: {last}")
 
 
+def fill_pending_close(res, fetched=None):
+    """Give a finished session its close while Yahoo's daily bar still has none.
+
+    For hours after the US close the newest bar of a stock or ETF has volume but
+    close = null, so every evening run used to skip the day. The same response
+    already carries the closing price as meta.regularMarketPrice (never an
+    after-hours price). Used only when that price is from the bar's own day and
+    the session was over by at least the 15-minute quote delay when the response
+    was fetched. Later runs overwrite it with Yahoo's final bar.
+
+    `res` is chart.result[0], changed in place; `fetched` is when it was
+    downloaded (a cached file's mtime), default now.
+    """
+    ts = res.get("timestamp") or []
+    closes = (((res.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []
+    meta = res.get("meta") or {}
+    price, at = meta.get("regularMarketPrice"), meta.get("regularMarketTime")
+    reg = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
+    if (not ts or len(closes) != len(ts) or closes[-1] is not None
+            or not price or price <= 0 or not at or not reg.get("start") or not reg.get("end")):
+        return res
+    off = int(meta.get("gmtoffset") or 0)
+    if (ts[-1] + off) // 86400 != (at + off) // 86400:
+        return res
+    # once Yahoo moves on to the next session's hours, this bar's session is over
+    over = ts[-1] < reg["start"] or (fetched or time.time()) >= reg["end"] + 1800
+    if over:
+        closes[-1] = price
+    return res
+
+
 def parse(js):
     res = ((js or {}).get("chart") or {}).get("result") or []
     if not res:
         return []
-    r = res[0]
+    r = fill_pending_close(res[0])
     ts = r.get("timestamp") or []
     q = ((r.get("indicators") or {}).get("quote") or [{}])[0]
     o, h, l, c, v = (q.get(k) or [] for k in ("open", "high", "low", "close", "volume"))

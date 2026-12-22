@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import (RAW, SITE_DATA, add_days, asof, compact, csv_series, downsample,
                     rolling_stat, save_json, sma, stdev)
 import indicators as ind_mod
+from yahoo import fill_pending_close
 
 NOW = datetime.now(timezone.utc)
 
@@ -65,7 +66,7 @@ class Sources:
         if os.path.exists(path):
             try:
                 js = json.load(open(path))
-                res = js["chart"]["result"][0]
+                res = fill_pending_close(js["chart"]["result"][0], os.path.getmtime(path))
                 ts = res["timestamp"]
                 cl = res["indicators"]["quote"][0]["close"]
                 for t, c in zip(ts, cl):

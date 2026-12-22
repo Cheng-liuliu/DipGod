@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import (RAW, SITE_DATA, add_days, asof, compact, downsample, save_json,
                     sma, stdev)
 from build import stats, tone  # reuse the same stat/tone logic
+from yahoo import fill_pending_close
 
 NOW = datetime.now(timezone.utc)
 SECTOR_ETFS = ["XLK", "XLE", "XLF", "XLV", "XLI", "XLB", "XLRE", "XLU", "XLP", "XLY", "XLC"]
@@ -76,7 +77,7 @@ def load_yahoo(sym: str, folder: str = "yahoo_extra"):
         return []
     try:
         js = json.load(open(p))
-        res = js["chart"]["result"][0]
+        res = fill_pending_close(js["chart"]["result"][0], os.path.getmtime(p))
         ts, cl = res["timestamp"], res["indicators"]["quote"][0]["close"]
         out = []
         for t, c in zip(ts, cl):

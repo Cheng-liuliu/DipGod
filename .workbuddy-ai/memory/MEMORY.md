@@ -22,6 +22,7 @@
   个股 / ETF / OHLC 日线走 Yahoo chart（`pipeline/yahoo.py`，只能用 `Mozilla/5.0` 这个 UA，完整浏览器 UA 会被 429）。
   Nasdaq 不回应云机房（GitHub 运行机），2026-12-18 本机也连不上：只剩股票清单与 ETF 规模核验两处，先 12 秒探测，
   连不上就沿用上次结果或 `pipeline/seed/` 里的副本。
+- Yahoo 日线收盘后几小时 `close` 仍为 null：凡是读 Yahoo chart 结果都要先过 `yahoo.fill_pending_close`，否则晚一天。
 - 广度与筛选统一读 `data/raw/universe_long`（compact d/c/v），`universe_px` 仅作 4 只回退。
 - 个股序列按需加载 `site/data/px/{T}.js`（用 script 注入，避开 file:// 的 fetch 限制）。
 - 每日 06:17 和 10:47（北京，会排队延迟）由 GitHub Actions 跑 `update.sh` 并发布到 GitHub Pages；本机 WorkBuddy 定时任务已停用（2026-11-21 后未再运行）。

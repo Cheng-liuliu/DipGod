@@ -75,7 +75,11 @@ def full_fetch(t):
 
 
 def inc_fetch(t, path, last):
-    """Append sessions after `last`; refetch fully when the price basis changed."""
+    """Add sessions after `last` and refresh the few before it.
+
+    The newest stored bar may be provisional (yahoo.fill_pending_close), so the
+    overlap is overwritten. Refetches fully when the price basis changed.
+    """
     overlap_start = (datetime.date.fromisoformat(last) - datetime.timedelta(days=6)).isoformat()
     rows = fetch_any(t, overlap_start, datetime.date.today().isoformat())
     if rows is None:
@@ -90,16 +94,10 @@ def inc_fetch(t, path, last):
         if day in have and abs(close - have[day]) > max(0.01, have[day] * 0.01):
             return full_fetch(t)
 
-    merged = pxstore.read(path)
-    seen = {r[0] for r in merged}
-    added = 0
-    for day, close, vol in rows:
-        if day not in seen:
-            merged.append((day, close, vol))
-            added += 1
-    merged.sort(key=lambda x: x[0])
-    pxstore.write_js(path, t, merged)
-    return added
+    merged = {r[0]: r for r in pxstore.read(path)}
+    merged.update({r[0]: r for r in rows})
+    pxstore.write_js(path, t, [merged[d] for d in sorted(merged)])
+    return len(merged) - len(have)
 
 
 def load_tickers():

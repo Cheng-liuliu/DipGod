@@ -25,6 +25,7 @@ from datetime import date, datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common  # noqa: E402
+from yahoo import fill_pending_close  # noqa: E402
 
 RAW = os.path.join(common.RAW, "panic")
 MARKETS = [("spx", "^GSPC", 1927), ("ndx", "^IXIC", 1971), ("dji", "^DJI", 1992)]
@@ -50,7 +51,7 @@ def yahoo(sym: str, since_year: int):
     res = (js.get("chart") or {}).get("result") or []
     if not res:
         raise RuntimeError(f"{sym}: empty response")
-    res = res[0]
+    res = fill_pending_close(res[0])
     ts = res.get("timestamp") or []
     q = res["indicators"]["quote"][0]
     closes = q.get("close") or []
