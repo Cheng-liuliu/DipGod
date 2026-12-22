@@ -11,10 +11,9 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import RAW, http_get, is_fresh, norm_date  # noqa: E402
+from common import MAX_AGE, RAW, http_get, is_fresh, norm_date  # noqa: E402
 
 REFRESH = "--refresh" in sys.argv
-MAX_AGE = 20.0
 if "--max-age" in sys.argv:
     MAX_AGE = float(sys.argv[sys.argv.index("--max-age") + 1])
 SEC_AGE = 168.0  # filings are immutable once published; weekly is plenty

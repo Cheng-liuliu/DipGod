@@ -26,6 +26,18 @@ def load(name):
         return json.load(f)
 
 
+def macro_as_of(cat):
+    """Median latest date of FRED's daily series (yields, spreads, breakevens).
+
+    The median, because a few of them (dollar index, oil, term premium) are
+    always published about a week late. stale.js warns when this falls behind:
+    as_of only follows market prices, which keep moving when FRED does not.
+    """
+    days = sorted(i["latest"]["date"] for i in cat.get("indicators") or []
+                  if i.get("source") == "FRED" and i.get("freq") == "日")
+    return days[(len(days) - 1) // 2] if days else None
+
+
 def compute():
     cat = load("catalog")
     scr = load("screener")
@@ -44,6 +56,7 @@ def compute():
         # The newest market date across the daily feeds: what "data as of" means.
         "as_of": max(filter(None, [scr.get("as_of"), extra.get("as_of"),
                                    ev.get("as_of")]), default=None),
+        "macro_as_of": macro_as_of(cat),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
 
@@ -59,7 +72,7 @@ def main():
     with open(os.path.join(SITE_DATA, "site_stats.js"), "w", encoding="utf-8") as f:
         f.write(f"window.SIGNALYST_STATS={body};\n")
     print(f"site_stats: {stats['instruments']} instruments · {stats['indicators']} indicators · "
-          f"{stats['obs_m']}M obs · as of {stats['as_of']}")
+          f"{stats['obs_m']}M obs · as of {stats['as_of']} · macro as of {stats['macro_as_of']}")
 
 
 if __name__ == "__main__":

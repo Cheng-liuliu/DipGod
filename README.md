@@ -3,7 +3,7 @@
 用**完全免费的公开数据**复刻 macromicro 式的多市场指标集合：118 个指标、10 个分类、8 个页面模块，外加一个可解释的综合牛熊指数。
 
 覆盖：美国宏观与市场结构、**板块轮动**、**加密货币**、**全球主要市场**、**13F 机构持仓**、**历史基准率**。
-所有数值都在本地由原始数据计算，没有付费数据源、没有 API Key。
+所有数值都在本地由原始数据计算，没有付费数据源；唯一用到的 Key 是 FRED 的免费 API Key，不设也能跑。
 
 界面支持 **10 种语言**（英/简中/繁中/日/韩/德/法/荷/西/阿，含 RTL），语言选择保存在 `localStorage`。
 
@@ -269,7 +269,7 @@ ATR/ADX 预设只在 `data/raw/signal_params_validation.json` 里作研究对照
 
 | 来源 | 用途 | 接口 |
 |---|---|---|
-| FRED（圣路易斯联储） | 宏观、利率、流动性、信用 | `fredgraph.csv?id=` （无需 Key） |
+| FRED（圣路易斯联储） | 宏观、利率、流动性、信用 | 官方 API `api.stlouisfed.org/fred/series/observations`（免费 Key）；没有 Key 或抓不到时用 `fredgraph.csv?id=` |
 | Cboe | VIX 系列、SKEW、SPX 收盘 | `cdn.cboe.com/.../XXX_History.csv` |
 | CFTC | COT 持仓（ES / NQ / VIX / ZN） | Socrata `publicreporting.cftc.gov` |
 | Yahoo Finance | 指数、ETF、商品 | `query1.finance.yahoo.com/v8/finance/chart` |
@@ -342,7 +342,7 @@ Nasdaq 只剩股票清单与 ETF 规模核验两处元数据：每轮先用 12 �
 | 主流 ETF 日线 | 20 小时 | 日 |
 | Reddit 提及榜 | 不缓存，每日一份快照 | 滚动 24h |
 
-- 未过期直接复用缓存，不重复下载；`--refresh` 强制全量重抓，`--max-age N` 临时改有效期。
+- 未过期直接复用缓存，不重复下载；`--refresh` 强制全量重抓，`--max-age N` 临时改 `fetch.py` / `fetch_extra.py` 的有效期，环境变量 `SIGNALYST_MAX_AGE` 改全部日更数据的有效期。
 - **提供方限流**：Yahoo 对完整浏览器 UA 回 429（只用 `Mozilla/5.0`；限流时全体线程一起退避，连续 6 只被限流就留到下一轮）、Nasdaq 不回应云机房（12 秒探测后沿用上次清单）、CoinGecko 部分端点需 Pro、SEC 要求 UA 带联系邮箱、`api.binance.com` 被墙或对美国 IP 返回 451 时改用 `data-api.binance.vision` 镜像
   （响应不是 JSON 列表一律当失败、不写缓存）；`fapi.binance.com` 拿不到资金费率时改读 `data.binance.vision`
   月度归档，此时 BTC 资金费率只到上个月底（数据新鲜度会告警，不阻断发布）。
@@ -350,17 +350,22 @@ Nasdaq 只剩股票清单与 ETF 规模核验两处元数据：每轮先用 12 �
   （表头、至少一行、没被截断），缓存里已有的坏文件即使没过期也会重抓。FRED 的 CDN 会随机回 403，
   零星失败隔一会儿再试（最多 3 轮、共 5 分钟）；连续 10 次被拒就停手，多发请求没有用。没抓到的沿用上次的好数据
   （日志里以 `~` 开头），下一次运行从最旧的开始抓，避免总是同一批序列落后。
-- **自动更新**：GitHub Actions（`.github/workflows/daily-update.yml`）每天 23:00 UTC（北京时间 07:00）在云端跑 `update.sh`，
+- **FRED 官方 API**：设了环境变量 `FRED_API_KEY`（云端是同名 GitHub Secret）就先走 API，抓不到的再走上面的网站 CSV；
+  不设则全走网站 CSV，云端大多会被拒。Key 经 stdin 传给 curl，不进命令行、报错和日志。
+  日志汇总分三类：`up to date` / `using an older copy` / `failed`，有沿用旧数据时在 Actions 运行页显示警告。
+- **自动更新**：GitHub Actions（`.github/workflows/daily-update.yml`）每天在云端跑两次 `update.sh`：
+  22:17 UTC（北京 06:17）收盘后更新行情，02:47 UTC（北京 10:47）补上 Cboe 约 02:10–02:20 UTC 才发布的 VIX / SPX。
+  GitHub 会排队延迟，不保证准点。定时运行只认 1 小时内的缓存，避免白天跑过一次后当晚整轮跳过抓取。
   通过 `verify.py` 后发布到 GitHub Pages；任何一步失败都不发布。也可在 Actions 页手动触发（可选强制全量、只构建不发布）。
 - **缓存与历史**：`data/raw` 与 `site/data/px` 放在 Actions 缓存里做增量抓取，丢了只是下一次变慢。
   Reddit 每日快照**不能重抓**，所以另存在孤儿分支 `data-history` 的 `reddit/daily/`，每次运行前取回、运行后提交。
 - **过期提示**：`site/assets/stale.js` 在最新行情日期落后超过 3 个工作日时，于落地页和工作台顶部显示过期横幅；
-  更新恢复后自动消失。
+  更新恢复后自动消失。行情正常、但 FRED 每日指标的中位日期（`site_stats.macro_as_of`）落后超过 4 个工作日时，改为提示宏观数据偏旧。
 
 ### 每日全量抓取（3001 只个股 + 129 只主流 ETF）
 
 日线来自 Yahoo（`pipeline/yahoo.py`，见上文「为什么日线从 Nasdaq 换到 Yahoo」）。8 线程约 300 只/分钟，
-没有「一天只能抓一次」之类的限制，所以 **每天 07:00 一次跑完整池**：
+没有「一天只能抓一次」之类的限制，所以 **每次运行都跑完整池**：
 
 ```bash
 python3 pipeline/fetch_universe_long.py              # 默认一批 3200 只

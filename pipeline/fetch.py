@@ -1,7 +1,9 @@
 """Download raw data from free public sources into data/raw/.
 
-Sources (all free, no API key required):
-  * FRED          - https://fred.stlouisfed.org/graph/fredgraph.csv?id=XXX
+Sources (all free; only FRED uses a key, and it is optional):
+  * FRED          - https://api.stlouisfed.org/fred/series/observations when
+                    FRED_API_KEY is set; otherwise, and for any series the API
+                    misses, https://fred.stlouisfed.org/graph/fredgraph.csv?id=XXX
   * Cboe          - https://cdn.cboe.com/api/global/us_indices/daily_prices/
   * Yahoo Finance - https://query1.finance.yahoo.com/v8/finance/chart/
   * CFTC          - https://publicreporting.cftc.gov/resource/6dca-aqww.json
@@ -18,18 +20,19 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from common import RAW, cached_get, http_get, is_fresh, keep_last_good
+from common import MAX_AGE, RAW, cached_get, http_get, is_fresh, keep_last_good
 
 REFRESH = "--refresh" in sys.argv
 SKIP_UNIVERSE = "--skip-universe" in sys.argv
 
 # cache lifetime in hours, per source cadence
-MAX_AGE = 20.0
 if "--max-age" in sys.argv:
     MAX_AGE = float(sys.argv[sys.argv.index("--max-age") + 1])
-# FRED's CDN answers some requests with 403 "Access Denied". A few stray ones
+# FRED's website CDN answers some requests with 403 "Access Denied". A few stray ones
 # succeed on a later round, but once it is refusing nearly everything more
 # requests do not help: stop and use the last good copies.
+FRED_API = "https://api.stlouisfed.org/fred/series/observations"
+FRED_SITE = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 FRED_ROUNDS = 3
 FRED_BUDGET = 300.0   # seconds
 FRED_GIVE_UP = 10     # failures in a row
@@ -88,21 +91,48 @@ def yahoo_ok(data: bytes) -> bool:
 
 
 def failed(name: str, path: str, valid, err):
-    """Result for a failed download: fine if a good older copy is still there."""
+    """Result for a failed download: "kept DATE" if a good older copy is still there."""
     kept = keep_last_good(path, valid)
     if kept:
         print(f"  ~ {name}: using the copy from {kept} ({str(err)[:120]})")
-        return name, True
+        return name, f"kept {kept}"
     return name, f"ERR {err}"
+
+
+def usable(result) -> bool:
+    """Downloaded, or still served from an older good copy."""
+    return result is True or str(result).startswith("kept ")
+
+
+def fred_api_key() -> str:
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key and not re.fullmatch(r"[0-9a-z]{32}", key):
+        print("  FRED: FRED_API_KEY is not 32 lower-case letters and digits; ignoring it")
+        return ""
+    return key
+
+
+def fred_api_csv(sid: str, key: str) -> bytes:
+    """One series from the official API, in the same CSV layout fredgraph.csv uses."""
+    js = json.loads(http_get(f"{FRED_API}?series_id={sid}&file_type=json", tries=2,
+                             secret=f"&api_key={key}"))
+    obs = js["observations"]
+    if len(obs) != js["count"]:
+        raise RuntimeError(f"FRED API sent {len(obs)} of {js['count']} observations")
+    rows = [f"observation_date,{sid}"]
+    rows += [f"{o['date']},{'' if o['value'] == '.' else o['value']}" for o in obs]
+    return ("\n".join(rows) + "\n").encode()
 
 
 def fetch_fred_all(rounds: int = FRED_ROUNDS, budget: float = FRED_BUDGET, pause: float = 15.0,
                    give_up: int = FRED_GIVE_UP):
-    """All FRED series -> [(sid, True | "ERR ...")].
+    """All FRED series -> [(sid, True | "kept DATE" | "ERR ...")].
 
-    Oldest copies go first, so when only some requests get through, the same
+    With a key, the official API goes first and the website only gets what is
+    left. Oldest copies go first, so when only some requests get through, the same
     series are not left behind every day.
     """
+    key = fred_api_key()
     deadline = time.time() + budget
     errs, out = {}, []
     streak = [0]          # failures in a row, across both workers
@@ -119,13 +149,14 @@ def fetch_fred_all(rounds: int = FRED_ROUNDS, budget: float = FRED_BUDGET, pause
     def age_key(sid):
         return os.path.getmtime(path(sid)) if os.path.exists(path(sid)) else 0.0
 
-    def one(sid):
+    def one(sid, api=False):
         if stopped():
             errs.setdefault(sid, "not requested, FRED is refusing this run or too slow")
             return False
         try:
-            cached_get(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}", path(sid),
-                       REFRESH, max_age=MAX_AGE, valid=valid(sid), tries=1)
+            cached_get(f"{FRED_SITE}?id={sid}", path(sid), REFRESH, max_age=MAX_AGE,
+                       valid=valid(sid), tries=1,
+                       get=(lambda: fred_api_csv(sid, key)) if api else None)
             streak[0] = 0
             return True
         except Exception as e:  # noqa: BLE001
@@ -134,7 +165,19 @@ def fetch_fred_all(rounds: int = FRED_ROUNDS, budget: float = FRED_BUDGET, pause
             return False
 
     todo = sorted(dict.fromkeys(FRED_SERIES), key=age_key)
-    for n in range(rounds):
+    if key:
+        # 59 requests in total, well under the API's limit of 120 a minute
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            done = list(ex.map(lambda sid: one(sid, api=True), todo))
+        out += [(sid, True) for sid, ok in zip(todo, done) if ok]
+        todo = [sid for sid, ok in zip(todo, done) if not ok]
+        print(f"  FRED API: {len(out)} series ok, {len(todo)} not", flush=True)
+        if todo:
+            print(f"  FRED API: {todo[0]}: {str(errs[todo[0]])[:160]} (HTTP 400 for every "
+                  f"series means the key was rejected); trying the website", flush=True)
+        streak[0], deadline = 0, time.time() + budget
+        errs.clear()
+    for n in range(rounds if todo else 0):
         if n:
             print(f"  FRED: {len(todo)} series failed, retrying (round {n + 1} of {rounds})",
                   flush=True)
@@ -253,11 +296,11 @@ def main():
                 print(f"  universe: {ok} (refreshed)")   # a success, not an error
                 ok = True
             results[k] = ok
-            if ok is not True:
+            if not usable(ok):
                 print(f"  ! {k}: {ok}")
         for k, ok in fred.result():
             results[k] = ok
-            if ok is not True:
+            if not usable(ok):
                 print(f"  ! {k}: {ok}")
 
     if not SKIP_UNIVERSE:
@@ -269,15 +312,20 @@ def main():
             futs = {ex.submit(fetch_yahoo, t, "3y"): t for t in tickers}
             for f in as_completed(futs):
                 t, ok = f.result()
-                if ok is True:
+                if usable(ok):
                     done += 1
                 else:
                     print(f"  ! {t}: {ok}")
                 time.sleep(0.01)
         print(f"constituents ok: {done}/{len(tickers)}")
 
-    bad = {k: v for k, v in results.items() if v is not True}
-    print(f"done. core sources: {len(results) - len(bad)} ok, {len(bad)} failed")
+    kept = {k: v for k, v in results.items() if v is not True and usable(v)}
+    bad = {k: v for k, v in results.items() if not usable(v)}
+    print(f"done. core sources: {len(results) - len(kept) - len(bad)} up to date, "
+          f"{len(kept)} using an older copy, {len(bad)} failed")
+    if kept and os.environ.get("GITHUB_ACTIONS"):      # shown on the run's summary page
+        print(f"::warning::{len(kept)} of {len(results)} core sources could not be downloaded; "
+              f"using copies from {min(kept.values())[5:]} or later")
     if bad:
         print(bad)
 

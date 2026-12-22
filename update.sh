@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 一键更新：抓取 -> 计算 -> 清理 -> 校验
 #
-# 每天 07:00 一次跑完整个股票池：日线来自 Yahoo（pipeline/yahoo.py，8 线程约 300 只/分钟），
+# 每次运行都跑完整个股票池：日线来自 Yahoo（pipeline/yahoo.py，8 线程约 300 只/分钟），
 # 增量几分钟，全新环境首次全量约 10 分钟。Nasdaq 不回应云机房，只剩股票清单与 ETF 规模核验
 # 两处元数据，连不上时沿用上次结果或 pipeline/seed/ 里的副本。
 # 中途中断不丢进度（已落盘的会被跳过），可用 SCREENER_BATCH 临时缩小批次。
@@ -10,7 +10,8 @@ cd "$(dirname "$0")"
 
 BATCH="${SCREENER_BATCH:-3200}"
 
-# 缓存按新鲜度自动刷新（默认 20 小时；CFTC 6 天、SEC 7 天），--refresh 强制全量
+# 缓存按新鲜度自动刷新（默认 20 小时，可用 SIGNALYST_MAX_AGE 改；CFTC 6 天、SEC 7 天），--refresh 强制全量
+# 设了 FRED_API_KEY 就优先走 FRED 官方 API，没有则走网站 CSV
 python3 pipeline/fetch.py --skip-universe "$@"
 python3 pipeline/fetch_extra.py "$@"                    # 也下载 build_universe 要用的维基标普名单
 # 个股日线要在 build.py 之前：宽度指标读当天的 px；冷启动时 px 也已就位，fetch_etf 也有股票清单可去重

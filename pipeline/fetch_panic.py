@@ -71,7 +71,7 @@ def main():
 
     for key, sym, since in MARKETS:
         path = os.path.join(RAW, f"{key}.csv")
-        if not args.refresh and common.is_fresh(path, 20.0):
+        if not args.refresh and common.is_fresh(path):
             pts = common.csv_series(open(path, encoding="utf-8").read())
             note = "cached"
         else:
