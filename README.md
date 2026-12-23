@@ -376,7 +376,7 @@ Nasdaq 只剩股票清单与 ETF 规模核验两处元数据：每轮先用 12 �
   日志汇总分三类：`up to date` / `using an older copy` / `failed`，有沿用旧数据时在 Actions 运行页显示警告。
 - **自动更新**：GitHub Actions（`.github/workflows/daily-update.yml`）每天在云端跑两次 `update.sh`：
   22:17 UTC（北京 06:17）收盘后更新行情，02:47 UTC（北京 10:47）补上 Cboe 约 02:10–02:20 UTC 才发布的 VIX / SPX。
-  GitHub 会排队延迟，不保证准点。定时运行只认 1 小时内的缓存，避免白天跑过一次后当晚整轮跳过抓取。
+  GitHub 会排队延迟，不保证准点。云端每次运行（定时、合并、手动）都只认 1 小时内的缓存，避免几小时前跑过一次就整轮跳过抓取。
   通过 `verify.py` 后发布到 GitHub Pages；任何一步失败都不发布。也可在 Actions 页手动触发（可选强制全量、只构建不发布）。
 - **缓存与历史**：`data/raw` 与 `site/data/px` 放在 Actions 缓存里做增量抓取，丢了只是下一次变慢。
   Reddit 每日快照**不能重抓**，所以另存在孤儿分支 `data-history` 的 `reddit/daily/`，每次运行前取回、运行后提交。

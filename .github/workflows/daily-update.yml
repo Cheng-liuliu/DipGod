@@ -102,8 +102,8 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           # 换域名时在仓库 Settings → Variables 里设 SITE_URL；没设就用 GitHub Pages 地址
           SITE_URL: ${{ vars.SITE_URL }}
-          # 定时运行只认 1 小时内的缓存：否则白天合并触发过一次，当晚就会整轮跳过抓取
-          SIGNALREGIME_MAX_AGE: ${{ github.event_name == 'schedule' && '1' || '20' }}
+          # 云端每次运行都只认 1 小时内的缓存：用默认的 20 小时，几小时前抓过一次就会整轮跳过抓取
+          SIGNALREGIME_MAX_AGE: '1'
         run: |
           chmod +x update.sh
           if [ "${{ inputs.refresh }}" = "true" ]; then
