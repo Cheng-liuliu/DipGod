@@ -63,31 +63,22 @@
     return (NAMES[loc] && NAMES[loc][ind.id]) || (NAMES.en && NAMES.en[ind.id]) || ind.name;
   }
 
-  function longText(ind) {
-    const L = window.I18N_LONG || {};
-    const zh = (L.zh && L.zh[ind.id]) || {};
-    const en = (L.en && L.en[ind.id]) || {};
-    return { zh: zh, en: en };
-  }
-  function indDesc(ind) {
-    const L = longText(ind);
-    if (loc === "zh-TW" && L.zh.d) return L.zh.d;
-    return L.en.d || (TEXT.en[ind.id] || {}).desc || ind.desc;
-  }
-  function deep(ind, field) {
-    const D = window.I18N_DEEP || {};
-    let e = null;
-    if (loc === "zh-TW") e = (D.zh || {})[ind.id];
-    else e = (D[loc] || D.en || {})[ind.id];
-    if (!e || !e[field]) return "";
-    return e[field];
-  }
+  const ZN = window.DIPGOD_ZONES;
 
-  function indRead(ind) {
-    const L = longText(ind);
-    if (loc === "zh-TW" && L.zh.r) return L.zh.r;
-    return L.en.r || (TEXT.en[ind.id] || {}).read || ind.read;
-  }
+  /* a company's logo or a holder's picture over the first letter, which stays when there is no image */
+  const pic = (src, letter, cls) => `<span class="${cls}" aria-hidden="true">${esc(letter)}` +
+    (src ? `<img src="${src}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : "") + "</span>";
+  const logo = (tk, big) => pic(tk ? "assets/logos/" + encodeURIComponent(tk) + ".webp" : "", (tk || "·").charAt(0), "logo" + (big ? " big" : ""));
+  const avatar = (f, cls) => pic(f.img ? "assets/filers/" + f.id + ".webp" : "",
+    f.name.split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join(""), "ava" + (cls ? " " + cls : ""));
+  const lazyLoad = (src, cb) => {
+    const sc = document.createElement("script");
+    sc.src = src;
+    sc.onload = () => cb(true);
+    sc.onerror = () => cb(false);
+    document.head.appendChild(sc);
+  };
+  const zoneTag = (z) => (z ? `<span class="zone-tag ${z.tone}">${ZN.name(z.key, loc)}</span>` : "");
 
   /* ---------------------------------------------------------------- format */
   // left-to-right mark: in Arabic a leading sign would otherwise jump behind its number
@@ -130,7 +121,7 @@
     return v == null || Math.abs(v) < 1e-9 ? "flat" : v > 0 ? "up" : "down";
   }
 
-  // five zones, very weak to overheated; colours follow the site-wide red = down, green = up
+  // five zones, cold blue to hot red
   const BANDS = ["var(--z0)", "var(--z1)", "var(--z2)", "var(--z3)", "var(--z4)"];
   const zoneIdx = (s) => Math.min(4, Math.max(0, Math.floor(s / 20)));
   const zoneName = (s) => t("z" + zoneIdx(s));
@@ -189,6 +180,9 @@
     ).join("");
   }
 
+  // prices are green or red by direction; a gauge such as the VIX lights up in its zones instead
+  const indSpark = (i) => sparkline(i.spark, { zones: ZN.of(i.id), tone: i.chg === "pct" ? sparkTone(i.spark) : 0 });
+
   /* one row per indicator, used wherever a short list of them is shown */
   function indTable(list, spark) {
     return `<table class="data move-list"><thead><tr><th>${t("col.name")}</th><th>${t("col.last")}</th>` +
@@ -198,7 +192,7 @@
         <td>${fmtValue(i, i.latest.value)} <small>${unitOf(i)}</small></td>
         <td class="${deltaClass(i, i.latest.chg_1m)}">${fmtDelta(i, i.latest.chg_1m)}</td>
         <td class="c-opt ${deltaClass(i, i.latest.chg_1y)}">${fmtDelta(i, i.latest.chg_1y)}</td>
-        ${spark ? `<td class="spark-cell">${sparkline(i.spark, {})}</td>` : ""}
+        ${spark ? `<td class="spark-cell">${indSpark(i)}</td>` : ""}
       </tr>`).join("") + "</tbody></table>";
   }
 
@@ -224,19 +218,12 @@
          }).join("")}
        </div>`).join("");
 
-    const ranked = order.slice().sort((a, b) => subs[b].score - subs[a].score);
-    const best = ranked[0], worst = ranked[ranked.length - 1];
-    $("#heroNote").textContent = best && best !== worst ? t("note.parts", {
-      best: subName(best), bv: subs[best].score.toFixed(0),
-      worst: subName(worst), wv: subs[worst].score.toFixed(0)
-    }) : "";
-
     renderHist();
     $("#snapshot").innerHTML = KEY_MARKETS.map((id) => BY_ID[id]).filter(Boolean).map((i) =>
       `<button class="cell" data-ind="${i.id}"><span class="cell-k">${esc(indName(i))}</span>
         <span class="cell-v"><b>${fmtValue(i, i.latest.value)}${i.unit === "%" ? "%" : ""}</b>
         <span class="${deltaClass(i, i.latest.chg_1m)}">${fmtDelta(i, i.latest.chg_1m)}</span><small>1M</small></span>
-        ${sparkline(i.spark, {})}</button>`).join("");
+        ${indSpark(i)}</button>`).join("");
     const st = window.DIPGOD_STATS || {};
     $("#freshness").textContent = t("data.asof", { d: st.as_of || comp.as_of });
   }
@@ -258,7 +245,7 @@
     const pts = filterRange(comp.series, compRange);
     drawChart($("#comp-chart"), compRange === "1Y" ? pts : monthly(pts),
       { id: "composite", name: t("comp.name"), dec: 0 },
-      { height: 236, lo: 0, hi: 100, lineColor: "neutral" });
+      { height: 236, lo: 0, hi: 100, lineColor: "neutral", zones: ZN.of("composite") });
   }
 
   /* ---------------------------------------------------------------- sparkline */
@@ -274,9 +261,11 @@
     let d = "";
     vals.forEach((v, i) => { d += (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1); });
     const C = chartInk();
-    const color = ind.tone > 0 ? C.bull : ind.tone < 0 ? C.bear : C.axis;
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      <path d="${d}" fill="none" stroke="${color}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    const color = ind.tone > 0 ? C.bull : ind.tone < 0 ? C.bear : C.legend;
+    const z = ZN.paint(ind.zones || [], { d: d, Y: y, x0: p, x1: W - p, top: 0, bottom: H, spark: true });
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${z.under}
+      ${ind.tone ? `<path d="${d}L${W - p},${H} L${p},${H} Z" fill="${color}" opacity=".12"/>` : ""}
+      <path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${z.over}
     </svg>`;
   }
 
@@ -286,12 +275,12 @@
     c.tabIndex = 0;
     c.setAttribute("role", "button");
     c.dataset.id = ind.id;
-    const pct = ind.latest.pct_5y;
+    const pct = ind.latest.pct_5y, zones = ZN.of(ind.id);
     c.innerHTML = `
-      <div class="card-name">${indName(ind)}</div>
+      <div class="card-name">${zoneTag(ZN.hit(zones, ind.latest.value))}${indName(ind)}</div>
       <div class="card-val"><b>${fmtValue(ind, ind.latest.value)}</b><span>${unitOf(ind)}</span>
         ${pct == null ? "" : `<span class="pctl">${t("card.pctl")} ${pct.toFixed(0)}%</span>`}</div>
-      <div class="spark">${sparkline(ind.spark, {})}</div>
+      <div class="spark">${sparkline(ind.spark, { zones: zones, tone: ind.chg === "pct" ? sparkTone(ind.spark) : 0 })}</div>
       ${pct == null ? "" : `<div class="pbar"><u style="inset-inline-start:${Math.min(99, pct)}%"></u></div>`}
       <div class="card-delta">
         <span class="${deltaClass(ind, ind.latest.chg_1m)}"><em>1M</em>${fmtDelta(ind, ind.latest.chg_1m)}</span>
@@ -305,7 +294,7 @@
   }
 
   /* ---------------------------------------------------------------- sections */
-  const state = { cat: null, current: null, range: "5Y", compare: "", full: false, market: null, marketKind: null, globalPeriod: "m", marketRange: "MAX", stock: null, stockTab: null, stockRange: "3Y", stockCtx: null, stockBt: null, stockSig: null, scrQ: "", scrGroup: "all", scrSort: null };
+  const state = { cat: null, current: null, range: "5Y", compare: "", full: false, market: null, marketKind: null, globalPeriod: "m", marketRange: "MAX", stock: null, stockRange: "3Y", stockCtx: null, stockSig: null, scrQ: "", scrGroup: "all", scrSort: null };
 
   /* the search panel finds tickers and company names: exact ticker first,
      then ticker prefix, then a word in the name */
@@ -331,8 +320,7 @@
       shown += items.length;
       const sec = el("section", "section");
       sec.id = "cat-" + cat.id;
-      sec.innerHTML = `<div class="section-head"><h2>${catMeta(cat.id).name}<span class="num">${items.length}</span></h2>
-        <p>${catMeta(cat.id).desc}</p></div>`;
+      sec.innerHTML = `<div class="section-head"><h2>${catMeta(cat.id).name}<span class="num">${items.length}</span></h2></div>`;
       const grid = el("div", "grid");
       items.forEach((i) => grid.appendChild(card(i)));
       sec.appendChild(grid);
@@ -402,8 +390,10 @@
       halo: dark ? "#121212" : "#ffffff",     // marker outline = canvas colour
       band: dark ? "#ffffff" : "#16171a",     // recession / reference shading
       legend: dark ? "#d4d4d4" : "#3f3f46",
-      bull: dark ? "#34c46a" : "#15803d",
-      bear: dark ? "#ff6a45" : "#d1381c"
+      alt: dark ? "#a78bfa" : "#8b5cf6",      // second series
+      warn: dark ? "#f5a524" : "#c97a00",
+      bull: dark ? "#1fd13a" : "#00b812",
+      bear: dark ? "#ff5a1f" : "#f74d05"
     };
   }
 
@@ -418,15 +408,30 @@
     /* drawn at the size it is shown, so labels stay legible on a phone */
     const W = Math.max(300, Math.min(1400, host.clientWidth || 920)), H = opts.height || 330;
     host._chart = { args: [pts, ind, opts], w: host.clientWidth };
+    const zones = opts.zones || [], shapes = opts.shapes || [];
     const narrow = W < 560;
     const vals = pts.map((p) => p[1]);
     let lo = Math.min(...vals), hi = Math.max(...vals);
+    /* two prices are compared from a common start on one scale of percent change;
+       series that do not grow from a base keep an axis each */
+    const cvals = cmpPts ? pts.map((p) => asofArr(cmpPts, p[0])) : [];
+    const i0 = cvals.findIndex((v) => v != null);
+    const rebased = !!cmpInd && i0 >= 0 && ind.chg === "pct" && cmpInd.chg === "pct" &&
+      vals.every((v) => v > 0) && cvals.every((v) => v == null || v > 0);
+    const rel = (v, base) => (v / base - 1) * 100;
+    if (rebased) {
+      const all = vals.map((v) => rel(v, vals[i0])).concat(cvals.filter((v) => v != null).map((v) => rel(v, cvals[i0])));
+      lo = Math.min(...all); hi = Math.max(...all);
+    }
+    const pctLab = (u) => (u > 0 ? "+" : "") + nf(u, 1) + "%";
     const tagW = (v) => Math.ceil(textW(fmtValue(ind, v), 10.5)) + 12;
-    const m = { l: cmpInd ? (narrow ? 46 : 58) : 2, t: cmpInd ? 34 : 12, b: 30,
-                r: Math.max(40, tagW(lo), tagW(hi), tagW(vals[vals.length - 1])) + 6 };
+    const wide = (u) => Math.ceil(textW(pctLab(u), 10.5)) + 12;
+    const m = { l: cmpInd && !rebased ? Math.ceil(textW(nf(Math.max(...cvals.filter((v) => v != null), 0) * 1.08, Math.max(...cvals.filter((v) => v != null), 0) >= 100 ? 0 : 2), 10.5)) + 14 : 2, t: cmpInd ? 34 : 14, b: 30,
+                r: (rebased ? Math.max(wide(lo), wide(hi)) : Math.max(40, tagW(lo), tagW(hi), tagW(vals[vals.length - 1]))) + 6 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const pad = (hi - lo) * 0.08 || 1;
     lo -= pad; hi += pad;
+    if (zones.length) [lo, hi] = ZN.reach(zones, lo, hi);
     if (opts.lo != null) { lo = opts.lo; hi = opts.hi; }
     /* compact() keeps daily points for the recent years but only MONTHLY
        samples for older history. Spacing points equally by index would give
@@ -452,19 +457,19 @@
       if (a > 0 && Math.abs(times[a - 1] - want) < Math.abs(times[a] - want)) a--;
       return a;
     };
-    const Y = (v) => m.t + ph - ((v - lo) / (hi - lo)) * ph;
+    const S = (u) => m.t + ph - ((u - lo) / (hi - lo)) * ph;
+    const Y = rebased ? (v) => S(rel(v, vals[i0])) : S;
     const dec = ind.dec != null ? ind.dec : 2;
     /* a price line should stay quiet: colour is reserved for signals and for
        the measured range, so callers can force a neutral stroke */
     const C = chartInk();
     const color = opts.lineColor === "neutral" ? C.ink
       : opts.lineColor || (ind.tone > 0 ? C.bull : ind.tone < 0 ? C.bear : C.ink);
-    const cColor = C.dark ? "#dfae52" : "#b07d1e";
+    const cColor = C.alt;
 
-    let cvals = [], cLo = 0, cHi = 1;
-    const CY = (v) => m.t + ph - ((v - cLo) / (cHi - cLo)) * ph;
+    let cLo = 0, cHi = 1;
+    const CY = rebased ? (v) => S(rel(v, cvals[i0])) : (v) => m.t + ph - ((v - cLo) / (cHi - cLo)) * ph;
     if (cmpPts) {
-      cvals = pts.map((p) => asofArr(cmpPts, p[0]));
       const nums = cvals.filter((v) => v != null);
       if (nums.length) {
         cLo = Math.min(...nums); cHi = Math.max(...nums);
@@ -479,24 +484,31 @@
       if (b < firstD || a > lastD) return;
       const x0 = Xd(a < firstD ? firstD : a);
       const x1 = Xd(b > lastD ? lastD : b);
-      s += `<rect x="${x0.toFixed(1)}" y="${m.t}" width="${Math.max(1, x1 - x0).toFixed(1)}" height="${ph}" fill="${C.band}" opacity=".05"/>`;
+      s += `<rect x="${x0.toFixed(1)}" y="${m.t}" width="${Math.max(1, x1 - x0).toFixed(1)}" height="${ph}" fill="${C.band}" opacity=".07"/>`;
+      const nm = ZN.name("recession", loc);
+      if (x1 - x0 > textW(nm, 10.5) + 8) s += `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${m.t + ph - 7}" text-anchor="middle" font-size="10.5" fill="${C.axis}">${nm}</text>`;
     });
 
-    // one small mark in the corner, so a shared screenshot names its source
-    if (!opts.noWatermark) {
-      s += `<text x="${W - m.r - 6}" y="${m.t + ph - 8}" text-anchor="end" font-size="11" fill="${C.axis}" opacity=".6">DipGod</text>`;
-    }
+    s += ZN.mark(m.l, W - m.r, m.t, m.t + ph);
 
     const lastV = vals[vals.length - 1], lastY = Y(lastV);
-    const tag = (v, y, fill) => `<rect x="${W - m.r + 3}" y="${(y - 9).toFixed(1)}" width="${tagW(v)}" height="18" rx="3" fill="${fill}"/>` +
-      `<text x="${W - m.r + 9}" y="${(y + 3.7).toFixed(1)}" font-size="10.5" font-weight="600" fill="${C.halo}">${fmtValue(ind, v)}</text>`;
-    niceTicks(lo, hi, 5).forEach((tk) => {
-      const y = Y(tk);
+    const tagT = (txt, y, fill) => `<rect x="${W - m.r + 3}" y="${(y - 9).toFixed(1)}" width="${Math.ceil(textW(txt, 10.5)) + 12}" height="18" rx="3" fill="${fill}"/>` +
+      `<text x="${W - m.r + 9}" y="${(y + 3.7).toFixed(1)}" font-size="10.5" font-weight="600" fill="${C.halo}">${txt}</text>`;
+    const tag = (v, y, fill) => tagT(rebased ? pctLab(rel(v, vals[i0])) : fmtValue(ind, v), y, fill);
+    /* the value on the axis takes the colour of the zone it is in */
+    const inkAt = (v, base) => { const z = ZN.hit(zones, v); return z ? `var(--${z.tone})` : base; };
+    let d = "";
+    pts.forEach((p, i) => { d += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p[1]).toFixed(1); });
+    const zbox = { d: d, Y: Y, x0: m.l, x1: W - m.r, top: m.t, bottom: m.t + ph, loc: loc, fmt: (v) => nf(v, v % 1 ? 2 : 0) };
+    const zp = ZN.paint(zones, zbox);
+    s += zp.under;
+    niceTicks(lo, hi, H < 200 ? 3 : 5).forEach((tk) => {
+      const y = S(tk);
       if (y < m.t - 1 || y > m.t + ph + 1) return;
       s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="1 4"/>`;
-      if (Math.abs(y - lastY) > 14) s += `<text x="${W - m.r + 9}" y="${(y + 3.5).toFixed(1)}" font-size="10.5" fill="${C.axis}">${nf(tk, Math.abs(tk) >= 100 ? 0 : dec)}</text>`;
+      if (Math.abs(y - lastY) > 14) s += `<text x="${W - m.r + 9}" y="${(y + 3.5).toFixed(1)}" font-size="10.5" fill="${C.axis}">${rebased ? nf(tk, 0) + "%" : nf(tk, Math.abs(tk) >= 100 ? 0 : dec)}</text>`;
     });
-    if (cmpInd && cvals.some((v) => v != null)) {
+    if (cmpInd && !rebased && cvals.some((v) => v != null)) {
       niceTicks(cLo, cHi, 5).forEach((tk) => {
         const y = CY(tk);
         if (y < m.t - 1 || y > m.t + ph + 1) return;
@@ -504,22 +516,44 @@
       });
     }
 
-    let d = "";
-    pts.forEach((p, i) => { d += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p[1]).toFixed(1); });
-    s += `<path d="${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z" fill="${color}" fill-opacity=".045"/>`;
-    s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`;
-
-    s += tag(lastV, lastY, color);
+    const pathOf = (arr, y) => {
+      let q = "", on = false;
+      arr.forEach((v, i) => { if (v == null) { on = false; return; } q += (on ? "L" : "M") + X(i).toFixed(1) + "," + y(v).toFixed(1); on = true; });
+      return q;
+    };
+    if (!cmpInd && !zones.length) s += `<path d="${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z" fill="${color}" fill-opacity="${ind.tone && opts.lineColor !== "neutral" ? ".1" : ".05"}"/>`;
 
     if (cmpInd) {
-      let cd = "", started = false;
-      cvals.forEach((v, i) => {
-        if (v == null) { started = false; return; }
-        cd += (started ? "L" : "M") + X(i).toFixed(1) + "," + CY(v).toFixed(1);
-        started = true;
-      });
-      if (cd) s += `<path d="${cd}" fill="none" stroke="${cColor}" stroke-width="1.5" stroke-dasharray="4 3" opacity=".95"/>`;
+      const cd = pathOf(cvals, CY);
+      if (cd) s += `<path d="${cd}" fill="none" stroke="${cColor}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
     }
+    s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>` + zp.over + ZN.labels(zones, zbox);
+
+    /* the top and bottom of the range on show */
+    if (!cmpInd && !opts.markers && H >= 200) [[vals.indexOf(Math.max(...vals)), -8], [vals.indexOf(Math.min(...vals)), 16]].forEach(([i, dy]) => {
+      if (X(i) > W - m.r - 40) return;
+      const x = X(i), y = Y(vals[i]), end = x < m.l + 40 ? "start" : "middle";
+      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="${C.halo}" stroke="${inkAt(vals[i], color)}" stroke-width="1.6"/>` +
+        `<text x="${x.toFixed(1)}" y="${Math.max(m.t + 9, Math.min(m.t + ph - 3, y + dy)).toFixed(1)}" text-anchor="${end}" font-size="10.5" font-weight="600" fill="${C.legend}" stroke="${C.halo}" stroke-width="3" paint-order="stroke">${fmtValue(ind, vals[i])}</text>`;
+    });
+
+    const lastC = cvals.length ? cvals[cvals.length - 1] : null;
+    let cy1 = lastC == null ? 0 : CY(lastC);
+    if (lastC != null) {
+      s += `<circle cx="${(W - m.r).toFixed(1)}" cy="${cy1.toFixed(1)}" r="3.4" fill="${cColor}"/>`;
+      if (Math.abs(cy1 - lastY) < 19) cy1 = lastY + (cy1 < lastY ? -19 : 19);
+      if (rebased) s += tagT(pctLab(rel(lastC, cvals[i0])), cy1, cColor);
+    }
+    s += `<circle cx="${(W - m.r).toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.4" fill="${inkAt(lastV, color)}"/>`;
+    s += tag(lastV, lastY, inkAt(lastV, color));
+
+    const at = (d) => { const i = pts.findIndex((q) => q[0] >= d); return i < 0 ? pts.length - 1 : i; };
+    shapes.filter((g) => g.points[0][0] >= firstD).forEach((g) => {
+      const p = g.points.map(([d, v]) => [X(at(d)), Y(v)]), xy = (q) => q[0].toFixed(1) + "," + q[1].toFixed(1);
+      s += `<path d="M${p.map(xy).join("L")}" fill="none" stroke="${C.alt}" stroke-width="2" stroke-linejoin="round"/>` +
+        p.map((q) => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.2" fill="${C.halo}" stroke="${C.alt}" stroke-width="1.8"/>`).join("") +
+        `<path d="M${g.level.map(([d, v]) => xy([X(at(d)), Y(v)])).join("L")}" fill="none" stroke="${C.alt}" stroke-width="1.6"/>`;
+    });
 
     // signals are triangles, not dots: buy points up from below the price,
     // sell points down from above it, so the marker never hides the candle
@@ -536,7 +570,7 @@
         const base = Math.max(m.t + 2, Math.min(m.t + ph - 2, my + (sell ? -17 : 17)));
         s += `<polygon points="${mx.toFixed(1)},${apex.toFixed(1)} ${(mx - 5).toFixed(1)},${base.toFixed(1)} ` +
           `${(mx + 5).toFixed(1)},${base.toFixed(1)}" fill="${col}" stroke="${C.halo}" stroke-width="1.2" ` +
-          `stroke-linejoin="round" opacity=".95"><title>${mk.d} · ${sell ? "sell" : "buy"}</title></polygon>`;
+          `stroke-linejoin="round" opacity=".95"><title>${mk.d} · ${esc(t(sell ? "scr.sell" : "scr.buy"))}</title></polygon>`;
       });
     }
 
@@ -577,14 +611,14 @@
       s += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" font-size="10.5" fill="${C.axis}">${label}</text>`;
     });
 
-    if (cmpInd) {
-      const n0 = fitText(indName(ind), 11, pw * 0.42), n1 = fitText(indName(cmpInd), 11, pw * 0.42);
-      const lx = m.l + 11 + textW(n0, 11) + 22;
-      s += `<circle cx="${m.l + 3}" cy="${m.t - 14}" r="3.2" fill="${color}"/>`;
-      s += `<text x="${m.l + 11}" y="${m.t - 10}" font-size="11" fill="${C.legend}">${esc(n0)}</text>`;
-      s += `<line x1="${lx}" y1="${m.t - 14}" x2="${lx + 14}" y2="${m.t - 14}" stroke="${cColor}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-      s += `<text x="${lx + 20}" y="${m.t - 10}" font-size="11" fill="${C.legend}">${esc(n1)}</text>`;
-    }
+    const legend = cmpInd ? [[indName(ind), color], [indName(cmpInd), cColor]] : [];
+    let lx = m.l + 1;
+    legend.forEach(([n, c]) => {
+      const nm = fitText(n, 12, pw * 0.42);
+      s += `<line x1="${lx}" y1="${m.t - 16}" x2="${lx + 14}" y2="${m.t - 16}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>` +
+        `<text x="${lx + 21}" y="${m.t - 12}" font-size="12" fill="${C.legend}">${esc(nm)}</text>`;
+      lx += 21 + textW(nm, 12) + 22;
+    });
 
     s += `<g id="sel" style="display:none">
       <rect id="selRect" y="${m.t}" height="${ph}" fill="${C.bull}" fill-opacity=".10"/>
@@ -658,7 +692,7 @@
       selD2.setAttribute("stroke", col);
 
       const pct = p0 ? (p1 / p0 - 1) * 100 : 0;
-      const tone = pct >= 0 ? "#4ade80" : "#ff7a6b";
+      const tone = pct >= 0 ? "#2bd94a" : "#ff7a45";
       const html = '<b style="color:' + tone + '">' + (pct > 0 ? "+" : "") + pct.toFixed(2) + "%</b>" +
         "<br>" + pts[a][0] + " → " + pts[b][0] +
         "<br>" + fmtValue(ind, p0) + " → " + fmtValue(ind, p1);
@@ -679,16 +713,18 @@
       hx.setAttribute("x1", x); hx.setAttribute("x2", x);
       hd.setAttribute("cx", x); hd.setAttribute("cy", y);
       hy.setAttribute("y1", y); hy.setAttribute("y2", y);
-      hv.innerHTML = tag(pts[i][1], y, C.ink);
+      hv.innerHTML = tag(pts[i][1], y, inkAt(pts[i][1], C.ink));
+      hd.setAttribute("fill", inkAt(pts[i][1], color));
       const dw = textW(pts[i][0], 10.5) + 14, dx = Math.max(m.l, Math.min(W - m.r - dw, x - dw / 2));
       ht.innerHTML = `<rect x="${dx.toFixed(1)}" y="${H - 22}" width="${dw.toFixed(1)}" height="19" rx="3" fill="${C.ink}"/>` +
         `<text x="${(dx + dw / 2).toFixed(1)}" y="${H - 8.6}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${C.halo}">${pts[i][0]}</text>`;
       if (!cmpInd) { hd2.style.display = "none"; tip.classList.remove("on"); return; }   // the axes already say it
-      let html = `<b>${pts[i][0]}</b><br>${indName(ind)} <b>${fmtValue(ind, pts[i][1])}</b> ${unitOf(ind)}`;
+      const key = (c) => `<i style="background:${c}"></i>`, chg = (v, base) => (rebased ? " · " + pctLab(rel(v, base)) : "");
+      let html = `<b>${pts[i][0]}</b><br>${key(C.dark ? color : "#fff")}${indName(ind)} <b>${fmtValue(ind, pts[i][1])}</b> ${unitOf(ind)}${chg(pts[i][1], vals[i0])}`;
       if (cmpInd && cvals[i] != null) {
         hd2.style.display = "";
         hd2.setAttribute("cx", x); hd2.setAttribute("cy", CY(cvals[i]));
-        html += `<br>${indName(cmpInd)} <b>${fmtValue(cmpInd, cvals[i])}</b> ${unitOf(cmpInd)}`;
+        html += `<br>${key(cColor)}${indName(cmpInd)} <b>${fmtValue(cmpInd, cvals[i])}</b> ${unitOf(cmpInd)}${chg(cvals[i], cvals[i0])}`;
       } else {
         hd2.style.display = "none";
       }
@@ -766,7 +802,7 @@
     return points.filter((p) => p[0] >= iso);
   }
 
-  const chartHeight = () => (state.full ? Math.max(400, Math.round(window.innerHeight * 0.48)) : 330);
+  const chartHeight = () => (state.full ? Math.max(400, Math.round(window.innerHeight * 0.48)) : 400);
 
   function paintChart() {
     const host = $("#chart");
@@ -777,19 +813,20 @@
       host.innerHTML = `<div class="chart-empty">${t("modal.loading")}</div>`;
       return;
     }
-    const pts = filterRange(data.points, state.range);
+    const pts = filterRange(data.points, state.range), zones = ZN.of(ind.id, data.points);
+    $("#zone-now").innerHTML = zoneTag(ZN.hit(zones, ind.latest.value));
     const cid = state.compare;
     if (!cid) {
-      drawChart(host, pts, ind, { height: chartHeight(), lineColor: "neutral" });
+      drawChart(host, pts, ind, { height: chartHeight(), lineColor: "neutral", zones: zones });
       return;
     }
     loadSeries(cid).then(() => {
       drawChart(host, pts, ind, {
-        height: chartHeight(), lineColor: "neutral",
+        height: chartHeight(), lineColor: "neutral", zones: zones,
         comparePts: filterRange(seriesCache[cid].points, state.range),
         compareInd: BY_ID[cid]
       });
-    }).catch(() => drawChart(host, pts, ind, { height: chartHeight(), lineColor: "neutral" }));
+    }).catch(() => drawChart(host, pts, ind, { height: chartHeight(), lineColor: "neutral", zones: zones }));
   }
 
   /* ---- dialog state lives in the URL (#/screener?s=AAPL), so refresh, sharing and
@@ -815,7 +852,7 @@
      or indicators, in the order shown on the page behind it */
   const rowKey = (n) => n.dataset.t || n.dataset.fx || n.dataset.ind || n.dataset.id;
   function stepRows() {
-    const kind = state.stock ? "tr[data-t]" : state.market ? (state.marketKind === "fx" ? "tr[data-fx]" : "tr[data-id]")
+    const kind = state.stock ? "tr[data-t], .pat-card" : state.market ? (state.marketKind === "fx" ? "tr[data-fx]" : "tr[data-id]")
       : state.current ? ".card, [data-ind]" : "";
     const seen = new Set();
     return kind ? Array.from(document.querySelectorAll(kind)).filter((n) =>
@@ -879,9 +916,6 @@
     renderSheet(ind);
   }
 
-  const noteHTML = (rows) => rows.filter((x) => x[1])
-    .map((x) => `<div><h4>${t(x[0])}</h4><p>${x[1]}</p></div>`).join("");
-
   function renderSheet(ind) {
     $("#btnFull").style.display = "";
     $("#sheetTitle").textContent = indName(ind);
@@ -894,7 +928,7 @@
 
     $("#sheetBody").innerHTML = `
       <div class="sheet-top">
-        <div class="sheet-val">${fmtValue(ind, st.value)}<small>${unitOf(ind)}</small></div>
+        <div class="sheet-val">${fmtValue(ind, st.value)}<small>${unitOf(ind)}</small><span id="zone-now"></span></div>
         <div class="sheet-chg">
           <span class="${deltaClass(ind, st.chg_1m)}"><em>1M</em>${fmtDelta(ind, st.chg_1m)}</span>
           <span class="${deltaClass(ind, st.chg_3m)}"><em>3M</em>${fmtDelta(ind, st.chg_3m)}</span>
@@ -906,20 +940,12 @@
       <div class="compare-bar">
         <label for="compare">${t("modal.compare")}</label>
         <select id="compare"><option value="">${t("modal.none")}</option>${opts}</select>
-        <span id="cmp-note" hidden>${t("modal.compareNote")}</span>
       </div>
       <div class="stats">
         <div><div class="stat-k">${t("modal.pctlN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.pct_5y == null ? "—" : st.pct_5y.toFixed(0) + "%"}</div></div>
         <div><div class="stat-k">${t("modal.zN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.z_5y == null ? "—" : st.z_5y.toFixed(2)}</div></div>
         <div><div class="stat-k">${t("modal.rangeN", { y: st.pct_window || 5 })}</div><div class="stat-v">${fmtValue(ind, st.min_5y)} – ${fmtValue(ind, st.max_5y)}</div></div>
         <div><div class="stat-k">${t("modal.start")}</div><div class="stat-v">${ind.range[0]}</div></div>
-      </div>
-      <div class="notes">${noteHTML([["modal.def", deep(ind, "def")], ["modal.read", deep(ind, "read") || indRead(ind)]])}</div>
-      ${deep(ind, "calc") || deep(ind, "caveat") ? `<details class="more"><summary>${t("notes.more")}</summary>
-        <div class="notes">${noteHTML([["modal.calc", deep(ind, "calc")], ["modal.caveat", deep(ind, "caveat")]])}</div></details>` : ""}
-      <div class="sheet-foot">
-        <span>${t("modal.source")}: <a href="${ind.url}" target="_blank" rel="noopener">${ind.source} · ${ind.src_id}</a></span>
-        <span>${t("modal.recession")}</span>
       </div>`;
 
     const rbox = $("#ranges");
@@ -935,10 +961,8 @@
     });
 
     $("#compare").value = state.compare;
-    $("#cmp-note").hidden = !state.compare;
     $("#compare").addEventListener("change", (e) => {
       state.compare = e.target.value;
-      $("#cmp-note").hidden = !state.compare;
       paintChart();
     });
 
@@ -954,7 +978,6 @@
     document.body.style.overflow = "";
     state.stock = state.stockCtx = state.stockBt = state.stockSig = null;
     state.current = state.market = state.marketKind = null;
-    state.watch = false;
     state.full = false;
     $("#sheet").classList.remove("full");
     // rule edits made in the stock dialog also change the table behind it
@@ -981,27 +1004,7 @@
     else if (state.stock && lang) openStockModal(state.stock);
     /* the chart paints its own colours, so it has to be redrawn; rebuilding
        the whole sheet would throw away the tab and the range the user picked */
-    else if (state.stock && state.stockSig) paintStockChart(state.stock, state.stockTab, state.stockCtx, state.stockSig);
-    else if (state.watch) openWatchPanel();
-  }
-
-  /* ---------------------------------------------------------------- composite method */
-  function renderMethod() {
-    const comp = CAT.composite;
-    if (!comp) return;
-    const rows = ["trend", "vol", "sentiment", "macro", "liquidity"].filter((k) => comp.subs[k]).map((k) => {
-      const names = comp.subs[k].parts.map((p) =>
-        `${indName(BY_ID[p.id] || { id: p.id, name: p.id })} ${p.score.toFixed(0)}`).join(" · ");
-      return `<tr><td>${subName(k)}</td><td>${names}</td></tr>`;
-    }).join("");
-    $("#method").innerHTML = `
-      <summary>${t("method.title")}</summary>
-      <p>${t("method.intro")}</p>
-      <table class="mtable">
-        <thead><tr><th>${t("method.th1")}</th><th>${t("method.th4")}</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <p>${t("method.zones")}</p>`;
+    else if (state.stock && state.stockSig) paintStockChart(state.stock, state.stockCtx, state.stockSig);
   }
 
   /* ---------------------------------------------------------------- locale apply */
@@ -1021,7 +1024,7 @@
       n.setAttribute("aria-label", t(n.getAttribute("data-i18n-label")));
     });
     $("#btnFull").title = t("modal.full");
-    // the shell menus and the stale-data notice translate themselves
+    // the shell menus translate themselves
     window.DIPGOD_T = t;
     document.dispatchEvent(new Event("dipgod:lang"));
   }
@@ -1031,7 +1034,6 @@
     renderHero();
     renderChips();
     renderSections();
-    renderMethod();
   }
 
   function setLocale(code) {
@@ -1049,9 +1051,10 @@
   const RESEARCH = window.DIPGOD_RESEARCH || null;
   const PANIC = window.DIPGOD_PANIC || null;
   const HOLDINGS = window.DIPGOD_HOLDINGS || null;
-  const ROUTES = ["overview", "screener", "mine", "indicators", "sectors", "global", "crypto", "holdings", "research"];
+  const PATTERNS = window.DIPGOD_PATTERNS || null;
+  const ROUTES = ["overview", "screener", "patterns", "mine", "indicators", "sectors", "global", "crypto", "holdings", "research"];
   const rendered = {};
-  let filerIdx = 0;
+  let filerShown = null;
   let baseIdx = 0;
   let panicKey = "spx";
 
@@ -1063,21 +1066,13 @@
   const clsOf = (v) => (v == null ? "flat" : v > 0 ? "up" : v < 0 ? "down" : "flat");
   function heatBg(v) {
     if (v == null) return "transparent";
-    const a = Math.min(0.4, Math.abs(v) / 12 * 0.34 + 0.05);
-    return v >= 0 ? `rgba(21,128,61,${a})` : `rgba(209,56,28,${a})`;
+    const a = Math.min(0.62, Math.abs(v) / 12 * 0.54 + 0.07);
+    return v >= 0 ? `rgba(0,193,4,${a})` : `rgba(247,77,5,${a})`;
   }
-  const SECTOR_ZH = {
-    "Information Technology": "資訊科技", "Energy": "能源", "Financials": "金融",
-    "Health Care": "醫療保健", "Industrials": "工業", "Materials": "原材料",
-    "Real Estate": "房地產", "Utilities": "公用事業", "Consumer Staples": "必需消費",
-    "Consumer Discretionary": "可選消費", "Communication Services": "通訊服務",
-    // the all-market list uses Nasdaq's sector names
-    "Technology": "科技", "Finance": "金融", "Telecommunications": "電信",
-    "Basic Materials": "基礎材料", "Miscellaneous": "其他", "Other": "其他"
-  };
   const ETF_CAT_ZH = (window.DIPGOD_EXTRA && window.DIPGOD_EXTRA.categories) || {};
-  const sectorName = (n) => loc === "zh-TW"
-    ? (SECTOR_ZH[n] || ETF_CAT_ZH[n] || (n === "Reddit" ? "Reddit 熱議" : n)) : n;
+  const SECTOR_NAMES = window.DIPGOD_SECTOR_NAMES || {};
+  const sectorName = (n) => (SECTOR_NAMES[loc] || {})[n] ||
+    (loc === "zh-TW" ? ETF_CAT_ZH[n] || (n === "Reddit" ? "Reddit 熱議" : n) : n);
   const MARKET_ZH = {
     us: "美國", jp: "日本", de: "德國", gb: "英國", fr: "法國", cn: "中國內地",
     hk: "中國香港", kr: "韓國", in: "印度", au: "澳大利亞", br: "巴西", ca: "加拿大"
@@ -1115,11 +1110,13 @@
       if (r === "sectors") renderSectors();
       if (r === "crypto") renderCrypto();
       if (r === "global") renderGlobal();
-      if (r === "holdings") renderHoldings();
+      if (r === "holdings") filerShown = null;
+      if (r === "patterns") renderPatterns();
       if (r === "screener") renderScreener();
       if (r === "mine") window.DIPGOD_ACCOUNT.render();
       if (r === "research") renderResearch();
     }
+    if (r === "holdings") renderHoldings();
     document.title = t("nav." + r) + " · DipGod";
     $("#pageTitle").textContent = t($("#view-" + r).dataset.title);
     if (moved) { window.scrollTo(0, 0); document.querySelector(".shell-main").scrollTop = 0; }
@@ -1152,7 +1149,7 @@
     const high = count((s) => s.dd52 != null && s.dd52 >= -5), low = count((s) => s.rsi != null && s.rsi < 30);
     const num = (k) => k.toLocaleString("en-US"), pc = (k) => share(k).toFixed(0) + "%";
     $("#breadth").innerHTML =
-      statCell(t("ov.up"), num(up), pc(up), share(up), "var(--bull)") + statCell(t("ov.down"), num(down), pc(down), share(down), "var(--bear)") +
+      statCell(t("ov.up"), num(up), pc(up), share(up), "var(--bull-fill)") + statCell(t("ov.down"), num(down), pc(down), share(down), "var(--bear-fill)") +
       statCell(t("ov.above"), pc(above), num(above), share(above)) + statCell(t("ov.high"), num(high), pc(high), share(high)) +
       statCell(t("ov.low"), num(low), pc(low), share(low)) +
       `<a class="cell" href="#/screener"><span class="cell-k">${t("scr.title")}</span><span class="cell-v"><b class="up">${buys}</b><small>${t("scr.buy")}</small></span>
@@ -1207,23 +1204,70 @@
   }
 
   /* ---------------------------------------------------------------- sectors */
+  /* one fund per sector, industry or theme: pick a row and the chart follows it against the index */
+  const SEC_RANGES = [["6M", 0.5], ["1Y", 1], ["3Y", 3], ["5Y", 5], ["10Y", 0]];
+  const sec = { tab: "sectors", etf: null, range: "1Y" };
+
+  function rangeButtons(host, ranges, now, pick) {
+    host.innerHTML = ranges.map((r) => `<button class="range-btn${r === now ? " active" : ""}" data-r="${r}">${r}</button>`).join("");
+    host.onclick = (e) => {
+      const b = e.target.closest("[data-r]");
+      if (!b) return;
+      host.querySelectorAll(".range-btn").forEach((x) => x.classList.toggle("active", x === b));
+      pick(b.dataset.r);
+    };
+  }
+
+  function paintSectorChart() {
+    const row = SECTORS[sec.tab].find((r) => r.etf === sec.etf), host = $("#sec-chart");
+    $("#sec-name").innerHTML = logo(row.etf) + `<span>${esc(sectorName(row.name))}</span><small>${row.etf}</small>`;
+    loadPx("SPY", (spy) => loadPx(row.etf, (px) => {
+      if (sec.etf !== row.etf) return;
+      const y = SEC_RANGES.find((r) => r[0] === sec.range)[1];
+      const cut = px && y ? dateCutoff(px.d[px.d.length - 1], y * 365.25) : "";
+      const pts = px ? px.d.map((d, i) => [d, px.c[i]]).filter((p) => p[0] >= cut) : [];
+      drawChart(host, pts, { id: row.etf, name: sectorName(row.name), chg: "pct", dec: 2 }, spy ? {
+        height: 340, compareInd: { id: "SPY", name: "S&P 500", chg: "pct", dec: 2 }, comparePts: spy.d.map((d, i) => [d, spy.c[i]])
+      } : { height: 340 });
+    }, "sector_px"), "sector_px");
+  }
+
+  function paintSectorTable() {
+    const rows = SECTORS[sec.tab].slice().sort((a, b) => (b.ret.m3 || 0) - (a.ret.m3 || 0));
+    if (!rows.some((r) => r.etf === sec.etf)) sec.etf = rows[0].etf;
+    const tabs = $("#sec-tabs");
+    tabs.innerHTML = ["sectors", "industries"].map((k) => `<button type="button" class="${k === sec.tab ? "active" : ""}" aria-pressed="${k === sec.tab}" data-k="${k}">${esc(t("sec." + k))}<small>${SECTORS[k].length}</small></button>`).join("");
+    tabs.onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) { sec.tab = b.dataset.k; paintSectorTable(); paintSectorChart(); } };
+    const host = $("#sec-heat");
+    host.innerHTML = `<table class="data heat pin">
+      <thead><tr><th>${t(sec.tab === "sectors" ? "sectors.sector" : "sec.industry")}</th><th>1D</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>1Y</th>
+      <th>${t("sectors.vs")}</th><th></th></tr></thead>
+      <tbody>${rows.map((s) => `<tr class="clickable${s.etf === sec.etf ? " row-on" : ""}" tabindex="0" data-etf="${s.etf}">
+        <td class="g-name">${esc(sectorName(s.name))}<small>${s.etf}</small></td>
+        ${["d", "w", "m", "m3", "m6", "y1"].map((k) => `<td class="heat-cell" style="background:${heatBg(s.ret[k])}">${pctS(s.ret[k], 1)}</td>`).join("")}
+        <td class="${clsOf(s.rel.m3)}">${pctS(s.rel.m3, 1)}</td>
+        <td class="spark-cell">${sparkline(s.spark, { tone: sparkTone(s.spark) })}</td>
+      </tr>`).join("")}</tbody></table>`;
+    host.onclick = (e) => {
+      const tr = e.target.closest("[data-etf]");
+      if (!tr) return;
+      sec.etf = tr.dataset.etf;
+      host.querySelectorAll("[data-etf]").forEach((x) => x.classList.toggle("row-on", x === tr));
+      paintSectorChart();
+      if ($("#sec-chart").getBoundingClientRect().top < 0) $("#sec-name").scrollIntoView({ block: "center" });
+    };
+  }
+
   function renderSectors() {
     if (!SECTORS) return;
+    paintSectorTable();
+    rangeButtons($("#sec-ranges"), SEC_RANGES.map((r) => r[0]), sec.range, (r) => { sec.range = r; paintSectorChart(); });
+    paintSectorChart();
     renderSectorMap();
-    const rows = SECTORS.sectors.slice().sort((a, b) => (b.ret.m3 || 0) - (a.ret.m3 || 0));
-    $("#sec-heat").innerHTML = `<table class="data heat pin">
-      <thead><tr><th>${t("sectors.sector")}</th><th>1D</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th>
-      <th>${t("sectors.vs")}</th><th>${t("sectors.breadth")}</th><th></th></tr></thead>
-      <tbody>${rows.map((s) => `<tr>
-        <td class="g-name">${sectorName(s.name)}<small>${s.etf}</small></td>
-        ${["d", "w", "m", "m3", "m6"].map((k) => `<td class="heat-cell" style="background:${heatBg(s.ret[k])}">${pctS(s.ret[k], 1)}</td>`).join("")}
-        <td class="${clsOf(s.rel.m3)}">${pctS(s.rel.m3, 1)}</td>
-        <td class="barcell">${s.breadth == null ? "—" : `<i><u style="width:${s.breadth}%"></u></i>${s.breadth.toFixed(0)}%`}</td>
-        <td class="spark-cell">${sparkline(s.spark, { tone: s.ret.m3 > 0 ? 1 : -1 })}</td>
-      </tr>`).join("")}</tbody></table>`;
+    const rows = SECTORS.sectors;
 
     // RRG
-    const pts = rows.map((s) => ({ s, x: s.rrg.x, y: s.rrg.y }));
+    const pts = rows.map((s) => ({ s, x: s.rel.m3, y: s.rel.m }));
     // the last few steps of each trail are enough to show direction
     const trailOf = (s) => (s.trail || []).slice(-4);
     const lim = Math.max(6, ...pts.map((p) => Math.max(Math.abs(p.x), Math.abs(p.y),
@@ -1233,6 +1277,9 @@
     const Y = (v) => cy - (v / lim) * (H / 2 - pad);
     const K = chartInk();
     let svg = `<svg viewBox="0 0 ${W} ${H}" class="rrg" role="img" aria-label="RRG">`;
+    [[cx, pad, K.bull], [cx, cy, K.warn], [pad, cy, K.bear], [pad, pad, K.alt]].forEach(([x, y, c]) => {
+      svg += `<rect x="${x}" y="${y}" width="${cx - pad}" height="${cy - pad}" fill="${c}" opacity=".06"/>`;
+    });
     svg += `<line x1="${cx}" y1="${pad}" x2="${cx}" y2="${H - pad}" stroke="var(--line)"/>`;
     svg += `<line x1="${pad}" y1="${cy}" x2="${W - pad}" y2="${cy}" stroke="var(--line)"/>`;
     svg += `<text x="${cx + 8}" y="${pad + 16}" font-size="11" fill="${K.axis}">${t("sectors.leading")}</text>`;
@@ -1241,11 +1288,11 @@
     svg += `<text x="${pad + 8}" y="${pad + 16}" font-size="11" fill="${K.axis}">${t("sectors.improving")}</text>`;
     const placed = [];
     pts.forEach((p) => {
-      const col = p.x >= 0 ? (p.y >= 0 ? "var(--bull)" : "var(--warn)") : (p.y >= 0 ? "var(--blue)" : "var(--bear)");
+      const col = p.x >= 0 ? (p.y >= 0 ? K.bull : K.warn) : (p.y >= 0 ? K.alt : K.bear);
       const tr = trailOf(p.s);
       if (tr.length > 1) {
         const d = tr.map((q, i) => `${i ? "L" : "M"}${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join("");
-        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.2" opacity=".3"/>`;
+        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.8" opacity=".45"/>`;
       }
       const px = X(p.x), py = Y(p.y), flip = px > W - 60;
       let ly = py + 4;
@@ -1253,7 +1300,7 @@
         ly = py + 4 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 12;
       }
       placed.push([px, ly]);
-      svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="${col}"><title>${esc(sectorName(p.s.name))}</title></circle>`;
+      svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${col}"><title>${esc(sectorName(p.s.name))}</title></circle>`;
       svg += `<text x="${(px + (flip ? -8 : 8)).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${flip ? "end" : "start"}" font-size="11" fill="${K.legend}">${p.s.etf}</text>`;
     });
     svg += "</svg>";
@@ -1325,40 +1372,68 @@
   }
 
   /* ---------------------------------------------------------------- holdings */
+  const hold = { kind: "all", q: "" };
+
+  function openFiler(id) { location.hash = "#/holdings?f=" + encodeURIComponent(id); }
+
   function renderHoldings() {
-    if (!HOLDINGS) return;
-    paintFiler();
+    if (!HOLDINGS || /[?&][igs]=/.test(location.hash) && filerShown !== null) return;
+    const m = /[?&]f=([^&]+)/.exec(location.hash), f = m && HOLDINGS.filers.find((x) => x.id === decodeURIComponent(m[1])), id = f ? f.id : "";
+    if (id === filerShown) return;
+    const moved = filerShown !== null;
+    filerShown = id;
+    if (f) paintFiler(f); else paintFilers();
+    if (moved) { window.scrollTo(0, 0); document.querySelector(".shell-main").scrollTop = 0; }
   }
 
-  /* 13F names arrive in capitals: prefer the listing's own company name, and
-     otherwise restore normal casing */
-  let nameByTicker = null;
-  const KEEP_CAPS = /^(ETF|ETN|SPDR|S&P|QQQ|ADR|ADS|PLC|LLC|LP|NV|SA|AG|SE|USA|US|UK|REIT|II|III|IV|AI|IBM|AT&T|MSCI|NYSE)$/;
-  function orgName(p) {
-    if (!nameByTicker) nameByTicker = Object.fromEntries(SCR_ROWS.map((r) => [r.t, r.n]));
-    const raw = String(p.name || "").replace(/&amp;/g, "&");
-    return (p.ticker && nameByTicker[p.ticker]) || raw.split(/\s+/).map((w) =>
-      w === "ISHARES" ? "iShares" : KEEP_CAPS.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase()).join(" ");
-  }
-  const money = (v) => {
-    const a = Math.abs(v), sign = v < 0 ? "−" : "";
-    return LRM + sign + "$" + (a >= 1e12 ? (a / 1e12).toFixed(2) + "T" : a >= 1e9 ? (a / 1e9).toFixed(1) + "B" : (a / 1e6).toFixed(0) + "M");
+  const stockRow = (tk) => (SCR_ROWS.some((r) => r.t === tk) ? ` class="clickable" tabindex="0" data-t="${esc(tk)}"` : "");
+  const holdingsBody = () => {
+    const body = $("#holdings-body");
+    body.onclick = (e) => {
+      const b = e.target.closest("[data-filer], [data-t]");
+      if (!b) return;
+      if (b.dataset.filer) { if (b.tagName !== "A") openFiler(b.dataset.filer); } else openStockModal(SCR_ROWS.find((r) => r.t === b.dataset.t));
+    };
+    return body;
   };
 
-  function paintFiler() {
-    const f = HOLDINGS.filers[filerIdx];
-    const body = $("#holdings-body");
-    if (!f) return;
+  /* every holder we follow, and what the stock pickers among them did last quarter */
+  function paintFilers() {
+    const F = HOLDINGS.filers, kinds = ["all"].concat(["investor", "hedge", "activist", "state", "manager", "company"].filter((k) => F.some((f) => f.kind === k)));
+    const crowd = (key, rows) => `<section><div class="block-head"><h2>${esc(t(key))}</h2><span class="muted">${HOLDINGS.quarter}</span></div><div class="table-wrap"><table class="data"><tbody>` +
+      rows.slice(0, 8).map((r) => `<tr${stockRow(r.t)}><td class="g-name"><span class="who">${logo(r.t)}<b>${esc(r.t)}</b><span class="muted">${esc(r.n)}</span></span></td>` +
+        `<td><span class="faces">${r.by.slice(0, 4).map((i) => avatar(F[i], "xs")).join("")}</span>${r.by.length}</td></tr>`).join("") + "</tbody></table></div></section>";
+    holdingsBody().innerHTML = `<div class="three-col card-block">${crowd("h.most", HOLDINGS.most)}${crowd("h.bought", HOLDINGS.bought)}${crowd("h.sold", HOLDINGS.sold)}</div>
+      <section class="card-block"><div class="scr-toolbar"><div class="seg-tabs" id="filer-kinds">${kinds.map((k) =>
+        `<button type="button" data-k="${k}">${esc(t("h." + k))}<small>${k === "all" ? F.length : F.filter((f) => f.kind === k).length}</small></button>`).join("")}</div>
+        <label class="scr-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input type="search" id="filer-q" autocomplete="off" placeholder="${esc(t("h.search"))}" aria-label="${esc(t("h.search"))}" value="${esc(hold.q)}"></label></div>
+      <div class="filers" id="filer-grid"></div></section>`;
+    const paint = () => {
+      const q = hold.q.trim().toLowerCase();
+      $("#filer-kinds").querySelectorAll("button").forEach((b) => { b.classList.toggle("active", b.dataset.k === hold.kind); b.setAttribute("aria-pressed", String(b.dataset.k === hold.kind)); });
+      const list = F.filter((f) => (hold.kind === "all" || f.kind === hold.kind) && (!q || (f.name + " " + f.person).toLowerCase().includes(q) || f.top.some((p) => p.ticker.toLowerCase() === q)));
+      $("#filer-grid").innerHTML = list.map((f) => `<a class="filer" href="#/holdings?f=${f.id}" data-filer="${f.id}">${avatar(f)}<span class="filer-t"><b>${esc(f.name)}</b><small>${esc(f.person || t("h." + f.kind))}</small></span>` +
+        `<span class="filer-v">${money(f.value)}</span><span class="filer-top">${f.top.slice(0, 5).map((p) => logo(p.ticker)).join("")}</span></a>`).join("") || `<p class="note">${esc(t("empty.q", { q: hold.q }))}</p>`;
+    };
+    $("#filer-kinds").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) { hold.kind = b.dataset.k; paint(); } };
+    $("#filer-q").oninput = (e) => { hold.q = e.target.value; paint(); };
+    paint();
+  }
+
+  const money = (v) => {
+    const a = Math.abs(v), sign = v < 0 ? "−" : "";
+    return LRM + sign + "$" + (a >= 1e12 ? (a / 1e12).toFixed(2) + "T" : a >= 1e9 ? (a / 1e9).toFixed(1) + "B" : a >= 1e6 ? (a / 1e6).toFixed(0) + "M" : (a / 1e3).toFixed(0) + "K");
+  };
+
+  function paintFiler(f) {
+    const body = holdingsBody();
     const tmSvg = holdingsTreemap(f);
     const trendSvg = aumTrendSVG(f.trend, body.clientWidth);
-    const org = (p) => `<td class="g-name">${esc(orgName(p))}${p.ticker ? `<small>${p.ticker}</small>` : ""}</td>`;
+    const org = (p) => `<td class="g-name"><span class="who">${logo(p.ticker)}${p.ticker ? `<b>${esc(p.ticker)}</b>` : ""}<span class="muted">${esc(p.name)}</span></span></td>`;
     body.innerHTML = `
+      <a class="back" href="#/holdings"><svg class="i i-14"><use href="#i-arrow-left"></use></svg>${esc(t("h.back"))}</a>
       <div class="filer-head">
-        <div>
-          <select id="filer-select" aria-label="${t("holdings.title")}">${HOLDINGS.filers.map((x, i) =>
-            `<option value="${i}"${i === filerIdx ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
-          <p class="filer-person">${esc(f.person)} · ${f.quarter}</p>
-        </div>
+        <div class="filer-id">${avatar(f, "lg")}<div><h2>${esc(f.name)}</h2><p>${f.person ? esc(f.person) + " · " : ""}${f.quarter}</p></div></div>
         <div class="filer-stats">
           <div><span>${t("holdings.value")}</span><b>${money(f.value)}</b></div>
           <div><span>${t("holdings.positions")}</span><b>${f.count.toLocaleString("en-US")}</b></div>
@@ -1368,13 +1443,13 @@
         <section>
           <div class="block-head"><h2>${t("holdings.top")}</h2></div>
           <div class="table-wrap"><table class="data"><tbody>
-            ${f.top.map((p) => `<tr>${org(p)}<td>${money(p.value)}</td><td class="barcell"><i><u style="width:${p.weight / f.top[0].weight * 100}%"></u></i>${p.weight.toFixed(1)}%</td></tr>`).join("")}
+            ${f.top.map((p) => `<tr${stockRow(p.ticker)}>${org(p)}<td>${money(p.value)}</td><td class="barcell"><i><u style="width:${p.weight / f.top[0].weight * 100}%"></u></i>${p.weight.toFixed(1)}%</td></tr>`).join("")}
           </tbody></table></div>
         </section>
         ${f.changes.length ? `<section>
           <div class="block-head"><h2>${t("holdings.changes")}</h2></div>
           <div class="table-wrap"><table class="data"><tbody>
-            ${f.changes.map((c) => `<tr>${org(c)}<td class="muted">${t("holdings." + c.action)}</td>
+            ${f.changes.map((c) => `<tr${stockRow(c.ticker)}>${org(c)}<td class="muted">${t("holdings." + c.action)}</td>
               <td class="${clsOf(c.dval)}">${c.dval > 0 ? LRM + "+" : ""}${money(c.dval * 1e6)}</td></tr>`).join("")}
           </tbody></table></div>
         </section>` : ""}
@@ -1392,12 +1467,56 @@
             </div>`).join("")}
         </section>
       </div>`;
-    $("#filer-select").addEventListener("change", (e) => {
-      filerIdx = +e.target.value;
-      paintFiler();
-      $("#filer-select").focus();
-    });
   }
+
+  /* ---------------------------------------------------------------- chart patterns */
+  const PAT_UP = ["cup", "ihs", "dbot", "atri", "flag"], PAT_DOWN = ["hs", "dtop", "dtri"];
+  const patsBy = {};
+  if (PATTERNS) PATTERNS.rows.forEach((r) => (patsBy[r.t] = patsBy[r.t] || []).push(r));
+  const patternsOf = (tk) => patsBy[tk] || [];
+  const patBadge = (p) => `<span class="sig-tag ${PAT_UP.includes(p.k) ? "up" : "down"}">${esc(t("pat." + p.k))}</span>`;
+  const pat = { side: "all", kind: "", all: false };
+
+  function patSVG(r) {
+    const W = 320, H = 132, p = 8, K = chartInk(), up = PAT_UP.includes(r.k), v = r.c, lvl = r.level[0][1];
+    const lo = Math.min(...v), hi = Math.max(...v), X = (i) => p + i / (v.length - 1) * (W - 2 * p), Y = (x) => H - p - (x - lo) / (hi - lo || 1) * (H - 2 * p);
+    const pts = r.x.map((i, k) => X(i).toFixed(1) + "," + Y(r.points[k][1]).toFixed(1));
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${ZN.mark(0, W, 0, H)}<path d="M${X(r.x[0]).toFixed(1)},${Y(lvl).toFixed(1)}H${W - p}" stroke="${K.alt}" stroke-width="1.4"/>` +
+      `<path d="M${v.map((c, i) => X(i).toFixed(1) + "," + Y(c).toFixed(1)).join("L")}" fill="none" stroke="${K.ink}" stroke-width="1.5" stroke-linejoin="round"/>` +
+      `<path d="M${pts.join("L")}" fill="none" stroke="${K.alt}" stroke-width="2" stroke-linejoin="round"/>` +
+      `<circle cx="${X(v.length - 1).toFixed(1)}" cy="${Y(v[v.length - 1]).toFixed(1)}" r="4" fill="${up ? K.bull : K.bear}"/></svg>`;
+  }
+
+  function renderPatterns() {
+    if (!PATTERNS) return;
+    const S = SCR_BY || (SCR_BY = Object.fromEntries(SCR_ROWS.map((r) => [r.t, r])));
+    const all = PATTERNS.rows.filter((r) => S[r.t]).sort((a, b) => b.d.localeCompare(a.d) || (S[b.t].cap || 0) - (S[a.t].cap || 0));
+    const inSide = (r) => pat.side === "all" || (pat.side === "bull" ? PAT_UP : PAT_DOWN).includes(r.k);
+    const paint = () => {
+      const count = (k) => all.filter((r) => r.k === k).length;
+      $("#pat-sides").innerHTML = ["all", "bull", "bear"].map((k) => `<button type="button" class="${pat.side === k ? "active" : ""}" aria-pressed="${pat.side === k}" data-side="${k}">${esc(t("pat." + k))}</button>`).join("");
+      $("#pat-kinds").innerHTML = PAT_UP.concat(PAT_DOWN).filter((k) => inSide({ k: k })).map((k) => `<button type="button" class="${pat.kind === k ? "active" : ""}" aria-pressed="${pat.kind === k}" data-kind="${k}">${esc(t("pat." + k))}<small>${count(k)}</small></button>`).join("");
+      const list = all.filter((r) => inSide(r) && (!pat.kind || r.k === pat.kind)), show = pat.all ? list : list.slice(0, 24);
+      $("#pat-grid").innerHTML = show.map((r) => `<button type="button" class="pat-card" data-t="${esc(r.t)}"><span class="pat-h">${stockCell(S[r.t])}${patBadge(r)}</span>${patSVG(r)}` +
+        `<span class="pat-f"><span>${esc(t("pat.broke"))} ${r.d}</span><b class="${clsOf(r.since)}">${pctS(r.since, 1)}</b></span></button>`).join("") || `<p class="note">${esc(t("pat.none"))}</p>`;
+      $("#pat-more").hidden = pat.all || list.length <= 24;
+      $("#pat-more").textContent = t("dd.all", { n: list.length });
+    };
+    $("#pat-sides").onclick = (e) => { const b = e.target.closest("[data-side]"); if (b) { pat.side = b.dataset.side; pat.kind = ""; pat.all = false; paint(); } };
+    $("#pat-kinds").onclick = (e) => { const b = e.target.closest("[data-kind]"); if (b) { pat.kind = pat.kind === b.dataset.kind ? "" : b.dataset.kind; pat.all = false; paint(); } };
+    $("#pat-more").onclick = () => { pat.all = true; paint(); };
+    $("#pat-grid").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) { state.stockRange = "1Y"; openStockModal(S[b.dataset.t]); } };
+    paint();
+    /* stored from the side each pattern bets on; shown from the stock's side, next to an ordinary day */
+    const rows = PAT_UP.concat(PAT_DOWN, "any").filter((k) => PATTERNS.stats[k]).map((k) => {
+      const s = PATTERNS.stats[k]["60"], dn = PAT_DOWN.includes(k);
+      return { k: k, n: s.n, win: dn ? 100 - s.win : s.win, beat: dn ? 100 - s.beat : s.beat, avg: dn ? -s.avg : s.avg, ci: dn ? [-s.ci[1], -s.ci[0]] : s.ci };
+    });
+    $("#pat-stats").innerHTML = `<table class="data pin"><thead><tr><th>${esc(t("pat.kind"))}</th><th>${esc(t("pat.n"))}</th><th>${esc(t("pat.rose"))}</th><th>${esc(t("pat.beat"))}</th><th>${esc(t("pat.avg"))}</th></tr></thead><tbody>` +
+      rows.map((r) => `<tr${r.k === "any" ? ' class="hit"' : ""}><td class="g-name">${esc(t("pat." + r.k))}</td><td>${r.n.toLocaleString("en-US")}</td><td>${r.win.toFixed(0)}%</td><td>${r.beat.toFixed(0)}%</td>` +
+        `<td><span class="${clsOf(r.avg)}">${pctS(r.avg, 1)}</span> <small>${pctS(r.ci[0], 1)} … ${pctS(r.ci[1], 1)}</small></td></tr>`).join("") + "</tbody></table>";
+  }
+  let SCR_BY = null;
 
   /* ---------------------------------------------------------------- research */
   /* ---------------------------------------------------------------- drawdown paths */
@@ -1438,7 +1557,7 @@
   function paintPanic() {
     const mk = PANIC.markets.find((m) => m.k === panicKey) || PANIC.markets[0];
     const st = mk.stats, cur = mk.current, C = chartInk();
-    const blue = C.dark ? "#5aa9ff" : "#1668c7";
+    const line = C.alt;
     const ofFalls = t("panic.ofFalls", { n: st.n });
 
     const cards = [];
@@ -1476,6 +1595,8 @@
     };
 
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(mk.name)}">`;
+    s += ZN.mark(m.l, W - m.r, m.t, m.t + ph);
+    s += `<rect x="${m.l}" y="${Y(-20).toFixed(1)}" width="${pw}" height="${(Y(yBot) - Y(-20)).toFixed(1)}" fill="${C.bear}" opacity=".06"/>`;
     [0, -10, -20, -30, -40].forEach((v) => {
       const y = Y(v);
       s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="1 4"/>`;
@@ -1492,7 +1613,7 @@
 
     /* stop each past line a little past its own low: the long crawl back to the
        old high is the least informative part and turns the plot into a hairball */
-    s += `<g clip-path="url(#pclip)" fill="none" stroke="${C.axis}" stroke-width="1" opacity=".26">`;
+    s += `<g clip-path="url(#pclip)" fill="none" stroke="${C.axis}" stroke-width="1" opacity=".34">`;
     mk.past.forEach((e) => { s += `<path d="${pathD(e.path, e.days + 12)}"/>`; });
     s += "</g>";
 
@@ -1522,29 +1643,26 @@
     });
 
     if (cur && cur.path.length) {
-      s += `<path d="${pathD(cur.path)}" fill="none" stroke="${blue}" stroke-width="2.2" ` +
+      s += `<path d="${pathD(cur.path)}" fill="none" stroke="${line}" stroke-width="2.8" ` +
         `stroke-linejoin="round" stroke-linecap="round"/>`;
       const ld = cur.path[cur.path.length - 1];
       const cx = X(ld[0]), cy = Y(ld[1]);
-      s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.6" fill="${blue}" ` +
+      s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.6" fill="${line}" ` +
         `stroke="${C.halo}" stroke-width="1.5"/>`;
       const label = t("panic.now") + " " + pctS(ld[1], 1) + ", " +
         t("panic.dayN", { n: cur.days });
       const flip = cx > m.l + pw * 0.6;
       s += `<text x="${(cx + (flip ? -10 : 10)).toFixed(1)}" y="${(cy + 4).toFixed(1)}" ` +
-        `text-anchor="${flip ? "end" : "start"}" font-size="11.5" font-weight="650" fill="${blue}">${esc(label)}</text>`;
+        `text-anchor="${flip ? "end" : "start"}" font-size="11.5" font-weight="650" fill="${line}">${esc(label)}</text>`;
     }
     s += "</svg>";
     $("#panic-chart").innerHTML = s;
 
     $("#panic-legend").innerHTML =
-      `<span><i style="border-color:${blue}"></i>${esc(t("panic.now"))}</span>` +
+      `<span><i style="border-color:${line}"></i>${esc(t("panic.now"))}</span>` +
       `<span><i style="border-color:${C.axis};opacity:.6"></i>${esc(t("panic.legend.past", { n: st.n }))}</span>` +
       `<span><span class="dot" style="border-color:${C.axis}"></span>${esc(t("panic.legend.low"))}</span>`;
 
-    const extra = (st.deeperNow != null && cur)
-      ? " " + t("panic.deeper", { d: st.nowDays, a: st.deeperNow, b: st.n }) : "";
-    $("#panic-note").textContent = t("panic.note", { n: st.n, from: mk.from.slice(0, 4) }) + extra;
   }
 
   function renderResearch() {
@@ -1643,7 +1761,7 @@
   function treemapFill(v) {
     if (v == null) return chartInk().grid;
     const a = Math.min(0.86, 0.16 + Math.abs(v) / 10 * 0.62);
-    return v >= 0 ? "rgba(21,128,61," + a.toFixed(2) + ")" : "rgba(209,56,28," + a.toFixed(2) + ")";
+    return v >= 0 ? "rgba(0,193,4," + a.toFixed(2) + ")" : "rgba(247,77,5," + a.toFixed(2) + ")";
   }
 
   /* Squarified treemap: lays out `value` as area inside a W x H box. */
@@ -1763,7 +1881,7 @@
     const host = $("#chart");
     if (!host) return;
     const pts = marketSeriesFor(m, state.marketRange);
-    const pseudo = { id: m.id, name: m.name, dec: dec, tone: (m.ret.m || 0) > 0 ? 1 : -1 };
+    const pseudo = { id: m.id, name: m.name, dec: dec, tone: pts && pts.length && pts[pts.length - 1][1] < pts[0][1] ? -1 : 1 };
     if (pts && pts.length > 1) drawChart(host, pts, pseudo, { height: 300 });
     else host.innerHTML = '<div class="chart-empty">' + t("modal.error") + "</div>";
   }
@@ -1792,9 +1910,7 @@
         "</div>" +
         '<div class="ranges" id="mkt-ranges"></div>' +
       "</div>" +
-      '<div class="chart-box" id="chart"></div>' +
-      '<div class="sheet-foot"><span>' + t("modal.source") + ": Yahoo Finance · " +
-        esc(m.symbol) + "</span><span>" + t("global.note") + "</span></div>";
+      '<div class="chart-box" id="chart"></div>';
 
     const keys = ["1Y", "3Y", "5Y", "MAX"];
     const rb = $("#mkt-ranges");
@@ -1822,7 +1938,7 @@
     host.innerHTML = treemapSVG(items, {
       W: 520, H: 380, label: t("sectors.map"),
       fill: (b) => treemapFill(b.pct),
-      textColor: (b) => (Math.abs(b.pct || 0) > 10.5 ? "#fff" : (isDark() ? "#ededed" : "#16171a")),
+      textColor: (b) => (isDark() ? "#ffffff" : "#16171a"),
       tip: (b) => b.name + " " + pctS(b.pct, 1),
       label: (b) => [textW(b.name, 12.5) < b.w - 12 ? b.name : b.etf, pctS(b.pct, 1)]
     });
@@ -1831,7 +1947,7 @@
   /* ---------------------------------------------------------------- holdings charts */
   function holdingsTreemap(f) {
     const items = (f.top || []).map((p) => ({
-      name: orgName(p), ticker: p.ticker, value: Math.max(1, p.value), weight: p.weight
+      name: p.name, ticker: p.ticker, value: Math.max(1, p.value), weight: p.weight
     }));
     if (!items.length) return "";
     const mx = Math.max.apply(null, items.map((i) => i.weight)) || 1;
@@ -1860,10 +1976,10 @@
     let d = "";
     pts.forEach((p, i) => { d += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p.v).toFixed(1); });
     s += '<path d="' + d + "L" + X(pts.length - 1).toFixed(1) + "," + (m.t + ph) +
-      " L" + m.l + "," + (m.t + ph) + ' Z" fill="' + A.ink + '" fill-opacity=".08"/>';
-    s += '<path d="' + d + '" fill="none" stroke="' + A.ink + '" stroke-width="1.8"/>';
+      " L" + m.l + "," + (m.t + ph) + ' Z" fill="' + A.alt + '" fill-opacity=".12"/>';
+    s += '<path d="' + d + '" fill="none" stroke="' + A.alt + '" stroke-width="2"/>';
     pts.forEach((p, i) => {
-      s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="3.4" fill="' + A.ink + '"/>';
+      s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="3.4" fill="' + A.alt + '"/>';
       const anc = i === 0 ? "start" : (i === pts.length - 1 ? "end" : "middle");
       s += '<text x="' + X(i).toFixed(1) + '" y="' + (Y(p.v) - 9).toFixed(1) +
         '" text-anchor="' + anc + '" font-size="11" fill="' + A.legend + '">$' + p.v.toFixed(0) + "B</text>";
@@ -1902,21 +2018,32 @@
     const fngInd = { id: "crypto_fng", name: t("crypto.fng"), dec: 0, tone: 0 };
     const btcInd = { id: "btc", name: "BTC (USD)", dec: 0, tone: 1 };
     drawChart($("#fng-chart"), fpts, fngInd,
-      { height: 300, lo: 0, hi: 100, lineColor: "neutral", comparePts: bpts, compareInd: btcInd });
+      { height: 300, lo: 0, hi: 100, lineColor: "neutral", zones: ZN.of("crypto_fng"), comparePts: bpts, compareInd: btcInd });
   }
 
+  /* parts of one whole: a ring and its key, whole percentages that add up to 100 */
+  function donutSVG(parts, label) {
+    const sum = parts.reduce((a, p) => a + p.v, 0) || 1, pc = parts.map((p) => p.v / sum * 100), n = pc.map(Math.floor);
+    pc.map((v, i) => [v - n[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - n.reduce((a, b) => a + b, 0)).forEach((x) => { n[x[1]]++; });
+    const r = 62, C = 2 * Math.PI * r, on = parts.findIndex((p) => p.on);
+    let at = 0;
+    const ring = parts.map((p, i) => {
+      const len = pc[i] / 100 * C, seg = `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${p.c}" stroke-width="${p.on ? 24 : 18}" stroke-dasharray="${Math.max(1, len - 2).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-at).toFixed(2)}" transform="rotate(-90 80 80)"><title>${esc(p.n)} ${n[i]}%</title></circle>`;
+      at += len;
+      return seg;
+    }).join("");
+    return `<svg class="donut" viewBox="0 0 160 160" role="img" aria-label="${esc(label)}">${ring}` +
+      (on < 0 ? "" : `<text x="80" y="88" text-anchor="middle" class="donut-n">${n[on]}%</text>`) + '</svg><ul class="donut-key">' +
+      parts.map((p, i) => `<li${p.on ? ' class="on"' : ""}><i style="background:${p.c}"></i><span>${esc(p.n)}</span><b>${n[i]}%</b></li>`).join("") + "</ul>";
+  }
   function renderFng() {
     const host = $("#fng-panel");
     if (!CRYPTO || !host) return;
     host.hidden = false;
     const now = CRYPTO.latest.value, key = fngKey(now);
     $("#fng-gauge").innerHTML = gaugeSVG(now, FNG_BANDS, t("fng." + key), t("crypto.fng"));
-    const mx = Math.max.apply(null, CRYPTO.regimes.map((r) => r.pct)) || 1;
-    $("#fng-regimes").innerHTML = CRYPTO.regimes.map((r) =>
-      `<div class="rg-row${r.key === key ? " on" : ""}"><span>${esc(t("fng." + r.key))}</span>` +
-      `<div class="rg-track"><i style="width:${(r.pct / mx * 100).toFixed(1)}%"></i></div>` +
-      `<span>${r.pct.toFixed(0)}%</span></div>`).join("") +
-      `<p class="note">${t("fng.share", { y: CRYPTO.fng_series[0][0].slice(0, 4) })}</p>`;
+    $("#fng-regimes").innerHTML = `<h3>${t("fng.share", { y: CRYPTO.fng_series[0][0].slice(0, 4) })}</h3><div class="donut-row">` +
+      donutSVG(CRYPTO.regimes.map((r, i) => ({ v: r.pct, c: `var(--z${i})`, n: t("fng." + r.key), on: r.key === key })), t("fng.share", { y: CRYPTO.fng_series[0][0].slice(0, 4) })) + "</div>";
     const rb = $("#fng-ranges");
     rb.innerHTML = FNG_RANGES.map((r) =>
       '<button class="range-btn' + (r[0] === fngRange ? " active" : "") +
@@ -1984,98 +2111,30 @@
         cfg.cooldown = rec ? rec[1] : (p.cooldown || 10);
       }
     }
-    // thresholds the user edited in this browser still take precedence
-    SCR_DEFS.forEach((d) => { if (scrDirty([d.k])) setPath(cfg, d.k, scrGet(d.k)); });
     return cfg;
   }
   let scrActive = null;
   const L2 = (zh, en) => (loc === "zh-TW" ? zh : en);
 
-  /* Every adjustable threshold. pipeline/signal_rules.py holds the same rules
-     and defaults for the backtest and the static pages; change both together. */
-  const SCR_DEFS = [
-    { tab: "buy", k: "buy.rsMin", zh: "一年跑贏標普 ≥ 點", en: "1Y lead over S&P ≥ pts", min: 0, max: 200, step: 5 },
-    { tab: "buy", k: "buy.dipMax", zh: "距 20 日高點 ≤ %", en: "From 20d high ≤ %", min: -40, max: 0, step: 1 },
-    { tab: "buy", k: "buy.d200Min", zh: "高於 200 日線 ≥ %", en: "Above 200DMA ≥ %", min: -20, max: 80, step: 1 },
-
-    { tab: "sell", k: "sell.rsiP", zh: "RSI 分位 ≥", en: "RSI percentile ≥", min: 50, max: 100, step: 1 },
-    { tab: "sell", k: "sell.pos52", zh: "52 週區間位置 ≥", en: "52w range ≥", min: 50, max: 100, step: 1 },
-    { tab: "sell", k: "sell.d200Min", zh: "高於 200 日線 ≥ %", en: "Above 200DMA ≥ %", min: 0, max: 80, step: 1 },
-    { tab: "sell", k: "sell.exhRsi", zh: "轉弱 RSI ≥", en: "Exhaustion RSI ≥", min: 40, max: 90, step: 1 },
-    { tab: "sell", k: "sell.exhDD", zh: "距 52 週高點 ≤ %", en: "From 52w high ≤ %", min: -30, max: 0, step: 1 },
-    { tab: "sell", k: "sell.d5Max", zh: "距 5 日線 ≤ %", en: "Below 5DMA ≤ %", min: -5, max: 3, step: 0.5 },
-    { tab: "sell", k: "sell.exitRs", zh: "一年相對標普 < 點", en: "1Y lead over S&P < pts", min: -100, max: 100, step: 5 },
-    { tab: "sell", k: "sell.exitD200", zh: "距 200 日線 < %", en: "vs 200DMA < %", min: -40, max: 20, step: 1 }
-  ];
-
+  /* The rules' limits. pipeline/signal_rules.py holds the same rules and limits
+     for the backtest and the static pages; change both together. */
   const SCR_DEFAULTS = {
     buy: { rsMin: 40, dipMax: -5, d200Min: 0 },
-    sell: { rsiP: 73, pos52: 78, d200Min: 5, exhRsi: 58, exhDD: -12, d5Max: 0, exitRs: 0, exitD200: 0 },
-    gate: {},
-    limit: 50
+    sell: { rsiP: 73, pos52: 78, d200Min: 5, exhRsi: 58, exhDD: -12, d5Max: 0, exitRs: 0, exitD200: 0 }
   };
 
-  function scrLoad() {
-    try {
-      const raw = localStorage.getItem(SCR_KEY);
-      if (raw) {
-        const o = JSON.parse(raw);
-        return {
-          buy: Object.assign({}, SCR_DEFAULTS.buy, o.buy || {}),
-          sell: Object.assign({}, SCR_DEFAULTS.sell, o.sell || {}),
-          gate: Object.assign({}, SCR_DEFAULTS.gate, o.gate || {}),
-          limit: o.limit || SCR_DEFAULTS.limit
-        };
-      }
-    } catch (e) { /* ignore */ }
-    return JSON.parse(JSON.stringify(SCR_DEFAULTS));
-  }
-  let scrCfg = scrLoad();
+  /* how many rows to list is the one thing kept in this browser */
+  let scrLimit = 50;
+  try { scrLimit = +JSON.parse(localStorage.getItem(SCR_KEY) || "{}").limit || 50; } catch (e) { /* keep 50 */ }
   let scrTab = "all";
 
-  function scrSave() {
-    try { localStorage.setItem(SCR_KEY, JSON.stringify(scrCfg)); } catch (e) { /* ignore */ }
-  }
-  function scrGet(path) { return path.split(".").reduce((o, k) => (o == null ? o : o[k]), scrCfg); }
-  function scrSet(path, v) {
-    const p = path.split(".");
-    let o = scrCfg;
-    for (let i = 0; i < p.length - 1; i++) o = o[p[i]];
-    o[p[p.length - 1]] = v;
-  }
-  function scrDef(k) { return SCR_DEFS.find((d) => d.k === k) || { min: 0, max: 100, step: 1, zh: k, en: k }; }
-
-  function scrDefaultOf(k) {
-    return k.split(".").reduce((o, p) => (o == null ? o : o[p]), SCR_DEFAULTS);
-  }
-  function scrResetPaths(paths) {
-    paths.forEach((k) => {
-      const dv = scrDefaultOf(k);
-      if (dv !== undefined) scrSet(k, dv);
-    });
-    scrSave();
-  }
-  /* true when any of the given paths differ from the shipped default */
-  function scrDirty(paths) {
-    return paths.some((k) => scrGet(k) !== scrDefaultOf(k));
-  }
-
-  const RESET_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true">' +
-    '<path d="M3.2 6.4A5.2 5.2 0 1 1 3 9.4"/><path d="M3 2.9v3.7h3.7"/></svg>';
-
-  function scrParams(tab) {
-    return SCR_DEFS.filter((d) => d.tab === tab);
-  }
-
-  /* Rule definitions: chip text, config paths, setup test, same-day turn.
+  /* Rule definitions: setup test and same-day turn.
      `pass` is the setup; `turn` is what must happen in the session itself. */
   const COOL_TREND = 20;
-  const lead = (s) => (s.rs12 == null ? "—" : (s.rs12 > 0 ? "+" : "") + Math.round(s.rs12));
   function scrRules(tab) {
-    const c = scrActive || scrCfg;
+    const c = scrActive || SCR_DEFAULTS;
     if (tab === "buy") return [
-      { kind: "strong", p: ["buy.rsMin", "buy.dipMax", "buy.d200Min"], cool: COOL_TREND,
-        chip: (s) => L2("一年相對標普 ", "1Y vs S&P ") + lead(s) + L2(" 點 · 距 20 日高點 ", " pts · from 20d high ") + pctS(s.offHigh, 1),
+      { kind: "strong", cool: COOL_TREND,
         pass: (s) => s.rs12 != null && s.rs12 > c.buy.rsMin && s.offHigh != null && s.offHigh <= c.buy.dipMax &&
           s.d200 != null && s.d200 > c.buy.d200Min,
         turn: (s) => s.d5 != null && s.d5 > 0 && s.d5p != null && s.d5p <= 0 }
@@ -2083,18 +2142,15 @@
     const down = (s) => s.chg != null && s.chg < 0 && s.d5 != null && s.d5 <= c.sell.d5Max;
     const gone = (rs, d200) => rs != null && rs < c.sell.exitRs && d200 != null && d200 < c.sell.exitD200;
     return [
-      { kind: "exit", p: ["sell.exitRs", "sell.exitD200"], cool: COOL_TREND,
-        chip: (s) => L2("一年相對標普 ", "1Y vs S&P ") + lead(s) + L2(" 點 · ", " pts · ") + pctS(s.d200, 1) + " " + L2("對 200 日線", "vs 200D"),
+      { kind: "exit", cool: COOL_TREND,
         pass: (s) => gone(s.rs12, s.d200),
         turn: (s) => !gone(s.rs12p, s.d200p) },
-      { kind: "over", p: ["sell.rsiP", "sell.pos52", "sell.d200Min"],
-        chip: (s) => "RSI " + s.rsi + " · " + pctS(s.d200, 1) + " " + L2("對 200 日線", "vs 200D"),
+      { kind: "over",
         pass: (s) => s.rsiP != null && s.rsiP >= c.sell.rsiP &&
           s.pos52 != null && s.pos52 >= c.sell.pos52 &&
           s.d200 != null && s.d200 >= c.sell.d200Min,
         turn: down },
-      { kind: "weak", p: ["sell.exhRsi", "sell.exhDD"],
-        chip: (s) => L2("距高點 ", "from high ") + pctS(s.dd52, 1),
+      { kind: "weak",
         pass: (s) => s.rsi != null && s.rsi >= c.sell.exhRsi &&
           s.dd52 != null && s.dd52 >= c.sell.exhDD,
         turn: down }
@@ -2105,12 +2161,13 @@
   function scrScore(s, tab) {
     // daySnap() has no ticker; keep the rule set already chosen by the caller
     if (s && s.t) scrActive = cfgFor(s.t);
-    const passed = scrRulesFor(tab).filter((r) => r.pass(s) && r.turn(s));
+    const rules = tab === "all" ? scrRules("buy").concat(scrRules("sell")) : scrRules(tab);
+    const passed = rules.filter((r) => r.pass(s) && r.turn(s));
     return { score: passed.length ? 100 : 0, passed: passed };
   }
 
   /* the signal badge: which setup produced this row */
-  function sigBadge(kind, tab) {
+  function sigBadge(kind) {
     const map = {
       strong: ["scr.sig.strong", "up"], exit: ["scr.sig.exit", "down"],
       over: ["scr.sig.over", "down"], weak: ["scr.sig.weak", "down"]
@@ -2118,13 +2175,6 @@
     const m = map[kind];
     if (!m) return '<span class="muted">—</span>';
     return '<span class="sig-tag ' + m[1] + '">' + esc(t(m[0])) + "</span>";
-  }
-
-  /* In the modal the score is binary now, so show the signal instead of a bar. */
-  function sigStateHTML(sc, tab) {
-    if (!sc || sc.score < MARKER_MIN) return '<span class="sig-none">' + esc(t("scr.sig.none")) + "</span>";
-    return sc.passed
-      .map((x) => sigBadge(x.kind, tab)).join(" ");
   }
 
   const SCR_GROUPS = [["all", "scr.grp.all"], ["sp500", "scr.grp.sp500"], ["ndx", "scr.grp.ndx"],
@@ -2151,8 +2201,6 @@
       b.addEventListener("click", () => {
         state.scrGroup = b.dataset.g;
         box.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-        renderScrEvidence();
-        renderWatchStrip();
         paintScreener();
       });
     });
@@ -2178,228 +2226,6 @@
     }
   }
 
-  /* Backtest evidence, shown inside the collapsed notes under the table.
-     Rows are buy / sell / baseline so figures line up in columns. Values stay
-     uncoloured: the gaps are not significant, and green/red would imply an edge. */
-  const evPct = (v, d) => (v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(d == null ? 2 : d) + "%");
-
-  function evidenceHTML(title, cols, rows, note) {
-    return '<h4>' + esc(title) + '</h4><div class="table-wrap"><table class="ev-table"><thead><tr><th></th>' +
-      cols.map((c) => "<th>" + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
-      rows.map((r) => "<tr>" + r.map((c, i) => (i ? "<td>" : '<th scope="row">') + esc(c) +
-        (i ? "</td>" : "</th>")).join("") + "</tr>").join("") +
-      "</tbody></table></div><p>" + esc(note) + "</p>";
-  }
-  const evSides = () => (scrTab === "all" ? ["buy", "sell"] : [scrTab]);
-  const evSideName = (k) => t(k === "buy" ? "scr.buy" : "scr.sell");
-
-  /* ETF rows replay the same rules but have their own pooled track record;
-     showing the individual-stock evidence under the ETF chip would be wrong. */
-  function renderExtEvidence(box) {
-    const ev = EXTRA && EXTRA.evidence;
-    box.hidden = false;
-    if (state.scrGroup === "reddit" || !ev || !ev.summary) {
-      box.innerHTML = "<h4>" + t(state.scrGroup === "reddit" ? "scr.grp.reddit" : "scr.grp.etf") +
-        "</h4><p>" +
-        L2("沿用個股的凍結參數與買賣規則；回測口徑見「全部」分組，訊號僅作狀態標注，不構成買賣建議。",
-           "Same frozen rules as individual stocks; see the All tab for the backtest. "
-           + "Signals are status labels, not recommendations.") + "</p>";
-      return;
-    }
-    const b = ev.baseline || {};
-    const win = (v) => (v == null ? "—" : v + "%");
-    const rows = evSides().filter((k) => ev.summary[k]).map((k) => {
-      const s = ev.summary[k];
-      return [evSideName(k), s.signals.toLocaleString(), win(s.win20), evPct(s.med20)];
-    });
-    if (!rows.length) { box.hidden = true; return; }
-    rows.push([L2("隨機日", "Random day"), "—", win(b.win20), evPct(b.med20)]);
-    box.innerHTML = evidenceHTML(
-      L2("ETF 歷史回測（合併口徑，樣本內）", "ETF backtest (pooled, in-sample)"),
-      [t("scr.ev.n"), L2("20 日勝率", "20d win"), L2("20 日中位", "20d median")], rows,
-      L2("把每檔 ETF 的每次訊號合在一起統計；按 ETF 逐個平均會把小樣本放大。規則按個股制定，沒有在 ETF 上單獨驗證，僅供參考。",
-         "Pooled across every signal; averaging per-ETF inflates small samples. "
-         + "The rules were built on stocks and not validated on ETFs."));
-  }
-
-  function renderScrEvidence() {
-    const box = $("#scr-evidence");
-    if (!box) return;
-    if (state.scrGroup === "etf" || state.scrGroup === "reddit") {
-      renderExtEvidence(box);
-      return;
-    }
-    const g = SCR_EV && SCR_EV.groups;
-    if (!g || !g.oos) { box.hidden = true; return; }
-    const row = (name, x) => [name, x.n.toLocaleString(), x.win.toFixed(0) + "%", x.beat.toFixed(0) + "%",
-      evPct(x.avg, 1), evPct(x.exc, 1), String(x.days)];
-    const rows = [row(L2("2023-11 起（規則沒見過的資料）", "Since Nov 2023 (unseen data)"), g.oos)];
-    if (g.random) rows.push(row(L2("同期隨機買入，同樣賣點", "Random buys, same exits"), g.random));
-    if (g.train) rows.push(row(L2("2023-10 以前（用來定規則）", "To Oct 2023 (used to set the rules)"), g.train));
-    box.hidden = false;
-    box.innerHTML = evidenceHTML(L2("買入訊號到賣出訊號的歷史結果", "Results from buy signal to sell signal"),
-      [L2("筆數", "Trades"), L2("勝率", "Win rate"), L2("跑贏標普", "Beat S&P"), L2("每筆平均", "Average"),
-        L2("相對標普", "vs S&P"), L2("持有交易日", "Sessions held")], rows,
-      L2("訊號次日收盤成交，每筆扣 0.30% 成本，未賣出的按最新價計。相對標普的 95% 區間為 " + evPct(g.oos.ci[0], 1) + " 至 " +
-           evPct(g.oos.ci[1], 1) + (g.oos.ci[0] < 0 ? "，跑贏指數還不能算確定" : "") + "。只含目前仍上市的公司，結果偏樂觀。",
-         "Filled at the next close, 0.30% cost per trade, open positions at the last price. The 95% range against the S&P is " +
-           evPct(g.oos.ci[0], 1) + " to " + evPct(g.oos.ci[1], 1) +
-           (g.oos.ci[0] < 0 ? ", so the lead over the index is not certain" : "") +
-           ". Only companies still listed today are included, which flatters the results."));
-  }
-
-  /* One deduplicated universe: individual stocks, ETFs and the Reddit top-100
-     share a ticker key, so SPY (Reddit + ETF) is one row, not two. ETF buy/sell
-     marks reuse the stock rules, which were not validated on ETFs. */
-  let ETF_LIST = null, ETF_SIG = null, WATCH = null, EXT_LOADING = false;
-  /* ~1 MB of external data is injected only when the screener page opens. */
-  function ensureExtData(cb) {
-    if (WATCH) { cb(); return; }
-    if (EXT_LOADING) return;
-    EXT_LOADING = true;
-    const files = ["watchlist.js", "etf_list.js", "etf_signals.js"];
-    let left = files.length;
-    const done = () => {
-      if (--left) return;
-      WATCH = window.DIPGOD_WATCH || null;
-      ETF_LIST = window.DIPGOD_ETFLIST || null;
-      ETF_SIG = window.DIPGOD_ETF || null;
-      EXT_LOADING = false;
-      cb();
-    };
-    files.forEach((f) => {
-      const sc = document.createElement("script");
-      sc.src = "data/" + f;
-      sc.onload = done;
-      sc.onerror = done;     // a missing file must not leave the panel stuck
-      document.head.appendChild(sc);
-    });
-  }
-
-  function renderWatchStrip() {
-    const box = $("#scr-etf");
-    if (!box) return;
-    if (!WATCH) { box.hidden = true; return; }
-    box.hidden = false;
-    const o = WATCH.overlap || {};
-    const buys = (WATCH.etf_today || {}).buy || [];
-    const sells = (WATCH.etf_today || {}).sell || [];
-    const base = ETF_SIG && ETF_SIG.baseline ? ETF_SIG.baseline.win20 : null;
-    const buyWin = ETF_SIG && ETF_SIG.summary && ETF_SIG.summary.buy
-      ? ETF_SIG.summary.buy.win20 : null;
-    const redditRows = SCR_ROWS.filter((x) => (x.g || []).includes("reddit")).length;
-    const etfRows = SCR_ROWS.filter((x) => (x.g || []).includes("etf")).length;
-    const listed = (ETF_LIST && ETF_LIST.listed_count) || 0;
-    box.innerHTML =
-      "<h4>" + L2("外部清單與訊號", "External lists & signals") + "</h4><p>" +
-        L2("Reddit 熱議 100 檔，其中 " + redditRows + " 檔有行情可出訊號；主流 ETF " + etfRows +
-             " 檔，今日買入" + (buys.length ? " " + buys.join("、") : "無") + "，賣出" + (sells.length ? " " + sells.join("、") : "無") +
-             "。合併去重後共 " + (o.dedup_total || 0).toLocaleString() + " 檔。",
-           "Reddit top 100, " + redditRows + " with enough price history for signals. " + etfRows +
-             " mainstream ETFs; today's buys: " + (buys.join(", ") || "none") + "; sells: " +
-             (sells.join(", ") || "none") + ". " + (o.dedup_total || 0).toLocaleString() +
-             " instruments after removing duplicates.") + "</p><p>" +
-        L2("Nasdaq 接口返回 " + listed.toLocaleString() + " 條「交易所交易產品」，混有 ETN、單股槓桿與結構化票據；" +
-             "本站只保留按淨資產與成交量核驗過的 " + etfRows + " 檔。ETF 買入訊號合併勝率 " +
-             (buyWin == null ? "—" : buyWin + "%") + "，隨機日 " + (base == null ? "—" : base + "%") +
-             "；規則按個股制定，沒有在 ETF 上單獨驗證。",
-           "Nasdaq's screener returns " + listed.toLocaleString() + " exchange-traded products, including ETNs, " +
-             "single-stock leverage and structured notes; only " + etfRows + " funds verified by size and volume " +
-             "are kept. ETF buy signals won " + (buyWin == null ? "—" : buyWin + "%") + " of the time vs " +
-             (base == null ? "—" : base + "%") + " on a random day; the rules were built on stocks and not validated on ETFs.") + "</p>" +
-      '<button type="button" class="link-btn" id="etf-open">' +
-        L2("查看清單與訊號", "Open lists & signals") + "</button>";
-    const btn = $("#etf-open");
-    if (btn) btn.onclick = openWatchPanel;
-  }
-
-  function openWatchPanel() {
-    state.watch = true;
-    showSheet("");
-    $("#btnFull").style.display = "none";
-    $("#sheetTitle").textContent = L2("清單與訊號（已去重）", "Lists & signals (deduped)");
-    $("#sheetMeta").innerHTML = "<span>" + esc(WATCH.as_of || "") + "</span><span>" +
-      (WATCH.count || 0).toLocaleString() + L2(" 檔", " tickers") + "</span>";
-    const tabs = [["all", L2("全部（去重）", "All (deduped)")],
-                  ["reddit", L2("Reddit 100", "Reddit 100")],
-                  ["etf", L2("ETF 訊號", "ETF signals")]];
-    $("#sheetBody").innerHTML =
-      '<div class="stk-bar">' +
-        '<div class="seg-tabs mini" id="watch-tabs"></div>' +
-        '<label class="scr-q"><input type="search" id="watch-q" autocomplete="off" placeholder="' +
-          L2("搜尋代碼或名稱", "Search ticker or name") + '"></label>' +
-        '<span class="muted" id="watch-count"></span>' +
-      '</div>' +
-      '<div class="table-wrap" id="watch-table"></div>' +
-      '<p class="note">' +
-        L2("三個來源按代碼合併去重：同一檔股票只占一行，來源列標明它出現在哪里。"
-           + "ETF 的買入/賣出沿用個股那套規則試跑；沒有在 ETF 上單獨驗證，"
-           + "不構成買賣建議。",
-           "Sources are merged by ticker; each instrument appears once, with source badges. "
-           + "ETF marks reuse the stock rules, which were not validated on ETFs. "
-           + "They are not recommendations.") +
-      '</p>';
-    let view = "all";
-    const tb = $("#watch-tabs");
-    const paintTabs = () => {
-      tb.innerHTML = tabs.map((x) => '<button data-v="' + x[0] + '" class="' +
-        (x[0] === view ? "active" : "") + '">' + esc(x[1]) + '</button>').join("");
-      tb.querySelectorAll("button").forEach((b) => {
-        b.onclick = () => { view = b.dataset.v; paintTabs(); paint(); };
-      });
-    };
-    const badge = (src) => {
-      const parts = [];
-      if (src & 1) parts.push(L2("個股", "Stock"));
-      if (src & 2) parts.push("ETF");
-      if (src & 4) parts.push("Reddit");
-      return parts.map((p) => '<em class="mb">' + esc(p) + '</em>').join("");
-    };
-    const sigTag = (v) => v === "b"
-      ? '<span class="sig-tag up">' + L2("買入", "Buy") + '</span>'
-      : v === "s" ? '<span class="sig-tag down">' + L2("賣出", "Sell") + '</span>' : "—";
-    const stats = WATCH.etf_stats || {};
-    const paint = () => {
-      const q = (($("#watch-q") || {}).value || "").trim().toLowerCase();
-      let list = (WATCH.items || []).filter((e) => !q ||
-        e[0].toLowerCase().indexOf(q) >= 0 || (e[1] || "").toLowerCase().indexOf(q) >= 0);
-      if (view === "reddit") {
-        list = list.filter((e) => e[2] & 4)
-          .sort((a, b) => (a[3] == null ? 9999 : a[3]) - (b[3] == null ? 9999 : b[3]));
-      } else if (view === "etf") {
-        list = list.filter((e) => e[2] & 2).sort((a, b) => {
-          const sa = stats[a[0]] || {}, sb = stats[b[0]] || {};
-          return (b[6] ? 1 : 0) - (a[6] ? 1 : 0) ||
-            (sb.trig || 0) - (sa.trig || 0);
-        });
-      }
-      const top = list.slice(0, 100);
-      $("#watch-count").textContent = L2("顯示 ", "showing ") + top.length + " / " +
-        list.length.toLocaleString();
-      $("#watch-table").innerHTML = '<table class="scr scr-watch"><thead><tr>' +
-        '<th>' + L2("代碼", "Ticker") + '</th><th>' + L2("名稱", "Name") + '</th>' +
-        '<th>' + L2("來源", "Sources") + '</th><th>' + L2("今日訊號", "Today") + '</th>' +
-        '<th>' + L2("Reddit 排名", "Reddit #") + '</th><th>' + L2("提及", "Mentions") + '</th>' +
-        '<th>' + L2("24h 前", "24h ago") + '</th>' +
-        '<th>' + L2("ETF 20 日勝率", "ETF 20d win") + '</th>' +
-        '</tr></thead><tbody>' + top.map((e) => {
-          const st = stats[e[0]];
-          return '<tr><td><span class="scr-tick">' + esc(e[0]) + '</span></td>' +
-            '<td class="scr-name">' + esc(e[1] || "") + '</td>' +
-            '<td>' + badge(e[2]) + '</td>' +
-            '<td>' + sigTag(e[6]) + '</td>' +
-            '<td>' + (e[3] == null ? "—" : e[3]) + '</td>' +
-            '<td>' + (e[4] == null ? "—" : e[4]) + '</td>' +
-            '<td>' + (e[5] == null ? "—" : e[5]) + '</td>' +
-            '<td>' + (st && st.win != null ? st.win.toFixed(0) + "%" : "—") + '</td></tr>';
-        }).join("") + '</tbody></table>';
-    };
-    const inp = $("#watch-q");
-    if (inp) inp.addEventListener("input", paint);
-    paintTabs();
-    paint();
-  }
-
   function renderScreener() {
     if (!SCR) return;
     const tabs = [["all", "scr.tab.all"], ["buy", "scr.buy"], ["sell", "scr.sell"]];
@@ -2409,69 +2235,27 @@
       b.addEventListener("click", () => { scrTab = b.dataset.tab; renderScreener(); });
     });
 
-    $("#scr-settings-btn").onclick = () => {
-      const box = $("#scr-settings");
-      box.hidden = !box.hidden;
-      $("#scr-settings-btn").setAttribute("aria-expanded", String(!box.hidden));
-      if (!box.hidden) renderScrParams();
-    };
-    renderScrParams();
-
-    const gate2 = $("#scr-gate2-wrap");
-    if (scrTab === "buy") {
-      gate2.style.display = "";
-      const g2 = $("#scr-gate2");
-      g2.checked = !!scrCfg.gate.regime;
-      g2.onchange = () => { scrCfg.gate.regime = g2.checked; scrSave(); paintScreener(); };
-    } else {
-      gate2.style.display = "none";
-    }
-
     if (SCR_EV && SCR_EV.groups) {
       const a = SCR_EV.groups.oos, r = SCR_EV.groups.random;
       $("#scr-strip").innerHTML =
         statCell(t("scr.buy"), '<span class="up">' + signalsOf("buy").length + "</span>", SCR.as_of) +
         statCell(t("scr.sell"), '<span class="down">' + signalsOf("sell").length + "</span>", SCR.as_of) +
-        statCell(t("ev.win"), a.win.toFixed(1) + "%", "n=" + a.n.toLocaleString("en-US"), a.win, "var(--bull)") +
+        statCell(t("ev.win"), a.win.toFixed(1) + "%", "n=" + a.n.toLocaleString("en-US"), a.win, "var(--bull-fill)") +
         statCell(t("ev.rand"), r.win.toFixed(1) + "%", "n=" + r.n.toLocaleString("en-US"), r.win, "var(--border-strong)") +
-        statCell(t("ev.exc"), pctS(a.exc, 1), "95% " + pctS(a.ci[0], 1) + " – " + pctS(a.ci[1], 1)) +
         statCell(t("ev.days"), a.days);
     }
-    renderScrEvidence();
-    ensureExtData(renderWatchStrip);
-
-    /* the old per-tab gate no longer exists: confirmation is part of the rule */
-    const gateWrap = $("#scr-gate-wrap");
-    if (gateWrap) gateWrap.style.display = "none";
 
     const lim = $("#scr-limit");
-    lim.value = String(scrCfg.limit);
-    lim.onchange = () => { scrCfg.limit = +lim.value; scrSave(); paintScreener(); };
+    lim.value = String(scrLimit);
+    lim.onchange = () => {
+      scrLimit = +lim.value;
+      try { localStorage.setItem(SCR_KEY, JSON.stringify({ limit: scrLimit })); } catch (e) { /* private mode */ }
+      paintScreener();
+    };
 
     renderScrGroups();
     renderScrSearch();
     paintScreener();
-  }
-
-  function renderScrParams() {
-    const box = $("#scr-params");
-    if (!box) return;
-    // the combined list uses both rule sets, so it shows both
-    box.innerHTML = (scrTab === "all" ? ["buy", "sell"] : [scrTab]).map((side) =>
-      '<h3 class="scr-side">' + esc(t("scr." + side)) + "</h3>" + scrParams(side).map((p) =>
-      '<label class="scr-field"><span>' + esc(L2(p.zh, p.en)) + "</span>" +
-      '<input type="number" data-k="' + p.k + '" min="' + p.min + '" max="' + p.max +
-      '" step="' + p.step + '" value="' + scrGet(p.k) + '"></label>').join("")).join("");
-    box.querySelectorAll("input").forEach((inp) => {
-      inp.onchange = () => {
-        const v = parseFloat(inp.value);
-        if (!isNaN(v)) { scrSet(inp.dataset.k, v); scrSave(); paintScreener(); }
-      };
-    });
-    $("#scr-reset").onclick = () => {
-      scrCfg = JSON.parse(JSON.stringify(SCR_DEFAULTS));
-      scrSave(); renderScrParams(); renderScreener();
-    };
   }
 
   function scrMatch(s) {
@@ -2500,7 +2284,7 @@
     return side(a) - side(b) || (b.s.rs12 || 0) - (a.s.rs12 || 0);   // buys first, strongest on top
   };
 
-  const stockCell = (s) => '<span class="scr-id"><b class="scr-tick">' + esc(s.t) + '</b><span class="scr-name">' +
+  const stockCell = (s) => '<span class="scr-id">' + logo(s.t) + '<b class="scr-tick">' + esc(s.t) + '</b><span class="scr-name">' +
     esc(s.n) + "</span>" + grpBadges(s) + "</span>";
 
   /* first click sorts, second reverses, third goes back to signal order */
@@ -2530,7 +2314,7 @@
         by.d * (by.k === "t" ? v(a).localeCompare(v(b)) : v(a) - v(b)));
     }
     // a search is an explicit request for specific names, so do not truncate it hard
-    const cap = state.scrQ ? Math.max(scrCfg.limit, 200) : scrCfg.limit;
+    const cap = state.scrQ ? Math.max(scrLimit, 200) : scrLimit;
     const top = rows.slice(0, cap);
 
     const asof = $("#scr-asof");
@@ -2550,24 +2334,20 @@
     $("#scr-table").innerHTML = '<table class="scr scr-main"><thead><tr>' +
       sortHead("t", t("scr.col.stock")) + "<th>" + t("scr.col.signal") + "</th>" +
       sortHead("px", t("scr.col.price")) + sortHead("chg", t("scr.col.chg")) + sortHead("r1m", "1M", "c-m") + sortHead("r12m", "1Y", "c-m") +
-      sortHead("rsi", "RSI", "c-m") + sortHead("d200", "200D", "c-m") + sortHead("pos52", "52W", "c-m") + '<th class="c-sec">' + t("scr.col.sector") + "</th>" +
-      '<th class="c-trig">' + t("scr.col.signals") + "</th><th class=\"c-m\"></th></tr></thead><tbody>" +
+      sortHead("pos52", "52W", "c-m") + '<th class="c-sec">' + t("scr.col.sector") + "</th>" +
+      '<th class="c-m"></th></tr></thead><tbody>' +
       top.map((r) => {
         const s = r.s;
-        const chips = r.passed.slice(0, 4).map((x) => '<span class="scr-chip on">' + esc(x.chip(s)) + "</span>").join("");
         return '<tr tabindex="0" data-t="' + s.t + '">' +
           '<td><span class="starred">' + window.DIPGOD_ACCOUNT.star(s.t) + stockCell(s) + "</span></td>" +
           "<td>" + r.passed
-            .map((x) => sigBadge(x.kind, tab)).join(" ") + "</td>" +
+            .map((x) => sigBadge(x.kind)).join(" ") + "</td>" +
           "<td>" + nf(s.px, 2) + "</td>" +
           '<td class="' + clsOf(s.chg) + '">' + pctS(s.chg, 2) + "</td>" +
           '<td class="c-m ' + clsOf(s.r1m) + '">' + pctS(s.r1m, 1) + "</td>" +
           '<td class="c-m ' + clsOf(s.r12m) + '">' + pctS(s.r12m, 0) + "</td>" +
-          '<td class="c-m">' + nf(s.rsi, 0) + "</td>" +
-          '<td class="c-m ' + clsOf(s.d200) + '">' + pctS(s.d200, 0) + "</td>" +
           '<td class="c-m barcell">' + (s.pos52 == null ? "—" : '<i class="pin"><u style="inset-inline-start:' + Math.min(96, s.pos52) + '%"></u></i>' + s.pos52.toFixed(0) + "%") + "</td>" +
           '<td class="scr-sector c-sec">' + esc(sectorName(s.s)) + "</td>" +
-          '<td class="c-trig"><div class="scr-chips">' + chips + "</div></td>" +
           '<td class="scr-spark c-m">' + sparkline(s.spark, { tone: sparkTone(s.spark) }) + "</td></tr>";
       }).join("") + "</tbody></table>";
 
@@ -2582,7 +2362,7 @@
     $("#scr-table").querySelectorAll("tr[data-t]").forEach((tr) => {
       tr.addEventListener("click", () => {
         const s = SCR_ROWS.find((x) => x.t === tr.dataset.t);
-        if (s) openStockModal(s, tab);
+        if (s) openStockModal(s);
       });
     });
   }
@@ -2590,7 +2370,6 @@
   /* ------------------------------------------------------- stock detail + backtest */
   const PX_CACHE = window.DIPGOD_PX || (window.DIPGOD_PX = {});
   const STK_RANGES = [["1Y", 1], ["3Y", 3], ["5Y", 5], ["MAX", 0]];
-  const MARKER_MIN = 50;
 
   const PX_DECODED = {};
 
@@ -2604,21 +2383,10 @@
     return { d: d, c: raw.c, v: (raw.v || []).map((x) => x * 1000) };
   }
 
-  function loadPx(t, cb) {
-    if (PX_DECODED[t]) { cb(PX_DECODED[t]); return; }
-    if (PX_CACHE[t]) {
-      PX_DECODED[t] = decodePx(PX_CACHE[t]);
-      cb(PX_DECODED[t]);
-      return;
-    }
-    const sc = document.createElement("script");
-    sc.src = "data/px/" + t + ".js";
-    sc.onload = () => {
-      PX_DECODED[t] = decodePx(PX_CACHE[t]);
-      cb(PX_DECODED[t]);
-    };
-    sc.onerror = () => cb(null);
-    document.head.appendChild(sc);
+  function loadPx(t, cb, dir) {
+    const got = () => { PX_DECODED[t] = PX_DECODED[t] || decodePx(PX_CACHE[t]); cb(PX_DECODED[t]); };
+    if (PX_CACHE[t]) got();
+    else lazyLoad("data/" + (dir || "px") + "/" + t + ".js", (ok) => (ok ? got() : cb(null)));
   }
 
   function smaArr(v, n) {
@@ -2751,24 +2519,13 @@
     };
   }
 
-  const BENCH_IDX = {};
-  (function () {
-    (SCR && SCR.bench ? SCR.bench : []).forEach((b, i) => { BENCH_IDX[b[0]] = i; });
-  })();
-
   /* Replay the live rule over one stock's history. A signal is the session
      where the setup is in place AND the price turns; one per episode, so a
      long move cannot spam the chart. */
-  /* one entry point for the three tabs: "all" merges both sides */
-  function stockSignals(ctx, tab) {
-    const res = { buy: null, sell: null, hits: [] };
-    if (tab === "all" || tab === "buy") res.buy = backtest(ctx, "buy");
-    if (tab === "all" || tab === "sell") res.sell = backtest(ctx, "sell");
-    if (res.buy) res.buy.hits.forEach((i) => res.hits.push({ i: i, type: "buy" }));
-    if (res.sell) res.sell.hits.forEach((i) => res.hits.push({ i: i, type: "sell" }));
-    if (res.buy && res.sell) res.pairs = pairTrades(ctx, res.buy.hits, res.sell.hits);
-    res.hits.sort((a, b) => a.i - b.i);
-    return res;
+  function stockSignals(ctx) {
+    const buy = backtest(ctx, "buy").hits, sell = backtest(ctx, "sell").hits;
+    return { hits: buy.map((i) => ({ i: i, type: "buy" })).concat(sell.map((i) => ({ i: i, type: "sell" }))).sort((a, b) => a.i - b.i),
+             pairs: pairTrades(ctx, buy, sell) };
   }
 
   /* Same accounting as trades() in pipeline/signal_rules.py: act at the close
@@ -2785,7 +2542,7 @@
       if (x <= e) return;
       const m0 = ctx.bmap[ctx.d[e]], m1 = ctx.bmap[ctx.d[x]];
       const r = (c[x] / c[e] - 1) * 100;
-      if (m0 && m1) out.push([r - 0.3, r - 0.3 - (m1 / m0 - 1) * 100]);
+      if (m0 && m1) out.push({ e: e, x: x, open: s == null || s + 1 > stop, r: r - 0.3, vs: r - 0.3 - (m1 / m0 - 1) * 100 });
       free = x;
     });
     return out;
@@ -2805,26 +2562,7 @@
       fired.forEach((r) => { last[r.cool ? r.kind : "sell"] = i; });
       hits.push(i);
     }
-    const bench = (SCR && SCR.bench) || [];
-    // excess over the index: what the stock did that the market did not
-    const excess = (h, k) => {
-      if (h + k >= ctx.n) return null;
-      const bi = BENCH_IDX[ctx.d[h]];
-      if (bi == null || bi + k >= bench.length) return null;
-      const s = (ctx.c[h + k] / ctx.c[h] - 1) * 100;
-      const m = (bench[bi + k][1] / bench[bi][1] - 1) * 100;
-      const v = s - m;
-      return (v < -90 || v > 300) ? null : v;
-    };
-    const stat = (k) => {
-      const rs = hits.map((h) => excess(h, k)).filter((x) => x != null);
-      if (!rs.length) return null;
-      rs.sort((a, b) => a - b);
-      const med = rs.length % 2 ? rs[(rs.length - 1) / 2]
-        : (rs[rs.length / 2 - 1] + rs[rs.length / 2]) / 2;
-      return { n: rs.length, med: med, win: (rs.filter((x) => x > 0).length / rs.length) * 100 };
-    };
-    return { hits: hits, s20: stat(20), s60: stat(60) };
+    return { hits: hits };
   }
 
   function stockRangeCut(dates, key) {
@@ -2837,243 +2575,78 @@
     return Math.max(0, i);
   }
 
-  function paintStockChart(s, tab, ctx, sig) {
+  function paintStockChart(s, ctx, sig) {
     const host = $("#chart");
     if (!host) return;
     if (!ctx) {
-      host.innerHTML = '<div class="chart-empty">' +
-        L2("這檔股票沒有可用的歷史資料（可能已退市或代碼變更）。",
-           "No price history available for this ticker.") + "</div>";
+      host.innerHTML = '<div class="chart-empty">' + esc(t("stk.nodata")) + "</div>";
       return;
     }
-    const start = stockRangeCut(ctx.d, state.stockRange);
-    const pts = [];
+    const start = stockRangeCut(ctx.d, state.stockRange), pts = [];
     for (let i = start; i < ctx.n; i++) pts.push([ctx.d[i], ctx.c[i]]);
-    const markers = sig.hits.filter((h) => h.i >= start)
-      .map((h) => ({ d: ctx.d[h.i], type: h.type }));
-    /* a stock's price line is neutral: colour only marks signals and ranges */
-    drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: 1 },
-      { height: 300, markers: markers, noWatermark: true, lineColor: "neutral" });
+    /* a stock's price line is neutral: colour marks signals and measured ranges */
+    drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: 1 }, {
+      height: 380, lineColor: "neutral",
+      markers: sig.hits.filter((h) => h.i >= start).map((h) => ({ d: ctx.d[h.i], type: h.type })),
+      shapes: patternsOf(s.t)
+    });
   }
 
-  function renderBtStats(s, tab, sig) {
-    const box = $("#bt-stats");
-    if (!box) return;
-    const fmt = (x) => (x == null ? "—" : (x.med > 0 ? "+" : "") + x.med.toFixed(1) + "%");
-    const col = (x) => (x == null ? "" : x.med > 0 ? "up" : "down");
-    const seg = (label, st) => st
-      ? '<span class="bt-seg"><em>' + label + '</em><b class="' + col(st) + '">' + fmt(st) +
-        "</b><small>" + st.win.toFixed(0) + "% · n=" + st.n + "</small></span>"
-      : "";
-    const row = (label, bt) => {
-      if (!bt) return "";
-      if (!bt.hits.length) {
-        return '<div class="bt-row"><span class="bt-label">' + label + "</span>" +
-          '<span class="muted">' + L2("該參數下歷史沒有觸發點。", "No historical triggers under these parameters.") +
-          "</span></div>";
-      }
-      return '<div class="bt-row"><span class="bt-label">' + label + "</span>" +
-        '<span class="bt-count">' + L2("觸發 ", "Triggers ") + bt.hits.length + L2(" 次", "") + "</span>" +
-        seg(L2("之後 20 日超額", "20d excess"), bt.s20) +
-        seg(L2("之後 60 日超額", "60d excess"), bt.s60) + "</div>";
+  /* the holders we follow that own this stock; the list loads with the first panel opened */
+  function paintHeld(s) {
+    const draw = () => {
+      const box = $("#stk-held"), rows = (window.DIPGOD_HOLDERS || {})[s.t];
+      if (!box || state.stock !== s || !rows || !rows.length || !HOLDINGS) return;
+      box.innerHTML = '<div class="block-head"><h2>' + esc(t("stk.held")) + '</h2></div><div class="table-wrap"><table class="data"><thead><tr><th>' + esc(t("h.filer")) +
+        "</th><th>" + esc(t("holdings.value")) + "</th><th>" + esc(t("h.weight")) + "</th><th>" + esc(t("h.move")) + "</th></tr></thead><tbody>" +
+        rows.map(([i, v, w, d]) => {
+          const f = HOLDINGS.filers[i];
+          return `<tr class="clickable" tabindex="0" data-filer="${f.id}"><td class="g-name"><span class="who">${avatar(f, "sm")}<span>${esc(f.name)}</span></span></td><td>${money(v * 1e6)}</td>` +
+            `<td>${w.toFixed(1)}%</td><td class="${clsOf(d)}">${d ? (d > 0 ? LRM + "+" : "") + money(d * 1e6) : "—"}</td></tr>`;
+        }).join("") + "</tbody></table></div>";
+      box.querySelectorAll("[data-filer]").forEach((tr) => tr.addEventListener("click", () => { hideSheet(); sheetPushed = false; openFiler(tr.dataset.filer); }));
     };
-    const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
-    const pairRow = (ps) => (!ps || !ps.length ? "" :
-      '<div class="bt-row"><span class="bt-label">' + L2("買入→賣出", "Buy to sell") + "</span>" +
-      '<span class="bt-count">' + ps.length + L2(" 筆", ps.length > 1 ? " trades" : " trade") + "</span>" +
-      '<span class="bt-seg"><em>' + L2("勝率", "Win rate") + "</em><b>" +
-        (ps.filter((p) => p[0] > 0).length / ps.length * 100).toFixed(0) + "%</b></span>" +
-      '<span class="bt-seg"><em>' + L2("每筆平均", "Average") + '</em><b class="' + clsOf(mean(ps.map((p) => p[0]))) + '">' +
-        pctS(mean(ps.map((p) => p[0])), 1) + "</b></span>" +
-      '<span class="bt-seg"><em>' + L2("相對標普", "vs S&P") + '</em><b class="' + clsOf(mean(ps.map((p) => p[1]))) + '">' +
-        pctS(mean(ps.map((p) => p[1])), 1) + "</b></span></div>");
-    const body = tab === "all"
-      ? row(t("scr.buy"), sig.buy) + row(t("scr.sell"), sig.sell) + pairRow(sig.pairs)
-      : row("", tab === "sell" ? sig.sell : sig.buy);
-    box.innerHTML = body +
-      '<span class="bt-note">' + L2("超額 = 相對標普 500。“買入→賣出”按訊號次日收盤成交，每筆扣 0.30% 成本，未賣出的按最新價計。▲ = 買入，▼ = 賣出",
-        "Excess is vs the S&P 500. Buy to sell fills at the next close, takes off 0.30% per trade and values open positions at the last price. Up triangle = buy, down = sell") + "</span>";
+    if (window.DIPGOD_HOLDERS) draw(); else lazyLoad("data/holders.js", draw);
   }
 
-  /* "all" is a view, not a rule set: it shows both sides stacked */
-  function scrRulesFor(tab) {
-    return tab === "all" ? scrRules("buy").concat(scrRules("sell")) : scrRules(tab);
-  }
-
-  function renderStockRules(s, tab) {
-    const box = $("#stk-rules");
+  /* what following this stock's signals would have done, trade by trade */
+  function renderStockTrades(ctx, sig) {
+    const box = $("#stk-trades"), ps = sig.pairs;
     if (!box) return;
-    scrActive = cfgFor(s.t);
-    const rules = scrRulesFor(tab);
-    const rows = rules.map((r, i) => {
-      const ok = r.pass(s) && r.turn(s);
-      const inputs = r.p.map((k) => {
-        const d = scrDef(k);
-        return '<label class="rk-f"><span>' + esc(L2(d.zh, d.en)) + "</span>" +
-          '<input type="number" data-k="' + k + '" min="' + d.min + '" max="' + d.max +
-          '" step="' + d.step + '" value="' + scrGet(k) + '"></label>';
-      }).join("");
-      const dirty = scrDirty(r.p);
-      return '<tr data-i="' + i + '">' +
-        '<td class="rk-chip">' + esc(r.chip(s)) + "</td>" +
-        '<td class="rk-param">' + inputs + "</td>" +
-        '<td class="rk-state ' + (ok ? "scr-ok" : "scr-no") + '">' + (ok ? "✓" : "✗") + "</td>" +
-        '<td class="rk-reset"><button type="button" class="icon-btn sm' + (dirty ? " dirty" : "") +
-          '" data-i="' + i + '" title="' + esc(t("scr.resetOne")) + '"' +
-          (dirty ? "" : " disabled") + ">" + RESET_ICON + "</button></td></tr>";
-    }).join("");
-    box.innerHTML = '<table class="scr-rule-tbl rk"><thead><tr><th>' + t("scr.col.signals") +
-      "</th><th>" + t("scr.threshold") + "</th><th></th><th></th></tr></thead><tbody>" + rows + "</tbody></table>";
-    box.querySelectorAll("input").forEach((inp) => {
-      inp.addEventListener("input", () => {
-        const v = parseFloat(inp.value);
-        if (isNaN(v)) return;
-        scrSet(inp.dataset.k, v);
-        scrSave();
-        markDirtyRow(inp.closest("tr"), rules[+inp.closest("tr").dataset.i].p);
-        refreshStock(s);
-      });
-    });
-    box.querySelectorAll(".rk-reset button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const i = +btn.dataset.i;
-        scrResetPaths(rules[i].p);
-        renderStockRules(s, state.stockTab);
-        renderStockResetState();
-        refreshStock(s);
-      });
-    });
+    if (!ps.length) { box.innerHTML = ""; return; }
+    const mean = (k) => ps.reduce((a, p) => a + p[k], 0) / ps.length;
+    const cell = (k, v, c) => '<div><span class="cell-k">' + esc(k) + '</span><span class="cell-v"><b class="' + (c || "") + '">' + v + "</b></span></div>";
+    box.innerHTML = '<div class="stats">' + cell(t("stk.trades"), ps.length) +
+      cell(t("ev.win"), (ps.filter((p) => p.r > 0).length / ps.length * 100).toFixed(0) + "%") +
+      cell(t("stk.avg"), pctS(mean("r"), 1), clsOf(mean("r"))) + cell(t("stk.vs"), pctS(mean("vs"), 1), clsOf(mean("vs"))) + "</div>" +
+      '<div class="table-wrap"><table class="scr"><thead><tr><th>' + esc(t("scr.buy")) + "</th><th>" + esc(t("scr.col.price")) + "</th><th>" + esc(t("scr.sell")) + "</th><th>" +
+      esc(t("scr.col.price")) + "</th><th>" + esc(t("stk.result")) + '</th><th class="c-m">' + esc(t("stk.vs")) + "</th></tr></thead><tbody>" +
+      ps.slice(-8).reverse().map((p) => "<tr><td>" + ctx.d[p.e] + "</td><td>" + nf(ctx.c[p.e], 2) + "</td><td>" +
+        (p.open ? '<span class="muted">' + esc(t("stk.open")) + "</span>" : ctx.d[p.x]) + "</td><td>" + nf(ctx.c[p.x], 2) + '</td><td class="' + clsOf(p.r) + '">' + pctS(p.r, 1) +
+        '</td><td class="c-m ' + clsOf(p.vs) + '">' + pctS(p.vs, 1) + "</td></tr>").join("") + "</tbody></table></div>";
   }
 
-  function markDirtyRow(tr, paths) {
-    if (!tr) return;
-    const btn = tr.querySelector(".rk-reset button");
-    if (!btn) return;
-    const dirty = scrDirty(paths);
-    btn.disabled = !dirty;
-    btn.classList.toggle("dirty", dirty);
-  }
-
-  /* enable/disable the modal-wide reset icon */
-  function renderStockResetState() {
-    const btn = $("#stk-reset");
-    if (!btn) return;
-    const keys = SCR_DEFS.filter((d) => state.stockTab === "all" || d.tab === state.stockTab)
-      .map((d) => d.k);
-    const dirty = scrDirty(keys);
-    btn.disabled = !dirty;
-    btn.classList.toggle("dirty", dirty);
-  }
-
-  function renderStockMode(s) {
-    const box = $("#stk-mode");
-    if (!box) return;
-    /* the percentile/absolute switch is gone: every threshold is now explicit */
-    box.style.display = "none";
-    return;
-    const ad = scrCfg.mode === "adaptive";
-    box.innerHTML = '<button data-m="adaptive" class="' + (ad ? "active" : "") + '">' + L2("分位", "pct") + "</button>" +
-      '<button data-m="absolute" class="' + (!ad ? "active" : "") + '">' + L2("絕對", "abs") + "</button>";
-    box.querySelectorAll("button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        scrCfg.mode = btn.dataset.m;
-        scrSave();
-        renderStockMode(s);
-        renderStockRules(s, state.stockTab);
-        renderStockResetState();
-        refreshStock(s);
-      });
-    });
-  }
-
-  function renderStockTabs(s) {
-    const tb = $("#stk-tabs");
-    if (!tb) return;
-    const tabs = [["all", "scr.tab.all"], ["buy", "scr.buy"], ["sell", "scr.sell"]];
-    tb.innerHTML = tabs.map((x) => '<button data-tab="' + x[0] + '" class="' +
-      (x[0] === state.stockTab ? "active" : "") + '">' + t(x[1]) + "</button>").join("");
-    tb.querySelectorAll("button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.stockTab = btn.dataset.tab;
-        tb.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === btn));
-        renderStockRules(s, state.stockTab);
-        renderStockResetState();
-        refreshStock(s);
-      });
-    });
-  }
-
-  /* recompute score / ticks / chart / stats without rebuilding the inputs */
-  function refreshStock(s) {
-    const tab = state.stockTab;
-    scrActive = cfgFor(s.t);
-    const rules = scrRulesFor(tab);
-    const rows = document.querySelectorAll("#stk-rules tbody tr");
-    rules.forEach((r, i) => {
-      const tr = rows[i];
-      if (!tr) return;
-      const chip = tr.querySelector(".rk-chip");
-      if (chip) chip.textContent = r.chip(s);
-      const st = tr.querySelector(".rk-state");
-      const ok = r.pass(s) && r.turn(s);
-      if (st) { st.className = "rk-state " + (ok ? "scr-ok" : "scr-no"); st.textContent = ok ? "✓" : "✗"; }
-    });
-    const box = $("#stk-score");
-    if (box) {
-      const sides = (tab === "all" ? ["buy", "sell"] : [tab])
-        .map((k) => sigStateHTML(scrScore(s, k), k)).filter((h) => h.indexOf("sig-none") < 0);
-      box.innerHTML = sides.length ? sides.join(" ")
-        : '<span class="sig-none">' + esc(t("scr.sig.none")) + "</span>";
-    }
-    renderStockResetState();
-    if (state.stockCtx) {
-      const sig = stockSignals(state.stockCtx, tab);
-      state.stockSig = sig;
-      paintStockChart(s, tab, state.stockCtx, sig);
-      renderBtStats(s, tab, sig);
-    }
-  }
-
-  function openStockModal(s, tab) {
+  function openStockModal(s) {
     state.current = null;
     state.market = null;
     state.marketKind = null;
     state.stock = s;
-    state.stockTab = "all";        /* both sides by default, as asked */
-    if (!state.stockRange) state.stockRange = "3Y";
+    state.stockCtx = state.stockSig = null;
     showSheet("s=" + encodeURIComponent(s.t));
     $("#btnFull").style.display = "none";
-    $("#sheetTitle").textContent = s.t + " · " + s.n;
+    $("#sheetTitle").innerHTML = logo(s.t, true) + "<span>" + esc(s.t + " · " + s.n) + "</span>";
     $("#sheetMeta").innerHTML = "<span>" + esc(sectorName(s.s)) + "</span><span>" + esc(SCR.as_of) + "</span>";
 
-    const sc = scrScore(s, state.stockTab);
+    const now = scrScore(s, "all").passed, chg = [["1D", s.chg, 2], ["1M", s.r1m, 1], ["3M", s.r3m, 1], ["1Y", s.r12m, 1]];
     $("#sheetBody").innerHTML =
       '<div class="sheet-top">' +
         '<div class="sheet-val">' + nf(s.px, 2) + "<small>USD</small></div>" + window.DIPGOD_ACCOUNT.star(s.t) +
-        '<div class="sheet-chg">' +
-          '<span class="' + clsOf(s.chg) + '"><em>1D</em>' + pctS(s.chg, 2) + "</span>" +
-          '<span class="' + clsOf(s.r1m) + '"><em>1M</em>' + pctS(s.r1m, 1) + "</span>" +
-          '<span class="' + clsOf(s.r3m) + '"><em>3M</em>' + pctS(s.r3m, 1) + "</span>" +
-          '<span class="' + clsOf(s.r12m) + '"><em>1Y</em>' + pctS(s.r12m, 1) + "</span>" +
-        "</div>" +
-        '<div id="stk-score">' + sigStateHTML(sc, state.stockTab) + "</div>" +
+        '<div class="sheet-chg">' + chg.map((c) => '<span class="' + clsOf(c[1]) + '"><em>' + c[0] + "</em>" + pctS(c[1], c[2]) + "</span>").join("") + "</div>" +
+        '<div id="stk-score">' + (now.map((x) => sigBadge(x.kind)).join(" ") || '<span class="sig-none">' + esc(t("scr.sig.none")) + "</span>") +
+          patternsOf(s.t).map((p) => " " + patBadge(p)).join("") + "</div>" +
         '<div class="ranges" id="stk-ranges"></div>' +
       "</div>" +
-      '<div class="stk-bar">' +
-        '<div class="seg-tabs" id="stk-tabs"></div>' +
-        '<div class="stk-tools">' +
-          '<div class="rk-mode" id="stk-mode"></div>' +
-          '<button type="button" class="icon-btn" id="stk-reset" title="' + esc(t("scr.resetAll")) + '">' +
-            RESET_ICON + "</button>" +
-        "</div>" +
-      "</div>" +
-      '<div class="chart-box" id="chart"></div>' +
-      '<div class="bt-stats" id="bt-stats"></div>' +
-      '<div class="rk-head"><h4 class="sub-h">' + t("scr.detail") + "</h4>" +
-        '<span class="muted">' + L2("改參數即時生效，並同步到篩選表", "Edits apply instantly and sync to the screener") + "</span></div>" +
-      '<div id="stk-rules"></div>' +
-      '<div class="sheet-foot"><span>' +
-      L2("歷史 ", "history ") + s.hist + L2(" 個交易日", " sessions") + "</span></div>";
+      '<div class="chart-box" id="chart"></div><div id="stk-trades"></div><div id="stk-held"></div>';
 
     const rb = $("#stk-ranges");
     rb.innerHTML = STK_RANGES.map((r) => '<button class="range-btn' +
@@ -3081,33 +2654,20 @@
     rb.querySelectorAll(".range-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.stockRange = btn.dataset.r;
-        rb.querySelectorAll(".range-btn").forEach((x) => x.classList.remove("active"));
-        btn.classList.add("active");
-        if (state.stockSig) paintStockChart(s, state.stockTab, state.stockCtx, state.stockSig);
+        rb.querySelectorAll(".range-btn").forEach((x) => x.classList.toggle("active", x === btn));
+        if (state.stockSig) paintStockChart(s, state.stockCtx, state.stockSig);
       });
     });
-
-    renderStockTabs(s);
-    renderStockMode(s);
-    renderStockRules(s, state.stockTab);
-    renderStockResetState();
-
-    const resetBtn = $("#stk-reset");
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
-        scrResetPaths(SCR_DEFS.filter((d) => state.stockTab === "all" || d.tab === state.stockTab)
-          .map((d) => d.k));
-        renderStockRules(s, state.stockTab);
-        renderStockResetState();
-        refreshStock(s);
-      });
-    }
+    paintHeld(s);
 
     $("#chart").innerHTML = '<div class="chart-empty">' + t("modal.loading") + "</div>";
     loadPx(s.t, (px) => {
-      if (!px) { paintStockChart(s, state.stockTab, null, null); return; }
+      if (state.stock !== s) return;
+      if (!px) { paintStockChart(s, null, null); return; }
       state.stockCtx = buildCtx(px, SCR.bench);
-      refreshStock(s);
+      state.stockSig = stockSignals(state.stockCtx);
+      paintStockChart(s, state.stockCtx, state.stockSig);
+      renderStockTrades(state.stockCtx, state.stockSig);
     });
   }
 
@@ -3150,11 +2710,13 @@
     }
     add(t("search.stocks"), stockHits(q).map((r) => {
       const sig = scrScore(r, "all").passed;
-      return { b: r.t, n: r.n, html: sig.length ? sig.map((x) => sigBadge(x.kind)).join(" ") : "",
+      return { b: r.t, n: r.n, img: logo(r.t), html: sig.length ? sig.map((x) => sigBadge(x.kind)).join(" ") : "",
         tag: (r.g || []).includes("etf") ? "ETF" : "", go: () => openStockModal(r) };
     }));
-    add(t("nav.indicators"), IND.filter((i) => (indName(i) + " " + i.src_id + " " + i.id + " " + indDesc(i)).toLowerCase().includes(s))
+    add(t("nav.indicators"), IND.filter((i) => (indName(i) + " " + i.src_id + " " + i.id + " " + ((TEXT.en[i.id] || {}).desc || "")).toLowerCase().includes(s))
       .sort((a, b) => indName(b).toLowerCase().includes(s) - indName(a).toLowerCase().includes(s)).slice(0, 8).map(ind));
+    if (HOLDINGS) add(t("nav.holdings"), HOLDINGS.filers.filter((f) => (f.name + " " + f.person).toLowerCase().includes(s)).slice(0, 6)
+      .map((f) => ({ b: f.name, n: f.person, img: avatar(f, "xs"), go: () => openFiler(f.id) })));
     if (GLOBAL) add(t("global.title"), GLOBAL.markets.filter((m) => (marketName(m) + " " + m.name + " " + m.index).toLowerCase().includes(s))
       .map((m) => ({ b: marketName(m), n: m.index, go: () => openMarketModal(m, "market") })));
     add(t("search.pages"), pages.filter((p) => (p.b + " " + p.n).toLowerCase().includes(s)));
@@ -3168,7 +2730,7 @@
     let group = null;
     list.innerHTML = cmdItems.map((x, i) => {
       const head = x.group === group ? "" : '<div class="cmd-g" role="presentation">' + esc(group = x.group) + "</div>";
-      return head + '<div class="cmd-i" role="option" id="cmd-' + i + '" data-i="' + i + '"><b>' + esc(x.b) + "</b><span>" + esc(x.n || "") +
+      return head + '<div class="cmd-i" role="option" id="cmd-' + i + '" data-i="' + i + '">' + (x.img || "") + "<b>" + esc(x.b) + "</b><span>" + esc(x.n || "") +
         "</span>" + (x.html || "") + (x.tag ? "<small>" + esc(x.tag) + "</small>" : "") + "</div>";
     }).join("") || '<p class="cmd-none">' + esc(t("empty.q", { q: q })) + "</p>";
     list.scrollTop = 0;
@@ -3309,7 +2871,7 @@
   /* what account.js draws its tables with */
   window.DIPGOD_APP = {
     t: t, rows: () => SCR_ROWS, hits: stockHits, passed: (s) => scrScore(s, "all").passed, sigBadge: (k) => sigBadge(k),
-    stockCell: stockCell, nf: nf, pctS: pctS, clsOf: clsOf, spark: (s) => sparkline(s.spark, { tone: sparkTone(s.spark) }),
+    logo: (tk) => logo(tk), stockCell: stockCell, nf: nf, pctS: pctS, clsOf: clsOf, spark: (s) => sparkline(s.spark, { tone: sparkTone(s.spark) }),
     open: (tk) => { const s = SCR_ROWS.find((x) => x.t === tk); if (s) openStockModal(s); }
   };
 

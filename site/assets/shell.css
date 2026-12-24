@@ -271,7 +271,7 @@ html[data-theme="dark"] :is(.cmd-q, .cmd-list) { border: 1px solid var(--line); 
 .cmd-i { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border-radius: 3px; font-size: var(--t-base); white-space: nowrap; cursor: pointer; }
 .cmd-i[aria-selected="true"] { background: var(--active); }
 .cmd-i b { font-weight: 600; }
-.cmd-i > span:nth-of-type(1) { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; }
+.cmd-i > b + span { flex: 1; min-width: 0; overflow: hidden; color: var(--muted); text-overflow: ellipsis; }
 .cmd-i small { font-size: var(--t-sm); color: var(--muted); }
 .cmd-none { margin: 0; padding: 18px 10px; font-size: var(--t-base); color: var(--muted); }
 @keyframes fade { from { opacity: 0; } }
@@ -280,8 +280,6 @@ html[data-theme="dark"] :is(.cmd-q, .cmd-list) { border: 1px solid var(--line); 
 /* ------------------------------------------------------------------ content */
 .wrap { width: 100%; flex: 1; padding: 0 var(--pad); }
 
-.view-head { padding: var(--s4) 0 0; }
-.view-head p { max-width: 80ch; margin: 0; font-size: var(--t-base); color: var(--muted); line-height: 1.6; }
 
 .block-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 32px; margin-bottom: var(--s2); }
 .block-head h2 { font-size: 15px; font-weight: 600; }
@@ -365,6 +363,3 @@ html[data-theme="dark"] :is(.cmd-q, .cmd-list) { border: 1px solid var(--line); 
   .toolbar .count { display: none; }
 }
 
-/* Stale-data notice (assets/stale.js): shown only when the daily update has
-   fallen more than three weekdays behind. */
-.stale-banner { flex: none; padding: 8px var(--pad); font-size: var(--t-sm); line-height: 1.45; color: var(--ink-2); background: var(--hit); }

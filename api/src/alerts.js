@@ -25,7 +25,7 @@ export function compose(env, user, tickers, sig, unsub) {
   if (!buy.length && !sell.length) return null;
   const pct = (v) => (v == null ? "" : (v > 0 ? "+" : "") + v.toFixed(2) + "%");
   const link = (t) => `${env.SITE_URL}/app.html#/mine?s=${encodeURIComponent(t)}`;
-  const groups = [[m.buy, buy, "#15803d"], [m.sell, sell, "#d1381c"]].filter((g) => g[1].length);
+  const groups = [[m.buy, buy, "#00871c"], [m.sell, sell, "#d93a00"]].filter((g) => g[1].length);
   const names = [...new Set([...buy, ...sell].map((x) => x.t))];
   const subject = m.subject.replace("{names}", names.slice(0, 4).join(", ") + (names.length > 4 ? " +" + (names.length - 4) : ""));
   const text = [m.intro.replace("{date}", sig.as_of), "",

@@ -29,9 +29,7 @@
     "col.name": "Name", "col.last": "Last", "col.ma200": "200-day average", "col.above": "Above", "col.below": "Below",
     "sectors.breadth": "Members above 200-day", "sectors.map": "Size and 1-month return",
     "nav.method": "Method and sources", "holdings.trend": "Reported value by quarter",
-    "footer.disc": "For research and learning only. Not investment advice.",
-    "stale.market": "Prices are from {d}. Newer data has not arrived yet.",
-    "stale.macro": "Interest-rate and credit data is from {d}. Market prices are up to date."
+    "footer.disc": "For research and learning only. Not investment advice."
   });
   put("zh-TW", {
     "nav.overview": "概覽",
@@ -199,10 +197,17 @@
   });
   put("zh-TW", {
     "note.parts": "最強分項：{best}（{bv}）。最弱：{worst}（{wv}）。",
-    "search.ph": "搜尋指標、股票、ETF", "footer.disc": "僅供研究與學習，不構成投資建議。",
-    "stale.market": "行情截至 {d}，更新的資料尚未到達。",
-    "stale.macro": "利率與信用資料截至 {d}。市場行情為最新。"
+    "search.ph": "搜尋指標、股票、ETF", "footer.disc": "僅供研究與學習，不構成投資建議。"
   });
+
+  put("en", { "a11y.skip": "Skip to content" });
+  put("zh-TW", { "a11y.skip": "跳到主要內容" });
+  put("ja", { "a11y.skip": "本文へ移動" });
+  put("ko", { "a11y.skip": "본문으로 이동" });
+  put("de", { "a11y.skip": "Zum Inhalt" });
+  put("fr", { "a11y.skip": "Aller au contenu" });
+  put("nl", { "a11y.skip": "Naar de inhoud" });
+  put("es", { "a11y.skip": "Ir al contenido" });
 
   var KEYS = ("nav.overview nav.indicators nav.sectors nav.crypto nav.global nav.holdings nav.research nav.home nav.method " +
     "unit.tn unit.kbtc unit.day " +
@@ -216,7 +221,7 @@
     "global.title global.market global.trend global.fx global.rate global.above global.below global.note " +
     "holdings.title holdings.quarter holdings.value holdings.positions holdings.top holdings.changes holdings.mix holdings.note holdings.new holdings.add holdings.trim holdings.exit holdings.dist holdings.trend " +
     "research.title research.base research.dd research.season research.seasonNote research.bucket research.peak research.trough research.depth research.days research.recover " +
-    "modal.def modal.calc modal.caveat footer.disc stale.market stale.macro").split(" ");
+    "modal.def modal.calc modal.caveat footer.disc").split(" ");
 
   var L = {};
   L.ja = `概要|指標|セクター|暗号資産|世界|保有銘柄|リサーチ|ホーム|算出方法と出典
@@ -231,7 +236,7 @@
 世界の市場|市場|推移|為替|レート|200日平均を上回る|200日平均を下回る|現地通貨建て、配当を含まない価格指数。
 機関投資家の保有（13F）|四半期|評価額|銘柄数|上位10銘柄|四半期の変化|業種構成|13Fは米国株の買い持ちのみが対象で、空売り、オプション、海外株は含みません。約45日遅れで公表されます。|新規|買い増し|削減|売却|保有の内訳|保有額の推移
 過去の基準率|条件別の基準率|下落の記録|季節性|S&P 500の月別平均リターンと、上昇した年の割合。配当は含みません。|区間|高値|安値|下落率|下落期間|回復期間
-定義|算出方法|注意点|調査・学習用です。投資助言ではありません。|価格は{d}時点です。新しいデータはまだ届いていません。|金利・信用データは{d}時点です。市場価格は最新です。`;
+定義|算出方法|注意点|調査・学習用です。投資助言ではありません。`;
   L.ko = `개요|지표|섹터|암호화폐|글로벌|보유 종목|리서치|홈|산출 방식과 출처
 조 달러|천 BTC|일
 조건 설정|기본값으로|이 브라우저에 저장됩니다|표시 개수|일치하는 종목이 없습니다. 조건을 완화해 보세요.|조건별 결과|종목 코드 또는 회사명 검색|전체|이 조건 초기화|모든 조건 초기화|기준값
@@ -244,7 +249,7 @@
 글로벌 시장|시장|추이|환율|환율|200일 평균 위|200일 평균 아래|현지 통화 기준, 배당을 제외한 가격 지수입니다.
 기관 보유 종목(13F)|분기|평가액|종목 수|상위 10개 종목|분기 변동|업종 구성|13F는 미국 주식 매수 포지션만 포함하며 공매도, 옵션, 해외 주식은 빠져 있습니다. 약 45일 늦게 공개됩니다.|신규|확대|축소|청산|보유 분포|보유액 추이
 과거 기준율|조건별 기준율|하락 기록|계절성|S&P 500의 월별 평균 수익률과 상승한 해의 비율입니다. 배당은 제외됩니다.|구간|고점|저점|하락폭|하락 기간|회복 기간
-정의|산출 방식|주의점|연구와 학습용이며 투자 조언이 아닙니다.|가격은 {d} 기준입니다. 새 데이터가 아직 도착하지 않았습니다.|금리와 신용 데이터는 {d} 기준입니다. 시장 가격은 최신입니다.`;
+정의|산출 방식|주의점|연구와 학습용이며 투자 조언이 아닙니다.`;
   L.de = `Überblick|Indikatoren|Sektoren|Krypto|Global|Bestände|Research|Startseite|Methode und Quellen
 Bio. $|Tsd. BTC|Tage
 Parameter|Zurücksetzen|In diesem Browser gespeichert|Anzeigen|Keine Treffer. Lockern Sie die Parameter.|Bedingungen im Einzelnen|Ticker oder Firma suchen|Alle|Diese Regel zurücksetzen|Alle Parameter zurücksetzen|Schwelle
@@ -257,7 +262,7 @@ Krypto|Fear-&-Greed-Index|Extreme Angst|Angst|Neutral|Gier|Extreme Gier|Anteil d
 Weltmärkte|Markt|Verlauf|Währungen|Kurs|Über dem 200-Tage-Schnitt|Unter dem 200-Tage-Schnitt|Kursindizes in Landeswährung, ohne Dividenden.
 Institutionelle Bestände (13F)|Quartal|Wert|Positionen|Top 10|Änderungen im Quartal|Sektoren|13F umfasst nur US-Aktien im Bestand, keine Leerverkäufe, Optionen oder Auslandstitel, und erscheint rund 45 Tage später.|Neu|Aufgestockt|Reduziert|Verkauft|Verteilung|Entwicklung des Bestandswerts
 Historische Basisraten|Bedingte Basisraten|Rückschläge|Saisonalität|Durchschnittliche Monatsrendite des S&P 500 und Anteil der Jahre mit Anstieg. Ohne Dividenden.|Bereich|Hoch|Tief|Rückgang|Dauer des Falls|Erholung
-Definition|Berechnung|Vorbehalte|Nur für Forschung und Lehre. Keine Anlageberatung.|Kurse vom {d}. Neuere Daten sind noch nicht eingetroffen.|Zins- und Kreditdaten vom {d}. Die Marktkurse sind aktuell.`;
+Definition|Berechnung|Vorbehalte|Nur für Forschung und Lehre. Keine Anlageberatung.`;
   L.fr = `Vue d'ensemble|Indicateurs|Secteurs|Crypto|Monde|Portefeuilles|Recherche|Accueil|Méthode et sources
 bill. $|k BTC|jours
 Paramètres|Réinitialiser|Enregistré dans ce navigateur|Afficher|Aucun résultat. Assouplissez les paramètres.|Détail des conditions|Rechercher un code ou une société|Tous|Réinitialiser cette règle|Réinitialiser tous les paramètres|Seuil
@@ -270,7 +275,7 @@ Crypto|Indice peur et avidité|Peur extrême|Peur|Neutre|Avidité|Avidité extr�
 Marchés mondiaux|Marché|Évolution|Devises|Taux|Au-dessus de la moyenne 200 jours|Sous la moyenne 200 jours|Indices de prix en monnaie locale, hors dividendes.
 Portefeuilles institutionnels (13F)|Trimestre|Valeur|Positions|10 premières positions|Changements du trimestre|Répartition sectorielle|Le 13F couvre seulement les actions américaines détenues, sans ventes à découvert, options ni titres étrangers, avec environ 45 jours de retard.|Nouveau|Renforcé|Allégé|Soldé|Répartition|Évolution de la valeur détenue
 Taux de base historiques|Taux de base conditionnels|Historique des baisses|Saisonnalité|Rendement mensuel moyen du S&P 500 et part des années en hausse. Hors dividendes.|Tranche|Sommet|Creux|Baisse|Durée de la baisse|Reprise
-Définition|Calcul|Limites|À but de recherche et d'apprentissage. Pas un conseil en investissement.|Cours au {d}. Les données plus récentes ne sont pas encore arrivées.|Données de taux et de crédit au {d}. Les cours de marché sont à jour.`;
+Définition|Calcul|Limites|À but de recherche et d'apprentissage. Pas un conseil en investissement.`;
   L.nl = `Overzicht|Indicatoren|Sectoren|Crypto|Wereld|Posities|Onderzoek|Startpagina|Methode en bronnen
 bln $|dzd. BTC|dagen
 Parameters|Herstellen|Opgeslagen in deze browser|Toon|Geen resultaten. Versoepel de parameters.|Voorwaarden in detail|Zoek ticker of bedrijf|Alles|Deze regel herstellen|Alle parameters herstellen|Drempel
@@ -283,7 +288,7 @@ Crypto|Angst- en hebzuchtindex|Extreme angst|Angst|Neutraal|Hebzucht|Extreme heb
 Wereldmarkten|Markt|Verloop|Valuta|Koers|Boven het 200-daags gemiddelde|Onder het 200-daags gemiddelde|Prijsindices in lokale valuta, zonder dividend.
 Institutionele posities (13F)|Kwartaal|Waarde|Posities|Top 10|Wijzigingen dit kwartaal|Sectorverdeling|13F omvat alleen gekochte Amerikaanse aandelen, geen shorts, opties of buitenlandse posities, en verschijnt circa 45 dagen later.|Nieuw|Uitgebreid|Afgebouwd|Verkocht|Verdeling|Verloop van de waarde
 Historische basiskansen|Voorwaardelijke basiskansen|Koersdalingen|Seizoenspatroon|Gemiddeld maandrendement van de S&P 500 en het aandeel jaren met winst. Zonder dividend.|Bereik|Top|Dal|Daling|Duur van de daling|Herstel
-Definitie|Berekening|Kanttekeningen|Alleen voor onderzoek en leren. Geen beleggingsadvies.|Koersen van {d}. Nieuwere gegevens zijn nog niet binnen.|Rente- en kredietgegevens van {d}. Marktkoersen zijn actueel.`;
+Definitie|Berekening|Kanttekeningen|Alleen voor onderzoek en leren. Geen beleggingsadvies.`;
   L.es = `Resumen|Indicadores|Sectores|Cripto|Global|Carteras|Análisis|Inicio|Método y fuentes
 bill. $|mil BTC|días
 Parámetros|Restablecer|Guardado en este navegador|Mostrar|Sin resultados. Relaje los parámetros.|Detalle de condiciones|Buscar símbolo o empresa|Todos|Restablecer esta regla|Restablecer todos los parámetros|Umbral
@@ -296,7 +301,7 @@ Cripto|Índice de miedo y codicia|Miedo extremo|Miedo|Neutral|Codicia|Codicia ex
 Mercados globales|Mercado|Evolución|Divisas|Cambio|Sobre la media de 200 días|Bajo la media de 200 días|Índices de precios en moneda local, sin dividendos.
 Carteras institucionales (13F)|Trimestre|Valor|Posiciones|10 mayores posiciones|Cambios del trimestre|Distribución sectorial|El 13F solo incluye acciones de EE. UU. compradas, sin cortos, opciones ni valores extranjeros, y llega unos 45 días después.|Nueva|Ampliada|Reducida|Cerrada|Distribución|Evolución del valor
 Tasas base históricas|Tasas base condicionales|Registro de caídas|Estacionalidad|Rentabilidad mensual media del S&P 500 y porcentaje de años con subida. Sin dividendos.|Tramo|Máximo|Mínimo|Caída|Duración de la caída|Recuperación
-Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es asesoramiento de inversión.|Precios del {d}. Aún no han llegado datos más recientes.|Datos de tipos y crédito del {d}. Los precios de mercado están al día.`;
+Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es asesoramiento de inversión.`;
 
   Object.keys(L).forEach(function (loc) {
     var vals = L[loc].split(/[|\n]/), dict = {};
@@ -326,14 +331,14 @@ Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es 
   /* market breadth on the overview, test results on the signals page and the landing page */
   var STAT = ("ov.up ov.down ov.above ov.high ov.low ov.dist ev.win ev.rand ev.exc ev.days").split(" ");
   var S = {
-    en: "Advancing|Declining|Above 200-day average|Within 5% of 52-week high|RSI below 30|One-day moves, all stocks|Win rate, unseen data|Random entries|Per trade vs S&P 500|Days held",
-    "zh-TW": "上漲|下跌|高於 200 日均線|距 52 週高點 5% 以內|RSI 低於 30|全部個股單日漲跌分布|獲利交易占比（規則未見過的資料）|隨機買入|每筆相對標普 500|持有天數",
-    ja: "値上がり|値下がり|200日線より上|52週高値から5%以内|RSI 30未満|全銘柄の1日騰落分布|勝率（未使用データ）|ランダム買い|1取引あたり対S&P 500|保有日数",
-    ko: "상승|하락|200일선 위|52주 고점 5% 이내|RSI 30 미만|전 종목 하루 등락 분포|수익 거래 비율(미사용 데이터)|무작위 매수|거래당 S&P 500 대비|보유 일수",
-    de: "Gestiegen|Gefallen|Über 200-Tage-Linie|Höchstens 5 % unter 52-Wochen-Hoch|RSI unter 30|Tagesbewegungen aller Aktien|Gewinntrades, ungesehene Daten|Zufällige Einstiege|Pro Trade ggü. S&P 500|Haltedauer in Tagen",
-    fr: "En hausse|En baisse|Au-dessus de la moyenne 200 j|À moins de 5 % du plus haut 52 sem.|RSI sous 30|Variations du jour, toutes actions|Trades gagnants, données inédites|Entrées aléatoires|Par trade vs S&P 500|Jours en position",
-    nl: "Gestegen|Gedaald|Boven 200-daags gemiddelde|Binnen 5% van 52-weekse top|RSI onder 30|Dagbewegingen, alle aandelen|Winstgevende trades, ongeziene data|Willekeurige instap|Per trade vs S&P 500|Dagen in bezit",
-    es: "Al alza|A la baja|Sobre la media de 200 días|A menos del 5 % del máximo anual|RSI por debajo de 30|Movimientos del día, todas las acciones|Operaciones ganadoras, datos no vistos|Entradas al azar|Por operación vs S&P 500|Días en cartera"
+    en: "Advancing|Declining|Above 200-day average|Within 5% of 52-week high|RSI below 30|One-day moves, all stocks|Win rate|Random entries|Per trade vs S&P 500|Days held",
+    "zh-TW": "上漲|下跌|高於 200 日均線|距 52 週高點 5% 以內|RSI 低於 30|全部個股單日漲跌分布|歷史勝率|隨機買入|每筆相對標普 500|持有天數",
+    ja: "値上がり|値下がり|200日線より上|52週高値から5%以内|RSI 30未満|全銘柄の1日騰落分布|勝率|ランダム買い|1取引あたり対S&P 500|保有日数",
+    ko: "상승|하락|200일선 위|52주 고점 5% 이내|RSI 30 미만|전 종목 하루 등락 분포|승률|무작위 매수|거래당 S&P 500 대비|보유 일수",
+    de: "Gestiegen|Gefallen|Über 200-Tage-Linie|Höchstens 5 % unter 52-Wochen-Hoch|RSI unter 30|Tagesbewegungen aller Aktien|Trefferquote|Zufällige Einstiege|Pro Trade ggü. S&P 500|Haltedauer in Tagen",
+    fr: "En hausse|En baisse|Au-dessus de la moyenne 200 j|À moins de 5 % du plus haut 52 sem.|RSI sous 30|Variations du jour, toutes actions|Taux de réussite|Entrées aléatoires|Par trade vs S&P 500|Jours en position",
+    nl: "Gestegen|Gedaald|Boven 200-daags gemiddelde|Binnen 5% van 52-weekse top|RSI onder 30|Dagbewegingen, alle aandelen|Winstpercentage|Willekeurige instap|Per trade vs S&P 500|Dagen in bezit",
+    es: "Al alza|A la baja|Sobre la media de 200 días|A menos del 5 % del máximo anual|RSI por debajo de 30|Movimientos del día, todas las acciones|Tasa de acierto|Entradas al azar|Por operación vs S&P 500|Días en cartera"
   };
   Object.keys(S).forEach(function (loc) {
     var vals = S[loc].split("|"), dict = {};

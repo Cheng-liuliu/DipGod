@@ -20,17 +20,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import (RAW, SITE_DATA, add_days, asof, compact, downsample, save_json,
                     sma, stdev)
+import filers
 from build import stats, tone  # reuse the same stat/tone logic
+from sector_funds import ALL_ETFS, INDUSTRIES, SECTORS
 from yahoo import fill_pending_close
 
 NOW = datetime.now(timezone.utc)
-SECTOR_ETFS = ["XLK", "XLE", "XLF", "XLV", "XLI", "XLB", "XLRE", "XLU", "XLP", "XLY", "XLC"]
-GICS_TO_ETF = {
-    "Information Technology": "XLK", "Energy": "XLE", "Financials": "XLF",
-    "Health Care": "XLV", "Industrials": "XLI", "Materials": "XLB",
-    "Real Estate": "XLRE", "Utilities": "XLU", "Consumer Staples": "XLP",
-    "Consumer Discretionary": "XLY", "Communication Services": "XLC",
-}
 GLOBAL = [
     ("us", "United States", "S&P 500", "^GSPC"),
     ("jp", "Japan", "Nikkei 225", "^N225"),
@@ -47,27 +42,6 @@ GLOBAL = [
 ]
 FX = [("eurusd", "EUR / USD", "EURUSD=X"), ("usdjpy", "USD / JPY", "USDJPY=X"),
       ("usdcny", "USD / CNY", "USDCNY=X")]
-FILERS = [
-    ("0001067983", "Berkshire Hathaway", "Warren Buffett"),
-    ("0001350694", "Bridgewater Associates", "Ray Dalio"),
-    ("0001697748", "ARK Investment Management", "Cathie Wood"),
-    ("0001649339", "Scion Asset Management", "Michael Burry"),
-    ("0001336528", "Pershing Square Capital", "Bill Ackman"),
-    ("0001040273", "Third Point", "Dan Loeb"),
-    ("0001079114", "Greenlight Capital", "David Einhorn"),
-    ("0001656456", "Appaloosa", "David Tepper"),
-    ("0001709323", "Himalaya Capital", "Li Lu"),
-    ("0001061768", "Baupost Group", "Seth Klarman"),
-    ("0001037389", "Renaissance Technologies", "Jim Simons"),
-    ("0001423053", "Citadel Advisors", "Ken Griffin"),
-    ("0001167483", "Tiger Global", "Chase Coleman"),
-    ("0001103804", "Viking Global", "Andreas Halvorsen"),
-    ("0001135730", "Coatue Management", "Philippe Laffont"),
-    ("0001061165", "Lone Pine Capital", "Stephen Mandel"),
-    ("0001536411", "Duquesne Family Office", "Stanley Druckenmiller"),
-    ("0001603466", "Point72 Asset Management", "Steve Cohen"),
-]
-
 
 # ------------------------------------------------------------------ helpers
 def load_yahoo(sym: str, folder: str = "yahoo_extra"):
@@ -112,6 +86,11 @@ def load_json(name, folder="extra"):
     return json.load(open(p)) if os.path.exists(p) else None
 
 
+def load_site(name):
+    p = os.path.join(SITE_DATA, f"{name}.json")
+    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+
+
 def load_list(name, folder="crypto"):
     """A cached exchange response that must be a JSON list.
 
@@ -132,65 +111,37 @@ def load_series(sid):
 
 # ------------------------------------------------------------------ sectors
 def build_sectors():
+    """The eleven sectors and the industries and themes below them, each against the S&P 500."""
+    import pxstore
     spy = load_yahoo("SPY")
     if not spy:
         return None
-    sectors, etf_pts = [], {}
-    for etf in SECTOR_ETFS:
-        pts = load_yahoo(etf)
-        if len(pts) < 150:
-            continue
-        etf_pts[etf] = pts
-        r = {"d": ret(pts, 1), "w": ret(pts, 5), "m": ret(pts, 21),
-             "m3": ret(pts, 63), "m6": ret(pts, 126)}
-        br = {"d": ret(spy, 1), "w": ret(spy, 5), "m": ret(spy, 21),
-              "m3": ret(spy, 63), "m6": ret(spy, 126)}
-        rel = {k: (r[k] - br[k]) if r.get(k) is not None and br.get(k) is not None else None
-               for k in ("m", "m3")}
-        # trail: weekly relative (x = 63d rel, y = 21d rel) over the last 8 weeks
-        trail = []
-        for back in range(8, -1, -1):
-            if len(pts) > 130 + back:
-                i = len(pts) - 1 - back * 5
-                s3 = (pts[i][1] / pts[i - 63][1] - 1) * 100
-                s1 = (pts[i][1] / pts[i - 21][1] - 1) * 100
-                b3 = (spy[i][1] / spy[i - 63][1] - 1) * 100 if len(spy) > i else 0
-                b1 = (spy[i][1] / spy[i - 21][1] - 1) * 100 if len(spy) > i else 0
-                trail.append([round(s3 - b3, 2), round(s1 - b1, 2)])
-        sectors.append({
-            "id": etf.lower(), "etf": etf, "name": next(
-                (g for g, e in GICS_TO_ETF.items() if e == etf), etf),
-            "ret": r, "rel": rel,
-            "rrg": {"x": round(rel["m3"], 2) if rel["m3"] is not None else 0,
-                    "y": round(rel["m"], 2) if rel["m"] is not None else 0},
-            "trail": trail,
-            "px": pts[-1][1],
-            "spark": downsample([[d, v] for d, v in pts[-63:]], 40),
-        })
+    bench = dict(spy)
+    # Yahoo's last row can be a session the others do not have yet: compare up to a shared day
+    pts_of = {e: p for e in ALL_ETFS if len(p := load_yahoo(e)) >= 150}
+    last = min([p[-1][0] for p in pts_of.values()] + [spy[-1][0]])
+    spy = [r for r in spy if r[0] <= last]
+    size = {}
+    for sec in (load_json("sector_map", "extra") or {}).values():
+        size[sec] = size.get(sec, 0) + 1
+    span = {"d": 1, "w": 5, "m": 21, "m3": 63, "m6": 126, "y1": 252}
 
-    # breadth: share of members above 200DMA, using GICS map + cached member prices
-    mapping = load_json("sector_map", "extra") or {}
-    import pxstore
-    px_dir = os.path.join(SITE_DATA, "px")
-    counts = {}
-    for sym, sec in mapping.items():
-        try:
-            rows = pxstore.read(os.path.join(px_dir, f"{sym}.js"))
-            cl = [r[1] for r in rows]
-        except Exception:  # noqa: BLE001
-            cl = None
-        if not cl or len(cl) < 210:
-            continue
-        m = sum(cl[-200:]) / 200
-        c = counts.setdefault(sec, [0, 0])
-        c[0] += 1 if cl[-1] > m else 0
-        c[1] += 1
-    for s in sectors:
-        c = counts.get(s["name"], [0, 0])
-        s["breadth"] = round(c[0] / c[1] * 100, 1) if c[1] else None
-        s["members"] = c[1]
-
-    return {"as_of": spy[-1][0], "sectors": sectors}
+    def row(etf, name):
+        pts = [r for r in pts_of[etf] if r[0] <= last]
+        r = {k: ret(pts, n) for k, n in span.items()}
+        rel = {k: r[k] - ret(spy, span[k]) for k in ("m", "m3") if r[k] is not None}
+        trail = []                              # weekly: (3-month, 1-month) return less the S&P's
+        for back in range(4, -1, -1):
+            i = len(pts) - 1 - back * 5
+            d, d1, d3 = pts[i][0], pts[i - 21][0], pts[i - 63][0]
+            if d in bench and d1 in bench and d3 in bench:
+                trail.append([round((pts[i][1] / pts[i - n][1] - bench[d] / bench[q] ) * 100, 2) for n, q in ((63, d3), (21, d1))])
+        pxstore.write_js(os.path.join(SITE_DATA, "sector_px", f"{etf}.js"), etf, [(d, v, 0) for d, v in pts])
+        return {"etf": etf, "name": name, "ret": r, "rel": rel, "trail": trail, "members": size.get(name, 0),
+                "px": pts[-1][1], "spark": downsample([[d, v] for d, v in pts[-252:]], 60)}
+    pxstore.write_js(os.path.join(SITE_DATA, "sector_px", "SPY.js"), "SPY", [(d, v, 0) for d, v in spy])
+    return {"as_of": last, "sectors": [row(e, n) for n, e in SECTORS.items() if e in pts_of],
+            "industries": [row(e, n) for n, e in INDUSTRIES.items() if e in pts_of]}
 
 
 # ------------------------------------------------------------------ crypto
@@ -850,188 +801,26 @@ def build_research():
     return {"base": base, "drawdowns": dd[-12:], "seasonality": season}
 
 
-# ------------------------------------------------------------------ holdings
-def norm_name(s):
-    s = s.lower()
-    s = re.sub(r"[^a-z0-9 ]", " ", s)
-    for w in ("inc", "corp", "corporation", "co", "company", "ltd", "plc", "group",
-              "holdings", "holding", "the", "class a", "class b", "com", "sa", "nv", "ag"):
-        s = re.sub(rf"\b{w}\b", " ", s)
-    return re.sub(r"\s+", " ", s).strip()
-
-
-def parse_info(path):
-    txt = open(path, encoding="utf-8", errors="ignore").read()
-    rows = re.findall(r"<(?:\w+:)?infoTable[^>]*>(.*?)</(?:\w+:)?infoTable>", txt, re.S)
-    out = []
-    for r in rows:
-        def g(tag):
-            m = re.search(rf"<(?:\w+:)?{tag}[^>]*>(.*?)</(?:\w+:)?{tag}>", r, re.S)
-            return html.unescape(m.group(1)).strip() if m else ""   # "S&amp;P" -> "S&P"
-        try:
-            val = float(g("value"))
-            sh = float(g("sshPrnamt"))
-        except ValueError:
-            continue
-        # puts and calls are filed at the notional value of the underlying shares, so
-        # they are not holdings: counted in, a put reads as a long position and
-        # Citadel looks five times its size. The page says "no options"; keep it true.
-        if g("putCall"):
-            continue
-        out.append({"name": g("nameOfIssuer"), "cusip": g("cusip"), "value": val,
-                    "shares": sh})
-    return out
-
-
-def issuer_key(r):
-    """First six CUSIP characters. Filers respell names between quarters, and by name
-    "Bank America" -> "Bank of Amer" read as one position sold and another opened."""
-    return r["cusip"][:6].upper() or norm_name(r["name"])
-
-
-def traded_value(cur, prev):
-    """issuer -> (change in shares, that change in dollars), summed over its securities.
-
-    Priced at the quarter-end price, because the change in value mixes in the price move
-    and shows a trimmed winner as a purchase. Worked out per security because convertible
-    bonds are filed by face amount, which cannot be added to a share count.
-    """
-    def by_security(rows):
-        out = {}
-        for r in rows:
-            e = out.setdefault((issuer_key(r), r["cusip"].upper()), [0.0, 0.0])
-            e[0] += r["shares"]
-            e[1] += r["value"]
-        return out
-
-    now, before, out = by_security(cur), by_security(prev), {}
-    for key in now.keys() | before.keys():
-        sh, val = now.get(key, (0, 0))
-        psh, pval = before.get(key, (0, 0))
-        if sh and psh and val and pval:
-            drop = (pval / psh) / (val / sh)
-            if drop >= 1.8 and abs(sh / psh / drop - 1) < 0.35:
-                psh *= round(drop)          # a share split, not a purchase
-        d = sh - psh
-        if not d:
-            continue
-        px = val / sh if sh else pval / psh
-        e = out.setdefault(key[0], [0.0, 0.0])
-        e[0] += d
-        e[1] += d * px
-    return out
-
-
-def build_holdings():
-    mapping = load_json("sector_map", "extra") or {}
-    # name -> ticker from the S&P list (best effort)
-    name_map = load_json("name_map", "extra") or {}
-    filers = []
-    for cik, name, person in FILERS:
-        sub = os.path.join(RAW, "sec", f"sub_{cik}.json")
-        if not os.path.exists(sub):
-            continue
-        recent = json.load(open(sub))["filings"]["recent"]
-        rows = [(recent["accessionNumber"][i], recent["reportDate"][i])
-                for i, f in enumerate(recent["form"]) if f == "13F-HR"][:4]
-        if not rows:
-            continue
-        accs = [r[0] for r in rows]
-
-        def qlabel(d):
-            return f"{d[:4]}Q{(int(d[5:7]) - 1) // 3 + 1}" if len(d) >= 7 else ""
-
-        quarter = qlabel(rows[0][1])
-        def parse_acc(acc):
-            nodash = acc.replace("-", "")
-            p = os.path.join(RAW, "sec", f"info_{nodash}.xml")
-            return parse_info(p) if os.path.exists(p) else []
-        def scaled(rows):
-            tot = sum(r["value"] for r in rows)
-            sh = sum(r["shares"] for r in rows)
-            if tot and sh and 0 < tot / sh < 5:
-                for r in rows:
-                    r["value"] *= 1000
-            return rows
-
-        parsed = [scaled(parse_acc(a)) for a in accs]
-        cur = parsed[0] if parsed else []
-        prev = parsed[1] if len(parsed) > 1 else []
-        trend = [{"q": qlabel(r[1]), "v": round(sum(x["value"] for x in parsed[i]) / 1e9, 1)}
-                 for i, r in enumerate(rows) if parsed[i]]
-        trend.reverse()
-        if not cur:
-            continue
-        agg = {}
-        for r in cur:
-            k = issuer_key(r)
-            a = agg.setdefault(k, {"name": r["name"], "value": 0.0, "shares": 0.0})
-            a["value"] += r["value"]
-            a["shares"] += r["shares"]
-        pagg = {}
-        for r in prev:
-            k = issuer_key(r)
-            a = pagg.setdefault(k, {"name": r["name"], "value": 0.0, "shares": 0.0})
-            a["value"] += r["value"]
-            a["shares"] += r["shares"]
-        total = sum(a["value"] for a in agg.values())
-        top = sorted(agg.items(), key=lambda kv: -kv[1]["value"])[:10]
-        changes = []
-        # without last quarter's filing every position would look newly opened
-        traded = traded_value(cur, prev) if pagg else {}
-        for k, (dsh, dval) in traded.items():
-            a, p = agg.get(k), pagg.get(k)
-            action = "new" if not p else "exit" if not a else "add" if dval > 0 else "trim"
-            changes.append({"name": (a or p)["name"], "action": action, "dsh": dsh,
-                            "dval": dval, "value": a["value"] if a else 0})
-        changes.sort(key=lambda x: -abs(x["dval"]))
-        sectors = {}
-        for a in agg.values():
-            sec = mapping.get(name_map.get(norm_name(a["name"]), ""), "Other")
-            sectors[sec] = sectors.get(sec, 0) + a["value"]
-        filers.append({
-            "cik": cik, "name": name, "person": person,
-            "quarter": quarter, "value": total, "count": len(agg),
-            "top": [{"name": a["name"], "value": a["value"],
-                     "weight": round(a["value"] / total * 100, 1),
-                     "ticker": name_map.get(norm_name(a["name"]), "")}
-                    for _, a in top],
-            "changes": [{"name": c["name"], "action": c["action"],
-                         "dsh": round(c["dsh"]), "dval": round(c["dval"] / 1e6, 1),
-                         "value": round(c["value"] / 1e6, 1),
-                         "ticker": name_map.get(norm_name(c["name"]), "")}
-                        for c in changes[:8]],
-            "sectors": [{"name": k, "pct": round(v / total * 100, 1)}
-                        for k, v in sorted(sectors.items(), key=lambda kv: -kv[1])[:6]],
-            "trend": trend,
-        })
-    filers.sort(key=lambda f: -f["value"])
-    return {"as_of": NOW.strftime("%Y-%m-%d"), "filers": filers}
-
-
 # ------------------------------------------------------------------ maps
 def build_maps():
-    """Parse the cached Wikipedia table: ticker -> GICS sector, and name -> ticker."""
+    """Parse the cached Wikipedia table: ticker -> GICS sector."""
     p = os.path.join(RAW, "wiki_sp500.html")
     if not os.path.exists(p):
         return
     h = open(p, encoding="utf-8", errors="ignore").read()
     i = h.find('id="constituents"')
     seg = h[i:h.find("</table>", i)]
-    sector_map, name_map = {}, {}
+    sector_map = {}
     for row in seg.split("<tr")[1:]:
         tds = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
         if len(tds) < 3:
             continue
         sym = re.sub(r"<[^>]+>", "", tds[0]).strip().replace(".", "-")
-        nm = re.sub(r"<[^>]+>", "", tds[1]).strip()
         sec = re.sub(r"<[^>]+>", "", tds[2]).strip()
         if not re.fullmatch(r"[A-Z]{1,5}(-[A-Z])?", sym):
             continue
         sector_map[sym] = sec
-        name_map[norm_name(nm)] = sym
     save_json(os.path.join(RAW, "extra", "sector_map.json"), sector_map)
-    save_json(os.path.join(RAW, "extra", "name_map.json"), name_map)
     print(f"maps: {len(sector_map)} tickers")
 
 
@@ -1094,8 +883,11 @@ def main():
     dump("global", glob, "DIPGOD_GLOBAL")
     research = build_research()
     dump("research", research, "DIPGOD_RESEARCH")
-    hold = build_holdings()
+    # the first run on a fresh machine has no stock list yet; it comes later in update.sh
+    rows = (load_site("screener").get("stocks") or []) + (load_site("extra_rows").get("rows") or [])
+    hold, held = filers.build(rows, load_json("sector_map", "extra") or {})
     dump("holdings", hold, "DIPGOD_HOLDINGS")
+    dump("holders", held, "DIPGOD_HOLDERS")
 
     print(f"crypto +{added}; sectors={len(sectors['sectors']) if sectors else 0}; "
           f"global={len(glob['markets']) if glob else 0}; "

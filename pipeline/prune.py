@@ -1,14 +1,13 @@
 """Prune caches that would otherwise grow without bound.
 
-1. SEC: keep only the newest N quarters of 13F filings per filer. Each filing's
-   infotable XML is ~700 KB, so 18 filers x 4 quarters a year adds ~50 MB/yr.
+1. SEC: keep only the 13F filings of the quarters the holdings page reads.
 2. universe_px: the 2-year Yahoo cache is superseded by the single-copy price
    store in site/data/px; keep only tickers the store still lacks.
 3. etf/px: an early duplicate of ETF histories. fetch_etf.py now writes ETF
    histories straight into the shared site/data/px store, so this folder is
    redundant (only removed once the matching file exists in the store).
 
-Usage: python3 pipeline/prune.py [--keep-quarters 8] [--dry-run]
+Usage: python3 pipeline/prune.py [--dry-run]
 """
 from __future__ import annotations
 
@@ -17,11 +16,11 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import filers  # noqa: E402
+
 RAW = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "raw")
 
-KEEP = 8
-if "--keep-quarters" in sys.argv:
-    KEEP = int(sys.argv[sys.argv.index("--keep-quarters") + 1])
 DRY = "--dry-run" in sys.argv
 
 
@@ -30,44 +29,26 @@ def mb(n):
 
 
 def prune_sec():
+    """Filings no quarter on the page needs any more, and the raw files of the old format."""
     d = os.path.join(RAW, "sec")
-    if not os.path.isdir(d):
-        return 0, 0
-
     subs = glob.glob(os.path.join(d, "sub_*.json"))
-    allowed = set()
-    parsed = 0
+    keep, parsed = set(), 0
     for f in subs:
         try:
-            r = json.load(open(f, encoding="utf-8"))["filings"]["recent"]
+            with open(f, encoding="utf-8") as h:
+                keep |= {filers.cached(a) for _, accs in filers.filings(json.load(h)) for a in accs}
+            parsed += 1
         except (OSError, KeyError, json.JSONDecodeError):
             continue
-        rows = [(r["reportDate"][i], r["accessionNumber"][i])
-                for i, form in enumerate(r["form"]) if form.startswith("13F")]
-        rows.sort(reverse=True)
-        for _, acc in rows[:KEEP]:
-            allowed.add(acc.replace("-", ""))
-        parsed += 1
-
-    if parsed == 0 or not allowed:
-        print("  sec: 跳过（没有可解析的 submissions）")
+    if not parsed or parsed < len(subs):       # a broken list would delete good files
+        print("  sec: 跳过（submissions 不完整）")
         return 0, 0
-
-    freed = 0
-    removed = 0
-    for pattern, prefix, ext in (("info_*.xml", "info_", ".xml"),
-                                 ("idx_*.html", "idx_", ".html")):
-        for f in glob.glob(os.path.join(d, pattern)):
-            key = os.path.basename(f)[len(prefix):-len(ext)]
-            if key in allowed:
-                continue
-            try:
-                freed += os.path.getsize(f)
-                if not DRY:
-                    os.remove(f)
-                removed += 1
-            except OSError:
-                pass
+    removed = freed = 0
+    for f in [f for p in ("info_*.xml", "idx_*.html", "13f_*.json") for f in glob.glob(os.path.join(d, p)) if f not in keep]:
+        freed += os.path.getsize(f)
+        removed += 1
+        if not DRY:
+            os.remove(f)
     return removed, freed
 
 

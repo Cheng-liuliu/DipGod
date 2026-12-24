@@ -3,7 +3,7 @@
 .pg > header, .pg > main, .pg > footer { max-width: 760px; margin: 0 auto; padding: 0 20px; }
 .pg > header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 20px; }
 .pg nav { display: flex; gap: 18px; }
-.pg a { color: var(--blue); text-decoration: none; }
+.pg a { color: var(--accent); text-decoration: none; }
 .pg a:hover { text-decoration: underline; }
 .pg > header a { color: var(--ink-2); }
 .pg .pg-brand { color: var(--ink); font-weight: 650; }
@@ -17,8 +17,8 @@
 .pg figure { margin: 24px 0 0; }
 .pg figure svg { display: block; width: 100%; height: auto; }
 .pg polyline { fill: none; stroke: var(--ink-2); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
-.pg path.buy { fill: var(--bull); }
-.pg path.sell { fill: var(--bear); }
+.pg path.buy { fill: var(--bull-fill); }
+.pg path.sell { fill: var(--bear-fill); }
 .pg figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }
 .pg dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 32px; margin: 0; }
 .pg dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); }
@@ -35,3 +35,5 @@
 .pg ul { margin: 0; padding: 0; list-style: none; columns: 230px; column-gap: 28px; }
 .pg li { padding: 3px 0; break-inside: avoid; }
 .pg > footer { margin-top: 56px; padding-top: 16px; padding-bottom: 32px; font-size: 13px; color: var(--muted); }
+.pg-logo { width: 32px; height: 32px; margin-inline-end: 10px; border-radius: 6px; vertical-align: -6px; }
+svg .mark { fill: currentColor; font-size: 44px; font-weight: 700; opacity: .09; }

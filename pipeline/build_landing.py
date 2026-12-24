@@ -4,7 +4,7 @@ Also writes site/data/signals_today.json, every buy and sell signal of the day
 by ticker, which api/ reads to send watchlist alerts.
 
 The workspace loads the full screener (about 2 MB). The landing page must open
-fast, so this script picks the rows its cards show and writes a few KB to
+fast, so this script picks the rows and charts it shows and writes about 25 KB to
 site/data/landing.js. Rules and ranking match site/assets/app.js; verify.py
 recounts the signals.
 
@@ -15,6 +15,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pxstore  # noqa: E402
 import signal_rules as sr  # noqa: E402
 from common import SITE_DATA  # noqa: E402
 
@@ -70,20 +71,47 @@ def alerts(as_of, buys, sells):
     return {"as_of": as_of, "buy": side(buys), "sell": side(sells)}
 
 
+SHOWN = 252      # sessions on the chart
+
+
+def history(s, as_of, bmap, params):
+    """One year of closes with the signals on them, or None without enough prices."""
+    rows = [r for r in pxstore.read(os.path.join(SITE_DATA, "px", f"{s['t']}.js")) or [] if r[0] <= as_of]
+    if len(rows) <= sr.WARMUP + SHOWN or rows[-1][0] != as_of or abs(rows[-1][1] / s["px"] - 1) > 0.01:
+        return None
+    dates, c = [r[0] for r in rows], [r[1] for r in rows]
+    hits = sr.signals(dates, c, bmap, *sr.rules_for(params, s["t"]))
+    first = len(c) - SHOWN
+    return {"d": dates[first:], "c": [float(f"{x:.5g}") for x in c[first:]],
+            "m": [[i - first, k] for k in ("buy", "sell") for i in hits[k] if i >= first]}
+
+
 def compute(as_of, buys, sells):
+    bmap, params = dict(load("screener")["bench"]), load("signal_params")
 
-    def row(r):
-        s = r[0]
-        return {k: s.get(k) for k in ("t", "n", "px", "chg", "r1m", "spark")} | {"k": r[1]}
+    def picks(rows, n):
+        """Names people know first: index members, then the rest, each in signal order."""
+        out = []
+        for s, k in sorted(rows, key=lambda r: not {"sp500", "ndx"} & set(r[0].get("g") or [])):
+            h = history(s, as_of, bmap, params)
+            if h:
+                out.append({f: s.get(f) for f in ("t", "n", "px", "chg", "r1m", "spark")} | {"k": k} | h)
+            if len(out) == n:
+                break
+        return out
 
-    ev = load("screener_evidence")["groups"]
-    filer = load("holdings")["filers"][0]
+    top = picks(buys, 4) + picks(sells, 4)
+    days = top[0]["d"] if top else []
+    # stocks share one trading calendar; a row with its own dates (a halted day) keeps them
+    for r in top:
+        if r["d"] == days:
+            del r["d"]
+    filer = next(f for f in load("holdings")["filers"] if f["id"] == "berkshire")
     spx = load("panic")["markets"][0]
     past = sorted(spx["past"], key=lambda p: p["peak"], reverse=True)[:8]
     return {
         "as_of": as_of, "buy": len(buys), "sell": len(sells),
-        "top": [row(r) for r in buys[:5] + sells[:3]],
-        "test": {k: {f: ev[k][f] for f in ("n", "win", "beat", "exc")} for k in ("oos", "random")},
+        "days": days, "top": top,
         "filer": {"name": filer["name"], "quarter": filer["quarter"],
                   "top": [{"t": p["ticker"], "w": p["weight"]} for p in filer["top"] if p.get("ticker")][:7]},
         "falls": {"now": [q[1] for q in spx["current"]["path"]],
