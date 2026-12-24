@@ -87,8 +87,12 @@ site/
   assets/account.js  「我的股票」：自选股、手动持仓、登录、提醒、券商持仓；与 api/ 通信
   assets/app.js      工作台逻辑：路由、SVG 图表、弹窗、信号页
   assets/styles.css  组件样式（含暗色覆盖）
+<<<<<<< HEAD
   assets/i18n*.js    8 种语言文案（i18n-signals.js 为信号页专用，i18n-account.js 为「我的股票」专用，i18n-panic.js 为回撤路径专用，i18n-pages.js 为板块 / 持仓 / 形态页专用，i18n-research.js 为研究 / 近期信号 / 持仓排序专用，i18n-company.js 为内部人与财务专用，i18n-ui.js 为界面短文案、覆盖前面的同名键）
   assets/company.js     内部人页、个股页的财务与内部人两块、对比工具里的财务表
+=======
+  assets/i18n*.js    8 种语言文案（i18n-signals.js 为信号页专用，i18n-account.js 为「我的股票」专用，i18n-panic.js 为回撤路径专用，i18n-pages.js 为板块 / 持仓 / 形态页专用，i18n-research.js 为研究 / 近期信号 / 持仓排序专用，i18n-ui.js 为界面短文案、覆盖前面的同名键）
+>>>>>>> origin/main
   assets/research.js    研究页全部工具（下跌、逐年、持有、事件、指标位置、月份、对比）
   assets/logos/      公司与 ETF 图标，每张不到 1 KB，按需加载；缺图时显示首字母
   assets/filers/     机构图标与投资人头像，头像出处见 credits.html
@@ -99,8 +103,11 @@ site/
   data/research.json    条件基准率、回撤登记、季节性
   data/panic.json       回撤路径：26 段标普历史下跌 + 当前一段，按交易日叠加
   data/history.json     三大指数长历史：月末收盘、年度收益与年内最深跌幅、事件统计
+<<<<<<< HEAD
   data/insiders.json    内部人买卖：1 周 / 1 月 / 3 月 / 1 年各家人数与金额、本月最大买入、逐月占比
   data/co/{代码}.js     单只股票的年度 / 季度财务与近一年内部人交易，打开个股时才加载
+=======
+>>>>>>> origin/main
   data/holdings.json    78 家机构与名人的 13F 持仓与季度变动；data/holders.json 按股票反查持有人
   data/patterns.json    当前出现的形态、60 个交易日前的形态与实际后续、各形态的历史表现与典型走势区间
   data/recent.json      信号页列表的唯一数据来源

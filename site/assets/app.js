@@ -1110,7 +1110,10 @@
       if (r === "patterns") renderPatterns();
       if (r === "screener") renderScreener();
       if (r === "mine") window.DIPGOD_ACCOUNT.render();
+<<<<<<< HEAD
       if (r === "insiders") window.DIPGOD_COMPANY.render();
+=======
+>>>>>>> origin/main
       if (r === "research") window.DIPGOD_TOOLS.render();
     }
     if (r === "holdings") renderHoldings();
@@ -2489,7 +2492,11 @@
     t: t, rows: () => SCR_ROWS, hits: stockHits, last: lastSignal, sigCell: (g) => sigCell(g),
     logo: (tk) => logo(tk), stockCell: stockCell, nf: nf, pctS: pctS, clsOf: clsOf, spark: (s) => sparkline(s.spark, { tone: sparkTone(s.spark) }),
     esc: esc, lang: () => loc, chartInk: chartInk, rangeButtons: rangeButtons, fitText: fitText, textW: textW, heatBg: heatBg, loadPx: loadPx,
+<<<<<<< HEAD
     ind: (id) => BY_ID[id], indName: indName, lazyLoad: lazyLoad, shortDay: shortDay, sectorName: sectorName,
+=======
+    ind: (id) => BY_ID[id], indName: indName,
+>>>>>>> origin/main
     open: (tk) => { const s = SCR_ROWS.find((x) => x.t === tk); if (s) openStockModal(s); }
   };
 
