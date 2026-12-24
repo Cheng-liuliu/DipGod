@@ -1048,15 +1048,11 @@
   /* ---------------------------------------------------------------- modules */
   const SECTORS = window.DIPGOD_SECTORS || null;
   const GLOBAL = window.DIPGOD_GLOBAL || null;
-  const RESEARCH = window.DIPGOD_RESEARCH || null;
-  const PANIC = window.DIPGOD_PANIC || null;
   const HOLDINGS = window.DIPGOD_HOLDINGS || null;
   const PATTERNS = window.DIPGOD_PATTERNS || null;
   const ROUTES = ["overview", "screener", "patterns", "mine", "indicators", "sectors", "global", "crypto", "holdings", "research"];
   const rendered = {};
   let filerShown = null;
-  let baseIdx = 0;
-  let panicKey = "spx";
 
   const pctS = (v, d) => {
     if (v == null) return "—";
@@ -1114,9 +1110,10 @@
       if (r === "patterns") renderPatterns();
       if (r === "screener") renderScreener();
       if (r === "mine") window.DIPGOD_ACCOUNT.render();
-      if (r === "research") renderResearch();
+      if (r === "research") window.DIPGOD_TOOLS.render();
     }
     if (r === "holdings") renderHoldings();
+    if (r === "research") window.DIPGOD_TOOLS.sync();
     document.title = t("nav." + r) + " · DipGod";
     $("#pageTitle").textContent = t($("#view-" + r).dataset.title);
     if (moved) { window.scrollTo(0, 0); document.querySelector(".shell-main").scrollTop = 0; }
@@ -1132,8 +1129,8 @@
     return Math.abs(s.value - prev) / span;
   }
 
-  const signalsOf = (tab) => SCR_ROWS.map((s) => ({ s: s, score: 0, passed: scrScore(s, tab).passed }))
-    .filter((r) => r.passed.length).sort(scrOrder(tab));
+  /* signals of the last n sessions, newest first and larger companies on top */
+  const signalsOf = (tab, n) => SCR_ROWS.map((s) => ({ s: s, sig: signalIn(s, tab, n) })).filter((r) => r.sig).sort(bySignal);
 
   /* one ruled cell: label, figure, and an optional share drawn as a bar */
   const statCell = (label, value, sub, share, color) =>
@@ -1178,18 +1175,17 @@
     if (GLOBAL) $("#ov-global").innerHTML = table(GLOBAL.markets.slice().sort(by).slice(0, 11).map((m) => ({ n: m.index, ret: m.ret })));
   }
 
-  /* the strongest few on each side, ranked as on the signals page */
+  /* the latest few on each side */
   function renderTopSignals() {
     renderHeatStrips();
     if (!SCR) return;
-    const buys = signalsOf("buy"), sells = signalsOf("sell");
-    renderBreadth(buys.length, sells.length);
-    const rows = buys.slice(0, 5).concat(sells.slice(0, 5));
+    renderBreadth(signalsOf("buy", 1).length, signalsOf("sell", 1).length);
+    const rows = signalsOf("buy", 5).slice(0, 5).concat(signalsOf("sell", 5).slice(0, 5));
     $("#ov-signals").innerHTML = rows.length ? '<table class="scr scr-top"><thead><tr><th>' + t("scr.col.stock") + "</th><th>" +
-      t("scr.col.signal") + "</th><th>" + t("scr.col.price") + "</th><th>" + t("scr.col.chg") + '</th><th class="c-w">1M</th></tr></thead><tbody>' +
+      t("scr.col.signal") + '</th><th class="c-w">' + t("sig.date") + "</th><th>" + t("scr.col.price") + "</th><th>" + t("scr.col.chg") + "</th></tr></thead><tbody>" +
       rows.map((r) => '<tr tabindex="0" data-t="' + r.s.t + '"><td>' + stockCell(r.s) + "</td><td>" +
-        r.passed.map((x) => sigBadge(x.kind)).join(" ") + "</td><td>" + nf(r.s.px, 2) +
-        '</td><td class="' + clsOf(r.s.chg) + '">' + pctS(r.s.chg, 2) + '</td><td class="c-w ' + clsOf(r.s.r1m) + '">' + pctS(r.s.r1m, 1) + "</td></tr>").join("") + "</tbody></table>"
+        sigBadge(r.sig.kind) + '</td><td class="c-w muted">' + shortDay(r.sig.d) + "</td><td>" + nf(r.s.px, 2) +
+        '</td><td class="' + clsOf(r.s.chg) + '">' + pctS(r.s.chg, 2) + "</td></tr>").join("") + "</tbody></table>"
       : '<p class="note">' + t("scr.empty") + "</p>";
     $("#ov-signals").querySelectorAll("tr[data-t]").forEach((tr) => {
       tr.addEventListener("click", () => openStockModal(SCR_ROWS.find((x) => x.t === tr.dataset.t)));
@@ -1372,7 +1368,15 @@
   }
 
   /* ---------------------------------------------------------------- holdings */
-  const hold = { kind: "all", q: "" };
+  const hold = { kind: "all", q: "", sort: "value", dir: -1, size: "", act: "", crowd: false };
+  /* change in reported value since the quarter before, when that quarter was reported */
+  const quarterNo = (q) => +q.slice(0, 4) * 4 + +q.slice(5);
+  const filerChange = (f) => {
+    const [a, b] = f.trend.slice(-2);
+    return b && a.v > 0 && quarterNo(b.q) - quarterNo(a.q) === 1 ? (b.v / a.v - 1) * 100 : null;
+  };
+  const HOLD_SORT = { value: (f) => f.value, chg: filerChange, count: (f) => f.count, conc: (f) => (f.top[0] ? f.top[0].weight : null), name: (f) => f.name };
+  const HOLD_SIZE = [["", "", 0, Infinity], ["a", "> $100B", 1e11, Infinity], ["b", "$10B – $100B", 1e10, 1e11], ["c", "$1B – $10B", 1e9, 1e10], ["d", "< $1B", 0, 1e9]];
 
   function openFiler(id) { location.hash = "#/holdings?f=" + encodeURIComponent(id); }
 
@@ -1401,21 +1405,41 @@
   function paintFilers() {
     const F = HOLDINGS.filers, kinds = ["all"].concat(["investor", "hedge", "activist", "state", "manager", "company"].filter((k) => F.some((f) => f.kind === k)));
     const crowd = (key, rows) => `<section><div class="block-head"><h2>${esc(t(key))}</h2><span class="muted">${HOLDINGS.quarter}</span></div><div class="table-wrap"><table class="data"><tbody>` +
-      rows.slice(0, 8).map((r) => `<tr${stockRow(r.t)}><td class="g-name"><span class="who">${logo(r.t)}<b>${esc(r.t)}</b><span class="muted">${esc(r.n)}</span></span></td>` +
+      rows.slice(0, hold.crowd ? rows.length : 8).map((r) => `<tr${stockRow(r.t)}><td class="g-name"><span class="who">${logo(r.t)}<b>${esc(r.t)}</b><span class="muted">${esc(r.n)}</span></span></td>` +
         `<td><span class="faces">${r.by.slice(0, 4).map((i) => avatar(F[i], "xs")).join("")}</span>${r.by.length}</td></tr>`).join("") + "</tbody></table></div></section>";
     holdingsBody().innerHTML = `<div class="three-col card-block">${crowd("h.most", HOLDINGS.most)}${crowd("h.bought", HOLDINGS.bought)}${crowd("h.sold", HOLDINGS.sold)}</div>
+      <button type="button" class="link-btn crowd-more" id="crowd-more">${esc(hold.crowd ? t("dd.less") : t("dd.all", { n: HOLDINGS.most.length }))}</button>
       <section class="card-block"><div class="scr-toolbar"><div class="seg-tabs" id="filer-kinds">${kinds.map((k) =>
         `<button type="button" data-k="${k}">${esc(t("h." + k))}<small>${k === "all" ? F.length : F.filter((f) => f.kind === k).length}</small></button>`).join("")}</div>
-        <label class="scr-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input type="search" id="filer-q" autocomplete="off" placeholder="${esc(t("h.search"))}" aria-label="${esc(t("h.search"))}" value="${esc(hold.q)}"></label></div>
+        <label class="scr-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input type="search" id="filer-q" autocomplete="off" placeholder="${esc(t("h.search"))}" aria-label="${esc(t("h.search"))}" value="${esc(hold.q)}"></label>
+        <div class="filer-sort"><label>${esc(t("h.sort"))}<select id="filer-sort">${Object.keys(HOLD_SORT).map((k) => `<option value="${k}"${k === hold.sort ? " selected" : ""}>${esc(t("h.s." + k))}</option>`).join("")}</select></label>
+          <button type="button" class="icon-btn" id="filer-dir"></button>
+          <select id="filer-size" aria-label="${esc(t("h.s.value"))}">${HOLD_SIZE.map((z) => `<option value="${z[0]}"${z[0] === hold.size ? " selected" : ""}>${esc(z[1] || t("h.anysize"))}</option>`).join("")}</select></div></div>
       <div class="filers" id="filer-grid"></div></section>`;
     const paint = () => {
       const q = hold.q.trim().toLowerCase();
       $("#filer-kinds").querySelectorAll("button").forEach((b) => { b.classList.toggle("active", b.dataset.k === hold.kind); b.setAttribute("aria-pressed", String(b.dataset.k === hold.kind)); });
-      const list = F.filter((f) => (hold.kind === "all" || f.kind === hold.kind) && (!q || (f.name + " " + f.person).toLowerCase().includes(q) || f.top.some((p) => p.ticker.toLowerCase() === q)));
+      const size = HOLD_SIZE.find((z) => z[0] === hold.size), val = HOLD_SORT[hold.sort];
+      const up = hold.dir > 0;
+      $("#filer-dir").innerHTML = `<svg class="i i-16"><use href="#i-arrow-${up ? "up" : "down"}"></use></svg>`;
+      $("#filer-dir").setAttribute("aria-label", t("h.sort") + " " + (up ? "↑" : "↓"));
+      const list = F.filter((f) => f.value >= size[2] && f.value < size[3] && (hold.kind === "all" || f.kind === hold.kind) && (!q || (f.name + " " + f.person).toLowerCase().includes(q) || f.top.some((p) => p.ticker.toLowerCase() === q)))
+        .sort((a, b) => { const x = val(a), y = val(b); return (x == null) - (y == null) || hold.dir * (typeof x === "string" ? x.localeCompare(y) : x - y); });
+      /* the small figure is the one the list is sorted by */
+      const sub = (f) => {
+        if (hold.sort === "count") return esc(t("holdings.positions")) + " " + f.count.toLocaleString("en-US");
+        if (hold.sort === "conc") return f.top[0] ? esc(f.top[0].ticker || f.top[0].name) + " " + f.top[0].weight.toFixed(1) + "%" : "";
+        const c = filerChange(f);
+        return c == null ? f.quarter : `<span class="${clsOf(c)}">${pctS(c, 1)}</span>`;
+      };
       $("#filer-grid").innerHTML = list.map((f) => `<a class="filer" href="#/holdings?f=${f.id}" data-filer="${f.id}">${avatar(f)}<span class="filer-t"><b>${esc(f.name)}</b><small>${esc(f.person || t("h." + f.kind))}</small></span>` +
-        `<span class="filer-v">${money(f.value)}</span><span class="filer-top">${f.top.slice(0, 5).map((p) => logo(p.ticker)).join("")}</span></a>`).join("") || `<p class="note">${esc(t("empty.q", { q: hold.q }))}</p>`;
+        `<span class="filer-v"><b>${money(f.value)}</b><small>${sub(f)}</small></span><span class="filer-top">${f.top.slice(0, 5).map((p) => logo(p.ticker)).join("")}</span></a>`).join("") || `<p class="note">${esc(t("h.nomatch"))}</p>`;
     };
     $("#filer-kinds").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) { hold.kind = b.dataset.k; paint(); } };
+    $("#filer-sort").onchange = (e) => { hold.sort = e.target.value; hold.dir = hold.sort === "name" ? 1 : -1; paint(); };
+    $("#filer-dir").onclick = () => { hold.dir = -hold.dir; paint(); };
+    $("#filer-size").onchange = (e) => { hold.size = e.target.value; paint(); };
+    $("#crowd-more").onclick = () => { hold.crowd = !hold.crowd; paintFilers(); $("#crowd-more").focus({ preventScroll: true }); };
     $("#filer-q").oninput = (e) => { hold.q = e.target.value; paint(); };
     paint();
   }
@@ -1447,9 +1471,10 @@
           </tbody></table></div>
         </section>
         ${f.changes.length ? `<section>
-          <div class="block-head"><h2>${t("holdings.changes")}</h2></div>
-          <div class="table-wrap"><table class="data"><tbody>
-            ${f.changes.map((c) => `<tr${stockRow(c.ticker)}>${org(c)}<td class="muted">${t("holdings." + c.action)}</td>
+          <div class="block-head"><h2>${t("holdings.changes")}</h2><div class="seg-tabs mini" id="filer-acts">${[""].concat(["new", "add", "trim", "exit"].filter((k) => f.changes.some((c) => c.action === k))).map((k) =>
+            `<button type="button" class="${k ? "" : "active"}" data-act="${k}">${esc(t(k ? "holdings." + k : "h.all"))}</button>`).join("")}</div></div>
+          <div class="table-wrap"><table class="data"><tbody id="filer-changes">
+            ${f.changes.map((c) => `<tr data-action="${c.action}"${stockRow(c.ticker)}>${org(c)}<td class="muted">${t("holdings." + c.action)}</td>
               <td class="${clsOf(c.dval)}">${c.dval > 0 ? LRM + "+" : ""}${money(c.dval * 1e6)}</td></tr>`).join("")}
           </tbody></table></div>
         </section>` : ""}
@@ -1467,6 +1492,12 @@
             </div>`).join("")}
         </section>
       </div>`;
+    if ($("#filer-acts")) $("#filer-acts").onclick = (e) => {
+      const b = e.target.closest("[data-act]");
+      if (!b) return;
+      $("#filer-acts").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+      $("#filer-changes").querySelectorAll("tr").forEach((tr) => { tr.hidden = !!b.dataset.act && tr.dataset.action !== b.dataset.act; });
+    };
   }
 
   /* ---------------------------------------------------------------- chart patterns */
@@ -1475,33 +1506,46 @@
   if (PATTERNS) PATTERNS.rows.forEach((r) => (patsBy[r.t] = patsBy[r.t] || []).push(r));
   const patternsOf = (tk) => patsBy[tk] || [];
   const patBadge = (p) => `<span class="sig-tag ${PAT_UP.includes(p.k) ? "up" : "down"}">${esc(t("pat." + p.k))}</span>`;
-  const pat = { side: "all", kind: "", all: false };
+  const pat = { tab: "rows", side: "all", kind: "", all: false }, PAT_DAYS = 60;
 
+  /* the pattern, its break, and the 60 sessions after it: the real price as far as there is
+     one, over the range the middle half of past breaks stayed in */
   function patSVG(r) {
-    const W = 320, H = 132, p = 8, K = chartInk(), up = PAT_UP.includes(r.k), v = r.c, lvl = r.level[0][1];
-    const lo = Math.min(...v), hi = Math.max(...v), X = (i) => p + i / (v.length - 1) * (W - 2 * p), Y = (x) => H - p - (x - lo) / (hi - lo || 1) * (H - 2 * p);
-    const pts = r.x.map((i, k) => X(i).toFixed(1) + "," + Y(r.points[k][1]).toFixed(1));
-    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${ZN.mark(0, W, 0, H)}<path d="M${X(r.x[0]).toFixed(1)},${Y(lvl).toFixed(1)}H${W - p}" stroke="${K.alt}" stroke-width="1.4"/>` +
-      `<path d="M${v.map((c, i) => X(i).toFixed(1) + "," + Y(c).toFixed(1)).join("L")}" fill="none" stroke="${K.ink}" stroke-width="1.5" stroke-linejoin="round"/>` +
-      `<path d="M${pts.join("L")}" fill="none" stroke="${K.alt}" stroke-width="2" stroke-linejoin="round"/>` +
-      `<circle cx="${X(v.length - 1).toFixed(1)}" cy="${Y(v[v.length - 1]).toFixed(1)}" r="4" fill="${up ? K.bull : K.bear}"/></svg>`;
+    const W = 320, H = 168, p = 8, K = chartInk(), v = r.c, lvl = r.level[0][1], cut = r.x[r.x.length - 1], fan = PATTERNS.path[r.k] || [], step = PATTERNS.step;
+    const n = cut + PAT_DAYS, at = (q) => v[cut] * (1 + q / 100), all = v.concat(fan.map((q) => at(q[0])), fan.map((q) => at(q[2])));
+    const lo = Math.min(...all), hi = Math.max(...all), X = (i) => p + i / n * (W - 2 * p), Y = (x) => H - p - (x - lo) / (hi - lo || 1) * (H - 2 * p);
+    const xy = (i, x) => X(i).toFixed(1) + "," + Y(x).toFixed(1), last = v.length - 1, tone = r.since >= 0 ? K.bull : K.bear;
+    const edge = (k) => fan.map((q, j) => xy(cut + j * step, at(q[k])));
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${ZN.mark(0, W, 0, H)}` +
+      (fan.length ? `<path d="M${edge(2).concat(edge(0).reverse()).join("L")}Z" fill="${K.axis}" opacity=".16"/><path d="M${edge(1).join("L")}" fill="none" stroke="${K.axis}" stroke-width="1.2" opacity=".7"/>` : "") +
+      `<path d="M${X(r.x[0]).toFixed(1)},${Y(lvl).toFixed(1)}H${X(cut).toFixed(1)}" stroke="${K.alt}" stroke-width="1.4"/>` +
+      `<path d="M${v.slice(0, cut + 1).map((c, i) => xy(i, c)).join("L")}" fill="none" stroke="${K.ink}" stroke-width="1.5" stroke-linejoin="round"/>` +
+      `<path d="M${r.x.map((i, k) => xy(i, r.points[k][1])).join("L")}" fill="none" stroke="${K.alt}" stroke-width="2" stroke-linejoin="round"/>` +
+      (last > cut ? `<path d="M${v.slice(cut).map((c, i) => xy(cut + i, c)).join("L")}" fill="none" stroke="${tone}" stroke-width="2" stroke-linejoin="round"/>` : "") +
+      `<circle cx="${X(cut).toFixed(1)}" cy="${Y(v[cut]).toFixed(1)}" r="3.4" fill="${K.halo}" stroke="${K.alt}" stroke-width="1.8"/>` +
+      `<circle cx="${X(last).toFixed(1)}" cy="${Y(v[last]).toFixed(1)}" r="3.8" fill="${last > cut ? tone : K.alt}"/></svg>`;
   }
+  /* how often the stock itself was higher 60 sessions after such a break */
+  const patRose = (k) => { const w = PATTERNS.stats[k]["60"].win; return PAT_DOWN.includes(k) ? 100 - w : w; };
 
   function renderPatterns() {
     if (!PATTERNS) return;
     const S = SCR_BY || (SCR_BY = Object.fromEntries(SCR_ROWS.map((r) => [r.t, r])));
-    const all = PATTERNS.rows.filter((r) => S[r.t]).sort((a, b) => b.d.localeCompare(a.d) || (S[b.t].cap || 0) - (S[a.t].cap || 0));
     const inSide = (r) => pat.side === "all" || (pat.side === "bull" ? PAT_UP : PAT_DOWN).includes(r.k);
     const paint = () => {
+      const all = PATTERNS[pat.tab].filter((r) => S[r.t]).sort((a, b) => b.d.localeCompare(a.d) || (S[b.t].cap || 0) - (S[a.t].cap || 0));
+      $("#pat-tabs").innerHTML = [["rows", "pat.new"], ["done", "pat.done"]].map(([k, n]) => `<button type="button" class="${pat.tab === k ? "active" : ""}" aria-pressed="${pat.tab === k}" data-tab="${k}">${esc(t(n))}</button>`).join("");
+      $("#pat-legend").innerHTML = `<span><span class="fan"></span>${esc(t("pat.typ"))}</span>`;
       const count = (k) => all.filter((r) => r.k === k).length;
       $("#pat-sides").innerHTML = ["all", "bull", "bear"].map((k) => `<button type="button" class="${pat.side === k ? "active" : ""}" aria-pressed="${pat.side === k}" data-side="${k}">${esc(t("pat." + k))}</button>`).join("");
       $("#pat-kinds").innerHTML = PAT_UP.concat(PAT_DOWN).filter((k) => inSide({ k: k })).map((k) => `<button type="button" class="${pat.kind === k ? "active" : ""}" aria-pressed="${pat.kind === k}" data-kind="${k}">${esc(t("pat." + k))}<small>${count(k)}</small></button>`).join("");
       const list = all.filter((r) => inSide(r) && (!pat.kind || r.k === pat.kind)), show = pat.all ? list : list.slice(0, 24);
       $("#pat-grid").innerHTML = show.map((r) => `<button type="button" class="pat-card" data-t="${esc(r.t)}"><span class="pat-h">${stockCell(S[r.t])}${patBadge(r)}</span>${patSVG(r)}` +
-        `<span class="pat-f"><span>${esc(t("pat.broke"))} ${r.d}</span><b class="${clsOf(r.since)}">${pctS(r.since, 1)}</b></span></button>`).join("") || `<p class="note">${esc(t("pat.none"))}</p>`;
+        `<span class="pat-f"><span>${esc(t("pat.broke"))} ${shortDay(r.d)}${pat.tab === "rows" && PATTERNS.stats[r.k] ? `<br>${esc(t("pat.rosein", { n: patRose(r.k).toFixed(0) }))}` : ""}</span><b class="${clsOf(r.since)}">${pctS(r.since, 1)}</b></span></button>`).join("") || `<p class="note">${esc(t("pat.none"))}</p>`;
       $("#pat-more").hidden = pat.all || list.length <= 24;
       $("#pat-more").textContent = t("dd.all", { n: list.length });
     };
+    $("#pat-tabs").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) { pat.tab = b.dataset.tab; pat.all = false; paint(); } };
     $("#pat-sides").onclick = (e) => { const b = e.target.closest("[data-side]"); if (b) { pat.side = b.dataset.side; pat.kind = ""; pat.all = false; paint(); } };
     $("#pat-kinds").onclick = (e) => { const b = e.target.closest("[data-kind]"); if (b) { pat.kind = pat.kind === b.dataset.kind ? "" : b.dataset.kind; pat.all = false; paint(); } };
     $("#pat-more").onclick = () => { pat.all = true; paint(); };
@@ -1517,221 +1561,6 @@
         `<td><span class="${clsOf(r.avg)}">${pctS(r.avg, 1)}</span> <small>${pctS(r.ci[0], 1)} … ${pctS(r.ci[1], 1)}</small></td></tr>`).join("") + "</tbody></table>";
   }
   let SCR_BY = null;
-
-  /* ---------------------------------------------------------------- research */
-  /* ---------------------------------------------------------------- drawdown paths */
-  /* x is trading days since the peak, not calendar time: every past fall is
-     stacked on the same clock, so "day 33" means the same thing in 1929 and now. */
-
-  function panicMY(d) {
-    try {
-      return new Intl.DateTimeFormat(loc, { month: "short", year: "numeric", timeZone: "UTC" })
-        .format(new Date(d + "T00:00:00Z"));
-    } catch (e) { return d.slice(0, 7); }
-  }
-
-  function panicDate(d) {
-    try {
-      return new Intl.DateTimeFormat(loc, { month: "short", day: "numeric", year: "numeric",
-        timeZone: "UTC" }).format(new Date(d + "T00:00:00Z"));
-    } catch (e) { return d; }
-  }
-
-  function renderPanic() {
-    const box = $("#panic-stats");
-    if (!box || !PANIC || !PANIC.markets || !PANIC.markets.length) return;
-    /* #/research?m=ndx deep-links a market, so a specific chart can be shared */
-    const qs = (location.hash.split("?")[1] || "");
-    const want = /(?:^|&)m=([a-z]+)/.exec(qs);
-    if (want && PANIC.markets.some((m) => m.k === want[1])) panicKey = want[1];
-    const tabs = $("#panic-tabs");
-    tabs.innerHTML = PANIC.markets.map((m) =>
-      `<button class="chip${m.k === panicKey ? " active" : ""}" data-k="${m.k}">${esc(m.name)}</button>`
-    ).join("");
-    tabs.querySelectorAll("button").forEach((b) => {
-      b.addEventListener("click", () => { panicKey = b.dataset.k; renderPanic(); });
-    });
-    paintPanic();
-  }
-
-  function paintPanic() {
-    const mk = PANIC.markets.find((m) => m.k === panicKey) || PANIC.markets[0];
-    const st = mk.stats, cur = mk.current, C = chartInk();
-    const line = C.alt;
-    const ofFalls = t("panic.ofFalls", { n: st.n });
-
-    const cards = [];
-    if (cur) {
-      cards.push([t("panic.card.now"), pctS(cur.depth, 1),
-        t("panic.card.highOn", { d: panicDate(cur.peak) })]);
-      cards.push([t("panic.card.since"), String(cur.days),
-        t("panic.sessions")]);
-    }
-    cards.push([t("panic.card.median"), pctS(st.medDepth, 1),
-      t("panic.medianSub", { n: st.medDays })]);
-    cards.push([t("panic.card.worst20"), st.worst20 + " / " + st.n, ofFalls]);
-    cards.push([t("panic.card.bottomed", { n: st.nowDays }),
-      st.bottomedBy + " / " + st.n, ofFalls]);
-
-    $("#panic-stats").innerHTML = cards.map(([k, v, sub]) =>
-      `<div class="pstat"><span class="k">${esc(k)}</span>` +
-      `<span class="v">${v}</span><span class="s">${sub}</span></div>`).join("");
-
-    /* ---- chart */
-    const maxDay = PANIC.maxDay || 150;
-    const W = 1000, H = 392;
-    const m = { l: 50, r: 104, t: 20, b: 38 };
-    const pw = W - m.l - m.r, ph = H - m.t - m.b;
-    const yTop = 2, yBot = -40;
-    const X = (d) => m.l + Math.min(d, maxDay) / maxDay * pw;
-    const Y = (v) => m.t + (yTop - v) / (yTop - yBot) * ph;
-    const pathD = (p, stop) => {
-      let d = "";
-      for (let i = 0; i < p.length; i++) {
-        if (stop != null && p[i][0] > stop) break;
-        d += (i ? "L" : "M") + X(p[i][0]).toFixed(1) + "," + Y(p[i][1]).toFixed(1);
-      }
-      return d;
-    };
-
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(mk.name)}">`;
-    s += ZN.mark(m.l, W - m.r, m.t, m.t + ph);
-    s += `<rect x="${m.l}" y="${Y(-20).toFixed(1)}" width="${pw}" height="${(Y(yBot) - Y(-20)).toFixed(1)}" fill="${C.bear}" opacity=".06"/>`;
-    [0, -10, -20, -30, -40].forEach((v) => {
-      const y = Y(v);
-      s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="1 4"/>`;
-      s += `<text x="${m.l - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${C.axis}">${v}%</text>`;
-    });
-    s += `<text x="${W - m.r + 10}" y="${(Y(-10) + 3.5).toFixed(1)}" font-size="10" fill="${C.axis}">${esc(t("panic.correction"))}</text>`;
-    s += `<text x="${W - m.r + 10}" y="${(Y(-20) + 3.5).toFixed(1)}" font-size="10" fill="${C.axis}">${esc(t("panic.bear"))}</text>`;
-    [0, 25, 50, 75, 100, 125, 150].forEach((d) => {
-      if (d > maxDay) return;
-      s += `<text x="${X(d).toFixed(1)}" y="${H - 16}" text-anchor="middle" font-size="10.5" fill="${C.axis}">${d}</text>`;
-    });
-    s += `<text x="${(m.l + pw / 2).toFixed(0)}" y="${H - 2}" text-anchor="middle" font-size="10.5" fill="${C.axis}">${esc(t("panic.xaxis"))}</text>`;
-    s += `<defs><clipPath id="pclip"><rect x="${m.l}" y="${m.t - 6}" width="${pw}" height="${ph + 12}"/></clipPath></defs>`;
-
-    /* stop each past line a little past its own low: the long crawl back to the
-       old high is the least informative part and turns the plot into a hairball */
-    s += `<g clip-path="url(#pclip)" fill="none" stroke="${C.axis}" stroke-width="1" opacity=".34">`;
-    mk.past.forEach((e) => { s += `<path d="${pathD(e.path, e.days + 12)}"/>`; });
-    s += "</g>";
-
-    mk.past.forEach((e) => {
-      if (e.days > maxDay || e.depth < yBot) return;
-      s += `<circle cx="${X(e.days).toFixed(1)}" cy="${Y(e.depth).toFixed(1)}" r="3.1" fill="${C.halo}" ` +
-        `stroke="${C.axis}" stroke-width="1.2" opacity=".8"/>`;
-    });
-
-    /* label the deepest visible falls plus the two most recent: enough to orient
-       the eye without turning the plot into a word cloud */
-    const visible = mk.past.filter((e) => e.days <= maxDay && e.depth >= yBot);
-    const picks = [];
-    visible.slice().sort((a, b) => a.depth - b.depth).slice(0, 3).forEach((e) => picks.push(e));
-    visible.slice(-2).forEach((e) => { if (picks.indexOf(e) < 0) picks.push(e); });
-    const placed = [];
-    picks.forEach((e) => {
-      if (e.days > maxDay || e.depth < yBot) return;
-      const x = X(e.days) + 7, y0 = Y(e.depth) + 3.5;
-      let y = y0;
-      for (let k = 0; k < 5; k++) {
-        if (!placed.some((p) => Math.abs(p.x - x) < 78 && Math.abs(p.y - y) < 12)) break;
-        y += (k % 2 ? -1 : 1) * 13;
-      }
-      placed.push({ x: x, y: y });
-      s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="10.5" fill="${C.axis}">${esc(panicMY(e.low))}</text>`;
-    });
-
-    if (cur && cur.path.length) {
-      s += `<path d="${pathD(cur.path)}" fill="none" stroke="${line}" stroke-width="2.8" ` +
-        `stroke-linejoin="round" stroke-linecap="round"/>`;
-      const ld = cur.path[cur.path.length - 1];
-      const cx = X(ld[0]), cy = Y(ld[1]);
-      s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.6" fill="${line}" ` +
-        `stroke="${C.halo}" stroke-width="1.5"/>`;
-      const label = t("panic.now") + " " + pctS(ld[1], 1) + ", " +
-        t("panic.dayN", { n: cur.days });
-      const flip = cx > m.l + pw * 0.6;
-      s += `<text x="${(cx + (flip ? -10 : 10)).toFixed(1)}" y="${(cy + 4).toFixed(1)}" ` +
-        `text-anchor="${flip ? "end" : "start"}" font-size="11.5" font-weight="650" fill="${line}">${esc(label)}</text>`;
-    }
-    s += "</svg>";
-    $("#panic-chart").innerHTML = s;
-
-    $("#panic-legend").innerHTML =
-      `<span><i style="border-color:${line}"></i>${esc(t("panic.now"))}</span>` +
-      `<span><i style="border-color:${C.axis};opacity:.6"></i>${esc(t("panic.legend.past", { n: st.n }))}</span>` +
-      `<span><span class="dot" style="border-color:${C.axis}"></span>${esc(t("panic.legend.low"))}</span>`;
-
-  }
-
-  function renderResearch() {
-    if (!RESEARCH) return;
-    renderPanic();
-    const sel = $("#base-select");
-    sel.innerHTML = RESEARCH.base.map((b, i) => {
-      const ind = BY_ID[b.id];
-      return `<option value="${i}">${ind ? indName(ind) : b.id}</option>`;
-    }).join("");
-    sel.value = String(baseIdx);
-    sel.onchange = () => { baseIdx = +sel.value; paintBase(); };
-    paintBase();
-    paintDrawdowns();
-
-    const month = (n) => new Intl.DateTimeFormat(loc, { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2024, n - 1, 1)));
-    const mx = Math.max(...RESEARCH.seasonality.map((s) => Math.abs(s.avg || 0)));
-    $("#season").innerHTML = `<div class="season">${RESEARCH.seasonality.map((s) => `
-      <div class="season-col">
-        <div class="s-bars"><i class="${s.avg >= 0 ? "pos" : "neg"}" style="height:${(Math.abs(s.avg || 0) / mx * (s.avg >= 0 ? 64 : 40) + 1).toFixed(0)}px"></i></div>
-        <div class="s-m">${month(s.m)}</div>
-        <div class="${clsOf(s.avg)}">${pctS(s.avg, 1)}</div>
-        <div class="s-win">${s.win == null ? "" : s.win.toFixed(0) + "%"}</div>
-      </div>`).join("")}</div>`;
-  }
-
-  /* same episodes as the chart above, so table and plot agree on how many falls
-     there have been; lengths are trading days, 252 to a year */
-  let ddAll = false;
-  function paintDrawdowns() {
-    const mk = PANIC && PANIC.markets ? (PANIC.markets.find((m) => m.k === "spx") || PANIC.markets[0]) : null;
-    const rows = mk
-      ? (mk.current ? [Object.assign({ now: true }, mk.current)] : []).concat(mk.past.slice().reverse())
-      : RESEARCH.drawdowns.slice().reverse().map((d) => ({ peak: d.peak, low: d.trough, depth: d.depth, days: d.days, rec: d.recover_days }));
-    const span = (n) => (n >= 252 ? t("u.yr", { n: (n / 252).toFixed(1) }) : t("u.d", { n: n }));
-    $("#dd-list").innerHTML = `<table class="data">
-      <thead><tr><th>${t("research.peak")}</th><th>${t("research.trough")}</th><th>${t("research.depth")}</th>
-      <th>${t("research.days")}</th><th>${t("research.recover")}</th></tr></thead>
-      <tbody>${rows.slice(0, ddAll ? rows.length : 8).map((d) => `<tr>
-        <td class="g-name">${panicDate(d.peak)}</td><td>${panicDate(d.low)}</td>
-        <td class="down">${d.depth.toFixed(1)}%</td><td>${span(d.days)}</td>
-        <td>${d.now ? t("research.ongoing") : d.rec == null ? "—" : span(d.rec)}</td>
-      </tr>`).join("")}</tbody></table>`;
-    const more = $("#dd-more");
-    more.hidden = rows.length <= 8;
-    more.textContent = ddAll ? t("dd.less") : t("dd.all", { n: rows.length });
-    more.onclick = () => { ddAll = !ddAll; paintDrawdowns(); };
-  }
-
-  function paintBase() {
-    const b = RESEARCH.base[baseIdx];
-    if (!b) return;
-    const ind = BY_ID[b.id];
-    const cur = ind ? ind.latest.value : null;
-    const fmtB = (x) => (x == null ? "—" : x.toFixed(1));
-    $("#base-table").innerHTML = `<table class="data base">
-      <thead><tr><th>${t("research.bucket")}</th><th>N</th>
-      <th>1M</th><th>3M</th><th>6M</th><th>12M</th></tr></thead>
-      <tbody>${b.buckets.map((k) => {
-        const hit = cur != null && (k.i === 0 ? cur < k.hi : k.i === 9 ? cur >= k.lo : cur >= k.lo && cur < k.hi);
-        const cell = (f) => f ? `<span class="${clsOf(f.med)}">${pctS(f.med, 1)}</span> <small>${f.win}%</small>` : "—";
-        return `<tr class="${hit ? "hit" : ""}">
-          <td>${k.lo == null ? "≤ " + fmtB(k.hi) : k.hi == null ? "≥ " + fmtB(k.lo) : fmtB(k.lo) + " – " + fmtB(k.hi)}${hit ? " <small>" + t("panic.now") + "</small>" : ""}</td>
-          <td class="muted">${k.n}</td>
-          <td>${cell(k.fwd["1m"])}</td><td>${cell(k.fwd["3m"])}</td>
-          <td>${cell(k.fwd["6m"])}</td><td>${cell(k.fwd["12m"])}</td>
-        </tr>`;
-      }).join("")}</tbody></table>`;
-  }
 
   /* ---------------------------------------------------------------- treemap */
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>]/g,
@@ -2080,7 +1909,22 @@
       return g.length === (s.g || []).length ? s : Object.assign({}, s, { g: g });
     });
   })();
-  const SCR_EV = window.DIPGOD_EVIDENCE || null;
+  /* The lists read each ticker's latest signal from here and nowhere else; it is the
+     newest marker on that ticker's chart, see pipeline/recent_signals.py. */
+  const RECENT = window.DIPGOD_RECENT || null;
+  const SIG_WINDOWS = [["today", 1], ["week", 5], ["month", 21]];
+  const lastSignal = (s) => {
+    const r = RECENT && RECENT.rows[s.t];
+    return r ? { d: r[0], side: r[1], kind: r[2], px: r[3], since: r[3] ? (s.px / r[3] - 1) * 100 : null } : null;
+  };
+  const signalIn = (s, tab, n) => {
+    const g = lastSignal(s);
+    return g && (tab === "all" || g.side === tab) && g.d >= RECENT.days[Math.max(0, RECENT.days.length - n)] ? g : null;
+  };
+  const bySignal = (a, b) => (b.sig ? b.sig.d : "").localeCompare(a.sig ? a.sig.d : "") || (b.s.cap || 0) - (a.s.cap || 0);
+  const shortDay = (d) => {
+    try { return new Intl.DateTimeFormat(loc, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(d + "T00:00:00Z")); } catch (e) { return d.slice(5); }
+  };
   const SCR_KEY = "dipgod.screener";
   /* Per-stock sell thresholds are FROZEN in site/data/signal_params.js: fitted once on a
      fixed training window, never regenerated by the daily pipeline. That is
@@ -2114,7 +1958,6 @@
     return cfg;
   }
   let scrActive = null;
-  const L2 = (zh, en) => (loc === "zh-TW" ? zh : en);
 
   /* The rules' limits. pipeline/signal_rules.py holds the same rules and limits
      for the backtest and the static pages; change both together. */
@@ -2123,9 +1966,14 @@
     sell: { rsiP: 73, pos52: 78, d200Min: 5, exhRsi: 58, exhDD: -12, d5Max: 0, exitRs: 0, exitD200: 0 }
   };
 
-  /* how many rows to list is the one thing kept in this browser */
-  let scrLimit = 50;
-  try { scrLimit = +JSON.parse(localStorage.getItem(SCR_KEY) || "{}").limit || 50; } catch (e) { /* keep 50 */ }
+  /* how many rows to list and how far back are kept in this browser */
+  let scrLimit = 50, scrWin = "month";
+  try {
+    const kept = JSON.parse(localStorage.getItem(SCR_KEY) || "{}");
+    scrLimit = +kept.limit || 50;
+    if (SIG_WINDOWS.some((w) => w[0] === kept.win)) scrWin = kept.win;
+  } catch (e) { /* private mode */ }
+  const keepScr = () => { try { localStorage.setItem(SCR_KEY, JSON.stringify({ limit: scrLimit, win: scrWin })); } catch (e) { /* private mode */ } };
   let scrTab = "all";
 
   /* Rule definitions: setup test and same-day turn.
@@ -2193,7 +2041,7 @@
     }));
     box.innerHTML = SCR_GROUPS.map((g) => {
       const n = g[0] === "all" ? SCR_ROWS.length : (counts[g[0]] || 0);
-      const tip = n.toLocaleString() + " " + L2("檔", "instruments");
+      const tip = n.toLocaleString("en-US");
       return '<button data-g="' + g[0] + '" class="' + (g[0] === state.scrGroup ? "active" : "") +
         '" data-tip="' + tip + '" aria-label="' + esc(t(g[1])) + ", " + tip + '">' + esc(t(g[1])) + "</button>";
     }).join("");
@@ -2235,21 +2083,14 @@
       b.addEventListener("click", () => { scrTab = b.dataset.tab; renderScreener(); });
     });
 
-    if (SCR_EV && SCR_EV.groups) {
-      const a = SCR_EV.groups.oos, r = SCR_EV.groups.random;
-      $("#scr-strip").innerHTML =
-        statCell(t("scr.buy"), '<span class="up">' + signalsOf("buy").length + "</span>", SCR.as_of) +
-        statCell(t("scr.sell"), '<span class="down">' + signalsOf("sell").length + "</span>", SCR.as_of) +
-        statCell(t("ev.win"), a.win.toFixed(1) + "%", "n=" + a.n.toLocaleString("en-US"), a.win, "var(--bull-fill)") +
-        statCell(t("ev.rand"), r.win.toFixed(1) + "%", "n=" + r.n.toLocaleString("en-US"), r.win, "var(--border-strong)") +
-        statCell(t("ev.days"), a.days);
-    }
+    $("#scr-window").innerHTML = SIG_WINDOWS.map((w) => `<button type="button" class="range-btn${w[0] === scrWin ? " active" : ""}" aria-pressed="${w[0] === scrWin}" data-w="${w[0]}">${esc(t("sig." + w[0]))}</button>`).join("");
+    $("#scr-window").onclick = (e) => { const b = e.target.closest("[data-w]"); if (b) { scrWin = b.dataset.w; keepScr(); renderScreener(); } };
 
     const lim = $("#scr-limit");
     lim.value = String(scrLimit);
     lim.onchange = () => {
       scrLimit = +lim.value;
-      try { localStorage.setItem(SCR_KEY, JSON.stringify({ limit: scrLimit })); } catch (e) { /* private mode */ }
+      keepScr();
       paintScreener();
     };
 
@@ -2277,13 +2118,6 @@
       .map((g) => '<em class="mb">' + GRP_BADGE[g] + "</em>").join("");
   }
 
-  const scrOrder = (tab) => (a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    if (tab === "sell") return (b.s.dd52 || 0) - (a.s.dd52 || 0);
-    const side = (x) => (x.passed.some((r) => r.kind === "strong") ? 0 : 1);
-    return side(a) - side(b) || (b.s.rs12 || 0) - (a.s.rs12 || 0);   // buys first, strongest on top
-  };
-
   const stockCell = (s) => '<span class="scr-id">' + logo(s.t) + '<b class="scr-tick">' + esc(s.t) + '</b><span class="scr-name">' +
     esc(s.n) + "</span>" + grpBadges(s) + "</span>";
 
@@ -2294,24 +2128,26 @@
       label + (on ? (d > 0 ? " ↑" : " ↓") : "") + "</button></th>";
   };
 
+  /* the badge, with its date underneath where there is no room for a date column */
+  const sigCell = (g) => (g ? sigBadge(g.kind) + '<small class="sig-d">' + shortDay(g.d) + "</small>" : '<span class="muted">—</span>');
+
   function paintScreener() {
     if (!SCR) return;
-    const tab = scrTab;
+    const days = SIG_WINDOWS.find((w) => w[0] === scrWin)[1];
     const rows = [];
     const looking = !!state.scrQ;
     SCR_ROWS.forEach((s) => {
       if (!scrMatch(s)) return;
-      const r = scrScore(s, tab);
-      // a search is a lookup, so it also returns names that fail the current screen
-      if (!looking && !r.passed.length) return;
-      rows.push({ s: s, score: r.score, passed: r.passed });
+      // a search is a lookup, so it also returns names without a signal
+      const sig = looking ? lastSignal(s) : signalIn(s, scrTab, days);
+      if (looking || sig) rows.push({ s: s, sig: sig });
     });
-    rows.sort(scrOrder(tab));
+    rows.sort(bySignal);
     const by = state.scrSort;
     if (by) {
-      const v = (r) => r.s[by.k];
+      const v = (r) => (by.k === "d" || by.k === "since" ? r.sig && r.sig[by.k] : r.s[by.k]);
       rows.sort((a, b) => (v(a) == null) - (v(b) == null) ||
-        by.d * (by.k === "t" ? v(a).localeCompare(v(b)) : v(a) - v(b)));
+        by.d * (by.k === "t" || by.k === "d" ? v(a).localeCompare(v(b)) : v(a) - v(b)));
     }
     // a search is an explicit request for specific names, so do not truncate it hard
     const cap = state.scrQ ? Math.max(scrLimit, 200) : scrLimit;
@@ -2319,11 +2155,7 @@
 
     const asof = $("#scr-asof");
     if (asof) {
-      const inGroup = state.scrGroup === "all" ? SCR_ROWS.length :
-        SCR_ROWS.filter((s) => (s.g || []).includes(state.scrGroup)).length;
-      asof.textContent = rows.length.toLocaleString() + " " + L2("檔", "matches") + " · " + SCR.as_of;
-      asof.title = rows.length.toLocaleString() + " / " + inGroup.toLocaleString() + " " +
-        L2("檔", "instruments");
+      asof.textContent = rows.length.toLocaleString("en-US");
     }
 
     if (!top.length) {
@@ -2332,20 +2164,20 @@
     }
 
     $("#scr-table").innerHTML = '<table class="scr scr-main"><thead><tr>' +
-      sortHead("t", t("scr.col.stock")) + "<th>" + t("scr.col.signal") + "</th>" +
-      sortHead("px", t("scr.col.price")) + sortHead("chg", t("scr.col.chg")) + sortHead("r1m", "1M", "c-m") + sortHead("r12m", "1Y", "c-m") +
+      sortHead("t", t("scr.col.stock")) + "<th>" + t("scr.col.signal") + "</th>" + sortHead("d", t("sig.date"), "c-m") + sortHead("px", t("scr.col.price"), "c-m") +
+      sortHead("since", t("sig.since")) + sortHead("chg", t("scr.col.chg")) + sortHead("r12m", "1Y", "c-m c-y") +
       sortHead("pos52", "52W", "c-m") + '<th class="c-sec">' + t("scr.col.sector") + "</th>" +
       '<th class="c-m"></th></tr></thead><tbody>' +
       top.map((r) => {
         const s = r.s;
         return '<tr tabindex="0" data-t="' + s.t + '">' +
           '<td><span class="starred">' + window.DIPGOD_ACCOUNT.star(s.t) + stockCell(s) + "</span></td>" +
-          "<td>" + r.passed
-            .map((x) => sigBadge(x.kind)).join(" ") + "</td>" +
-          "<td>" + nf(s.px, 2) + "</td>" +
+          "<td>" + sigCell(r.sig) + "</td>" +
+          '<td class="c-m muted">' + (r.sig ? shortDay(r.sig.d) : "") + "</td>" +
+          '<td class="c-m">' + nf(s.px, 2) + "</td>" +
+          '<td class="' + clsOf(r.sig && r.sig.since) + '">' + (r.sig ? pctS(r.sig.since, 1) : "—") + "</td>" +
           '<td class="' + clsOf(s.chg) + '">' + pctS(s.chg, 2) + "</td>" +
-          '<td class="c-m ' + clsOf(s.r1m) + '">' + pctS(s.r1m, 1) + "</td>" +
-          '<td class="c-m ' + clsOf(s.r12m) + '">' + pctS(s.r12m, 0) + "</td>" +
+          '<td class="c-m c-y ' + clsOf(s.r12m) + '">' + pctS(s.r12m, 0) + "</td>" +
           '<td class="c-m barcell">' + (s.pos52 == null ? "—" : '<i class="pin"><u style="inset-inline-start:' + Math.min(96, s.pos52) + '%"></u></i>' + s.pos52.toFixed(0) + "%") + "</td>" +
           '<td class="scr-sector c-sec">' + esc(sectorName(s.s)) + "</td>" +
           '<td class="scr-spark c-m">' + sparkline(s.spark, { tone: sparkTone(s.spark) }) + "</td></tr>";
@@ -2637,12 +2469,12 @@
     $("#sheetTitle").innerHTML = logo(s.t, true) + "<span>" + esc(s.t + " · " + s.n) + "</span>";
     $("#sheetMeta").innerHTML = "<span>" + esc(sectorName(s.s)) + "</span><span>" + esc(SCR.as_of) + "</span>";
 
-    const now = scrScore(s, "all").passed, chg = [["1D", s.chg, 2], ["1M", s.r1m, 1], ["3M", s.r3m, 1], ["1Y", s.r12m, 1]];
+    const sig = lastSignal(s), chg = [["1D", s.chg, 2], ["1M", s.r1m, 1], ["3M", s.r3m, 1], ["1Y", s.r12m, 1]];
     $("#sheetBody").innerHTML =
       '<div class="sheet-top">' +
         '<div class="sheet-val">' + nf(s.px, 2) + "<small>USD</small></div>" + window.DIPGOD_ACCOUNT.star(s.t) +
         '<div class="sheet-chg">' + chg.map((c) => '<span class="' + clsOf(c[1]) + '"><em>' + c[0] + "</em>" + pctS(c[1], c[2]) + "</span>").join("") + "</div>" +
-        '<div id="stk-score">' + (now.map((x) => sigBadge(x.kind)).join(" ") || '<span class="sig-none">' + esc(t("scr.sig.none")) + "</span>") +
+        '<div id="stk-score">' + (sig ? sigBadge(sig.kind) + ' <span class="sig-none">' + shortDay(sig.d) + "</span>" : '<span class="sig-none">' + esc(t("sig.none")) + "</span>") +
           patternsOf(s.t).map((p) => " " + patBadge(p)).join("") + "</div>" +
         '<div class="ranges" id="stk-ranges"></div>' +
       "</div>" +
@@ -2709,8 +2541,8 @@
       return out;
     }
     add(t("search.stocks"), stockHits(q).map((r) => {
-      const sig = scrScore(r, "all").passed;
-      return { b: r.t, n: r.n, img: logo(r.t), html: sig.length ? sig.map((x) => sigBadge(x.kind)).join(" ") : "",
+      const sig = lastSignal(r);
+      return { b: r.t, n: r.n, img: logo(r.t), html: sig ? sigBadge(sig.kind) : "",
         tag: (r.g || []).includes("etf") ? "ETF" : "", go: () => openStockModal(r) };
     }));
     add(t("nav.indicators"), IND.filter((i) => (indName(i) + " " + i.src_id + " " + i.id + " " + ((TEXT.en[i.id] || {}).desc || "")).toLowerCase().includes(s))
@@ -2868,10 +2700,12 @@
     openFromHash();
   }
 
-  /* what account.js draws its tables with */
+  /* what account.js and research.js draw with */
   window.DIPGOD_APP = {
-    t: t, rows: () => SCR_ROWS, hits: stockHits, passed: (s) => scrScore(s, "all").passed, sigBadge: (k) => sigBadge(k),
+    t: t, rows: () => SCR_ROWS, hits: stockHits, last: lastSignal, sigCell: (g) => sigCell(g),
     logo: (tk) => logo(tk), stockCell: stockCell, nf: nf, pctS: pctS, clsOf: clsOf, spark: (s) => sparkline(s.spark, { tone: sparkTone(s.spark) }),
+    esc: esc, lang: () => loc, chartInk: chartInk, rangeButtons: rangeButtons, fitText: fitText, textW: textW, heatBg: heatBg, loadPx: loadPx,
+    ind: (id) => BY_ID[id], indName: indName,
     open: (tk) => { const s = SCR_ROWS.find((x) => x.t === tk); if (s) openStockModal(s); }
   };
 

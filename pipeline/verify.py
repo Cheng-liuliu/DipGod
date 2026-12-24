@@ -343,7 +343,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         warn("孤立文件", f"{len(orphans)} 个无对应指标的序列文件: {orphans[:5]}")
 
     # ---------------------------------------------------------- modules
-    for name in ["sectors", "global", "research", "holdings", "holders", "patterns", "crypto", "screener"]:
+    for name in ["sectors", "global", "research", "holdings", "holders", "patterns", "crypto", "screener", "recent", "history"]:
         for ext in ("json", "js"):
             if not os.path.exists(os.path.join(DATA, f"{name}.{ext}")):
                 bad("模块文件", f"缺少 {name}.{ext}")
@@ -399,6 +399,32 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             warn("13F 内容", f"缺持仓/变动: {empty}")
         ok("13F 持仓", f"{len(hd['filers'])} 家机构，最大 "
            f"${max(f['value'] for f in hd['filers']) / 1e9:.0f}B")
+
+    # the signals list: every row inside the month it covers, on a ticker the site has
+    rec = mod("recent") or {"rows": {}, "days": []}
+    scr_m = mod("screener") or {"stocks": []}
+    if len(rec["days"]) < 15 or len(rec["rows"]) < 100 or rec["as_of"] != scr_m.get("as_of"):
+        bad("近期信号", f"{len(rec['rows'])} 只，{len(rec['days'])} 个交易日，截至 {rec.get('as_of')} vs {scr_m.get('as_of')}")
+    elif any(r[1] not in ("buy", "sell") or not rec["days"][0] <= r[0] <= rec["as_of"] or not r[3] > 0 for r in rec["rows"].values()):
+        bad("近期信号", "有超出一个月、方向不明或没有价格的行")
+    elif [r["t"] for r in scr_m["stocks"] if (rec["rows"].get(r["t"]) or [""])[0] == rec["as_of"] and abs(rec["rows"][r["t"]][3] / r["px"] - 1) > 0.005]:
+        bad("近期信号", "当天信号的价格与列表现价不一致，两份数据不是同一次生成的")
+    else:
+        ok("近期信号", f"{len(rec['rows'])} 只，{rec['days'][0]} → {rec['as_of']}")
+
+    # long index history: the monthly closes must rebuild every yearly return
+    his = (mod("history") or {}).get("markets") or []
+    off = []
+    for m in his:
+        y0, m0 = int(m["start"][:4]), int(m["start"][5:])
+        dec = {y0 + i // 12: v for i, v in enumerate(m["m"], m0 - 1) if i % 12 == 11}
+        dec[int(m["as_of"][:4])] = m["m"][-1]
+        off += [f"{m['k']} {y}" for y, r, _ in m["years"] if abs((dec[y] / dec[y - 1] - 1) * 100 - r) > 0.05]
+        off += [f"{m['k']} {e['k']}" for e in m["events"] if e["n"] < 3]
+    if len(his) < 3 or off:
+        bad("指数长历史", f"{len(his)} 个指数；对不上: {off[:4]}")
+    else:
+        ok("指数长历史", " · ".join(f"{m['k']} {len(m['years'])} 年" for m in his))
 
     pt = mod("patterns")
     if not pt or not pt.get("stats", {}).get("any"):
@@ -780,11 +806,10 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             for e in m["past"]:
                 if e["depth"] > -pan["thr"]:
                     bad_ep.append(f"{m['k']} {e['low']} 跌幅 {e['depth']}")
-                # the path runs from the peak through the low and on to recovery,
-                # so it must cover the fall and never exceed the chart's width
-                n_path = len(e["path"]) - 1
-                if n_path < min(e["days"], pan["maxDay"]) or n_path > pan["maxDay"]:
-                    bad_ep.append(f"{m['k']} {e['low']} 路径 {n_path} vs 跌幅 {e['days']} 日")
+                # a past fall runs from the peak to its low and stops exactly there
+                end = e["path"][-1]
+                if end[0] != e["days"] or abs(end[1] - e["depth"]) > 0.11 or min(p[1] for p in e["path"]) < end[1]:
+                    bad_ep.append(f"{m['k']} {e['low']} 路径终点 {end} vs 最低点 {e['days']} 日 {e['depth']}%")
                 xs = [p[0] for p in e["path"]]
                 if xs != sorted(xs) or xs[0] != 0:
                     bad_ep.append(f"{m['k']} {e['low']} 路径 X 非升序或非从 0 开始")
@@ -830,7 +855,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             else:
                 ok("回撤文案", "8 种语言 × 20 条")
         html = open(os.path.join(SITE, "app.html"), encoding="utf-8").read()
-        miss = [s for s in ('id="panic-stats"', 'id="panic-chart"', 'data/panic.js',
+        miss = [s for s in ('id="res-body"', "assets/research.js", 'data/panic.js', 'data/history.js',
                             "assets/i18n-panic.js") if s not in html]
         if miss:
             bad("回撤挂载点", f"app.html 缺少 {miss}")

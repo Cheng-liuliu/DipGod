@@ -31,7 +31,7 @@ RAW = os.path.join(common.RAW, "panic")
 SITE_DATA = common.SITE_DATA
 
 THR = 10.0        # a fall counts at 10% or worse
-MAX_DAY = 150     # the chart's x-axis ends here; longer episodes are clipped
+POINTS = 160      # a long fall keeps about this many points, its low always among them
 MARKETS = [("spx", "S&P 500", "^GSPC"), ("ndx", "Nasdaq Composite", "^IXIC"),
            ("dji", "Dow Jones", "^DJI")]
 
@@ -65,22 +65,9 @@ def episodes(px, thr=THR):
 
 
 def path(px, a, b, peak):
-    """[trading day offset, % from peak] from index a to b inclusive."""
-    out = []
-    for k in range(a, min(b, a + MAX_DAY) + 1):
-        out.append([k - a, round((px[k][1] / peak - 1) * 100, 1)])
-    return out
-
-
-def value_at(p, day):
-    """% from peak at trading-day `day`, from a path that may be shorter."""
-    if not p:
-        return None
-    if day < 0:
-        return None
-    if day < len(p):
-        return p[day][1]
-    return p[-1][1]
+    """[trading day offset, % from peak] from index a to b, both included."""
+    step = max(1, (b - a) // POINTS)
+    return [[k - a, round((px[k][1] / peak - 1) * 100, 1)] for k in [*range(a, b, step), b]]
 
 
 def main():
@@ -104,7 +91,7 @@ def main():
                 "depth": round((e["tp"] / e["pp"] - 1) * 100, 1),
                 "days": e["ti"] - e["pi"],
                 "rec": (e["ri"] - e["ti"]) if e["ri"] is not None else None,
-                "path": path(px, e["pi"], e["ri"] if e["ri"] is not None else e["pi"] + MAX_DAY, e["pp"]),
+                "path": path(px, e["pi"], e["ti"], e["pp"]),
             })
 
         cur_out = None
@@ -121,20 +108,12 @@ def main():
         now_days = cur_out["days"] if cur_out else 0
         now_depth = cur_out["depth"] if cur_out else 0.0
         depths = [e["depth"] for e in past_out]
-        # how many past falls were already at least this deep by the same day?
-        deeper = 0
-        for e in past_out:
-            v = value_at(e["path"], now_days)
-            if v is not None and v <= now_depth:
-                deeper += 1
-
         stats = {
             "n": len(past_out),
             "medDepth": round(statistics.median(depths), 1) if depths else None,
             "medDays": int(statistics.median([e["days"] for e in past_out])) if past_out else None,
             "worst20": sum(1 for d in depths if d <= -20),
             "bottomedBy": sum(1 for e in past_out if e["days"] <= now_days) if cur_out else None,
-            "deeperNow": deeper if cur_out else None,
             "nowDays": now_days,
             "nowDepth": now_depth,
         }
@@ -151,7 +130,7 @@ def main():
     out = {
         "as_of": max((m["past"][-1]["low"] if m["past"] else m["from"]) for m in markets) if markets else None,
         "as_of_last": markets[0]["last"] if markets else None,
-        "thr": THR, "maxDay": MAX_DAY,
+        "thr": THR,
         "source": "Yahoo Finance daily close (^GSPC / ^IXIC / ^DJI)",
         "markets": markets,
     }

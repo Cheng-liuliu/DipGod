@@ -27,6 +27,7 @@ BUY = ("cup", "ihs", "dbot", "atri", "flag")
 SELL = ("hs", "dtop", "dtri")
 HOLD = (20, 60)            # sessions after the break
 RECENT = 10                # a break stays on the page for two weeks
+STEPS = range(0, HOLD[1] + 1, 5)   # the days at which the typical path after a break is measured
 GAP = 20                   # the same pattern again within a month is the same event
 CTX = {}
 
@@ -145,19 +146,26 @@ def scan(tk):
             out.append((r, r - (b[d[x]] / b[d[e]] - 1) * 100) if ok and -95 < r < 400 else None)
         return out
     hits = find(c)
+
+    def card(i, k, pts, lvl, end):
+        """What one card on the page draws: closes from just before the pattern to index `end`."""
+        a = max(0, pts[0][0] - 12)
+        return {"t": tk, "k": k, "d": d[i], "since": round((c[end] / c[i] - 1) * 100, 2),
+                "points": [[d[j], round(v, 4)] for j, v in pts] + [[d[i], round(c[i], 4)]],
+                "level": [[d[pts[0][0]], round(lvl, 4)], [d[end], round(lvl, 4)]],
+                "c": [float(f"{v:.4g}") for v in c[a:end + 1]], "x": [j - a for j, _ in pts] + [i - a]}
     past = [(k, d[i][:7], after(i)) for i, k, _, _ in hits]
+    paths = [(k, [(c[i + s] / c[i] - 1) * 100 for s in STEPS]) for i, k, _, _ in hits if i + HOLD[1] < n]
     rng = random.Random(tk)
     past += [("any", d[i][:7], after(i)) for i in range(60, n - 1) if rng.random() < .01]
-    live = []
-    for i, k, pts, lvl in hits:
-        still = c[-1] > lvl if k in BUY else c[-1] < lvl
-        if i >= n - RECENT and still and d[-1] == CTX["as_of"]:
-            a = max(0, pts[0][0] - 12)
-            live.append({"t": tk, "k": k, "d": d[i], "since": round((c[-1] / c[i] - 1) * 100, 2),
-                         "points": [[d[j], round(v, 4)] for j, v in pts] + [[d[i], round(c[i], 4)]],
-                         "level": [[d[pts[0][0]], round(lvl, 4)], [d[-1], round(lvl, 4)]],
-                         "c": [round(v, 2 if v >= 10 else 4) for v in c[a:]], "x": [j - a for j, _ in pts] + [i - a]})
-    return past, live
+    live, done = [], []
+    if d[-1] == CTX["as_of"]:
+        for i, k, pts, lvl in hits:
+            if i >= n - RECENT and (c[-1] > lvl if k in BUY else c[-1] < lvl):
+                live.append(card(i, k, pts, lvl, n - 1))
+            elif 0 <= n - 1 - HOLD[1] - i < RECENT:           # every break of two weeks, 60 sessions on
+                done.append(card(i, k, pts, lvl, i + HOLD[1]))
+    return past, live, done, paths
 
 
 def summarise(ev, side):
@@ -197,18 +205,26 @@ def main():
         tickers = random.Random(7).sample(tickers, min(n, len(tickers)))
     with Pool(min(4, os.cpu_count() or 1), init, (dict(scr["bench"]), scr["as_of"])) as pool:
         res = [r for r in pool.map(scan, tickers, chunksize=25) if r]
-        live = [x for _, l in res for x in l] + [x for r in pool.map(scan, etfs) if r for x in r[1]]
+        funds = [r for r in pool.map(scan, etfs) if r]
+    live, done = ([x for r in res + funds for x in r[j]] for j in (1, 2))
     events = {}
-    for past, _ in res:
+    paths = {}
+    for past, _, _, after in res:
         for k, m, a in past:
             events.setdefault(k, []).append((m, a))
+        for k, p in after:
+            paths.setdefault(k, []).append(p)
     stats = {k: summarise(events.get(k, []), -1 if k in SELL else 1) for k in (*BUY, *SELL, "any")}
-    live.sort(key=lambda x: x["d"], reverse=True)
-    out = {"as_of": scr["as_of"], "stocks": len(res), "stats": stats, "rows": live}
+    # the stock's own move on the way to day 60: lower quarter, middle and upper quarter of past cases
+    typical = {k: [[round(q, 1) for q in statistics.quantiles([p[j] for p in v], n=4)] if s else [0, 0, 0]
+                   for j, s in enumerate(STEPS)] for k, v in paths.items() if len(v) >= 50}
+    for rows in (live, done):
+        rows.sort(key=lambda x: x["d"], reverse=True)
+    out = {"as_of": scr["as_of"], "stocks": len(res), "stats": stats, "step": STEPS.step, "path": typical, "rows": live, "done": done}
     save_json(os.path.join(SITE_DATA, "patterns.json"), out)
     with open(os.path.join(SITE_DATA, "patterns.js"), "w", encoding="utf-8") as f:
         f.write("window.DIPGOD_PATTERNS=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";")
-    print(f"patterns: {len(res)} stocks, {len(live)} live")
+    print(f"patterns: {len(res)} stocks, {len(live)} live, {len(done)} from {HOLD[1]} sessions ago")
     for k, s in stats.items():
         print(f"  {k:5}", *(f"{h}d n={v['n']} win {v['win']} beat {v['beat']} avg {v['avg']} {v['ci']}" for h, v in (s or {}).items()), sep="  ")
 

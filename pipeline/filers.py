@@ -455,4 +455,4 @@ def build(stocks, gics):
         rows.sort(key=lambda h: (filers[h[0]]["kind"] == "manager" or filers[h[0]]["id"] in QUANTS, -h[2]))
         held[t] = rows[:12]
     return ({"quarter": newest, "filers": filers, "bought": crowd("b"), "sold": crowd("s"),
-             "most": [{"t": t, "n": site[t]["n"], "by": by} for t, by in most[:10] if len(by) > 1]}, held)
+             "most": [{"t": t, "n": site[t]["n"], "by": by} for t, by in most[:25] if len(by) > 1]}, held)

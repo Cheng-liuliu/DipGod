@@ -181,7 +181,7 @@
     "theme.system": "跟隨系統",
     "theme.light": "淺色",
     "theme.dark": "深色",
-    "dd.all": "顯示全部 {n} 次",
+    "dd.all": "顯示全部（{n}）",
     "dd.less": "收起",
     "u.yr": "{n} 年",
     "u.d": "{n} 天",

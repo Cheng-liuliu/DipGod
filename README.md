@@ -55,6 +55,7 @@ pipeline/
   build_extra.py     sectors / global / research / crypto
   fetch_panic.py     三大指数长历史（Yahoo，^GSPC 1927 起 / ^IXIC 1971 / ^DJI 1992）
   build_panic.py     回撤分段与路径 -> data/panic.json
+  build_history.py   指数逐月 / 逐年收益、各类事件之后的走势 -> data/history.json
   build_screener.py  筛选索引 screener.json
   backtest_screener.py  旧的因子榜回测（保留作对照）
   signal_rules.py       买卖信号规则，Python 侧唯一一份（前端在 app.js）
@@ -64,6 +65,7 @@ pipeline/
   build_holdings.py  data/holdings.json 与 holders.json，要在 build_screener.py 之后跑
   sector_funds.py    板块与行业 ETF 名单（11 个板块 + 49 个行业 / 主题）
   patterns.py        形态识别（8 种）与历史表现 -> data/patterns.json
+  recent_signals.py  每只标的近 21 个交易日内最近一次买卖信号 -> data/recent.json
   fetch_logos.py     下载公司图标与机构头像（手动运行，结果进 git）
   build_landing.py   落地页用的小数据包：今日信号、一年走势与买卖点、持仓、跌幅（约 25 KB）
   build_pages.py     个股 / 指标静态页、sitemap.xml、robots.txt（供搜索引擎收录）
@@ -83,7 +85,8 @@ site/
   assets/account.js  「我的股票」：自选股、手动持仓、登录、提醒、券商持仓；与 api/ 通信
   assets/app.js      工作台逻辑：路由、SVG 图表、弹窗、信号页
   assets/styles.css  组件样式（含暗色覆盖）
-  assets/i18n*.js    8 种语言文案（i18n-signals.js 为信号页专用，i18n-account.js 为「我的股票」专用，i18n-panic.js 为回撤路径专用，i18n-pages.js 为板块 / 持仓 / 形态页专用，i18n-ui.js 为界面短文案、覆盖前面的同名键）
+  assets/i18n*.js    8 种语言文案（i18n-signals.js 为信号页专用，i18n-account.js 为「我的股票」专用，i18n-panic.js 为回撤路径专用，i18n-pages.js 为板块 / 持仓 / 形态页专用，i18n-research.js 为研究 / 近期信号 / 持仓排序专用，i18n-ui.js 为界面短文案、覆盖前面的同名键）
+  assets/research.js    研究页全部工具（下跌、逐年、持有、事件、指标位置、月份、对比）
   assets/logos/      公司与 ETF 图标，每张不到 1 KB，按需加载；缺图时显示首字母
   assets/filers/     机构图标与投资人头像，头像出处见 credits.html
   assets/pages.css   静态个股 / 指标页样式
@@ -92,8 +95,10 @@ site/
   data/global.json      12 个市场 + 3 个汇率
   data/research.json    条件基准率、回撤登记、季节性
   data/panic.json       回撤路径：26 段标普历史下跌 + 当前一段，按交易日叠加
+  data/history.json     三大指数长历史：月末收盘、年度收益与年内最深跌幅、事件统计
   data/holdings.json    78 家机构与名人的 13F 持仓与季度变动；data/holders.json 按股票反查持有人
-  data/patterns.json    当前出现的形态与各形态的历史表现
+  data/patterns.json    当前出现的形态、60 个交易日前的形态与实际后续、各形态的历史表现与典型走势区间
+  data/recent.json      信号页列表的唯一数据来源
   data/signals_today.json  当天全部买卖信号（按代码），后端发邮件提醒时读取
   data/crypto.json      恐惧 & 贪婪指数：仪表盘、五档分布、BTC 叠加序列
   data/screener.json    2872 只可筛个股的指标（含个股自身历史分位）、指数归属与迷你走势，1.6 MB
@@ -288,11 +293,11 @@ ATR/ADX 预设只在 `data/raw/signal_params_validation.json` 里作研究对照
 ## 回撤路径（研究页）
 
 把历史上每一次 10% 以上的下跌叠在同一个坐标上，横轴是**距高点的交易日数**，纵轴是**距高点的百分比**，
-所以「第 33 天」在 1929 年和今天指同一件事。蓝线是当前这一段，灰线是历史，圆圈是各自的最低点。
+所以「第 33 天」在 1929 年和今天指同一件事。紫线是当前这一段，灰线是历史，圆圈是各自的最低点。
 
 **分段口径**（`build_panic.py`，20 行可复现）：一段下跌从高点算起，跌够 10% 才成立，最低点之后
-**直到指数重新站上那个高点才算结束**；今天这段仍进行中，单列。路径只画到最低点之后约 12 个交易日——
-爬回旧高那一段是噪音，画满 150 天会把图糊成毛线。图表裁在 −40%，更深的段（1929、1937 这种）直接出框。
+**直到指数重新站上那个高点才算结束**；今天这段仍进行中，单列。历史路径到各自最低点就结束，
+当前这段没有最低点，画到今天。6M / 1Y 只显示在该时长内见底的下跌，MAX 显示全部，纵轴随最深的一段伸缩。
 
 这意味着 **1929–54 年算一段**（指数直到 1954 年才收复 1929 年的高点），1937 与 1946 不单独成段。
 
@@ -302,9 +307,7 @@ ATR/ADX 预设只在 `data/raw/signal_params_validation.json` 里作研究对照
 「有多少段跌到 −20% 以下」会把同一轮熊市重复计数，而这张图要回答的正是「这次会不会更深」。
 **数字对不上是口径不同，不是数据不同**——所以每一段都列在下方表格里，可逐条核对。
 
-当前（2026-11-20，标普）：**−11.6%，第 33 个交易日**，高点在 2026-10-06。
-26 段历史下跌里，中位跌幅 −19.9%、见底中位在第 122 个交易日、12 段跌到 −20% 或更深、
-只有 6 段在第 33 个交易日内就已经见底；到第 33 天时，**只有 5 段比现在更深**。
+当前这段的跌幅、天数与历史对比由页面实时给出，不在这里抄写。
 
 数据用 Yahoo 的 ^GSPC（1927 起，24,841 个交易日）、^IXIC（1971）与 ^DJI（1992），比 Cboe 的 SPX 文件（1975 起）长，
 最新收盘与 Cboe 交叉校验（`verify.py`）。纳指/道指的分段更短：中位 −16.4%/51 日、−17.6%/56 日——

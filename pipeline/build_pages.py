@@ -267,7 +267,7 @@ def main():
     page("indicators/index.html", "Market indicators: macro, breadth, volatility and trend",
          f"{len(cat['indicators'])} market and macro indicators with current level and history.",
          f"<h1>Market indicators</h1><p class=\"pg-lead\">{len(cat['indicators'])} series that describe the backdrop "
-         f"for US stocks.</p>{groups}",
+         f"for stocks.</p>{groups}",
          [(SITE_NAME, ""), ("Indicators", "indicators/index.html")])
 
     bench = scr["bench"]
@@ -297,7 +297,7 @@ def main():
         f'<li><a href="{esc(s["t"])}.html">{esc(s["t"])}</a> <small>{esc(s["n"])}</small></li>' for s in v) + "</ul>"
         for k, v in sorted(sectors.items()))
     page("stocks/index.html", "Stock signals: S&P 500 and Nasdaq 100",
-         f"Buy and sell signals and what followed them for {len(done)} US stocks.",
+         f"Buy and sell signals and what followed them for {len(done)} stocks.",
          f"<h1>Stock signals</h1><p class=\"pg-lead\">Past and present buy and sell signals for {len(done)} members "
          f"of the S&amp;P 500 and Nasdaq 100. {len(scr['stocks']):,} stocks are in the "
          f'<a href="../app.html#/screener">full list</a>.</p>{lists}',
