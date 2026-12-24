@@ -345,11 +345,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         warn("孤立文件", f"{len(orphans)} 个无对应指标的序列文件: {orphans[:5]}")
 
     # ---------------------------------------------------------- modules
-<<<<<<< HEAD
     for name in ["sectors", "global", "research", "holdings", "holders", "insiders", "patterns", "crypto", "screener", "recent", "history"]:
-=======
-    for name in ["sectors", "global", "research", "holdings", "holders", "patterns", "crypto", "screener", "recent", "history"]:
->>>>>>> origin/main
         for ext in ("json", "js"):
             if not os.path.exists(os.path.join(DATA, f"{name}.{ext}")):
                 bad("模块文件", f"缺少 {name}.{ext}")
