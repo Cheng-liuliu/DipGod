@@ -167,6 +167,15 @@ def filing(text, filed):
     return rows_of(val("issuerCik", x) or 0, filed, owners, trades, yes("aff10b5One", x))
 
 
+def read(path, filed):
+    try:
+        return filing(_get(f"https://www.sec.gov/Archives/{path}").decode("utf-8", "replace"), filed)
+    except RuntimeError as e:
+        if " 404" in str(e):
+            return []                         # listed that day, taken down since
+        raise
+
+
 def day_list(day):
     """{accession file: path} of the Form 4s filed that day by our issuers; None when there is no list."""
     q = (day.month - 1) // 3 + 1
@@ -195,7 +204,7 @@ def fetch_days(first, today, own, limit):
         if done and done + len(todo) > limit:
             break
         with ThreadPoolExecutor(4) as ex:
-            got = list(ex.map(lambda x: filing(_get(f"https://www.sec.gov/Archives/{x}").decode("utf-8", "replace"), day.isoformat()), todo.values()))
+            got = list(ex.map(lambda x: read(x, day.isoformat()), todo.values()))
         done += len(todo)
         save_json(p, [r for g in got for r in g])
         print(f"  insiders {day}: {len(todo)} filings, {sum(map(len, got))} trades", flush=True)
