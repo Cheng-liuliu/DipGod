@@ -1,0 +1,14 @@
+{
+  "name": "dipgod-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "test": "node --test --disable-warning=ExperimentalWarning test/*.test.js",
+    "deploy": "wrangler d1 migrations apply dipgod --remote && wrangler deploy"
+  },
+  "devDependencies": {
+    "node": "^24.24.0",
+    "wrangler": "^4.177.0"
+  }
+}

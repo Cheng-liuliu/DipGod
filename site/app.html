@@ -36,6 +36,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     <nav class="sb-nav" id="sidebar-nav">
       <a href="#/overview" data-route="overview"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span data-i18n="nav.overview">概览</span></a>
       <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">信号</span></a>
+      <a href="#/mine" data-route="mine"><svg class="i"><use href="#i-star"></use></svg><span data-i18n="nav.mine">My stocks</span></a>
       <h2 class="sb-group" data-i18n="nav.g.market">市场</h2>
       <a href="#/indicators" data-route="indicators"><svg class="i"><use href="#i-activity"></use></svg><span data-i18n="nav.indicators">指标</span></a>
       <a href="#/sectors" data-route="sectors"><svg class="i"><use href="#i-grid-3x3"></use></svg><span data-i18n="nav.sectors">板块</span></a>
@@ -64,6 +65,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
             <span data-i18n="search.ph">Search</span><kbd id="searchKey">⌘K</kbd>
           </button>
 
+          <a class="btn btn-sm" id="acctBtn" href="#/mine" hidden></a>
           <div class="menu-wrap">
             <button class="btn btn-icon btn-ghost" id="langBtn" aria-label="Language"
                     aria-haspopup="true" aria-expanded="false">
@@ -241,6 +243,28 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     </section>
   </div>
 
+  <div class="view" id="view-mine" data-title="nav.mine" hidden>
+    <p class="mine-msg" id="mine-msg" role="status" hidden></p>
+    <section class="card-block">
+      <div class="block-head"><h2 data-i18n="mine.list">Watchlist</h2><span class="muted" id="mine-count"></span></div>
+      <label class="scr-q">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>
+        <input type="search" id="mine-q" autocomplete="off" data-i18n-ph="mine.add" data-i18n-label="mine.add">
+      </label>
+      <div class="mine-hits" id="mine-hits"></div>
+      <div class="table-wrap" id="mine-table"></div>
+      <p class="note" id="mine-where"></p>
+    </section>
+    <section class="card-block" id="mine-broker" hidden>
+      <div class="block-head"><h2 data-i18n="mine.b.title">Broker holdings</h2></div>
+      <div id="mine-holdings"></div>
+    </section>
+    <section class="card-block" id="mine-account" hidden>
+      <div class="block-head"><h2 data-i18n="mine.a.title">Account and alerts</h2></div>
+      <div id="mine-acct"></div>
+    </section>
+  </div>
+
   <div class="view" id="view-research" data-title="research.title" hidden>
     <section class="card-block" id="panic-block">
       <div class="block-head">
@@ -276,7 +300,9 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
 <footer class="site-foot">
   <p><span data-i18n="footer.disc">For research and learning only. Not investment advice.</span>
-    <a href="index.html#method" data-i18n="nav.method">Method and sources</a></p>
+    <a href="index.html#method" data-i18n="nav.method">Method and sources</a>
+    <a href="privacy.html" data-i18n="mine.privacy">Privacy</a>
+    <a href="terms.html" data-i18n="mine.terms">Terms</a></p>
 </footer>
 
   </div>
@@ -319,6 +345,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <nav class="tabbar" id="tabs" aria-label="Modules">
   <a href="#/overview" data-route="overview"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span data-i18n="nav.overview">概览</span></a>
   <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">信号</span></a>
+  <a href="#/mine" data-route="mine"><svg class="i"><use href="#i-star"></use></svg><span data-i18n="nav.mine">My stocks</span></a>
   <a href="#/indicators" data-route="indicators"><svg class="i"><use href="#i-activity"></use></svg><span data-i18n="nav.indicators">指标</span></a>
   <a href="#/sectors" data-route="sectors"><svg class="i"><use href="#i-grid-3x3"></use></svg><span data-i18n="nav.sectors">板块</span></a>
   <a href="#/global" data-route="global"><svg class="i"><use href="#i-globe"></use></svg><span data-i18n="nav.global">全球</span></a>
@@ -351,6 +378,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="assets/i18n-add.js"></script>
 <script src="assets/i18n-crypto.js"></script>
 <script src="assets/i18n-ui.js"></script>
+<script src="assets/i18n-account.js"></script>
 <script src="assets/i18n-long-1.js"></script>
 <script src="assets/i18n-long-2.js"></script>
 <script src="assets/i18n-long-3.js"></script>
@@ -361,6 +389,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="assets/i18n-deep-3.js"></script>
 <script src="assets/i18n-deep-4.js"></script>
 <script src="assets/i18n-deep-5.js"></script>
+<script src="assets/account.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

@@ -716,7 +716,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         try:
             import build_landing
             with open(os.path.join(SITE, "data", "landing.json"), encoding="utf-8") as f:
-                if json.load(f) != json.loads(json.dumps(build_landing.compute())):
+                if json.load(f) != json.loads(json.dumps(build_landing.compute(*build_landing.today()))):
                     stale.append("landing.json 与当前信号不一致（重跑 build_landing.py）")
         except (OSError, KeyError) as e:
             stale.append(f"landing.json 无法核对：{e!r}")

@@ -125,13 +125,13 @@ jobs:
           # site/data 被 .gitignore 排除，这里逐项确认它确实被带上了，
           # 防止以后改 .gitignore 或 artifact 行为时静默发布一个空壳站。
           for f in \
-            _site/index.html _site/app.html \
+            _site/index.html _site/app.html _site/privacy.html _site/terms.html \
             _site/sitemap.xml _site/robots.txt _site/stocks/AAPL.html _site/indicators/vix.html \
             _site/data/catalog.js _site/data/screener.js \
             _site/data/screener_evidence.js _site/data/signal_params.js \
             _site/data/extra_rows.js _site/data/etf_list.js \
             _site/data/etf_signals.js _site/data/watchlist.js \
-            _site/data/site_stats.js _site/data/landing.js _site/assets/stale.js \
+            _site/data/site_stats.js _site/data/landing.js _site/data/signals_today.json _site/assets/stale.js \
             _site/data/px/_BENCH.js _site/data/px/SPY.js ; do
             if [ ! -s "$f" ]; then
               echo "::error::发布目录缺少或为空：$f"

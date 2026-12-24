@@ -1,0 +1,27 @@
+/* Alert email copy, in the eight languages the site offers. */
+export const MAIL = {
+  en: { subject: "New signals: {names}", intro: "Stocks on your watchlist with a new signal at the close on {date}:",
+    buy: "Buy signals", sell: "Sell signals", open: "Open your watchlist",
+    disc: "For research and learning only. Not investment advice.", why: "You turned on email alerts at DipGod.", unsub: "Unsubscribe" },
+  "zh-TW": { subject: "新訊號：{names}", intro: "你的自選股在 {date} 收盤時出現新訊號：",
+    buy: "買入訊號", sell: "賣出訊號", open: "打開自選股",
+    disc: "僅供研究與學習，不構成投資建議。", why: "你在 DipGod 開啟了郵件提醒。", unsub: "取消訂閱" },
+  ja: { subject: "新しいシグナル：{names}", intro: "{date} の終値で、ウォッチリストの銘柄に新しいシグナルが出ました。",
+    buy: "買いシグナル", sell: "売りシグナル", open: "ウォッチリストを開く",
+    disc: "研究・学習目的のみ。投資助言ではありません。", why: "DipGod でメール通知をオンにしています。", unsub: "配信停止" },
+  ko: { subject: "새 신호: {names}", intro: "{date} 종가 기준으로 관심 종목에 새 신호가 나왔습니다.",
+    buy: "매수 신호", sell: "매도 신호", open: "관심 종목 열기",
+    disc: "연구 및 학습용이며 투자 조언이 아닙니다.", why: "DipGod에서 이메일 알림을 켰습니다.", unsub: "수신 거부" },
+  de: { subject: "Neue Signale: {names}", intro: "Aktien auf deiner Watchlist mit neuem Signal zum Schluss am {date}:",
+    buy: "Kaufsignale", sell: "Verkaufssignale", open: "Watchlist öffnen",
+    disc: "Nur für Forschung und Lehre. Keine Anlageberatung.", why: "Du hast E-Mail-Hinweise bei DipGod aktiviert.", unsub: "Abmelden" },
+  fr: { subject: "Nouveaux signaux : {names}", intro: "Valeurs de votre liste avec un nouveau signal à la clôture du {date} :",
+    buy: "Signaux d'achat", sell: "Signaux de vente", open: "Ouvrir votre liste",
+    disc: "À but de recherche uniquement. Pas un conseil en investissement.", why: "Vous avez activé les alertes e-mail sur DipGod.", unsub: "Se désabonner" },
+  nl: { subject: "Nieuwe signalen: {names}", intro: "Aandelen op je volglijst met een nieuw signaal bij het slot op {date}:",
+    buy: "Koopsignalen", sell: "Verkoopsignalen", open: "Volglijst openen",
+    disc: "Alleen voor onderzoek en leren. Geen beleggingsadvies.", why: "Je hebt e-mailmeldingen aangezet bij DipGod.", unsub: "Afmelden" },
+  es: { subject: "Nuevas señales: {names}", intro: "Acciones de tu lista con una señal nueva al cierre del {date}:",
+    buy: "Señales de compra", sell: "Señales de venta", open: "Abrir tu lista",
+    disc: "Solo para investigación. No es asesoramiento de inversión.", why: "Activaste los avisos por correo en DipGod.", unsub: "Cancelar suscripción" }
+};
