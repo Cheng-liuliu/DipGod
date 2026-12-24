@@ -36,6 +36,7 @@ python3 pipeline/backfill_ohlc.py --limit 800           # OHLC 研究数据，�
 # 冻结的个股信号参数（signal_params.py --freeze 手动生成）只在 git 里有一份，site/data 不进 git，每次复制过去
 cp pipeline/seed/signal_params.json pipeline/seed/signal_params.js site/data/
 python3 pipeline/build_screener.py
+python3 pipeline/build_holdings.py                      # 13F 持仓；要用上面的股票清单，不能提前
 python3 pipeline/patterns.py                            # 形态选股 + 每种形态的历史结果（约 15 秒）
 python3 pipeline/build_watchlist.py                     # 个股 / ETF / Reddit 合并去重
 python3 pipeline/backtest_signals.py        # 信号证据（约 4-5 分钟）

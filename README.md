@@ -20,7 +20,7 @@ python3 pipeline/fetch.py --skip-universe   # 下载 FRED / Cboe / CFTC / Yahoo 
 python3 pipeline/fetch_universe.py          # 下载标普500成分股（用于市场宽度，可断点续跑）
 python3 pipeline/build.py                   # 计算指标 -> site/data/
 python3 pipeline/fetch_extra.py             # 板块/加密/全球/13F 数据
-python3 pipeline/build_extra.py             # 生成 sectors / global / research / holdings
+python3 pipeline/build_extra.py             # 生成 sectors / global / research
 python3 pipeline/verify.py                  # 63 项校验
 python3 serve.py 8765                       # http://127.0.0.1:8765/
 ```
@@ -52,7 +52,7 @@ pipeline/
   build_universe.py  成分股并集（标普 500 / 纳指 100 / 罗素 1000 / 罗素 2000）
   indicators.py      指标定义、计算与综合指数
   build.py           生成 catalog.json / catalog.js / series/*.js
-  build_extra.py     sectors / global / research / holdings / crypto
+  build_extra.py     sectors / global / research / crypto
   fetch_panic.py     三大指数长历史（Yahoo，^GSPC 1927 起 / ^IXIC 1971 / ^DJI 1992）
   build_panic.py     回撤分段与路径 -> data/panic.json
   build_screener.py  筛选索引 screener.json
@@ -61,6 +61,7 @@ pipeline/
   backtest_signals.py   信号回测：买入到卖出的胜率、相对标普、随机买入对照
   backtest_trades.py    组合回测：把信号变成净值曲线，与标普/等权基准对比
   filers.py          13F 机构名单与解析：按 CUSIP 对应代码、识别拆股、合并更换过申报主体的机构
+  build_holdings.py  data/holdings.json 与 holders.json，要在 build_screener.py 之后跑
   sector_funds.py    板块与行业 ETF 名单（11 个板块 + 49 个行业 / 主题）
   patterns.py        形态识别（8 种）与历史表现 -> data/patterns.json
   fetch_logos.py     下载公司图标与机构头像（手动运行，结果进 git）

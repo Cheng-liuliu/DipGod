@@ -11,6 +11,8 @@ import json
 import os
 import re
 import statistics
+import threading
+import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
@@ -105,8 +107,36 @@ UA = "DipGod research dipgod@example.com"
 DIR = os.path.join(RAW, "sec")
 
 
+_LOCK, _TURN = threading.Lock(), {"next": 0.0, "pauses": 0}
+
+
 def _get(url, timeout=90):
-    return http_get(url, tries=3, timeout=timeout, ua=UA)
+    """The SEC allows ten requests a second and shuts out an address that goes over for about ten
+    minutes. All threads share four a second; when shut out they all wait, twelve minutes at most."""
+    failed = 0
+    while True:
+        with _LOCK:
+            wait = _TURN["next"] - time.monotonic()
+            _TURN["next"] = max(_TURN["next"], time.monotonic()) + .25
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            return http_get(url, tries=1, timeout=timeout, ua=UA)
+        except RuntimeError as e:
+            if " 429" in str(e):
+                with _LOCK:
+                    now = time.monotonic()
+                    if _TURN["next"] < now + 30:          # not already paused by another thread
+                        if _TURN["pauses"] >= 12:
+                            raise
+                        _TURN["pauses"] += 1
+                        _TURN["next"] = now + 60
+                        print(f"  SEC: too many requests, waiting a minute ({_TURN['pauses']}/12)", flush=True)
+                continue
+            failed += 1
+            if failed >= 3 or " 404" in str(e):
+                raise
+            time.sleep(2 * failed)
 
 
 def parse(text):
@@ -201,7 +231,7 @@ def fetch(refresh, max_age):
             fetch_one(cik, refresh, max_age)
         except Exception as e:  # noqa: BLE001
             print(f"  13F {cik}: {str(e)[:120]}")
-    with ThreadPoolExecutor(4) as ex:          # the SEC allows ten requests a second
+    with ThreadPoolExecutor(4) as ex:
         list(ex.map(one, [c for r in FILERS for c in re.split("[,>]", r[1])]))
 
 
