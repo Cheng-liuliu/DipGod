@@ -62,6 +62,7 @@ pipeline/
   backtest_trades.py    组合回测：把信号变成净值曲线，与标普/等权基准对比
   build_landing.py   落地页卡片用的小数据包（约 5 KB，信号口径与 app.js 相同）
   build_pages.py     个股 / 指标静态页、sitemap.xml、robots.txt（供搜索引擎收录）
+  stamp_assets.py    发布时给脚本和样式的地址加内容版本号（只改 _site），避免新页面用到缓存里的旧脚本
   prune.py           清理过期 13F 与冗余缓存
   verify.py          数据与前端一致性校验
 site/

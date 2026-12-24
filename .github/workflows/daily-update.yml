@@ -144,6 +144,8 @@ jobs:
             echo "::error::价格文件只有 $n 个，抓取不完整，拒绝发布"
             exit 1
           fi
+          # 给脚本和样式的地址加内容版本号，避免新页面配上浏览器里缓存的旧脚本
+          python3 pipeline/stamp_assets.py _site
           echo "发布目录大小：$(du -sh _site | cut -f1)"
 
       - name: 配置 Pages
