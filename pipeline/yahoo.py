@@ -123,7 +123,8 @@ def fill_pending_close(res, fetched=None):
     already carries the closing price as meta.regularMarketPrice (never an
     after-hours price). Used only when that price is from the bar's own day and
     the session was over by at least the 15-minute quote delay when the response
-    was fetched. Later runs overwrite it with Yahoo's final bar.
+    was fetched. For stocks and ETFs this is then the close we keep
+    (pxstore.merge does not replace a stored day).
 
     `res` is chart.result[0], changed in place; `fetched` is when it was
     downloaded (a cached file's mtime), default now.

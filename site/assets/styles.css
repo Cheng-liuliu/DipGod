@@ -450,6 +450,7 @@ table.scr-main .c-sec { padding-inline-start: 22px; text-align: start; }
 :is(#scr-table, #ov-signals, #movers, #global-table, #fx-table, #sec-heat) :is(th, td):first-child { padding-inline-start: var(--pad); }
 :is(#scr-table, #ov-signals, #movers, #global-table, #fx-table, #sec-heat) :is(th, td):last-child { padding-inline-end: var(--pad); }
 #scr-table > .note { padding: 24px var(--pad); }
+#scr-rules > .note { margin: 0; padding: 16px var(--pad); border-top: 1px solid var(--border); }
 .scr-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .scr-tick { font-weight: 600; }
 .scr-name { max-width: 210px; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }

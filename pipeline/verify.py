@@ -409,6 +409,8 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         bad("近期信号", "有超出一个月、方向不明或没有价格的行")
     elif [r["t"] for r in scr_m["stocks"] if (rec["rows"].get(r["t"]) or [""])[0] == rec["as_of"] and abs(rec["rows"][r["t"]][3] / r["px"] - 1) > 0.005]:
         bad("近期信号", "当天信号的价格与列表现价不一致，两份数据不是同一次生成的")
+    elif {r["t"]: r["sig"] for r in scr_m["stocks"] if r.get("sig")} != {r["t"]: rec["rows"][r["t"]][2] for r in scr_m["stocks"] if (rec["rows"].get(r["t"]) or [""])[0] == rec["as_of"]}:
+        bad("近期信号", "当天的信号与个股列表（首页和提醒邮件用的那份）不一致")
     else:
         ok("近期信号", f"{len(rec['rows'])} 只，{rec['days'][0]} → {rec['as_of']}")
 
@@ -589,7 +591,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         dup = sorted(scr_t & {r["t"] for r in rows})
         need = {"t", "n", "s", "g", "px", "chg", "rsi", "rsiP", "d20", "d5",
                 "offLow", "d200", "dd52", "pos52", "spark", "hist",
-                "rs12", "rs12p", "d5p", "d200p", "offHigh"}
+                "sig", "z"}
         thin = [r["t"] for r in rows if need - set(r)] or [
             r["t"] for r in rows if any(r.get(k) is None for k in
                                         ("px", "chg", "rsi", "d20", "d5", "offLow", "d200"))]
@@ -606,6 +608,45 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
                f"{len(rows) - xr.get('etf_count', 0)}）· Reddit 榜 {len(xr['reddit'])} 只 · "
                "按代码去重、字段与个股同构、分组 chip 与证据条已接线")
 
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "pipeline", "test_signal_log.py")],
+                       capture_output=True, text=True)
+    if r.returncode:
+        bad("买卖点存档测试", r.stderr[-400:])
+    else:
+        ok("买卖点存档测试", "拆股、旧价更正、改规则都不改动已发布的标记")
+
+    # --- the chart markers, the list and the record must say the same thing
+    import pxstore
+    import signal_log
+    marks, state = signal_log.load()
+    rows_all = {r["t"]: r for r in (mod("extra_rows") or {}).get("rows", [])}
+    rows_all.update({s["t"]: s for s in (mod("screener") or {}).get("stocks", [])})
+    wrong, lost, shown = [], 0, 0
+    for tk, row in rows_all.items():
+        path = os.path.join(DATA, "px", f"{tk}.js")
+        raw = open(path, encoding="utf-8").read()
+        m = re.search(r'"s":\[\[([\d,]*)\],\[([\d,]*)\]\]', raw)
+        if not m:
+            wrong.append(tk)
+            continue
+        got = {k: [int(x) for x in v.split(",") if x] for k, v in zip(("buy", "sell"), m.groups())}
+        shown += len(got["buy"]) + len(got["sell"])
+        n = row["hist"] - 1
+        side = "low" if n in got["buy"] else "over" if n in got["sell"] else None
+        if side != row["sig"]:
+            wrong.append(tk)
+        elif tk in marks:
+            dates = [r[0] for r in pxstore.read(path)]
+            here = {(dates[i], k) for k, v in got.items() for i in v}
+            wrong += [tk] if here - set(marks[tk]) else []
+            lost += len(set(marks[tk]) - here)
+    if wrong:
+        bad("买卖点一致", f"{len(wrong)} 只的图与列表或存档不符: {wrong[:6]}（跑 signal_log.py）")
+    elif lost:
+        warn("买卖点一致", f"{lost} 个存档标记在价格文件里找不到日期")
+    else:
+        ok("买卖点一致", f"{shown} 个标记，图与列表相同" + ("，且都在存档里" if state["through"] else "；规则未定稿，尚未存档"))
+
     wp = os.path.join(DATA, "watchlist.json")
     if not os.path.exists(wp):
         warn("去重标的池", "缺少 watchlist.json（跑 build_watchlist.py）")
@@ -621,25 +662,6 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             ok("去重标的池",
                f"{ov['sum_before_dedup']} → {wl['count']} 只（去重 {ov['removed_duplicates']}）· "
                f"Reddit 重叠 个股 {ov['reddit_in_stock']} + ETF {ov['reddit_in_etf']}")
-
-    pp = os.path.join(DATA, "signal_params.json")
-    if not os.path.exists(pp):
-        bad("冻结个股参数", "缺少 signal_params.json（update.sh 应从 pipeline/seed 复制）")
-    else:
-        pm = json.load(open(pp, encoding="utf-8"))
-        pst = pm.get("stocks") or {}
-        cool = [v[1] for v in pst.values() if isinstance(v, list) and len(v) >= 2]
-        seed = os.path.join(ROOT, "pipeline", "seed", "signal_params.json")
-        same = (os.path.exists(seed)
-                and open(seed, "rb").read() == open(pp, "rb").read())
-        if not same:
-            bad("冻结个股参数", "site/data 与 pipeline/seed 里的冻结副本不一致")
-        elif (not pm.get("frozen") or len(pst) < 1000 or not pm.get("presets")
-                or not cool or min(cool) < 5 or max(cool) > 90):
-            bad("冻结个股参数", "字段、覆盖或冷却期异常")
-        else:
-            ok("冻结个股参数", f"{len(pst)} 只 · 冷却 {min(cool)}–{max(cool)} 日 · "
-                              f"冻结于 {pm.get('frozen_at')}")
 
     # ---------------------------------------------------------- storage
     def dirsize(p):
@@ -740,7 +762,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         try:
             import build_landing
             with open(os.path.join(SITE, "data", "landing.json"), encoding="utf-8") as f:
-                if json.load(f) != json.loads(json.dumps(build_landing.compute(*build_landing.today()))):
+                if json.load(f) != json.loads(json.dumps(build_landing.compute(build_landing.today()[0]))):
                     stale.append("landing.json 与当前信号不一致（重跑 build_landing.py）")
         except (OSError, KeyError) as e:
             stale.append(f"landing.json 无法核对：{e!r}")

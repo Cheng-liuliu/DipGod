@@ -66,7 +66,6 @@ def main():
 
     scr = json.load(open(os.path.join(SITE_DATA, "screener.json"), encoding="utf-8"))
     bench = scr["bench"]
-    params = json.load(open(os.path.join(SITE_DATA, "signal_params.json"), encoding="utf-8"))
     bdates = [b[0] for b in bench]
     bmap = {b[0]: b[1] for b in bench}
     bidx = {d: i for i, d in enumerate(bdates)}
@@ -94,7 +93,7 @@ def main():
         if min(c) <= 0:
             continue
         n = len(c)
-        h = sr.signals(dates, c, bmap, *sr.rules_for(params, tk))
+        h = sr.signals(c)
         # known at one close, traded at the next
         buys = [i + 1 for i in h["buy"] if i + 1 < n]
         sells = [i + 1 for i in h["sell"] if i + 1 < n]

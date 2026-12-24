@@ -31,7 +31,7 @@ on:
         default: false
 
 permissions:
-  contents: write     # 只用于把 Reddit 每日快照推到 data-history 分支
+  contents: write     # 只用于把 Reddit 每日快照和买卖点存档推到 data-history 分支
   pages: write
   id-token: write
 
@@ -95,6 +95,9 @@ jobs:
           mkdir -p data/raw/reddit/daily _history/reddit/daily
           cp -n _history/reddit/daily/*.json data/raw/reddit/daily/ 2>/dev/null || true
           echo "已有快照：$(ls data/raw/reddit/daily | wc -l) 天"
+          # 已发布的买卖点存档，以分支上的为准（缓存里可能有上次没推成功的）
+          rm -rf data/raw/signals
+          if [ -d _history/signals ]; then cp -R _history/signals data/raw/signals; fi
 
       - name: 执行每日更新（抓取 → 构建 → 清理 → 校验）
         shell: bash
@@ -128,11 +131,11 @@ jobs:
             _site/index.html _site/app.html _site/privacy.html _site/terms.html \
             _site/sitemap.xml _site/robots.txt _site/stocks/AAPL.html _site/indicators/vix.html \
             _site/data/catalog.js _site/data/screener.js \
-            _site/data/screener_evidence.js _site/data/signal_params.js \
+            _site/data/screener_evidence.js \
             _site/data/extra_rows.js _site/data/etf_list.js \
             _site/data/etf_signals.js _site/data/watchlist.js \
             _site/data/site_stats.js _site/data/landing.js _site/data/signals_today.json \
-            _site/data/holdings.js _site/data/holders.js _site/data/patterns.js _site/data/sector_px/SPY.js \
+            _site/data/holdings.js _site/data/holders.js _site/data/patterns.js _site/data/recent.js _site/data/history.js _site/data/sector_px/SPY.js \
             _site/assets/i18n-pages.js \
             _site/data/px/_BENCH.js _site/data/px/SPY.js ; do
             if [ ! -s "$f" ]; then
@@ -149,6 +152,32 @@ jobs:
           # 给脚本和样式的地址加内容版本号，避免新页面配上浏览器里缓存的旧脚本
           python3 pipeline/stamp_assets.py _site
           echo "发布目录大小：$(du -sh _site | cut -f1)"
+
+      # 先存档、后发布：存不进去就不发布，否则用户看到的信号会没有记录。
+      # 存档只能增加行；旧行被改动或删除时在这里停下。
+      - name: 存档当天的买卖点
+        if: ${{ inputs.skip_deploy != true }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ -d data/raw/signals ] || { echo "规则未定稿，没有存档"; exit 0; }
+          old=_history/signals/log.csv
+          if [ -f "$old" ] && ! head -c "$(($(wc -c < "$old")))" data/raw/signals/log.csv | cmp -s - "$old"; then
+            echo "::error::存档的旧记录被改动，拒绝发布"
+            exit 1
+          fi
+          mkdir -p _history/signals
+          cp data/raw/signals/log.csv data/raw/signals/seen.json _history/signals/
+          cd _history
+          git add -A signals
+          if git diff --cached --quiet; then
+            echo "没有新信号"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898299+github-actions[bot]@users.noreply.github.com" \
+              commit -qm "Signals $(date -u +%F)"
+          git push origin HEAD:refs/heads/data-history
 
       - name: 配置 Pages
         if: ${{ inputs.skip_deploy != true }}

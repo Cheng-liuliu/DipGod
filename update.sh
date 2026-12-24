@@ -34,9 +34,8 @@ python3 pipeline/fetch_reddit.py                        # Reddit 提及榜前 10
 python3 pipeline/validate_etf_source.py                 # 核验 ETF 口径 + 按规模筛出主流清单
 python3 pipeline/fetch_etf.py                           # 主流 ETF / 热议独有标的日线 + 分组行 + 信号试跑
 python3 pipeline/backfill_ohlc.py --limit 800           # OHLC 研究数据，每天补一批直至齐
-# 冻结的个股信号参数（signal_params.py --freeze 手动生成）只在 git 里有一份，site/data 不进 git，每次复制过去
-cp pipeline/seed/signal_params.json pipeline/seed/signal_params.js site/data/
 python3 pipeline/build_screener.py
+python3 pipeline/signal_log.py              # 买卖点写进价格文件；规则定稿后同时存档，只增不改
 python3 pipeline/recent_signals.py                      # 近一个月出过信号的标的（约 20 秒）
 python3 pipeline/build_holdings.py                      # 13F 持仓；要用上面的股票清单，不能提前
 python3 pipeline/patterns.py                            # 形态选股 + 每种形态的历史结果（约 15 秒）

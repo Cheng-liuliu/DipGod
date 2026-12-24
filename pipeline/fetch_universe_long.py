@@ -8,7 +8,7 @@ use it. Two modes keep the load polite:
   * missing tickers are fetched in full (since 2016)
   * tickers already on disk only ask for the days since their last session,
     and the response is appended. A five-day overlap is compared against the
-    stored series, so a split or a re-adjusted dividend triggers a full refetch
+    stored series, so a split triggers a full refetch
     instead of silently stitching two incompatible price bases together.
 
 The default batch covers the whole universe in one daily run (8 workers run at
@@ -75,11 +75,8 @@ def full_fetch(t):
 
 
 def inc_fetch(t, path, last):
-    """Add sessions after `last` and refresh the few before it.
-
-    The newest stored bar may be provisional (yahoo.fill_pending_close), so the
-    overlap is overwritten. Refetches fully when the price basis changed.
-    """
+    """Add sessions after `last`. Closes already stored stay as they are;
+    a split refetches the whole series (see pxstore.merge)."""
     overlap_start = (datetime.date.fromisoformat(last) - datetime.timedelta(days=6)).isoformat()
     rows = fetch_any(t, overlap_start, datetime.date.today().isoformat())
     if rows is None:
@@ -88,15 +85,11 @@ def inc_fetch(t, path, last):
         os.utime(path, None)          # nothing new (weekend/holiday): mark checked
         return 0
 
-    have = {r[0]: r[1] for r in pxstore.read(path)}
-    # compare the overlapping sessions; a mismatch means the series was re-based
-    for day, close, _ in rows:
-        if day in have and abs(close - have[day]) > max(0.01, have[day] * 0.01):
-            return full_fetch(t)
-
-    merged = {r[0]: r for r in pxstore.read(path)}
-    merged.update({r[0]: r for r in rows})
-    pxstore.write_js(path, t, [merged[d] for d in sorted(merged)])
+    have = pxstore.read(path)
+    merged = pxstore.merge(have, rows)
+    if merged is None:
+        return full_fetch(t)
+    pxstore.write_js(path, t, merged)
     return len(merged) - len(have)
 
 
