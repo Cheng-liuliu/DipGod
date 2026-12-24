@@ -26,6 +26,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
+import signal_log  # noqa: E402
 import signal_rules as sr  # noqa: E402
 from common import ROOT, SITE_DATA  # noqa: E402
 
@@ -249,7 +250,7 @@ def indicator_page(ind, copy, cat_name, base):
 
 
 def main():
-    cat, scr, params, research = (load(n) for n in ("catalog", "screener", "signal_params", "research"))
+    cat, scr, research = (load(n) for n in ("catalog", "screener", "research"))
     copy = english_copy()
     for d in ("stocks", "indicators"):            # drop pages of names that left the index
         shutil.rmtree(os.path.join(SITE, d), ignore_errors=True)
@@ -272,7 +273,6 @@ def main():
 
     bench = scr["bench"]
     bench_i = {b[0]: i for i, b in enumerate(bench)}
-    bmap = dict(bench)
     score = cat["composite"]["score"]
     regime = (f'<a href="../app.html#/overview">Composite {score:.0f} / 100</a>')
     done, skipped = [], []
@@ -287,7 +287,7 @@ def main():
             skipped.append(s["t"])
             continue
         dates, c = [r[0] for r in rows], [r[1] for r in rows]
-        hits = sr.signals(dates, c, bmap, *sr.rules_for(params, s["t"]))
+        hits = signal_log.signals(s["t"], dates, c)
         urls.append(stock_page(s, dates, c, hits, bench, bench_i, regime))
         done.append((s, dates, hits))
     sectors = {}

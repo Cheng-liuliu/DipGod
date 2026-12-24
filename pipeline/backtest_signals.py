@@ -7,7 +7,7 @@ at a time, 0.30% round-trip cost. Positions still open are valued at the last
 close. Three groups are reported:
 
   train    signals up to 2023-10-31, the period the rules were chosen on
-  oos      signals from 2023-11-01 on: never used to choose anything
+  oos      signals from 2023-11-01 on: not used to choose the rules
   random   random entry days in the same oos period, sold by the same rules
 
 Limits: today's index members only, so failed companies are missing and every
@@ -37,8 +37,8 @@ TRAIN_END, OOS_FROM = "2023-10-31", "2023-11-01"
 CTX = {}
 
 
-def init(bmap, params, as_of):
-    CTX.update(bmap=bmap, params=params, as_of=as_of)
+def init(bmap, as_of):
+    CTX.update(bmap=bmap, as_of=as_of)
 
 
 def replay(tk):
@@ -47,10 +47,9 @@ def replay(tk):
         return None
     dates, c = [r[0] for r in rows], [r[1] for r in rows]
     bmap = CTX["bmap"]
-    h = sr.signals(dates, c, bmap, *sr.rules_for(CTX["params"], tk))
-    ma200 = sr.sma(c, 200)
+    h = sr.signals(c)
     rng = random.Random(tk)          # fixed per ticker, so the figures do not jump between runs
-    rand = [i for i in range(sr.WARMUP, len(c)) if c[i] > ma200[i] and rng.random() < 0.02]
+    rand = [i for i in range(sr.WARMUP, len(c)) if rng.random() < 0.02]
     pack = lambda ts: [(dates[b][:7], *x) for b, *x in ts]  # noqa: E731
     return {"train": pack(sr.trades(dates, c, bmap, h["buy"], h["sell"], end=TRAIN_END)),
             "oos": pack(sr.trades(dates, c, bmap, h["buy"], h["sell"], start=OOS_FROM)),
@@ -85,11 +84,10 @@ def main():
     ap.add_argument("--n", type=int, default=0, help="sample size (0 = full universe)")
     args = ap.parse_args()
     scr = json.load(open(os.path.join(SITE_DATA, "screener.json"), encoding="utf-8"))
-    params = json.load(open(os.path.join(SITE_DATA, "signal_params.json"), encoding="utf-8"))
     tickers = [s["t"] for s in scr["stocks"]]
     if args.n:
         tickers = random.Random(7).sample(tickers, min(args.n, len(tickers)))
-    with Pool(min(4, os.cpu_count() or 1), init, (dict(scr["bench"]), params, scr["as_of"])) as pool:
+    with Pool(min(4, os.cpu_count() or 1), init, (dict(scr["bench"]), scr["as_of"])) as pool:
         res = [r for r in pool.map(replay, tickers, chunksize=25) if r]
     out = {"as_of": scr["as_of"], "stocks": len(res), "cost": sr.COST,
            "train_end": TRAIN_END, "oos_from": OOS_FROM,

@@ -21,7 +21,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
-import signal_rules  # noqa: E402
+import signal_log  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "data", "raw")
@@ -196,7 +196,7 @@ def main():
             "d20P": pct_rank(d20, i),
             "d5": round(d5[i], 2) if d5[i] is not None else None,
             "offLow": round((adj[i] / lo20[i] - 1) * 100, 2) if lo20[i] else None,
-            **signal_rules.live_fields(dates, adj, bmap),
+            **signal_log.today(tk, dates, adj),
             "d200": round(d200[i], 2),
             "d200P": pct_rank(d200, i),
             "dd52": round(dd52, 2),
@@ -232,6 +232,7 @@ def main():
         "market_up": market_up,
         "count": len(stocks),
         "groups": counts,
+        "rules": signal_log.changes(),
         "bench": [[d, round(bmap[d], 2)] for d in bdates],
         "stocks": sorted(stocks, key=lambda x: x["t"]),
     }
