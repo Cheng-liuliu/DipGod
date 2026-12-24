@@ -163,6 +163,7 @@ npm run deploy              # 迁移数据库并发布
 密钥用 `npx wrangler secret put 名称` 设置：`APP_SECRET`（随机长字符串，更换后已连接的券商要重连）、`GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`、
 `RESEND_API_KEY`、`SNAPTRADE_CLIENT_ID`、`SNAPTRADE_CONSUMER_KEY`。本地放 `api/.dev.vars`（不进 git），并把 `SITE_URL`、`API_URL` 设为上面两个 localhost 地址。
 Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPTRADE_MAX_USERS` 限制连接人数，免费档为 5。
+券商连接入口目前隐藏：`api/wrangler.jsonc` 里的 `BROKER` 改为 `on` 并重新部署后端即可恢复。
 产品邮箱 `contact@dipgod.com` 由 Cloudflare Email Routing 转发。
 
 ## 静态页与站点地图

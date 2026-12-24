@@ -14,6 +14,8 @@
     "API_URL": "https://api.dipgod.com",
     "MAIL_FROM": "DipGod <alerts@dipgod.com>",
     "MAIL_REPLY_TO": "contact@dipgod.com",
+    // 券商连接入口："on" 显示，其他值隐藏（2026-12-24 起先隐藏，还没用真实账户验证过）
+    "BROKER": "off",
     // SnapTrade 免费档最多 5 个连接；换到付费档时再调高
     "SNAPTRADE_MAX_USERS": "5"
   },
