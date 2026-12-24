@@ -548,11 +548,11 @@
   /* ------------------------------------------------------------------ signals */
   var side = "buy", at = null;
   var kindTags = function (r) {
-    return r.k.map(function (k) { return '<em class="sig-tag ' + (k === "strong" ? "up" : "down") + '">' + esc(t("scr.sig." + k)) + "</em>"; }).join("");
+    return r.k.map(function (k) { return '<em class="sig-tag ' + (k === "low" ? "up" : "down") + '">' + esc(t("scr.sig." + k)) + "</em>"; }).join("");
   };
   function signals() {
     if (!LAND.top) return;
-    var isBuy = function (r) { return r.k[0] === "strong"; };
+    var isBuy = function (r) { return r.k[0] === "low"; };
     var rows = LAND.top.filter(function (r) { return isBuy(r) === (side === "buy"); });
     if (!rows.length) { side = side === "buy" ? "sell" : "buy"; rows = LAND.top; }
     var r = rows.filter(function (x) { return x.t === at; })[0] || rows[0];

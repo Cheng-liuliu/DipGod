@@ -37,6 +37,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
 import yahoo  # noqa: E402
+import signal_log  # noqa: E402
 import signal_rules as sr  # noqa: E402
 from build_screener import (sma as bs_sma, rsi_series, rolling_vol,  # noqa: E402
                             pct_rank, ret, spark_values)
@@ -72,18 +73,13 @@ def load_one(job, refresh):
     if old:
         frm = (datetime.date.fromisoformat(old[-1][0]) - datetime.timedelta(days=6)).isoformat()
         rows = history(sym, frm)
-        have = {r[0]: r[1] for r in old}
-        if any(day in have and abs(close - have[day]) > max(0.01, have[day] * 0.01)
-               for day, close, _ in rows):
-            old, rows = [], history(sym, FROM)   # price basis changed: refetch in full
+        if pxstore.merge(old, rows) is None:
+            old, rows = [], history(sym, FROM)   # split: refetch in full
     else:
         rows = history(sym, FROM)
     if not rows:
         return sym, "no data", len(old)      # leave any stored copy untouched
-    merged = {r[0]: r for r in old}
-    for r in rows:
-        merged[r[0]] = r
-    final = sorted(merged.values(), key=lambda x: x[0])
+    final = pxstore.merge(old, rows)
     if len(final) < MIN_SESSIONS:
         return sym, "too short", len(final)
     pxstore.write_js(path, sym, final)
@@ -127,7 +123,7 @@ def build_row(sym, meta, rows, bmap):
         "d20P": pct_rank(d20, i),
         "d5": round(d5[i], 2) if d5[i] is not None else None,
         "offLow": round((c[i] / lo20[i] - 1) * 100, 2) if lo20[i] else None,
-        **sr.live_fields(dates, c, bmap),
+        **signal_log.today(sym, dates, c),
         "d200": round(d200[i], 2),
         "d200P": pct_rank(d200, i),
         "dd52": round(dd52, 2),
@@ -169,7 +165,7 @@ def baseline_returns(rows):
     return out
 
 
-def evaluate(rows, bench):
+def evaluate(sym, rows, bench):
     """Replay the stock rules over one ETF, return trade stats + today's state."""
     if not rows or len(rows) < sr.WARMUP + 61:
         return None
@@ -179,7 +175,7 @@ def evaluate(rows, bench):
     bmap = {b[0]: b[1] for b in bench}
     bdates = [b[0] for b in bench]
     bidx = {d: i for i, d in enumerate(bdates)}
-    hits = sr.signals(dates, c, bmap)
+    hits = sr.signals(c)
     hits = {"buy": hits["buy"], "sell": hits["sell"]}
 
     def fwd(idxs):
@@ -205,7 +201,7 @@ def evaluate(rows, bench):
     return {
         "stats": {k: fwd(v) for k, v in hits.items()},
         "triggers": {k: len(v) for k, v in hits.items()},
-        "today": [k for k, v in hits.items() if v and v[-1] == n - 1],
+        "today": [k for k, v in signal_log.signals(sym, dates, c).items() if k in hits and v and v[-1] == n - 1],
         "as_of": dates[-1],
         "sessions": n,
     }
@@ -316,7 +312,7 @@ def main():
         if len(rows) < MIN_SESSIONS:
             continue
         base_rs.extend(baseline_returns(rows))
-        ev = evaluate(rows, bench)
+        ev = evaluate(t, rows, bench)
         if not ev:
             continue
         for k in ("buy", "sell"):
@@ -351,7 +347,7 @@ def main():
         "list_count": len(listing),
         "listed_count": ms.get("listed_count"),
         "history_count": len(by_etf),
-        "rules": {"buy": sr.BUY, "exit": sr.EXIT, "sell": sr.SELL},
+        "rules": {"span": sr.SPAN, "low": sr.LOW, "high": sr.HIGH, "move": sr.MOVE, "z20": sr.Z20, "quiet": sr.QUIET, "further": sr.FURTHER},
         "baseline": baseline,
         "summary": summary,
         "note": "win20 pools every signal; per-ETF averaging inflates tiny samples. "

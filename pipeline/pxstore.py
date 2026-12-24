@@ -12,6 +12,7 @@ Format
   d  session offsets in calendar days from b (integers, ~3.5 chars vs 11)
   c  split-adjusted close, 2 decimals
   v  volume in thousands (ratios only need relative size)
+  s  [[buy indexes], [sell indexes]], added by signal_log.py
 
 That is roughly 45 KB per stock for ten years, against ~130 KB when the same
 data was stored twice with full ISO dates.
@@ -84,7 +85,8 @@ def read(path):
     if not os.path.exists(path):
         return []
     try:
-        raw = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as f:
+            raw = f.read()
     except OSError:
         return []
     m = _ASSIGN.search(raw)
@@ -108,6 +110,47 @@ def read(path):
                  float(v[i]) if i < len(v) and v[i] else 0.0)
                 for i in range(min(len(js["d"]), len(c)))]
     return []
+
+
+def merge(old, new):
+    """Stored rows plus the new days, or None when the whole series was re-based.
+
+    A day has one closing price: the first one stored. A later, slightly
+    different quote for the same day never replaces it (volume may still fill
+    in). Only a split changes stored closes. It shows as two or more overlapping
+    days off by over 1%, or one day off by over 20%; the caller then refetches.
+    """
+    rows = {r[0]: r for r in old}
+    off = [abs(c / rows[d][1] - 1) for d, c, _ in new
+           if d in rows and abs(c - rows[d][1]) > max(0.01, rows[d][1] * 0.01)]
+    if len(off) > 1 or any(x > 0.2 for x in off):
+        return None
+    for d, c, v in new:
+        rows[d] = (d, rows[d][1], max(v, rows[d][2])) if d in rows else (d, c, v)
+    return [rows[d] for d in sorted(rows)]
+
+
+def write_marks(path, marks):
+    """Store the buy and sell markers next to the prices they belong to:
+    "s":[[buy indexes],[sell indexes]]. The fetchers rewrite the file without
+    them, so indexes never outlive their prices. The file time stays, because
+    the fetchers read it as the time of the last price check."""
+    with open(path, encoding="utf-8") as f:
+        raw = f.read()
+    m = _ASSIGN.search(raw)
+    obj = json.loads(raw[m.end():].rstrip().rstrip(";"))
+    if obj.get("s") == marks:
+        return False
+    obj["s"] = marks
+    st = os.stat(path)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(raw[:m.end()])
+        json.dump(obj, f, separators=(",", ":"))
+        f.write(";")
+    os.utime(tmp, (st.st_atime, st.st_mtime))
+    os.replace(tmp, path)
+    return True
 
 
 def last_date(path):

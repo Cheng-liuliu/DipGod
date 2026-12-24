@@ -52,9 +52,6 @@ def compute():
         "etfs": int(extra.get("etf_count") or 0),
         "equities": int(ev.get("stocks") or 0),
         "obs_m": round(n_obs / 1e6, 2),
-        # share of trades that made money on data the signal rules never saw
-        "win": round(ev["groups"]["oos"]["win"]),
-        "win_random": round(ev["groups"]["random"]["win"]),
         # The newest market date across the daily feeds: what "data as of" means.
         "as_of": max(filter(None, [scr.get("as_of"), extra.get("as_of"),
                                    ev.get("as_of")]), default=None),
