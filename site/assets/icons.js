@@ -20,6 +20,7 @@
     "arrow-up-right": '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
     "panel": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
     "menu": '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    "pencil": '<path d="M4 20l1-4.6L16.4 4a2 2 0 0 1 2.8 0l.8.8a2 2 0 0 1 0 2.8L8.6 19z"/><path d="m14.5 6 3.5 3.5"/>',
     "star": '<path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/>',
     "x": '<path d="M18 6 6 18M6 6l12 12"/>',
     "check": '<path d="M20 6 9 17l-5-5"/>',

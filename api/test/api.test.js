@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, test } from "node:test";
 import worker from "../src/index.js";
@@ -13,7 +13,8 @@ let env, calls, reply;
 /* the part of D1 the worker uses, on Node's own SQLite */
 function d1() {
   const db = new DatabaseSync(":memory:");
-  db.exec("PRAGMA foreign_keys = ON;" + readFileSync(new URL("../migrations/0001_init.sql", import.meta.url), "utf8"));
+  const dir = new URL("../migrations/", import.meta.url);
+  db.exec("PRAGMA foreign_keys = ON;" + readdirSync(dir).sort().map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n"));
   const prep = (q, args = []) => {
     // Node binds ?1 style by name
     const named = /\?\d/.test(q), a = named ? [Object.fromEntries(args.map((v, i) => ["?" + (i + 1), v]))] : args;
@@ -104,6 +105,25 @@ test("watchlist: per user, validated, capped", async () => {
   for (const add of [["a<b"], "AAPL", [1], ["X".repeat(13)]]) assert.equal((await req("POST", "/watchlist", { cookie: a, body: { add } })).status, 400);
   await req("POST", "/watchlist", { cookie: a, body: { add: Array.from({ length: 200 }, (_, i) => "T" + i) } });
   assert.equal((await json(req("GET", "/me", { cookie: a }))).user.watchlist.length, 200);
+});
+
+test("holdings: per user, validated, capped, gone with the account", async () => {
+  const a = await session("g1"), b = await session("g2", "b@example.com");
+  const post = (body, cookie = a) => req("POST", "/holdings", { cookie, body });
+  const nvda = { t: "NVDA", units: 2.5, cost: 100 }, spy = { t: "SPY", units: 1, cost: null };
+  assert.deepEqual((await json(post({ set: [nvda, spy] }))).holdings, [nvda, spy]);
+  assert.deepEqual((await json(post({ set: [{ t: "NVDA", units: 4 }], remove: ["SPY"] }))).holdings, [{ t: "NVDA", units: 4, cost: null }]);
+  assert.deepEqual((await json(req("GET", "/me", { cookie: b }))).user.holdings, []);
+  for (const p of [null, {}, { t: "a<b", units: 1 }, { units: 1 }, { t: "A", units: 0 }, { t: "A", units: -1 }, { t: "A", units: "1" }, { t: "A", units: 1e13 }, { t: "A", units: 1, cost: 0 }, { t: "A", units: 1, cost: "x" }])
+    assert.equal((await post({ set: [p] })).status, 400, JSON.stringify(p));
+  assert.equal((await post({ set: "x" })).status, 400);
+  await post({ set: Array.from({ length: 200 }, (_, i) => ({ t: "T" + i, units: 1 })) });
+  const full = (await json(post({ set: [{ t: "NVDA", units: 9 }, { t: "NEW", units: 1 }] }))).holdings;
+  assert.equal(full.length, 200);
+  assert.equal(full.find((p) => p.t === "NVDA").units, 9);
+  assert.ok(!full.some((p) => p.t === "NEW"));
+  assert.equal((await req("DELETE", "/me", { cookie: a })).status, 200);
+  assert.equal(env.DB.raw.prepare("SELECT COUNT(*) n FROM holdings").get().n, 0);
 });
 
 test("logout and expiry end the session", async () => {

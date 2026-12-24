@@ -74,7 +74,7 @@ site/
   assets/landing.js  落地页文案（8 种语言）、历史曲线、各模块预览
   assets/stale.js    数据过期横幅（落地页与工作台共用）
   assets/icons.js    Lucide 图标 sprite（ISC 许可）
-  assets/account.js  「我的股票」：自选股、登录、提醒、券商持仓；与 api/ 通信
+  assets/account.js  「我的股票」：自选股、手动持仓、登录、提醒、券商持仓；与 api/ 通信
   assets/app.js      工作台逻辑：路由、SVG 图表、弹窗、信号页
   assets/styles.css  组件样式（含暗色覆盖）
   assets/i18n*.js    8 种语言文案（i18n-signals.js 为信号页专用，i18n-account.js 为「我的股票」专用，i18n-panic.js 为回撤路径专用，i18n-ui.js 为界面短文案、最后加载并覆盖前面的同名键）
@@ -147,6 +147,7 @@ data/raw/            原始数据缓存（可删除后重下）
 |---|---|
 | 自选股 | 不登录时存在浏览器（`dipgod.watch`）；登录后合并并同步，上限 200 只 |
 | Google 登录 | 授权码流程（PKCE + state + nonce），只取账号 ID 和邮箱；会话 30 天，数据库只存 Cookie 的哈希 |
+| 手动持仓 | 填代码、数量和平均成本（选填），按最新收盘价算市值和损益；不登录时存在浏览器（`dipgod.hold`），登录后同步，未登录时改过的以本机为准；每只股票一条，上限 200 |
 | 邮件提醒 | 每小时检查一次 `signals_today.json`，自选股有新信号才发，每人每个交易日最多一封；用冻结参数，不受浏览器里改过的阈值影响 |
 | 券商连接 | 通过 SnapTrade，固定只读；持仓在打开页面时读取，不入库；用户密钥加密保存 |
 
@@ -154,7 +155,7 @@ data/raw/            原始数据缓存（可删除后重下）
 
 ```bash
 cd api && npm install       # wrangler 需要 Node 22.19+，已作为项目依赖装好，不影响系统 Node
-npm test                    # 10 项接口测试，不联网
+npm test                    # 11 项接口测试，不联网
 npm run dev                 # http://localhost:8787，配合 python3 serve.py 用 http://localhost:8765 打开
 npm run deploy              # 迁移数据库并发布
 ```
