@@ -27,8 +27,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
+import yahoo  # noqa: E402
 from common import RAW, ROOT  # noqa: E402
-from yahoo import fill_pending_close  # noqa: E402
 
 PX = os.path.join(ROOT, "site", "data", "px")
 BENCH = os.path.join(PX, "_BENCH.js")
@@ -42,7 +42,9 @@ def rows_from_yahoo():
     res = (js.get("chart") or {}).get("result") or []
     if not res:
         return []
-    q = fill_pending_close(res[0], os.path.getmtime(YAHOO_SPY))
+    fetched = os.path.getmtime(YAHOO_SPY)
+    live = yahoo.unfinished(res[0], fetched)
+    q = yahoo.fill_pending_close(res[0], fetched)
     ts = q.get("timestamp") or []
     quote = ((q.get("indicators") or {}).get("quote") or [{}])[0]
     closes = quote.get("close") or []
@@ -65,6 +67,12 @@ def rows_from_yahoo():
         vol = int(vols[i]) if i < len(vols) and vols[i] else 0
         out.append((day, round(float(closes[i]), 2), vol))
     out.sort(key=lambda r: r[0])
+    if live and out:
+        # Saved while the market was open. The stocks hold finished sessions only, and the
+        # benchmark's last day is the day the whole site is dated: take that session once it
+        # has closed, leave it out until then.
+        day = out.pop()[0]
+        out += [r for r in yahoo.closes("SPY", day) if r[0] >= day]
     # one row per day, last one wins
     return list({r[0]: r for r in out}.values())
 

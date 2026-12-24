@@ -147,6 +147,14 @@ def fill_pending_close(res, fetched=None):
     return res
 
 
+def unfinished(res, fetched=None):
+    """True when the newest bar was a session still trading as the response was fetched."""
+    ts = res.get("timestamp") or []
+    reg = ((res.get("meta") or {}).get("currentTradingPeriod") or {}).get("regular") or {}
+    return bool(ts and reg.get("start") and reg.get("end") and ts[-1] >= reg["start"]
+                and (fetched or time.time()) < reg["end"])
+
+
 def parse(js):
     res = ((js or {}).get("chart") or {}).get("result") or []
     if not res:
@@ -172,9 +180,7 @@ def parse(js):
         by_day[d] = (d, round(oi, 4), round(hi, 4), round(li, 4), round(ci, 4), int(vi))
     # during market hours the last bar is today's unfinished session; storing it
     # would make tomorrow's overlap check see a "re-based" series
-    reg = (((r.get("meta") or {}).get("currentTradingPeriod") or {}).get("regular") or {})
-    if ts and reg.get("start") and reg.get("end") and ts[-1] >= reg["start"] \
-            and time.time() < reg["end"]:
+    if unfinished(r):
         live = datetime.datetime.fromtimestamp(ts[-1] + off, datetime.timezone.utc).date().isoformat()
         by_day.pop(live, None)
     return [by_day[d] for d in sorted(by_day)]

@@ -135,7 +135,7 @@ jobs:
             _site/data/extra_rows.js _site/data/etf_list.js \
             _site/data/etf_signals.js _site/data/watchlist.js \
             _site/data/site_stats.js _site/data/landing.js _site/data/signals_today.json \
-            _site/data/holdings.js _site/data/holders.js _site/data/patterns.js _site/data/recent.js _site/data/history.js _site/data/sector_px/SPY.js \
+            _site/data/holdings.js _site/data/holders.js _site/data/insiders.js _site/data/co/AAPL.js _site/data/patterns.js _site/data/recent.js _site/data/history.js _site/data/sector_px/SPY.js \
             _site/assets/i18n-pages.js \
             _site/data/px/_BENCH.js _site/data/px/SPY.js ; do
             if [ ! -s "$f" ]; then

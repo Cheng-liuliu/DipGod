@@ -335,7 +335,8 @@
     host.innerHTML = `<section class="card-block"><div class="block-head"><h2>${esc(t("r.compare"))}</h2><div class="ranges" id="cmp-ranges"></div></div>
       <div class="cmp-bar">${S.list.map((x, i) => `<span class="cmp-chip"><i style="background:${colors[i]}"></i>${A().logo(x)}<b>${esc(x)}</b><button type="button" data-drop="${esc(x)}" aria-label="${esc(t("r.c.remove") + " " + x)}">&times;</button></span>`).join("")}
         ${S.list.length < 4 ? `<span class="cmp-add"><label class="scr-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input type="search" id="cmp-q" autocomplete="off" placeholder="${esc(t("r.c.add"))}" aria-label="${esc(t("r.c.add"))}"></label><span class="cmp-hits" id="cmp-hits"></span></span>` : ""}</div>
-      <div class="chart-box" id="cmp-chart"></div><div class="table-wrap" id="cmp-table"></div></section>`;
+      <div class="chart-box" id="cmp-chart"></div><div class="table-wrap" id="cmp-table"></div></section><section class="card-block" id="cmp-fin"></section>`;
+    window.DIPGOD_COMPANY.compare($("cmp-fin"), S.list);
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S.list)); } catch (e) { /* private mode */ } link(); paint(); };
     const add = (x) => { if (x && !S.list.includes(x) && S.list.length < 4) { S.list.push(x); save(); if ($("cmp-q")) $("cmp-q").focus(); } };
     host.querySelectorAll("[data-drop]").forEach((b) => b.addEventListener("click", () => { S.list = S.list.filter((x) => x !== b.dataset.drop); save(); }));

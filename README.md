@@ -61,6 +61,9 @@ pipeline/
   backtest_signals.py   信号回测：买入到卖出的胜率、相对标普、随机买入对照
   backtest_trades.py    组合回测：把信号变成净值曲线，与标普/等权基准对比
   filers.py          13F 机构名单与解析：按 CUSIP 对应代码、识别拆股、合并更换过申报主体的机构
+  fetch_insiders.py  高管与董事的公开市场买卖（SEC Form 4）；季度文件 + 之后每天的申报，全新环境用 pipeline/seed/insiders.json.gz 起步
+  fetch_financials.py  营收 / 净利 / 经营现金流 / 资本开支（SEC XBRL），境外公司按申报货币逐家读取
+  build_company.py   data/insiders.json 与 data/co/{代码}.js，要在 build_screener.py 之后跑
   build_holdings.py  data/holdings.json 与 holders.json，要在 build_screener.py 之后跑
   sector_funds.py    板块与行业 ETF 名单（11 个板块 + 49 个行业 / 主题）
   patterns.py        形态识别（8 种）与历史表现 -> data/patterns.json
@@ -84,7 +87,8 @@ site/
   assets/account.js  「我的股票」：自选股、手动持仓、登录、提醒、券商持仓；与 api/ 通信
   assets/app.js      工作台逻辑：路由、SVG 图表、弹窗、信号页
   assets/styles.css  组件样式（含暗色覆盖）
-  assets/i18n*.js    8 种语言文案（i18n-signals.js 为信号页专用，i18n-account.js 为「我的股票」专用，i18n-panic.js 为回撤路径专用，i18n-pages.js 为板块 / 持仓 / 形态页专用，i18n-research.js 为研究 / 近期信号 / 持仓排序专用，i18n-ui.js 为界面短文案、覆盖前面的同名键）
+  assets/i18n*.js    8 种语言文案（i18n-signals.js 为信号页专用，i18n-account.js 为「我的股票」专用，i18n-panic.js 为回撤路径专用，i18n-pages.js 为板块 / 持仓 / 形态页专用，i18n-research.js 为研究 / 近期信号 / 持仓排序专用，i18n-company.js 为内部人与财务专用，i18n-ui.js 为界面短文案、覆盖前面的同名键）
+  assets/company.js     内部人页、个股页的财务与内部人两块、对比工具里的财务表
   assets/research.js    研究页全部工具（下跌、逐年、持有、事件、指标位置、月份、对比）
   assets/logos/      公司与 ETF 图标，每张不到 1 KB，按需加载；缺图时显示首字母
   assets/filers/     机构图标与投资人头像，头像出处见 credits.html
@@ -95,6 +99,8 @@ site/
   data/research.json    条件基准率、回撤登记、季节性
   data/panic.json       回撤路径：26 段标普历史下跌 + 当前一段，按交易日叠加
   data/history.json     三大指数长历史：月末收盘、年度收益与年内最深跌幅、事件统计
+  data/insiders.json    内部人买卖：1 周 / 1 月 / 3 月 / 1 年各家人数与金额、本月最大买入、逐月占比
+  data/co/{代码}.js     单只股票的年度 / 季度财务与近一年内部人交易，打开个股时才加载
   data/holdings.json    78 家机构与名人的 13F 持仓与季度变动；data/holders.json 按股票反查持有人
   data/patterns.json    当前出现的形态、60 个交易日前的形态与实际后续、各形态的历史表现与典型走势区间
   data/recent.json      信号页列表的唯一数据来源
@@ -203,6 +209,7 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
 | **板块** `#/sectors` | 所选板块与标普 500 的走势对比（6M–10Y）；11 个 GICS 板块与 49 个行业 / 主题两张表，看 6 个周期的收益与相对标普 |
 | **加密** `#/crypto` | 恐惧 & 贪婪仪表盘 + 五档分布 + BTC 叠加图（1年/3年/5年/10年/全部）；BTC/ETH、资金费率、稳定币总供应、USDT 供应、**BTC 市值占比、USDT 市值占比、加密总市值、山寨季指数**、与纳指相关性 |
 | **全球** `#/global` | 12 个主要股指 + 3 个汇率；一张着色表看 7 个周期（1D/1W/1M/3M/6M/YTD/1Y），点表头排序；点开可看 1Y/3Y/5Y/MAX 走势 |
+| **内部人** `#/insiders` | 高管与董事在公开市场的买入与卖出，每笔 ≥ 1 万美元；人数按本人去重，成交价偏离当天收盘过多的（外币或本土股申报）不计。可按时间、板块、人数筛选 |
 | **持仓** `#/holdings` | 78 家：知名投资人、对冲基金、激进投资人、主权与公共基金、资产管理公司。最多人持有 / 买进 / 卖出，可分类与搜索；`#/holdings?f=norges` 直达某一家。**不计期权**（申报的是名义金额）；变动金额 = 股数变化 × 季末价，不含涨跌，拆股已还原；缺上一季文件时不显示变动。挪威央行每半年申报一次 |
 | **形态选股** `#/patterns` | 8 种形态（杯柄、头肩底、双底、上升三角、牛旗、头肩顶、双顶、下降三角），只列近期突破的股票；下方是突破后 60 个交易日的历史结果，附随机日对照。**除牛旗外都不比随机日好，不当作买卖信号** |
 | **信号** `#/screener` | 3008 只标的（2872 只个股 + 129 只主流 ETF + 7 只 Reddit 独有）的**全部 / 买入 / 卖出**三榜；顶部分组 chips：全部 / 标普500 / 纳指100 / 罗素1000 / 罗素2000 / **ETF** / **Reddit 100**，按代码去重后同一标的只占一行；表格列：现价、1D、1M、1Y、52 周位置、走势；顶部一行放信号数与样本外胜率、随机对照；可搜索、点表头排序（第三次点击还原）、点开看走势、买卖点、历次交易与持有机构。**实测无 edge，见「信号：定义与实测」**。各分组的数量在鼠标悬浮（或键盘聚焦）时显示。 |

@@ -110,11 +110,11 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 #compare { max-width: 300px; }
 
 /* ---------------------------------------------------------------- sections and strips */
-.view > .card-block, .view > .two-col, #holdings-body > * {
+.view > .card-block, .view > .two-col, :is(#holdings-body, #insiders-body) > * {
   margin-inline: calc(var(--pad) * -1); padding: 20px var(--pad) 24px; border-bottom: 1px solid var(--line);
 }
-.view > :last-child, #holdings-body > :last-child { border-bottom: 0 !important; }
-.view > .two-col, #holdings-body > .two-col { padding: 0; }
+.view > :last-child, :is(#holdings-body, #insiders-body) > :last-child { border-bottom: 0 !important; }
+.view > .two-col, :is(#holdings-body, #insiders-body) > .two-col { padding: 0; }
 .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .two-col > * { min-width: 0; padding: 20px var(--pad) 24px; }
 .two-col > * + * { border-inline-start: 1px solid var(--line); }
@@ -521,7 +521,7 @@ td.scr-name { display: table-cell; }
   .scr-actions { width: 100%; justify-content: space-between; }
   /* sector, triggers and the 1Y line give way to name, signal, price and move */
   table.scr :is(th, td) { padding-inline: 5px; }
-  .scr-main .c-m, #stk-trades .c-m { display: none; }
+  :is(.scr-main, #stk-trades, #insiders-body, #stk-ins, #cmp-fin) .c-m, #insiders-body .c-w { display: none; }
   .sig-d { display: block; margin-top: 2px; }
   #stk-trades table.scr :is(th, td) { padding: 4px 6px; font-size: 12px; }
   #subs { grid-template-columns: minmax(0, 1fr); }
@@ -604,3 +604,25 @@ svg { direction: ltr; }
 .mine-check { display: flex; align-items: center; gap: 8px; margin: 12px 0; cursor: pointer; }
 .acct-in { width: 30px; padding: 0; justify-content: center; }
 @media (max-width: 760px) { .star { width: 36px; height: 40px; margin-inline-start: -11px; } }
+
+/* ---------------------------------------------------------------- insiders and company figures */
+:is(#insiders-body, #stk-ins) td.g-name { width: 100%; max-width: 0; }
+#stk-ins td:nth-child(2) { white-space: nowrap; }
+#stk-ins .who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#stk-ins .who > .muted { flex-shrink: 3; }
+#insiders-body .spark-cell svg { display: block; width: 90px; height: 24px; margin-inline-start: auto; }
+:is(#stk-fin, #stk-ins):not(:empty) { margin-top: 24px; }
+td.day { white-space: nowrap; }
+#cmp-fin:empty { display: none; }
+.fin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.fin-grid[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fin-grid h3 { color: var(--muted); font-size: 12px; font-weight: 400; }
+.fin-grid p { margin: 2px 0 8px; font-size: 13px; }
+.fin-grid p b { margin-inline-end: 6px; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+.fin-grid .chart-box { position: relative; min-height: 0; }
+.fin-grid svg { display: block; width: 100%; height: auto; }
+@media (max-width: 640px) {
+  #stk-ins td small { display: none; }
+  #insiders-body .filer-sort select { flex: 1 1 40%; min-width: 0; }
+  .fin-grid, .fin-grid[data-n="2"] { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
