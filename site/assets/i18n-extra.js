@@ -2,63 +2,53 @@
 window.I18N = window.I18N || {};
 window.I18N.extra = {
   en: { "hist.prev": "Previous close", "hist.w1": "1 week ago", "hist.m1": "1 month ago", "hist.y1": "1 year ago" },
-  "zh-CN": { "hist.prev": "上一交易日", "hist.w1": "一周前", "hist.m1": "一个月前", "hist.y1": "一年前" },
   "zh-TW": { "hist.prev": "上一交易日", "hist.w1": "一週前", "hist.m1": "一個月前", "hist.y1": "一年前" },
   ja: { "hist.prev": "前営業日", "hist.w1": "1週間前", "hist.m1": "1か月前", "hist.y1": "1年前" },
   ko: { "hist.prev": "전일", "hist.w1": "1주 전", "hist.m1": "1개월 전", "hist.y1": "1년 전" },
   de: { "hist.prev": "Vortag", "hist.w1": "Vor 1 Woche", "hist.m1": "Vor 1 Monat", "hist.y1": "Vor 1 Jahr" },
   fr: { "hist.prev": "Clôture préc.", "hist.w1": "Il y a 1 semaine", "hist.m1": "Il y a 1 mois", "hist.y1": "Il y a 1 an" },
   nl: { "hist.prev": "Vorige slot", "hist.w1": "1 week geleden", "hist.m1": "1 maand geleden", "hist.y1": "1 jaar geleden" },
-  es: { "hist.prev": "Cierre anterior", "hist.w1": "Hace 1 semana", "hist.m1": "Hace 1 mes", "hist.y1": "Hace 1 año" },
-  ar: { "hist.prev": "الإغلاق السابق", "hist.w1": "قبل أسبوع", "hist.m1": "قبل شهر", "hist.y1": "قبل سنة" }
+  es: { "hist.prev": "Cierre anterior", "hist.w1": "Hace 1 semana", "hist.m1": "Hace 1 mes", "hist.y1": "Hace 1 año" }
 };
 Object.assign(window.I18N.extra, {
   en: Object.assign(window.I18N.extra.en, { "freq.日": "daily", "freq.周": "weekly", "freq.月": "monthly", "freq.季": "quarterly" }),
-  "zh-CN": Object.assign(window.I18N.extra["zh-CN"], { "freq.日": "日", "freq.周": "周", "freq.月": "月", "freq.季": "季" }),
   "zh-TW": Object.assign(window.I18N.extra["zh-TW"], { "freq.日": "日", "freq.周": "週", "freq.月": "月", "freq.季": "季" }),
   ja: Object.assign(window.I18N.extra.ja, { "freq.日": "日次", "freq.周": "週次", "freq.月": "月次", "freq.季": "四半期" }),
   ko: Object.assign(window.I18N.extra.ko, { "freq.日": "일간", "freq.周": "주간", "freq.月": "월간", "freq.季": "분기" }),
   de: Object.assign(window.I18N.extra.de, { "freq.日": "täglich", "freq.周": "wöchentlich", "freq.月": "monatlich", "freq.季": "quartalsweise" }),
   fr: Object.assign(window.I18N.extra.fr, { "freq.日": "quotidien", "freq.周": "hebdo", "freq.月": "mensuel", "freq.季": "trimestriel" }),
   nl: Object.assign(window.I18N.extra.nl, { "freq.日": "dagelijks", "freq.周": "wekelijks", "freq.月": "maandelijks", "freq.季": "kwartaal" }),
-  es: Object.assign(window.I18N.extra.es, { "freq.日": "diario", "freq.周": "semanal", "freq.月": "mensual", "freq.季": "trimestral" }),
-  ar: Object.assign(window.I18N.extra.ar, { "freq.日": "يومي", "freq.周": "أسبوعي", "freq.月": "شهري", "freq.季": "ربع سنوي" })
+  es: Object.assign(window.I18N.extra.es, { "freq.日": "diario", "freq.周": "semanal", "freq.月": "mensual", "freq.季": "trimestral" })
 });
 Object.assign(window.I18N.extra, {
   en: Object.assign(window.I18N.extra.en, { "freq.日": "daily", "freq.周": "weekly", "freq.月": "monthly", "freq.季": "quarterly" }),
-  "zh-CN": Object.assign(window.I18N.extra["zh-CN"], { "freq.日": "日", "freq.周": "周", "freq.月": "月", "freq.季": "季" }),
   "zh-TW": Object.assign(window.I18N.extra["zh-TW"], { "freq.日": "日", "freq.周": "週", "freq.月": "月", "freq.季": "季" }),
   ja: Object.assign(window.I18N.extra.ja, { "freq.日": "日次", "freq.周": "週次", "freq.月": "月次", "freq.季": "四半期" }),
   ko: Object.assign(window.I18N.extra.ko, { "freq.日": "일간", "freq.周": "주간", "freq.月": "월간", "freq.季": "분기" }),
   de: Object.assign(window.I18N.extra.de, { "freq.日": "täglich", "freq.周": "wöchentlich", "freq.月": "monatlich", "freq.季": "quartalsweise" }),
   fr: Object.assign(window.I18N.extra.fr, { "freq.日": "quotidien", "freq.周": "hebdo", "freq.月": "mensuel", "freq.季": "trimestriel" }),
   nl: Object.assign(window.I18N.extra.nl, { "freq.日": "dagelijks", "freq.周": "wekelijks", "freq.月": "maandelijks", "freq.季": "kwartaal" }),
-  es: Object.assign(window.I18N.extra.es, { "freq.日": "diario", "freq.周": "semanal", "freq.月": "mensual", "freq.季": "trimestral" }),
-  ar: Object.assign(window.I18N.extra.ar, { "freq.日": "يومي", "freq.周": "أسبوعي", "freq.月": "شهري", "freq.季": "ربع سنوي" })
+  es: Object.assign(window.I18N.extra.es, { "freq.日": "diario", "freq.周": "semanal", "freq.月": "mensual", "freq.季": "trimestral" })
 });
 Object.assign(window.I18N.extra, {
   en: Object.assign(window.I18N.extra.en, { "modal.pctlN": "{y}y percentile", "modal.zN": "{y}y Z-score", "modal.rangeN": "{y}y range" }),
-  "zh-CN": Object.assign(window.I18N.extra["zh-CN"], { "modal.pctlN": "{y} 年分位", "modal.zN": "{y} 年 Z-score", "modal.rangeN": "{y} 年区间" }),
   "zh-TW": Object.assign(window.I18N.extra["zh-TW"], { "modal.pctlN": "{y} 年分位", "modal.zN": "{y} 年 Z-score", "modal.rangeN": "{y} 年區間" }),
   ja: Object.assign(window.I18N.extra.ja, { "modal.pctlN": "{y}年パーセンタイル", "modal.zN": "{y}年 Zスコア", "modal.rangeN": "{y}年レンジ" }),
   ko: Object.assign(window.I18N.extra.ko, { "modal.pctlN": "{y}년 백분위", "modal.zN": "{y}년 Z점수", "modal.rangeN": "{y}년 범위" }),
   de: Object.assign(window.I18N.extra.de, { "modal.pctlN": "{y}-Jahres-Perzentil", "modal.zN": "{y}-Jahres-Z-Wert", "modal.rangeN": "{y}-Jahres-Spanne" }),
   fr: Object.assign(window.I18N.extra.fr, { "modal.pctlN": "Centile {y} ans", "modal.zN": "Z-score {y} ans", "modal.rangeN": "Plage {y} ans" }),
   nl: Object.assign(window.I18N.extra.nl, { "modal.pctlN": "{y}-jaars percentiel", "modal.zN": "{y}-jaars Z-score", "modal.rangeN": "{y}-jaars bereik" }),
-  es: Object.assign(window.I18N.extra.es, { "modal.pctlN": "Percentil {y} años", "modal.zN": "Z-score {y} años", "modal.rangeN": "Rango {y} años" }),
-  ar: Object.assign(window.I18N.extra.ar, { "modal.pctlN": "مئين {y} سنوات", "modal.zN": "درجة Z لـ {y} سنوات", "modal.rangeN": "نطاق {y} سنوات" })
+  es: Object.assign(window.I18N.extra.es, { "modal.pctlN": "Percentil {y} años", "modal.zN": "Z-score {y} años", "modal.rangeN": "Rango {y} años" })
 });
 Object.assign(window.I18N.extra, {
   en: Object.assign(window.I18N.extra.en, { "unit.kunit": "k units" }),
-  "zh-CN": Object.assign(window.I18N.extra["zh-CN"], { "unit.kunit": "千套" }),
   "zh-TW": Object.assign(window.I18N.extra["zh-TW"], { "unit.kunit": "千戶" }),
   ja: Object.assign(window.I18N.extra.ja, { "unit.kunit": "千戸" }),
   ko: Object.assign(window.I18N.extra.ko, { "unit.kunit": "천 호" }),
   de: Object.assign(window.I18N.extra.de, { "unit.kunit": "Tsd. Einheiten" }),
   fr: Object.assign(window.I18N.extra.fr, { "unit.kunit": "k unités" }),
   nl: Object.assign(window.I18N.extra.nl, { "unit.kunit": "k eenheden" }),
-  es: Object.assign(window.I18N.extra.es, { "unit.kunit": "miles de unidades" }),
-  ar: Object.assign(window.I18N.extra.ar, { "unit.kunit": "ألف وحدة" })
+  es: Object.assign(window.I18N.extra.es, { "unit.kunit": "miles de unidades" })
 });
 Object.assign(window.I18N.extra, {
   en: Object.assign(window.I18N.extra.en, {
@@ -140,84 +130,6 @@ Object.assign(window.I18N.extra, {
     "modal.def": "Definition", "modal.calc": "How it is built", "modal.caveat": "Caveats",
     "research.bucket": "Bucket", "research.peak": "Peak", "research.trough": "Trough",
     "research.depth": "Depth", "research.days": "Days", "research.recover": "Recovery", "research.d": "d"
-  }),
-  "zh-CN": Object.assign(window.I18N.extra["zh-CN"], {
-    "brand.sub": "多市场周期仪表盘 · 全部数据免费公开",
-    "nav.overview": "概览", "nav.indicators": "指标", "nav.sectors": "板块",
-    "nav.crypto": "加密", "nav.global": "全球", "nav.holdings": "持仓",
-    "nav.screener": "筛选", "nav.home": "返回首页",
-    "unit.tn": "万亿美元", "unit.kbtc": "万枚", "unit.btc": "枚",
-    "unit.day": "天", "unit.sigma": "σ", "nav.research": "研究",
-    "scr.title": "技术条件筛选",
-    "scr.buy": "买入", "scr.brk": "突破", "scr.str": "超买",
-    "scr.settings": "参数", "scr.mode": "阈值模式",
-    "scr.adaptive": "自适应（个股历史分位）", "scr.absolute": "绝对阈值",
-    "scr.reset": "恢复默认", "scr.persist": "参数保存在本地",
-    "scr.show": "显示前", "scr.gateTrend": "只在上升趋势中筛选（价格在上升的 200 日线上方）",
-    "scr.gateMa": "只保留 50 日线在 200 日线上方",
-    "scr.col.stock": "股票", "scr.col.sector": "行业", "scr.col.price": "现价",
-    "scr.col.chg": "1D", "scr.col.score": "评分", "scr.col.signals": "触发项", "scr.col.trend": "近一年",
-    "scr.empty": "没有符合条件的股票，试着放宽参数。",
-    "scr.detail": "条件拆解", "scr.rule": "规则", "scr.value": "当前值", "scr.state": "结果",
-    "scr.threshold": "阈值",
-    "scr.note": "这里只描述价格状态，不含基本面与估值。回测为样本内、当前成分股（存在生存偏差）、未扣成本，区间均跨 0。不构成投资建议。",
-    "scr.above": "高于", "scr.below": "低于",
-    "scr.search": "搜索代码或公司名",
-    "scr.grp.all": "全部", "scr.grp.sp500": "标普500", "scr.grp.ndx": "纳指100",
-    "scr.grp.r1000": "罗素1000", "scr.grp.r2000": "罗素2000",
-    "scr.grp.etf": "ETF", "scr.grp.reddit": "Reddit 100",
-    "scr.gateRegime": "大盘站上 200 日线",
-    "scr.evidence": "样本内后验（默认参数，未扣成本）",
-    "scr.ev.n": "触发次数",
-    "scr.ev.a20": "20 日超额",
-    "scr.ev.a60": "60 日超额",
-    "scr.ev.mdd": "60 日内最大回撤",
-    "scr.ev.base": "随机个股",
-    "scr.ev.warn": "以上均为样本内中位数。区间跨 0，且没有一条通过多重检验校正。不能用来描述未来。",
-    "scr.ev.buy": "回调条件：中位超额略高、之后 60 日最差回撤略小，但 95% CI 跨 0（样本内、未扣成本、存在生存偏差）。只能当观察清单，不是优势。",
-    "scr.ev.str": "过热状态：中位收益更差、回撤更深，但这是风险描述，不是卖出信号；CI 同样跨 0。",
-    "scr.ev.note": "样本内、当前成分股（存在生存偏差）、未扣成本。",
-    "scr.resetOne": "恢复这条规则的默认值",
-    "scr.resetAll": "恢复全部默认参数",
-    "scr.matched": "只符合",
-    "quick.sectors": "板块轮动", "quick.crypto": "加密货币", "quick.global": "全球市场",
-    "quick.holdings": "机构持仓", "quick.research": "历史基准率", "quick.dd": "次回撤",
-    "movers.title": "今日异动", "movers.sub": "近 1 个月变化最大",
-    "sectors.title": "板块轮动", "sectors.desc": "11 个 GICS 板块的收益、相对强弱与宽度。",
-    "sectors.heat": "板块热力图", "sectors.rrg": "相对轮动（RRG）",
-    "sectors.rrgNote": "横轴：3 个月相对标普的超额收益；纵轴：近 1 个月超额收益。",
-    "sectors.breadth": "板块宽度", "sectors.breadthNote": "板块内成分股站上 200 日均线的比例。",
-    "sectors.sector": "板块", "sectors.vs": "相对标普 3M",
-    "sectors.leading": "领先", "sectors.weakening": "转弱", "sectors.lagging": "落后", "sectors.improving": "改善",
-    "crypto.title": "加密货币", "crypto.desc": "价格、杠杆与链上流动性，与美股用同一套框架对比。",
-    "crypto.fng": "恐惧 & 贪婪指数",
-    "crypto.fngNote": "左轴为恐惧 & 贪婪指数（0–100），右轴为 BTC 价格。极端读数在历史样本中较少见；本仓库未验证其回归。",
-    "fng.extreme_fear": "极度恐慌", "fng.fear": "恐慌", "fng.neutral": "中性",
-    "fng.greed": "贪婪", "fng.extreme_greed": "极度贪婪",
-    "fng.days": "天", "fng.total": "天历史",
-    "fng.r.1Y": "1年", "fng.r.3Y": "3年", "fng.r.5Y": "5年", "fng.r.10Y": "10年", "fng.r.MAX": "全部",
-    "global.title": "全球市场", "global.desc": "主要股指与汇率的近期表现，按 1 个月收益排序。",
-    "global.market": "市场", "global.index": "指数", "global.trend": "走势", "global.fx": "主要汇率", "global.rate": "汇率",
-    "global.heat": "全球热力图", "global.table": "市场明细",
-    "global.heatNote": "按所选周期着色：绿 = 上涨，红 = 下跌；点击任一市场查看完整走势。",
-    "global.p.d": "1D", "global.p.w": "1W", "global.p.m": "1M", "global.p.m3": "3M",
-    "global.p.m6": "6M", "global.p.ytd": "YTD", "global.p.y1": "1Y",
-    "global.above": "站上 200 日均线", "global.below": "跌破 200 日均线",
-    "global.note": "本币计价 · 价格指数（不含股息）",
-    "sectors.map": "板块地图", "sectors.mapNote": "面积 = 成分股数量；颜色 = 近 1 个月收益。",
-    "holdings.dist": "持仓分布", "holdings.trend": "持仓市值变化",
-    "holdings.title": "机构持仓（13F）", "holdings.desc": "来自 SEC 13F 的公开持仓，季度披露，滞后约 45 天。",
-    "holdings.quarter": "季度", "holdings.value": "持仓市值", "holdings.positions": "持仓数",
-    "holdings.top": "前十大持仓", "holdings.changes": "季度变动", "holdings.mix": "行业分布",
-    "holdings.note": "13F 只含美股多头，不含空头、期权与海外持仓；数据滞后约 45 天。",
-    "holdings.new": "新建", "holdings.add": "加仓", "holdings.trim": "减仓", "holdings.exit": "清仓",
-    "research.title": "历史基准率", "research.desc": "把「现在这个读数」放回历史：同样的位置，之后发生了什么。",
-    "research.base": "条件基准率",
-    "research.baseNote": "按指标历史十分位分组，统计之后 1/3/6/12 个月的标普 500 收益中位数与上涨占比（价格指数，不含股息；样本内、未扣成本；描述性，不代表预测）。",
-    "research.dd": "回撤登记", "research.season": "季节性",
-    "modal.def": "定义", "modal.calc": "构造方式", "modal.caveat": "局限与陷阱",
-    "research.bucket": "分位区间", "research.peak": "高点", "research.trough": "低点",
-    "research.depth": "跌幅", "research.days": "下跌天数", "research.recover": "收复天数", "research.d": "天"
   })
 });
 
@@ -248,32 +160,6 @@ Object.assign(window.I18N.extra, {
     "scr.pf.note": "Equal weight, rebalance every 20 sessions, 8bp cost + 3bp per unit turnover; sector gate not applied.",
     "scr.pf.nodata": "Portfolio backtest not built yet \u2014 run pipeline/backtest_portfolio.py.",
     "scr.bt.note": "Excess vs S&P 500; chart markers still use the legacy six-rule score \u2265 {min} (the factor score needs the full cross-section and is not recomputed here)."
-  }),
-  "zh-CN": Object.assign(window.I18N.extra["zh-CN"], {
-    "scr.f.os": "超卖", "scr.f.tq": "趋势", "scr.f.rd": "风险",
-    "scr.f.title": "三因子拆解", "scr.f.note": "同日横截面 z，映射 0–100",
-    "scr.sec.rs": "RS", "scr.sec.bth": "宽度", "scr.col.factors": "因子拆解",
-    "scr.gateSector": "板块 3M 相对强弱 ≥ 0", "scr.gateRules": "同时满足旧六条规则",
-    "scr.gateEarn": "财报前后 3 个交易日内不触发",
-    "scr.earn.to": "财报 {n} 天后", "scr.earn.since": "财报 {n} 天前",
-    "scr.earn.surp": "surprise {v}%", "scr.earn.none": "无财报数据",
-    "scr.ev.eff": "有效样本", "scr.ev.effNote": "触发数 ×15%",
-    "scr.ev.win": "20 日胜率", "scr.ev.ciCross": "CI 跨 0",
-    "scr.ev.thin": "样本不足",
-    "scr.ev.caliber": "20/60 日超额中位数，未扣成本；CI 为按股票分块 bootstrap 95%",
-    "scr.ev.nodata": "回测数据尚未生成，请先运行 pipeline/backtest_screener.py。",
-    "scr.band.q": "分位", "scr.band.cut": "切点", "scr.band.n": "触发",
-    "scr.band.eff": "有效样本", "scr.band.win": "胜率", "scr.band.a20": "20 日超额",
-    "scr.band.a60": "60 日超额", "scr.band.gated": "板块 RS ≥ 0（默认门）",
-    "scr.band.raw": "无板块门", "scr.band.fixed": "当前默认",
-    "scr.pf.title": "Top-20 组合", "scr.pf.hold": "持有 {n} 个交易日",
-    "scr.pf.annEx": "超额", "scr.pf.mdd": "最大回撤", "scr.pf.strat": "按分数取前 20",
-    "scr.pf.rand": "随机对照", "scr.pf.bench": "标普 500",
-    "scr.pf.turn": "每次调仓换手", "scr.pf.avg": "平均持仓",
-    "scr.pf.win": "组合 20 日胜率",
-    "scr.pf.note": "等权，每 20 个交易日调仓，扣 8bp 成本 + 每单位换手 3bp 冲击；未套板块门。",
-    "scr.pf.nodata": "组合回测尚未生成，请先运行 pipeline/backtest_portfolio.py。",
-    "scr.bt.note": "超额 = 相对标普 500；图中标记仍按旧六条规则评分 ≥ {min}（因子分需要全市场横截面，详情页不重算）。"
   }),
   "zh-TW": Object.assign(window.I18N.extra["zh-TW"], {
     "scr.f.os": "超賣", "scr.f.tq": "趨勢", "scr.f.rd": "風險",
@@ -456,32 +342,6 @@ Object.assign(window.I18N.extra, {
     "scr.pf.note": "Igual ponderación, rebalanceo cada 20 sesiones, 8 bp de coste + 3 bp por unidad de rotación; filtro de sector no aplicado.",
     "scr.pf.nodata": "Backtest de cartera no generado — ejecuta pipeline/backtest_portfolio.py.",
     "scr.bt.note": "Exceso vs S&P 500; los marcadores del gráfico siguen usando la antigua puntuación de 6 reglas ≥ {min} (la puntuación factorial requiere todo el transversal y no se recalcula aquí)."
-  }),
-  ar: Object.assign(window.I18N.extra.ar, {
-    "scr.f.os": "إفراط في البيع", "scr.f.tq": "الاتجاه", "scr.f.rd": "المخاطر",
-    "scr.f.title": "تفكيك العوامل", "scr.f.note": "z مقطعي في اليوم، 0–100",
-    "scr.sec.rs": "RS", "scr.sec.bth": "الاتساع", "scr.col.factors": "العوامل",
-    "scr.gateSector": "RS القطاع 3 أشهر ≥ 0", "scr.gateRules": "أيضًا القواعد الست القديمة",
-    "scr.gateEarn": "لا إشارة ±3 جلسات حول النتائج",
-    "scr.earn.to": "النتائج بعد {n} يوم", "scr.earn.since": "النتائج قبل {n} يوم",
-    "scr.earn.surp": "مفاجأة {v}%", "scr.earn.none": "لا بيانات نتائج",
-    "scr.ev.eff": "العينة الفعلية", "scr.ev.effNote": "15% من الإشارات",
-    "scr.ev.win": "معدل نجاح 20 يومًا", "scr.ev.ciCross": "CI يشمل 0",
-    "scr.ev.thin": "عينة غير كافية",
-    "scr.ev.caliber": "الوسيط الفائق 20/60 يومًا، قبل التكاليف؛ CI = bootstrap بالكتل 95%",
-    "scr.ev.nodata": "بيانات الاختبار غير مولدة — شغّل pipeline/backtest_screener.py.",
-    "scr.band.q": "الكمية", "scr.band.cut": "الحد", "scr.band.n": "الإشارات",
-    "scr.band.eff": "العينة الفعلية", "scr.band.win": "معدل النجاح", "scr.band.a20": "فائق 20 يومًا",
-    "scr.band.a60": "فائق 60 يومًا", "scr.band.gated": "RS القطاع ≥ 0 (الافتراضي)",
-    "scr.band.raw": "بدون فلتر قطاع", "scr.band.fixed": "الافتراضي الحالي",
-    "scr.pf.title": "محفظة أفضل 20", "scr.pf.hold": "الاحتفاظ {n} جلسات",
-    "scr.pf.annEx": "فائق", "scr.pf.mdd": "أقصى تراجع", "scr.pf.strat": "أعلى 20 بالدرجة",
-    "scr.pf.rand": "ضبط عشوائي", "scr.pf.bench": "S&P 500",
-    "scr.pf.turn": "الدوران لكل إعادة توازن", "scr.pf.avg": "متوسط المراكز",
-    "scr.pf.win": "معدل نجاح المحفظة 20 يومًا",
-    "scr.pf.note": "أوزان متساوية، إعادة توازن كل 20 جلسة، 8bp تكلفة + 3bp لكل وحدة دوران؛ لم يُطبق فلتر القطاع.",
-    "scr.pf.nodata": "اختبار المحفظة غير مولّد — شغّل pipeline/backtest_portfolio.py.",
-    "scr.bt.note": "الفائق مقابل S&P 500؛ لا تزال علامات الرسم تستخدم درجة القواعد الست القديمة ≥ {min} (درجة العوامل تحتاج المقطع العرضي الكامل ولا تُعاد هنا)."
   })
 });
 
@@ -491,7 +351,6 @@ Object.assign(window.I18N.extra, {
   if (!C) return;
   var add = {
     en: ["Crypto", "Price, leverage and on-chain positioning"],
-    "zh-CN": ["加密货币", "价格、杠杆与链上位置"],
     "zh-TW": ["加密貨幣", "價格、槓桿與鏈上位置"]
   };
   Object.keys(add).forEach(function (k) {
@@ -524,29 +383,6 @@ Object.assign(window.I18N.extra, {
     "ro.range60": "60d 10–90%", "ro.wdd": "Worst 60d DD", "ro.now": "now",
     "ro.concl": "Smaller drawdowns, lower returns: the switch strategy earned 6.0% a year versus 13.6% for always holding, with max drawdown −14.0% versus −34.1% (2016–2026, 10bp per switch). It is not alpha.",
     "ro.note": "Description only. The score tracks past returns (rho 0.65 over 12 months), not future ones (20d IC −0.14, 95% CI [−0.28, +0.01])."
-  }),
-  "zh-CN": Object.assign(window.I18N.extra["zh-CN"], {
-    "nav.screener": "筛选",
-    "scr.title": "技术条件筛选",
-    "scr.buy": "买入", "scr.brk": "突破", "scr.str": "超买",
-    "scr.note": "这里只描述价格状态，不含基本面与估值。回测为样本内、当前成分股（存在生存偏差）、未扣成本，区间均跨 0。不构成投资建议。",
-    "scr.evidence": "样本内后验（默认参数，未扣成本）",
-    "scr.ev.win": "20 日上涨占比（未扣成本）",
-    "scr.ev.caliber": "胜率 = 触发后 20 日超额 > 0 的比例；样本量见上方触发数/有效样本；区间见 20 日 CI 列（block bootstrap 95%）；全部未扣成本。",
-    "scr.ev.buy": "回调条件：中位超额略高、之后 60 日最差回撤略小，但 95% CI 跨 0（样本内、未扣成本、存在生存偏差）。只能当观察清单，不是优势。",
-    "scr.ev.str": "过热状态：中位收益更差、回撤更深，但这是风险描述，不是卖出信号；CI 同样跨 0。",
-    "scr.ev.warn": "以上均为样本内中位数。区间跨 0，且没有一条通过多重检验校正。不能用来描述未来。",
-    "scr.ev.note": "样本内、当前成分股（存在生存偏差）、未扣成本。",
-    "scr.band.note": "胜率 = 触发后 20 日超额 > 0 的比例；样本量为触发数（有效样本 = ×15%）；CI 为 95% block bootstrap；全部未扣成本。",
-    "scr.pf.win": "组合 20 日上涨占比（样本内）",
-    "research.baseNote": "按指标历史十分位分组，统计之后 1/3/6/12 个月的标普 500 收益中位数与上涨占比（价格指数，不含股息；样本内、未扣成本；描述性，不代表预测）。",
-    "ro.title": "综合指数：风险覆盖层（不是择时分）",
-    "ro.pct": "当前读数处于 1975–2026 年历史的第 {p} 百分位",
-    "ro.desc": "历史上落在各分位之后，接下来 20/60 个交易日的表现如下（标普 500 价格收益，不含股息，未扣成本；窗口重叠）。",
-    "ro.band": "历史分位", "ro.m20": "20 日中位", "ro.m60": "60 日中位",
-    "ro.range60": "60 日 10–90%", "ro.wdd": "最差 60 日回撤", "ro.now": "当前",
-    "ro.concl": "回撤更小、收益也更低：切换策略年化 6.0%，始终持有 13.6%；最大回撤 −14.0% 对 −34.1%（2016–2026，每次切换 10bp）。不构成 alpha。",
-    "ro.note": "仅作描述。这个分数跟踪的是过去收益（12 个月秩相关 0.65），不是未来收益（20 日 IC −0.14，95% CI [−0.28, +0.01]）。"
   }),
   "zh-TW": Object.assign(window.I18N.extra["zh-TW"], {
     "nav.screener": "篩選",
@@ -708,29 +544,6 @@ Object.assign(window.I18N.extra, {
     "ro.range60": "60 d 10–90%", "ro.wdd": "Peor DD 60 d", "ro.now": "actual",
     "ro.concl": "Drawdowns menores, retornos más bajos: la estrategia de cambio ganó 6,0% anual frente a 13,6% manteniendo siempre, con drawdown máximo −14,0% frente a −34,1% (2016–2026, 10 pb por cambio). No es alpha.",
     "ro.note": "Solo descripción. La puntuación sigue los retornos pasados (correlación de rango 0,65 en 12 meses), no los futuros (IC 20 d −0,14, IC 95% [−0,28, +0,01])."
-  }),
-  ar: Object.assign(window.I18N.extra.ar, {
-    "nav.screener": "المصفّي",
-    "scr.title": "فلاتر الشروط الفنية",
-    "scr.buy": "الشراء", "scr.brk": "الاختراق", "scr.str": "التشبع الشرائي",
-    "scr.note": "شروط سعرية فقط — بلا أساسيات أو تقييم. الاختبارات داخل العينة، بمكوّنات حالية (تحيّز البقاء)، قبل التكاليف، وكل الفواصل تشمل الصفر. ليست نصيحة استثمارية.",
-    "scr.evidence": "تاريخ داخل العينة (معايير افتراضية، قبل التكاليف)",
-    "scr.ev.win": "نسبة الصعود بعد 20 يوماً (قبل التكاليف)",
-    "scr.ev.caliber": "معدل النجاح = نسبة الإشارات ذات الفائض الإيجابي بعد 20 يوماً. العينة = عدد الإشارات/العينة الفعلية أعلاه؛ الفاصل = عمود CI 20 يوماً (block bootstrap 95%)؛ الكل قبل التكاليف.",
-    "scr.ev.buy": "التراجع: الفائض الوسيط أعلى قليلاً وأسوأ سحب بعد 60 يوماً أصغر قليلاً، لكن CI 95% يشمل الصفر (داخل العينة، قبل التكاليف، تحيّز البقاء). قائمة مراقبة لا ميزة.",
-    "scr.ev.str": "الإفراط: عائد وسيط أضعف وسحب أعمق، لكنه وصف مخاطر لا إشارة بيع؛ وCI يشمل الصفر أيضاً.",
-    "scr.ev.warn": "كل الأرقام وسائط داخل العينة. الفواصل تشمل الصفر ولا شرط ينجو من تصحيح الاختبارات المتعددة. لا تصف المستقبل.",
-    "scr.ev.note": "داخل العينة، مكوّنات حالية (تحيّز البقاء)، قبل التكاليف.",
-    "scr.band.note": "معدل النجاح = نسبة الإشارات ذات الفائض الإيجابي بعد 20 يوماً. العينة = عدد الإشارات (العينة الفعلية = ×15%)؛ CI = block bootstrap 95%؛ الكل قبل التكاليف.",
-    "scr.pf.win": "نسبة صعود المحفظة بعد 20 يوماً (داخل العينة)",
-    "research.baseNote": "عشيرات تاريخ كل مؤشر، مع العائد الوسيط ونسبة الصعود لـ S&P 500 خلال 1/3/6/12 شهراً (مؤشر أسعار، بلا توزيعات؛ داخل العينة، قبل التكاليف؛ وصفي لا تنبؤي).",
-    "ro.title": "المؤشر المركّب كطبقة مخاطر، لا كدرجة توقيت",
-    "ro.pct": "القراءة الحالية عند المئين {p} من تاريخ 1975–2026",
-    "ro.desc": "بعد القراءات في كل نطاق، انتهت الجلسات الـ20/60 التالية كما يلي (عوائد سعرية لـ S&P 500، بلا توزيعات، قبل التكاليف؛ نوافذ متداخلة).",
-    "ro.band": "النطاق التاريخي", "ro.m20": "وسيط 20 يوماً", "ro.m60": "وسيط 60 يوماً",
-    "ro.range60": "60 يوماً 10–90%", "ro.wdd": "أسوأ سحب 60 يوماً", "ro.now": "الآن",
-    "ro.concl": "سحب أصغر وعائد أقل: استراتيجية التبديل حققت 6.0% سنوياً مقابل 13.6% للاحتفاظ الدائم، بأقصى سحب −14.0% مقابل −34.1% (2016–2026، 10 نقاط أساس لكل تبديل). ليس ألفا.",
-    "ro.note": "وصف فقط. الدرجة تتبع العوائد الماضية (ارتباط رتبة 0.65 خلال 12 شهراً) لا المستقبلية (IC 20 يوماً −0.14، 95% CI [−0.28، +0.01])."
   })
 });
 
@@ -741,8 +554,7 @@ Object.assign(window.I18N.extra, {
   de: Object.assign(window.I18N.extra.de, { "crypto.fngNote": "Linke Achse: Fear & Greed (0–100), rechte Achse: BTC-Preis. Extreme Werte sind in der erfassten Historie selten; eine Rückkehr wurde hier nicht geprüft." }),
   fr: Object.assign(window.I18N.extra.fr, { "crypto.fngNote": "Axe gauche : peur et cupidité (0–100) ; axe droit : prix du BTC. Les extrêmes sont rares dans l'historique suivi ; ce dépôt n'a pas testé leur retour." }),
   nl: Object.assign(window.I18N.extra.nl, { "crypto.fngNote": "Linke as: angst & hebzucht (0–100); rechter as: BTC-prijs. Extremen zijn schaars in de gevolgde historie; terugkeer is hier niet getest." }),
-  es: Object.assign(window.I18N.extra.es, { "crypto.fngNote": "Eje izquierdo: miedo y codicia (0–100); eje derecho: precio de BTC. Los extremos son raros en el histórico seguido; este repositorio no probó su reversión." }),
-  ar: Object.assign(window.I18N.extra.ar, { "crypto.fngNote": "المحور الأيسر: الخوف والطمع (0–100)؛ المحور الأيمن: سعر BTC. القيم المتطرفة نادرة في التاريخ المتتبَّع؛ ولم يُختبر ارتدادها هنا." })
+  es: Object.assign(window.I18N.extra.es, { "crypto.fngNote": "Eje izquierdo: miedo y codicia (0–100); eje derecho: precio de BTC. Los extremos son raros en el histórico seguido; este repositorio no probó su reversión." })
 });
 
 /* ---------- technical valuation score (batch: descriptive 0-100 scale) ---------- */
@@ -756,16 +568,6 @@ Object.assign(window.I18N.extra, {
     "val.self": "Own-history pct", "val.xs": "Sector pct",
     "val.hint": "Both low = genuinely cheap; low here but high vs sector = it has just fallen.",
     "val.table": "Technical 0-100 scale: low = cheap, high = expensive. Descriptive only; no buy/sell calls."
-  }),
-  "zh-CN": Object.assign(window.I18N.extra["zh-CN"], {
-    "scr.col.val": "估值分",
-    "val.title": "技术估值分", "val.desc": "0–100 · 描述性",
-    "val.b0": "便宜", "val.b1": "偏低", "val.b2": "中性", "val.b3": "偏高", "val.b4": "贵",
-    "val.dev": "距200日线", "val.rsi": "RSI", "val.range": "52周区间", "val.pctb": "%B",
-    "val.mom": "20/60日动量", "val.vr": "量比",
-    "val.self": "自身历史分位", "val.xs": "同板块分位",
-    "val.hint": "两者都低 = 真便宜；自身低但横截面高 = 只是跌多了。",
-    "val.table": "0–100 技术刻度：低 = 便宜，高 = 贵。仅作描述，不构成买卖建议。"
   }),
   "zh-TW": Object.assign(window.I18N.extra["zh-TW"], {
     "scr.col.val": "估值分",
@@ -836,16 +638,6 @@ Object.assign(window.I18N.extra, {
     "val.self": "Percentil propio", "val.xs": "Percentil sector",
     "val.hint": "Ambos bajos = realmente barato; bajo aquí pero alto en el sector = solo ha caído.",
     "val.table": "Escala técnica 0–100: bajo = barato, alto = caro. Solo descriptiva, sin señales de compra o venta."
-  }),
-  ar: Object.assign(window.I18N.extra.ar, {
-    "scr.col.val": "درجة التقييم",
-    "val.title": "تقييم فني", "val.desc": "0–100 · وصفي",
-    "val.b0": "رخيص", "val.b1": "رخيص نسبيًا", "val.b2": "محايد", "val.b3": "مرتفع نسبيًا", "val.b4": "مرتفع",
-    "val.dev": "الفارق عن 200 يوم", "val.rsi": "RSI", "val.range": "نطاق 52 أسبوعًا", "val.pctb": "%B",
-    "val.mom": "زخم 20/60 يومًا", "val.vr": "نسبة الحجم",
-    "val.self": "شريحة التاريخ الذاتي", "val.xs": "شريحة القطاع",
-    "val.hint": "انخفاض الاثنين = رخص حقيقي؛ انخفاض الذاتي مع ارتفاع القطاع = مجرد هبوط.",
-    "val.table": "مقياس فني 0–100: منخفض = رخيص، مرتفع = مكلف. وصفي فقط، وليس توصية بشراء أو بيع."
   })
 });
 
@@ -864,19 +656,6 @@ Object.assign(window.I18N.extra, {
       "sig.whyBuyGray": "Close is below the 200-day average ({d200}) or the 3-month return is negative ({r3m}), so the dip is still fighting the trend.",
       "sig.whySellValid": "Close is below the 200-day average ({d200}) or momentum has faded ({r3m}).",
       "sig.whySellGray": "Close is above the 200-day average ({d200}) and the 3-month return is {r3m}, so the overbought reading sits inside an uptrend."
-    },
-    "zh-CN": {
-      "scr.sell": "卖出",
-      "sig.title": "分位信号",
-      "sig.desc": "按个股自身历史分位取最低/最高 {cut}%，连续 {persist} 日确认，同向间隔 {cool} 个交易日。描述性刻度，不构成预测。",
-      "sig.pct": "分位", "sig.pctTip": "相对该股自身历史的综合分位",
-      "sig.short": "历史不足", "sig.none": "无信号",
-      "sig.buyValid": "回调机会（趋势未坏）", "sig.buyGray": "下跌趋势中的超卖",
-      "sig.sellValid": "高位转弱（趋势已坏）", "sig.sellGray": "上涨趋势中的超买",
-      "sig.whyBuyValid": "收盘价高于 200 日均线（{d200}），3 个月收益 {r3m}。",
-      "sig.whyBuyGray": "收盘价低于 200 日均线（{d200}）或 3 个月收益为负（{r3m}），这次超卖仍在逆势。",
-      "sig.whySellValid": "收盘价低于 200 日均线（{d200}）或动量已转弱（{r3m}）。",
-      "sig.whySellGray": "收盘价高于 200 日均线（{d200}）且 3 个月收益 {r3m}，超买读数仍处在上涨趋势里。"
     },
     "zh-TW": {
       "scr.sell": "賣出",
@@ -968,19 +747,6 @@ Object.assign(window.I18N.extra, {
       "sig.whyBuyGray": "Cierre por debajo de la media de 200 días ({d200}) o rentabilidad a 3 meses negativa ({r3m}); el recorte aún va contra la tendencia.",
       "sig.whySellValid": "Cierre por debajo de la media de 200 días ({d200}) o impulso debilitado ({r3m}).",
       "sig.whySellGray": "Cierre por encima de la media de 200 días ({d200}) y rentabilidad a 3 meses {r3m}; la lectura de sobrecompra sigue en tendencia alcista."
-    },
-    ar: {
-      "scr.sell": "بيع",
-      "sig.title": "إشارة النسبة المئوية",
-      "sig.desc": "نسبة مئوية من تاريخ السهم نفسه: أدنى/أعلى {cut}%، تأكيد {persist} جلسات، وفاصل {cool} جلسة. وصفية وليست تنبؤًا.",
-      "sig.pct": "المئين", "sig.pctTip": "النسبة المركبة مقابل تاريخ هذا السهم",
-      "sig.short": "التاريخ قصير جدًا", "sig.none": "لا إشارة",
-      "sig.buyValid": "فرصة تراجع والاتجاه سليم", "sig.buyGray": "تشبع بيعي داخل اتجاه هابط",
-      "sig.sellValid": "قمة واتجاه مكسور", "sig.sellGray": "تشبع شرائي داخل اتجاه صاعد",
-      "sig.whyBuyValid": "الإغلاق فوق المتوسط 200 يوم ({d200}) وعائد 3 أشهر {r3m}.",
-      "sig.whyBuyGray": "الإغلاق تحت المتوسط 200 يوم ({d200}) أو عائد 3 أشهر سلبي ({r3m})، لذا التراجع ما زال يخالف الاتجاه.",
-      "sig.whySellValid": "الإغلاق تحت المتوسط 200 يوم ({d200}) أو الزخم يتراجع ({r3m}).",
-      "sig.whySellGray": "الإغلاق فوق المتوسط 200 يوم ({d200}) وعائد 3 أشهر {r3m}، لذا قراءة التشبع الشرائي داخل اتجاه صاعد."
     }
   };
   Object.keys(K).forEach(function (loc) {

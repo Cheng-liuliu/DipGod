@@ -1,4 +1,4 @@
-/* UI strings: en / zh-CN / zh-TW / ja / ko.  Other locales are merged in i18n-more.js */
+/* UI strings: en / zh-TW / ja / ko.  Other locales are merged in i18n-more.js */
 window.I18N = {
   locales: [
     { code: "en", label: "English", dir: "ltr" },
@@ -8,8 +8,6 @@ window.I18N = {
     { code: "fr", label: "Français", dir: "ltr" },
     { code: "nl", label: "Nederlands", dir: "ltr" },
     { code: "es", label: "Español", dir: "ltr" },
-    { code: "ar", label: "العربية", dir: "rtl" },
-    { code: "zh-CN", label: "简体中文", dir: "ltr" },
     { code: "zh-TW", label: "繁體中文", dir: "ltr" }
   ],  ui: {
     en: {
@@ -60,54 +58,7 @@ window.I18N = {
       "unit.kperson": "k people", "unit.index": "index"
     },
 
-    "zh-CN": {
-      "brand.sub": "美国市场周期仪表盘 · 全部数据免费公开",
-      "nav.about": "方法与来源",
-      "lang.label": "语言",
-      "hero.eyebrow": "综合牛熊指数 · 0–100",
-      "hero.subTitle": "分项构成",
-      "hero.infoTip": "这五条是什么？",
-      "hero.updated": "数据更新",
-      "note.main": "综合评分 {score}，处于「{zone}」区间。",
-      "note.parts": "最强分项为{best}（{bv}），最弱为{worst}（{wv}）。",
-      "note.method": "评分由 {n} 个分项的历史百分位加权而成，仅反映当前状态，不预测方向。",
-      "z0": "极弱", "z1": "偏弱", "z2": "中性", "z3": "偏强", "z4": "过热",
-      "gauge.low": "弱", "gauge.high": "强",
-      "search.ph": "搜索指标：VIX、信用利差、净流动性…",
-      "filter.all": "全部",
-      "count": "{n} / {total} 个指标",
-      "card.pctl": "5年分位",
-      "modal.pctl5": "5 年分位", "modal.z": "5 年 Z-score", "modal.range5": "5 年区间",
-      "modal.latest": "最新日期", "modal.start": "样本起点",
-      "modal.desc": "指标说明", "modal.read": "如何解读",
-      "modal.source": "来源", "modal.unit": "单位", "modal.recession": "灰底区间为 NBER 衰退期",
-      "modal.full": "全屏", "modal.exit": "退出全屏",
-      "modal.compare": "对比指标…", "modal.none": "不对比",
-      "modal.loading": "载入数据…", "modal.error": "数据加载失败",
-      "modal.compareNote": "共用横坐标，左/右双纵轴",
-      "method.title": "综合指数怎么算",
-      "method.intro": "每个分项先转换为「过去 10 年历史百分位」（0–100），方向不利的指标（VIX、信用利差等）做反向翻转，组内等权平均得到维度分数，再按下列权重加权。分数只描述当前状态，不含预测。",
-      "method.th1": "维度", "method.th2": "权重", "method.th3": "当前", "method.th4": "构成指标",
-      "method.zones": "评分区间：0–20 极弱、20–40 偏弱、40–60 中性、60–80 偏强、80–100 过热。极端读数历史上更容易均值回归，但时点无法预判。",
-      "footer.about": "把宏观与市场结构的公开数据整理成可比较、可回看的指标集合。所有数值均由原始公开数据在本地计算，未使用任何付费数据源。",
-      "footer.src": "数据来源", "footer.conv": "阅读约定",
-      "footer.disc": "仅供研究与学习，不构成投资建议。数据可能存在修订与延迟，请以官方原始发布为准。",
-      "footer.built": "构建时间 {time} · {n} 个指标 · 宽度样本 {u} 只成分股",
-      "footer.up": "绿 = 上行 / 利多", "footer.down": "红 = 下行 / 利空",
-      "comp.title": "这五条是什么？",
-      "comp.sub": "这五条是综合评分背后的五个维度。",
-      "comp.q1": "五条分别代表什么？",
-      "comp.a1": "每条把一个维度折算成 0（最差）到 100（最好）的分数，全部来自 22 条真实序列，而不是观点：趋势、波动率、仓位、宏观信用、流动性。",
-      "comp.q2": "这些是真实数据吗？",
-      "comp.a2": "是。每条都是公开序列（Cboe、FRED、CFTC、Yahoo）历史百分位的加权平均。下表列出每个构成指标及其当前分位。",
-      "comp.q3": "应该怎么用？",
-      "comp.a3": "看分项之间的差异，而不只是总分。趋势很高但流动性很弱，往往以急跌收场；低于 20 或高于 80 的极端读数历史上更少见、更容易回归，但也可能维持数月。",
-      "comp.col1": "维度", "comp.col2": "权重", "comp.col3": "当前", "comp.col4": "构成指标",
-      "unit.point": "点", "unit.pct": "%", "unit.mult": "倍", "unit.contract": "张",
-      "unit.bn": "十亿美元", "unit.usd": "美元", "unit.co": "家", "unit.person": "人",
-      "unit.kperson": "千人", "unit.index": "指数"
-    },
-
+    
     "zh-TW": {
       "brand.sub": "美國市場週期儀表板 · 全部資料免費公開",
       "nav.about": "方法與來源",
@@ -264,17 +215,6 @@ window.I18N = {
       growth: ["Jobs & growth", "Labour market and real activity"],
       liquidity: ["Liquidity & conditions", "Fed balance sheet, money, financial stress"],
       credit: ["Credit & risk appetite", "Credit spreads and cross-asset risk appetite"]
-    },
-    "zh-CN": {
-      trend: ["趋势与动量", "价格结构、均线、动量与回撤"],
-      vol: ["波动率与尾部风险", "期权隐含波动率与风险溢价"],
-      breadth: ["市场宽度", "上涨是否由多数股票参与"],
-      sentiment: ["情绪与仓位", "期货持仓与风险偏好轮动"],
-      rates: ["利率与收益率曲线", "政策利率、长端利率与期限结构"],
-      inflation: ["通胀", "物价、工资与通胀预期"],
-      growth: ["就业与增长", "劳动力市场与实体经济活动"],
-      liquidity: ["流动性与金融条件", "美联储资产负债表、货币与金融压力"],
-      credit: ["信用与风险偏好", "信用利差与跨资产风险偏好"]
     },
     "zh-TW": {
       trend: ["趨勢與動能", "價格結構、均線、動能與回撤"],

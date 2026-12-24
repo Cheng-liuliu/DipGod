@@ -1051,8 +1051,8 @@ def main():
             obj = {"id": sid, "unit": item[3], "dec": item[4], "points": compact(pts, 5)}
             save_json(os.path.join(SITE_DATA, "series", f"{sid}.json"), obj)
             with open(os.path.join(SITE_DATA, "series", f"{sid}.js"), "w", encoding="utf-8") as f:
-                f.write('window.SIGNALREGIME_SERIES=window.SIGNALREGIME_SERIES||{};'
-                        f'window.SIGNALREGIME_SERIES["{sid}"]=')
+                f.write('window.DIPGOD_SERIES=window.DIPGOD_SERIES||{};'
+                        f'window.DIPGOD_SERIES["{sid}"]=')
                 json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
                 f.write(";")
 
@@ -1072,7 +1072,7 @@ def main():
 
     save_json(catalog_path, cat)
     with open(os.path.join(SITE_DATA, "catalog.js"), "w", encoding="utf-8") as f:
-        f.write("window.SIGNALREGIME_CATALOG=")
+        f.write("window.DIPGOD_CATALOG=")
         json.dump(cat, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";")
 
@@ -1086,16 +1086,16 @@ def main():
             f.write(";")
 
     panel = build_fng_panel()
-    dump("crypto", panel, "SIGNALREGIME_CRYPTO")
+    dump("crypto", panel, "DIPGOD_CRYPTO")
 
     sectors = build_sectors()
-    dump("sectors", sectors, "SIGNALREGIME_SECTORS")
+    dump("sectors", sectors, "DIPGOD_SECTORS")
     glob = build_global()
-    dump("global", glob, "SIGNALREGIME_GLOBAL")
+    dump("global", glob, "DIPGOD_GLOBAL")
     research = build_research()
-    dump("research", research, "SIGNALREGIME_RESEARCH")
+    dump("research", research, "DIPGOD_RESEARCH")
     hold = build_holdings()
-    dump("holdings", hold, "SIGNALREGIME_HOLDINGS")
+    dump("holdings", hold, "DIPGOD_HOLDINGS")
 
     print(f"crypto +{added}; sectors={len(sectors['sectors']) if sectors else 0}; "
           f"global={len(glob['markets']) if glob else 0}; "

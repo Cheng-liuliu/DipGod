@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SignalRegime</title>
+<title>DipGod</title>
 <meta name="description" content="Market cycle data: US macro, sectors, crypto, global indices, 13F holdings and historical base rates, from free public sources.">
 <script>
-(function(){try{var p=localStorage.getItem("signalregime.theme")||"system";
+(function(){try{var p=localStorage.getItem("dipgod.theme")||"system";
 var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </script>
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="stylesheet" href="assets/shell.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2317324d'/><path d='M7 21l5-7 4 5 4-8 5 10' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M0 0h40v40H0z' fill='%2316171a'/><path d='M7 11l11 17' stroke='%23fff' stroke-width='4.4'/><path d='M16.2 30L33 10' stroke='%2334c46a' stroke-width='4.4'/></svg>">
 </head>
 <body>
 
@@ -20,23 +20,29 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
 <div class="shell">
   <aside class="sidebar" aria-label="Modules">
+    <div class="sb-top">
     <a class="sb-brand" href="index.html">
       <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <rect width="40" height="40" rx="10" fill="#17324d"/>
-        <path d="M8 26.5l6.2-8.8 4.6 5.6 5.2-9.6L32 26.5" stroke="#fff" stroke-width="2.1"
-              stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="32" cy="26.5" r="2.4" fill="#e0b04a"/>
+        <path d="M0 0h40v40H0z" fill="var(--ink)"/>
+        <path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/>
+        <path d="M16.2 30L33 10" stroke="#34c46a" stroke-width="4.4"/>
       </svg>
-      <span class="sb-brand-t">SignalRegime</span>
+      <span class="sb-brand-t">DipGod</span>
     </a>
+      <button class="btn btn-icon btn-ghost btn-sm" id="sbCollapse" data-i18n-label="nav.collapse" data-i18n-title="nav.collapse" aria-expanded="true">
+        <svg class="i"><use href="#i-panel"></use></svg>
+      </button>
+    </div>
     <nav class="sb-nav" id="sidebar-nav">
       <a href="#/overview" data-route="overview"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span data-i18n="nav.overview">概览</span></a>
+      <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">信号</span></a>
+      <h2 class="sb-group" data-i18n="nav.g.market">市场</h2>
       <a href="#/indicators" data-route="indicators"><svg class="i"><use href="#i-activity"></use></svg><span data-i18n="nav.indicators">指标</span></a>
       <a href="#/sectors" data-route="sectors"><svg class="i"><use href="#i-grid-3x3"></use></svg><span data-i18n="nav.sectors">板块</span></a>
-      <a href="#/crypto" data-route="crypto"><svg class="i"><use href="#i-bitcoin"></use></svg><span data-i18n="nav.crypto">加密</span></a>
       <a href="#/global" data-route="global"><svg class="i"><use href="#i-globe"></use></svg><span data-i18n="nav.global">全球</span></a>
+      <a href="#/crypto" data-route="crypto"><svg class="i"><use href="#i-bitcoin"></use></svg><span data-i18n="nav.crypto">加密</span></a>
+      <h2 class="sb-group" data-i18n="nav.g.ref">资料</h2>
       <a href="#/holdings" data-route="holdings"><svg class="i"><use href="#i-briefcase"></use></svg><span data-i18n="nav.holdings">持仓</span></a>
-      <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">筛选</span></a>
       <a href="#/research" data-route="research"><svg class="i"><use href="#i-book-open"></use></svg><span data-i18n="nav.research">研究</span></a>
     </nav>
     <div class="sb-foot">
@@ -50,14 +56,13 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <button class="btn btn-icon btn-ghost sb-toggle" id="sbToggle" aria-label="Menu">
           <svg class="i"><use href="#i-menu"></use></svg>
         </button>
-        <div class="tb-search">
-          <svg class="i i-14"><use href="#i-search"></use></svg>
-          <input id="search" type="search" autocomplete="off"
-                 data-i18n-ph="search.ph" placeholder="Search" aria-label="Search">
-          <kbd>/</kbd>
-        </div>
+        <h1 class="tb-title" id="pageTitle"></h1>
         <div class="tb-right">
           <span class="tb-fresh" id="freshness"></span>
+          <button class="tb-search" id="searchBtn" type="button" aria-haspopup="dialog" data-i18n-label="search.ph">
+            <svg class="i i-14"><use href="#i-search"></use></svg>
+            <span data-i18n="search.ph">Search</span><kbd id="searchKey">⌘K</kbd>
+          </button>
 
           <div class="menu-wrap">
             <button class="btn btn-icon btn-ghost" id="langBtn" aria-label="Language"
@@ -86,16 +91,14 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
     <main class="wrap" id="main">
 
-  <div class="view" id="view-overview">
-    <div class="view-head">
-      <h1 data-i18n="comp.name">Composite bull/bear index</h1>
-    </div>
+  <div class="view" id="view-overview" data-title="comp.name">
+    <div class="cells cells-top" id="snapshot"></div>
     <section class="ov-top">
-      <div>
+      <div class="ov-gauge">
         <div id="gauge"></div>
         <p class="hero-note" id="heroNote"></p>
       </div>
-      <div>
+      <div class="ov-chart">
         <div class="hist-bar">
           <div class="hist" id="hist"></div>
           <div class="ranges" id="comp-ranges"></div>
@@ -103,28 +106,38 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <div class="chart-box" id="comp-chart"></div>
       </div>
     </section>
+    <div class="cells" id="subs"></div>
+    <div class="cells" id="breadth"></div>
 
-    <div class="ov-mid">
+    <div class="two-col">
       <section>
-        <div class="block-head"><h2 data-i18n="hero.subTitle">Components</h2></div>
-        <div id="subs"></div>
-        <details class="more" id="method"></details>
+        <div class="block-head"><h2 data-i18n="scr.title">Signals</h2><a class="more-link" href="#/screener" data-i18n="scr.tab.all">All signals</a></div>
+        <div class="table-wrap" id="ov-signals"></div>
       </section>
       <section>
-        <div class="block-head"><h2 data-i18n="snap.title">Key markets</h2></div>
-        <div class="table-wrap" id="snapshot"></div>
+        <div class="block-head"><h2 data-i18n="movers.title">Biggest moves this month</h2></div>
+        <div class="table-wrap" id="movers"></div>
+        <p class="note" data-i18n="movers.sub"></p>
       </section>
     </div>
-
-    <section class="card-block">
-      <div class="block-head"><h2 data-i18n="movers.title">Biggest moves this month</h2></div>
-      <div class="table-wrap" id="movers"></div>
-      <p class="note" data-i18n="movers.sub"></p>
-    </section>
+    <div class="three-col">
+      <section>
+        <div class="block-head"><h2 data-i18n="ov.dist">One-day moves, all stocks</h2></div>
+        <div id="ov-dist"></div>
+      </section>
+      <section>
+        <div class="block-head"><h2><a href="#/sectors" data-i18n="sectors.title">Sector rotation</a></h2></div>
+        <div id="ov-sectors"></div>
+      </section>
+      <section>
+        <div class="block-head"><h2><a href="#/global" data-i18n="global.title">Global markets</a></h2></div>
+        <div id="ov-global"></div>
+      </section>
+    </div>
+    <details class="more band" id="method"></details>
   </div>
 
-  <div class="view" id="view-indicators" hidden>
-    <div class="view-head"><h1 data-i18n="nav.indicators">Indicators</h1></div>
+  <div class="view" id="view-indicators" data-title="nav.indicators" hidden>
     <section class="toolbar">
       <div class="chips" id="chips"></div>
       <div class="count" id="count"></div>
@@ -132,8 +145,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     <div id="sections"></div>
   </div>
 
-  <div class="view" id="view-sectors" hidden>
-    <div class="view-head"><h1 data-i18n="sectors.title">Sector rotation</h1></div>
+  <div class="view" id="view-sectors" data-title="sectors.title" hidden>
     <section class="card-block">
       <div class="table-wrap" id="sec-heat"></div>
     </section>
@@ -151,8 +163,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     </div>
   </div>
 
-  <div class="view" id="view-crypto" hidden>
-    <div class="view-head"><h1 data-i18n="crypto.title">Crypto</h1></div>
+  <div class="view" id="view-crypto" data-title="crypto.title" hidden>
     <section class="card-block" id="fng-panel" hidden>
       <div class="block-head"><h2 data-i18n="crypto.fng">Fear &amp; Greed Index</h2></div>
       <div class="fng-grid">
@@ -165,8 +176,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     <div class="grid" id="crypto-grid"></div>
   </div>
 
-  <div class="view" id="view-global" hidden>
-    <div class="view-head"><h1 data-i18n="global.title">Global markets</h1></div>
+  <div class="view" id="view-global" data-title="global.title" hidden>
     <section class="card-block">
       <div class="table-wrap" id="global-table"></div>
       <p class="note" data-i18n="global.note"></p>
@@ -177,25 +187,24 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     </section>
   </div>
 
-  <div class="view" id="view-holdings" hidden>
+  <div class="view" id="view-holdings" data-title="holdings.title" hidden>
     <div class="view-head">
-      <h1 data-i18n="holdings.title">Institutional holdings (13F)</h1>
       <p data-i18n="holdings.note"></p>
     </div>
     <div id="holdings-body"></div>
   </div>
 
-  <div class="view" id="view-screener" hidden>
+  <div class="view" id="view-screener" data-title="scr.title" hidden>
     <div class="view-head">
-      <h1 data-i18n="scr.title">买入与卖出信号</h1>
       <p data-i18n="scr.desc">只有在条件已经成立、且当天价格确认转向时才会出信号——下跌途中不会提前报点。</p>
     </div>
+    <div class="cells" id="scr-strip"></div>
     <section class="card-block">
       <div class="block-head">
         <div class="seg-tabs" id="scr-tabs"></div>
         <div class="scr-actions">
           <span class="muted" id="scr-asof"></span>
-          <button class="ghost-btn" id="scr-settings-btn" data-i18n="scr.settings">参数</button>
+          <button class="btn btn-sm" id="scr-settings-btn" aria-expanded="false" aria-controls="scr-settings" data-i18n="scr.settings">参数</button>
         </div>
       </div>
       <div class="scr-settings" id="scr-settings" hidden>
@@ -232,8 +241,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     </section>
   </div>
 
-  <div class="view" id="view-research" hidden>
-    <div class="view-head"><h1 data-i18n="research.title">Historical base rates</h1></div>
+  <div class="view" id="view-research" data-title="research.title" hidden>
     <section class="card-block" id="panic-block">
       <div class="block-head">
         <h2 data-i18n="panic.title"></h2>
@@ -283,6 +291,8 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <div class="sheet-meta" id="sheetMeta"></div>
       </div>
       <div class="sheet-actions">
+        <button class="icon-btn" id="stepPrev" data-i18n-label="sheet.prev" data-i18n-title="sheet.prev" hidden><svg viewBox="0 0 18 18"><path d="M5 11l4-4 4 4"/></svg></button>
+        <button class="icon-btn" id="stepNext" data-i18n-label="sheet.next" data-i18n-title="sheet.next" hidden><svg viewBox="0 0 18 18"><path d="M5 7l4 4 4-4"/></svg></button>
         <button class="icon-btn" id="btnFull" aria-label="Fullscreen">
           <svg viewBox="0 0 18 18" fill="none"><path d="M3 7V3h4M15 11v4h-4M11 3h4v4M7 15H3v-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -295,14 +305,25 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   </div>
 </div>
 
+<div class="cmd" id="cmd" hidden>
+  <div class="cmd-box" role="dialog" aria-modal="true" data-i18n-label="search.ph">
+    <label class="cmd-q">
+      <svg class="i"><use href="#i-search"></use></svg>
+      <input id="search" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox"
+             aria-expanded="true" aria-controls="cmdList" aria-autocomplete="list" data-i18n-ph="search.ph" data-i18n-label="search.ph">
+    </label>
+    <div class="cmd-list" id="cmdList" role="listbox" data-i18n-label="search.ph"></div>
+  </div>
+</div>
+
 <nav class="tabbar" id="tabs" aria-label="Modules">
   <a href="#/overview" data-route="overview"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span data-i18n="nav.overview">概览</span></a>
+  <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">信号</span></a>
   <a href="#/indicators" data-route="indicators"><svg class="i"><use href="#i-activity"></use></svg><span data-i18n="nav.indicators">指标</span></a>
   <a href="#/sectors" data-route="sectors"><svg class="i"><use href="#i-grid-3x3"></use></svg><span data-i18n="nav.sectors">板块</span></a>
-  <a href="#/crypto" data-route="crypto"><svg class="i"><use href="#i-bitcoin"></use></svg><span data-i18n="nav.crypto">加密</span></a>
   <a href="#/global" data-route="global"><svg class="i"><use href="#i-globe"></use></svg><span data-i18n="nav.global">全球</span></a>
+  <a href="#/crypto" data-route="crypto"><svg class="i"><use href="#i-bitcoin"></use></svg><span data-i18n="nav.crypto">加密</span></a>
   <a href="#/holdings" data-route="holdings"><svg class="i"><use href="#i-briefcase"></use></svg><span data-i18n="nav.holdings">持仓</span></a>
-  <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">筛选</span></a>
   <a href="#/research" data-route="research"><svg class="i"><use href="#i-book-open"></use></svg><span data-i18n="nav.research">研究</span></a>
 </nav>
 

@@ -1,4 +1,4 @@
-"""Verification suite for the SignalRegime dataset and site.
+"""Verification suite for the DipGod dataset and site.
 
 Checks structure, freshness, numeric sanity, cross-source agreement and
 front-end consistency. Exit code 0 = all good.
@@ -287,7 +287,7 @@ const enKeys=Object.keys(I.ui.en);
 const missing={};
 locs.forEach(c=>{const k=new Set([...Object.keys(I.ui[c]||{}),...Object.keys((I.extra||{})[c]||{})]);const m=enKeys.filter(kk=>!k.has(kk));if(m.length)missing[c]=m.length;});
 const nameCounts={};locs.forEach(c=>nameCounts[c]=N[c]?Object.keys(N[c]).length:0);
-const ids=window.SIGNALREGIME_CATALOG.indicators.map(i=>i.id);
+const ids=window.DIPGOD_CATALOG.indicators.map(i=>i.id);
 const longMissing={zh:ids.filter(id=>!(L.zh[id]&&L.zh[id].d&&L.zh[id].r)).length,
                    en:ids.filter(id=>!(L.en[id]&&L.en[id].d&&L.en[id].r)).length};
 const avgLen=Math.round(ids.reduce((a,id)=>a+((L.zh[id]?L.zh[id].d.length+L.zh[id].r.length:0)),0)/ids.length);
@@ -299,11 +299,11 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
 """
         r = subprocess.run(["node", "-e", js], capture_output=True, text=True, cwd=ROOT)
         info = json.loads(r.stdout.strip().splitlines()[-1])
-        if len(info["locs"]) != 10:
+        if len(info["locs"]) != 8 or {"zh-CN", "ar"} & set(info["locs"]):
             bad("语言数量", f"{len(info['locs'])} 种: {info['locs']}")
         else:
             ok("语言数量", "、".join(info["locs"]))
-        thin = {k: v for k, v in info["nameCounts"].items() if v < 70 and k != "zh-CN"}
+        thin = {k: v for k, v in info["nameCounts"].items() if v < 70}
         if thin:
             bad("指标名称翻译", f"缺失过多: {thin}")
         else:
@@ -313,7 +313,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         if info["missing"]:
             warn("界面文案覆盖", f"缺键: {info['missing']}")
         else:
-            ok("界面文案覆盖", f"{info['enKeys']} 个键 × 10 语言齐全")
+            ok("界面文案覆盖", f"{info['enKeys']} 个键 × {len(info['locs'])} 语言齐全")
         lm = info.get("longMissing") or {}
         if lm.get("zh") or lm.get("en"):
             bad("指标长文案", f"缺失 zh:{lm.get('zh')} en:{lm.get('en')}")
@@ -464,19 +464,17 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
                 ok("指数归属", "每只都带指数标签（S&P / NDX / 罗素）")
         ev_path = os.path.join(DATA, "screener_evidence.json")
         if not os.path.exists(ev_path):
-            warn("信号回测证据", "缺少 screener_evidence.json（跑 backtest_screener.py --json 生成）")
+            warn("信号回测证据", "缺少 screener_evidence.json（跑 backtest_signals.py 生成）")
         else:
             ev = json.load(open(ev_path, encoding="utf-8"))
-            tabs = ev.get("tabs") or {}
-            if "buy" not in tabs or "sell" not in tabs:
-                bad("信号回测证据", f"缺分榜统计: {sorted(tabs)}")
+            g = ev.get("groups") or {}
+            if not all(g.get(k) for k in ("oos", "train", "random")):
+                bad("信号回测证据", f"缺分组: {sorted(g)}")
             else:
-                b, st = tabs["buy"], tabs["sell"]
-                ok("信号回测证据",
-                   f"买入 20d/60d 超额 {b['a20']:+.2f}%/{b['a60']:+.2f}% "
-                   f"抓到底部 {b.get('capture')}% · 卖出 {st['a20']:+.2f}%/{st['a60']:+.2f}% "
-                   f"抓到顶部 {st.get('capture')}% · "
-                   f"基准 {ev['baseline']['a20']:+.2f}%/{ev['baseline']['a60']:+.2f}%")
+                o, r = g["oos"], g["random"]
+                msg = (f"样本外 {o['n']} 笔：胜率 {o['win']}%（随机买入 {r['win']}%）· 每笔相对标普 "
+                       f"{o['exc']:+.2f}%（随机 {r['exc']:+.2f}%）· 持有 {o['days']} 日")
+                (ok if o["win"] > r["win"] and o["exc"] > r["exc"] else warn)("信号回测证据", msg)
 
         mb = os.path.getsize(os.path.join(DATA, "screener.json")) / 1024 / 1024
         if mb > 8:
@@ -534,7 +532,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         elp = os.path.join(DATA, "etf_list.json")
         el = json.load(open(elp, encoding="utf-8")) if os.path.exists(elp) else None
         if (et.get("history_count", 0) < 20 or not et.get("baseline")
-                or not summary.get("buy") or not el
+                or not summary.get("sell") or not el
                 or el.get("count") != et.get("list_count")
                 or not os.path.exists(os.path.join(DATA, "etf_list.js"))
                 or (el and el["count"] > 200)):
@@ -543,7 +541,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             b = et["baseline"]
             ok("ETF 信号数据",
                f"{et['history_count']} 只 / 清单 {el['count']} 只（页面可见） · "
-               f"买入 20d {summary['buy']['win20']}% vs 基准 {b['win20']}%")
+               f"买入 {(summary.get('buy') or {}).get('signals', 0)} 次 · 随机日 20d 胜率 {b['win20']}%")
 
     # --- rows that make ETF / Reddit visible in the main screener table
     xp = os.path.join(DATA, "extra_rows.json")
@@ -555,7 +553,8 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         scr_t = {s["t"] for s in (mod("screener") or {}).get("stocks", [])}
         dup = sorted(scr_t & {r["t"] for r in rows})
         need = {"t", "n", "s", "g", "px", "chg", "rsi", "rsiP", "d20", "d5",
-                "offLow", "d200", "dd52", "pos52", "spark", "hist"}
+                "offLow", "d200", "dd52", "pos52", "spark", "hist",
+                "rs12", "rs12p", "d5p", "d200p", "offHigh"}
         thin = [r["t"] for r in rows if need - set(r)] or [
             r["t"] for r in rows if any(r.get(k) is None for k in
                                         ("px", "chg", "rsi", "d20", "d5", "offLow", "d200"))]
@@ -714,6 +713,15 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
                     "96 indicators", "3,001 equities"):
             if old in lph or old in landing:
                 stale.append(f"残留旧文案 {old}")
+        try:
+            import build_landing
+            with open(os.path.join(SITE, "data", "landing.json"), encoding="utf-8") as f:
+                if json.load(f) != json.loads(json.dumps(build_landing.compute())):
+                    stale.append("landing.json 与当前信号不一致（重跑 build_landing.py）")
+        except (OSError, KeyError) as e:
+            stale.append(f"landing.json 无法核对：{e!r}")
+        if "data/landing.js" not in lph:
+            stale.append("落地页未加载 landing.js")
         if stale:
             bad("落地页数字一致", "; ".join(stale[:6]))
         else:
@@ -812,10 +820,10 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         else:
             txt = open(i18n_panic, encoding="utf-8").read()
             n_loc = txt.count('"panic.title"')
-            if n_loc < 10:
-                bad("回撤文案", f"仅 {n_loc}/10 种语言有 panic.title")
+            if n_loc < 8:
+                bad("回撤文案", f"仅 {n_loc}/8 种语言有 panic.title")
             else:
-                ok("回撤文案", "10 种语言 × 20 条")
+                ok("回撤文案", "8 种语言 × 20 条")
         html = open(os.path.join(SITE, "app.html"), encoding="utf-8").read()
         miss = [s for s in ('id="panic-stats"', 'id="panic-chart"', 'data/panic.js',
                             "assets/i18n-panic.js") if s not in html]
@@ -825,7 +833,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             ok("回撤挂载点", "区块、图表容器、数据与文案均已挂载")
 
     # ---------------------------------------------------------- old project name
-    old = re.compile("signalyst", re.I)
+    old = re.compile("signalyst|signalregime", re.I)
     stale = [os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(SITE, "**", "*"), recursive=True)
              if p.endswith((".html", ".js", ".css", ".json", ".xml", ".txt"))
              and old.search(open(p, encoding="utf-8").read(400_000))]

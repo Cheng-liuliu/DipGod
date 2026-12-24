@@ -27,9 +27,14 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
-from backtest_signals import BUY, SELL, COOL, WARMUP, sma, rsi_w, rolling  # noqa: E402
+from signal_rules import sma, rsi_w, rolling  # noqa: E402
 from common import RAW, SITE_DATA, save_json  # noqa: E402
 from fetch_etf import ETF_PX, pct_fast  # noqa: E402
+
+# This study covers the mean-reversion rules used until 2026-12, not today's.
+BUY = dict(d20=-2.5, rsi=42, dd=-18, pos=30, offLow=3.0, d5=0.0)
+SELL = dict(rsiP=73, pos52=78, d200=5, exhRsi=58, exhDD=-12, d5=0.0)
+COOL, WARMUP = 10, 210
 
 OOS_FROM = "2024-11-01"
 COST = 0.30          # round trip, percent (15bp each way + impact)

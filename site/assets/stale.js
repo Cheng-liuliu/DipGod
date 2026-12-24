@@ -8,15 +8,15 @@
  * typical date of its daily series) gets its own notice. Those normally lag up
  * to 3 weekdays, 4 around a holiday, hence the higher limit. Only one notice
  * shows at a time: if market data is old too, that is the one to read.
- * Reads window.SIGNALREGIME_STATS.as_of (site_stats.js), falling back to the
+ * Reads window.DIPGOD_STATS.as_of (site_stats.js), falling back to the
  * catalog's generated_at, so it works on any page that loads either.
  */
 (function () {
   var STALE_WEEKDAYS = 3;
   var MACRO_WEEKDAYS = 4;
 
-  var stats = window.SIGNALREGIME_STATS || {};
-  var cat = window.SIGNALREGIME_CATALOG || {};
+  var stats = window.DIPGOD_STATS || {};
+  var cat = window.DIPGOD_CATALOG || {};
   var asOf = stats.as_of || (cat.generated_at ? String(cat.generated_at).slice(0, 10) : null);
   var macro = stats.macro_as_of;
 
@@ -65,5 +65,5 @@
     }
     bar.textContent = msg;
   }
-  document.addEventListener("signalregime:lang", render);
+  document.addEventListener("dipgod:lang", render);
 })();

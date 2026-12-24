@@ -1,296 +1,109 @@
 #!/usr/bin/env python3
-"""Evidence for the buy/sell signals, replayed over full price history.
+"""What following the site's buy and sell signals would have returned.
 
-The site shows a signal only when two things are true on the same session:
-the setup exists (a dip, a deep drawdown, an overheat, a stall near the high)
-and the tape confirms the turn (up day + back above the 5-day average + off the
-20-day low, mirrored for sells). This script measures what follows those
-sessions, and how many of the real turns the signal actually catches.
+Every stock is replayed with the rules in signal_rules.py: buy at the close
+after a buy signal, sell at the close after the next sell signal, one position
+at a time, 0.30% round-trip cost. Positions still open are valued at the last
+close. Three groups are reported:
 
-Definitions (mirrored in site/assets/app.js):
+  train    signals up to 2023-10-31, the period the rules were chosen on
+  oos      signals from 2023-11-01 on: never used to choose anything
+  random   random entry days in the same oos period, sold by the same rules
 
-  buy setup    d20 <= -2.5 and RSI <= 42          (pullback inside a trend)
-               or dd52 <= -18 and pos52 <= 30     (deep, washed-out)
-  buy confirm  close > previous close, close >= 5DMA, close >= 20d low * 1.03
-  sell setup   RSI pct >= 75 and pos52 >= 82 and d200 >= 8   (overheated)
-               or RSI >= 60 and dd52 >= -9                 (stalling near the high)
-  sell confirm close < previous close, close <= 5DMA
-  cooldown     10 sessions — one signal per episode
+Limits: today's index members only, so failed companies are missing and every
+group looks better than it would have been, the random one included.
 
-Output: site/data/screener_evidence.json (consumed by the screener panel).
-
-Usage:
-  python3 pipeline/backtest_signals.py            # full universe
-  python3 pipeline/backtest_signals.py --n 400    # quick sample
+Output: site/data/screener_evidence.{json,js}
+Usage:  python3 pipeline/backtest_signals.py [--n 400]
 """
 from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import random
 import statistics
 import sys
+from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
+import signal_rules as sr  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PX = os.path.join(ROOT, "site", "data", "px")
 SITE_DATA = os.path.join(ROOT, "site", "data")
-
-BUY = dict(d20=-2.5, rsi=42, dd=-18, pos=30, offLow=3.0, d5=0.0)
-SELL = dict(rsiP=73, pos52=78, d200=5, exhRsi=58, exhDD=-12, d5=0.0)
-COOL = 10
-WARMUP = 210
+PX = os.path.join(SITE_DATA, "px")
+TRAIN_END, OOS_FROM = "2023-10-31", "2023-11-01"
+CTX = {}
 
 
-def sma(v, n):
-    out, s = [None] * len(v), 0.0
-    for i, x in enumerate(v):
-        s += x
-        if i >= n:
-            s -= v[i - n]
-        if i >= n - 1:
-            out[i] = s / n
-    return out
+def init(bmap, params, as_of):
+    CTX.update(bmap=bmap, params=params, as_of=as_of)
 
 
-def rsi_w(v, n=14):
-    out = [None] * len(v)
-    if len(v) <= n:
-        return out
-    g = l = 0.0
-    for i in range(1, n + 1):
-        ch = v[i] - v[i - 1]
-        g += max(ch, 0.0)
-        l += max(-ch, 0.0)
-    ag, al = g / n, l / n
-    out[n] = 100.0 if al == 0 else 100 - 100 / (1 + ag / al)
-    for i in range(n + 1, len(v)):
-        ch = v[i] - v[i - 1]
-        ag = (ag * (n - 1) + max(ch, 0.0)) / n
-        al = (al * (n - 1) + max(-ch, 0.0)) / n
-        out[i] = 100.0 if al == 0 else 100 - 100 / (1 + ag / al)
-    return out
+def replay(tk):
+    rows = [r for r in pxstore.read(os.path.join(PX, f"{tk}.js")) if r[0] <= CTX["as_of"]]
+    if len(rows) < 300 or min(r[1] for r in rows) <= 0:
+        return None
+    dates, c = [r[0] for r in rows], [r[1] for r in rows]
+    bmap = CTX["bmap"]
+    h = sr.signals(dates, c, bmap, *sr.rules_for(CTX["params"], tk))
+    ma200 = sr.sma(c, 200)
+    rng = random.Random(tk)          # fixed per ticker, so the figures do not jump between runs
+    rand = [i for i in range(sr.WARMUP, len(c)) if c[i] > ma200[i] and rng.random() < 0.02]
+    pack = lambda ts: [(dates[b][:7], *x) for b, *x in ts]  # noqa: E731
+    return {"train": pack(sr.trades(dates, c, bmap, h["buy"], h["sell"], end=TRAIN_END)),
+            "oos": pack(sr.trades(dates, c, bmap, h["buy"], h["sell"], start=OOS_FROM)),
+            "random": pack(sr.trades(dates, c, bmap, rand, h["sell"], start=OOS_FROM)),
+            "days": len(c) - sr.WARMUP, "buy": len(h["buy"]), "sell": len(h["sell"])}
 
 
-def rolling(v, n, is_max):
-    """rolling max/min with a monotonic deque — O(n)"""
-    out = [None] * len(v)
-    dq = []
-    for i, x in enumerate(v):
-        while dq and (v[dq[-1]] <= x if is_max else v[dq[-1]] >= x):
-            dq.pop()
-        dq.append(i)
-        if dq[0] <= i - n:
-            dq.pop(0)
-        if i >= n - 1:
-            out[i] = v[dq[0]]
-    return out
-
-
-def expanding_pct(series):
-    out, seen = [None] * len(series), []
-    for i, x in enumerate(series):
-        if x is None:
-            continue
-        seen.append(x)
-        if len(seen) >= 60:
-            out[i] = sum(1 for y in seen if y <= x) / len(seen) * 100
-    return out
-
-
-def median(xs):
-    return statistics.median(xs) if xs else None
+def summarise(ts):
+    if not ts:
+        return None
+    r, x = [t[1] for t in ts], [t[2] for t in ts]
+    # signals in one month share one market, so resample whole months
+    months = {}
+    for t in ts:
+        months.setdefault(t[0], []).append(t[2])
+    ms, rng = [(sum(v), len(v)) for v in months.values()], random.Random(1)
+    boot = []
+    for _ in range(1000):
+        pick = rng.choices(ms, k=len(ms))
+        boot.append(sum(a for a, _ in pick) / sum(b for _, b in pick))
+    boot.sort()
+    pc = lambda v: round(sum(1 for y in v if y > 0) / len(v) * 100, 1)  # noqa: E731
+    return {"n": len(ts), "win": pc(r), "beat": pc(x),
+            "avg": round(statistics.mean(r), 2), "med": round(statistics.median(r), 2),
+            "exc": round(statistics.mean(x), 2), "ci": [round(boot[25], 2), round(boot[974], 2)],
+            "days": round(statistics.mean(t[3] for t in ts)),
+            "open": round(sum(1 for t in ts if t[4]) / len(ts) * 100, 1)}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=0, help="sample size (0 = full universe)")
     args = ap.parse_args()
-
     scr = json.load(open(os.path.join(SITE_DATA, "screener.json"), encoding="utf-8"))
-    bench = scr["bench"]
-    bdates = [b[0] for b in bench]
-    bmap = {b[0]: b[1] for b in bench}
-    bidx = {d: i for i, d in enumerate(bdates)}
+    params = json.load(open(os.path.join(SITE_DATA, "signal_params.json"), encoding="utf-8"))
     tickers = [s["t"] for s in scr["stocks"]]
     if args.n:
-        random.seed(7)
-        tickers = random.sample(tickers, min(args.n, len(tickers)))
-
-    # the buy tab ships with "market above its 200-day average" on by default,
-    # so the evidence has to be measured under the same filter
-    bc = [b[1] for b in bench]
-    bma200 = sma(bc, 200)
-    up_days = {bdates[i] for i in range(len(bdates)) if bma200[i] and bc[i] > bma200[i]}
-
-    base20, base60, base_dd = [], [], []
-    res = {k: {"n": 0, "a20": [], "a60": [], "mdd": [], "hit": 0, "turns": 0}
-           for k in ("buy", "sell", "old_buy", "old_sell")}
-
-    for tk in tickers:
-        p = os.path.join(PX, f"{tk}.js")
-        if not os.path.exists(p):
-            continue
-        rows = pxstore.read(p)
-        if not rows or len(rows) < 420:
-            continue
-        dates = [r[0] for r in rows]
-        c = [r[1] for r in rows]
-        v = [r[2] for r in rows]
-        if min(c) <= 0:
-            continue
-        n = len(c)
-
-        ma5, ma20, ma200 = sma(c, 5), sma(c, 20), sma(c, 200)
-        rsi = rsi_w(c)
-        hi252, lo252 = rolling(c, 252, True), rolling(c, 252, False)
-        lo20, hi20 = rolling(c, 20, False), rolling(c, 20, True)
-        d20 = [None] * n
-        d5 = [None] * n
-        d200 = [None] * n
-        dd52 = [None] * n
-        pos52 = [None] * n
-        offLow = [None] * n
-        for i in range(n):
-            if ma20[i]:
-                d20[i] = (c[i] / ma20[i] - 1) * 100
-            if ma5[i]:
-                d5[i] = (c[i] / ma5[i] - 1) * 100
-            if ma200[i]:
-                d200[i] = (c[i] / ma200[i] - 1) * 100
-            if hi252[i]:
-                dd52[i] = (c[i] / hi252[i] - 1) * 100
-                if lo252[i] and hi252[i] > lo252[i]:
-                    pos52[i] = (c[i] - lo252[i]) / (hi252[i] - lo252[i]) * 100
-            if lo20[i]:
-                offLow[i] = (c[i] / lo20[i] - 1) * 100
-        rsiP = expanding_pct(rsi)
-
-        def exc(i, k):
-            if i + k >= n:
-                return None
-            j = bidx.get(dates[i])
-            if j is None or j + k >= len(bdates):
-                return None
-            d = ((c[i + k] / c[i] - 1) - (bmap[bdates[j + k]] / bmap[bdates[j]] - 1)) * 100
-            return None if d < -90 or d > 300 else d
-
-        # ---- unconditional baseline
-        for i in range(WARMUP, n - 61, 3):
-            e20, e60 = exc(i, 20), exc(i, 60)
-            if e20 is not None:
-                base20.append(e20)
-            if e60 is not None:
-                base60.append(e60)
-                base_dd.append((min(c[i:i + 60]) / c[i] - 1) * 100)
-
-        # ---- turns this signal is supposed to catch
-        bottoms = [i for i in range(252, n - 45) if c[i] == lo20[i] and c[i + 40] > c[i] * 1.10]
-        tops = [i for i in range(252, n - 45) if c[i] == hi20[i] and c[i + 40] < c[i] * 0.92]
-        for k in ("buy", "old_buy"):
-            res[k]["turns"] += len(bottoms)
-        for k in ("sell", "old_sell"):
-            res[k]["turns"] += len(tops)
-
-        hits = {"buy": [], "sell": [], "old_buy": [], "old_sell": []}
-        cool = {"buy": -99, "sell": -99}
-        prev_old = {"buy": False, "sell": False}
-        for i in range(WARMUP, n):
-            chg = c[i] - c[i - 1]
-            # buy
-            if (i - cool["buy"] > COOL and chg > 0 and d5[i] is not None and d5[i] >= BUY["d5"]
-                    and offLow[i] is not None and offLow[i] >= BUY["offLow"]
-                    and ((d20[i] is not None and d20[i] <= BUY["d20"] and rsi[i] is not None
-                          and rsi[i] <= BUY["rsi"])
-                         or (dd52[i] is not None and dd52[i] <= BUY["dd"]
-                             and pos52[i] is not None and pos52[i] <= BUY["pos"]))):
-                hits["buy"].append(i)
-                cool["buy"] = i
-            # the previous state-based screens, replayed for a like-for-like comparison
-            ob = False
-            if d200[i] is not None and d200[i] > 0:
-                sc = sum([
-                    rsiP[i] is not None and rsiP[i] <= 25,
-                    d20[i] is not None and d20[i] <= -3,
-                    dd52[i] is not None and -22 <= dd52[i] <= -5,
-                    d5[i] is not None and d5[i] <= 0,
-                ])
-                ob = sc >= 4
-            if ob and not prev_old["buy"]:
-                hits["old_buy"].append(i)
-            prev_old["buy"] = ob
-
-            osell = (rsiP[i] is not None and rsiP[i] >= 85
-                     and pos52[i] is not None and pos52[i] >= 95)
-            if osell and not prev_old["sell"]:
-                hits["old_sell"].append(i)
-            prev_old["sell"] = osell
-
-            # sell
-            if (i - cool["sell"] > COOL and chg < 0 and d5[i] is not None and d5[i] <= SELL["d5"]
-                    and ((rsiP[i] is not None and rsiP[i] >= SELL["rsiP"]
-                          and pos52[i] is not None and pos52[i] >= SELL["pos52"]
-                          and d200[i] is not None and d200[i] >= SELL["d200"])
-                         or (rsi[i] is not None and rsi[i] >= SELL["exhRsi"]
-                             and dd52[i] is not None and dd52[i] >= SELL["exhDD"]))):
-                hits["sell"].append(i)
-                cool["sell"] = i
-
-        for k in ("buy", "sell", "old_buy", "old_sell"):
-            for i in hits[k]:
-                e20, e60 = exc(i, 20), exc(i, 60)
-                if e20 is not None:
-                    res[k]["a20"].append(e20)
-                if e60 is not None:
-                    res[k]["a60"].append(e60)
-                    res[k]["mdd"].append((min(c[i:i + 60]) / c[i] - 1) * 100)
-            res[k]["n"] += len(hits[k])
-            turns = bottoms if k.endswith("buy") else tops
-            res[k]["hit"] += sum(1 for t in turns
-                                 if any(abs(h - t) <= 10 for h in hits[k]))
-
-    out = {
-        "as_of": scr.get("as_of"),
-        "stocks": len(tickers),
-        "baseline": {
-            "n": len(base20),
-            "a20": round(median(base20), 2) if base20 else None,
-            "a60": round(median(base60), 2) if base60 else None,
-            "mdd": round(median(base_dd), 1) if base_dd else None,
-        },
-        "tabs": {},
-    }
-    for k in ("buy", "sell"):
-        r = res[k]
-        out["tabs"][k] = {
-            "n": r["n"],
-            "a20": round(median(r["a20"]), 2) if r["a20"] else None,
-            "a60": round(median(r["a60"]), 2) if r["a60"] else None,
-            "mdd": round(median(r["mdd"]), 1) if r["mdd"] else None,
-            "turns": r["turns"],
-            "caught": r["hit"],
-            "capture": round(r["hit"] / r["turns"] * 100, 1) if r["turns"] else None,
-        }
-
+        tickers = random.Random(7).sample(tickers, min(args.n, len(tickers)))
+    with Pool(min(4, os.cpu_count() or 1), init, (dict(scr["bench"]), params, scr["as_of"])) as pool:
+        res = [r for r in pool.map(replay, tickers, chunksize=25) if r]
+    out = {"as_of": scr["as_of"], "stocks": len(res), "cost": sr.COST,
+           "train_end": TRAIN_END, "oos_from": OOS_FROM,
+           "baseline": {"n": sum(r["days"] for r in res)},
+           "signals": {k: sum(r[k] for r in res) for k in ("buy", "sell")},
+           "groups": {g: summarise([t for r in res for t in r[g]]) for g in ("oos", "train", "random")}}
+    text = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(SITE_DATA, "screener_evidence.json"), "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(text)
     with open(os.path.join(SITE_DATA, "screener_evidence.js"), "w", encoding="utf-8") as f:
-        f.write("window.SIGNALREGIME_EVIDENCE=")
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-        f.write(";")
-
-    print(f"stocks {out['stocks']} · baseline 20d {out['baseline']['a20']}% "
-          f"60d {out['baseline']['a60']}% mdd {out['baseline']['mdd']}%")
-    for k in ("buy", "sell", "old_buy", "old_sell"):
-        r = res[k]
-        cap = (r["hit"] / r["turns"] * 100) if r["turns"] else 0
-        tag = "  (legacy)" if k.startswith("old") else ""
-        print(f"  {k:9} n={r['n']:6d} 20d={median(r['a20'])}% 60d={median(r['a60'])}% "
-              f"mdd={median(r['mdd'])}% capture={cap:.1f}%{tag}")
+        f.write("window.DIPGOD_EVIDENCE=" + text + ";")
+    print(f"signals: {out['stocks']} stocks, {out['signals']['buy']} buys, {out['signals']['sell']} sells")
+    for g, s in out["groups"].items():
+        print(f"  {g:7} {s}")
 
 
 if __name__ == "__main__":

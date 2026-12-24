@@ -29,5 +29,5 @@ class Server(http.server.ThreadingHTTPServer):
 
 
 with Server(("127.0.0.1", PORT), Handler) as httpd:
-    print(f"SignalRegime -> http://127.0.0.1:{PORT}/")
+    print(f"DipGod -> http://127.0.0.1:{PORT}/")
     httpd.serve_forever()

@@ -49,7 +49,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
-from backtest_signals import sma, rsi_w, rolling  # noqa: E402
+from signal_rules import sma, rsi_w, rolling  # noqa: E402
 from common import RAW, ROOT, SITE_DATA, save_json  # noqa: E402
 from fetch_etf import pct_fast  # noqa: E402
 
@@ -438,7 +438,7 @@ def main():
             with open(os.path.join(folder, "signal_params.json"), "w", encoding="utf-8") as f:
                 f.write(text)
             with open(os.path.join(folder, "signal_params.js"), "w", encoding="utf-8") as f:
-                f.write("window.SIGNALREGIME_PARAMS=" + text + ";")
+                f.write("window.DIPGOD_PARAMS=" + text + ";")
 
     v = validation
     print(f"stocks {v['stocks']} · OHLC available {v['ohlc_available']} · "

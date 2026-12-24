@@ -21,6 +21,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
+import signal_rules  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "data", "raw")
@@ -70,7 +71,9 @@ def rolling_vol(vals, n=20):
             continue
         w = [r for r in rets[i - n + 1:i + 1] if r is not None]
         if len(w) >= n - 2:
-            out[i] = statistics.pstdev(w) * math.sqrt(252) * 100
+            # same as statistics.pstdev, about 20 times faster
+            m = math.fsum(w) / len(w)
+            out[i] = math.sqrt(math.fsum((r - m) ** 2 for r in w) / len(w)) * math.sqrt(252) * 100
     return out
 
 
@@ -159,10 +162,9 @@ def main():
         d20 = [None if not ma20[k] else (adj[k] / ma20[k] - 1) * 100 for k in range(len(adj))]
         d5 = [None if not ma5[k] else (adj[k] / ma5[k] - 1) * 100 for k in range(len(adj))]
         lo20 = [None] * len(adj)
-        hi20 = [None] * len(adj)
         for k in range(19, len(adj)):
             w = adj[k - 19:k + 1]
-            lo20[k], hi20[k] = min(w), max(w)
+            lo20[k] = min(w)
         d200 = [None if not ma200[k] else (adj[k] / ma200[k] - 1) * 100 for k in range(len(adj))]
 
         win = adj[-252:] if len(adj) >= 252 else adj
@@ -194,7 +196,7 @@ def main():
             "d20P": pct_rank(d20, i),
             "d5": round(d5[i], 2) if d5[i] is not None else None,
             "offLow": round((adj[i] / lo20[i] - 1) * 100, 2) if lo20[i] else None,
-            "offHigh": round((adj[i] / hi20[i] - 1) * 100, 2) if hi20[i] else None,
+            **signal_rules.live_fields(dates, adj, bmap),
             "d200": round(d200[i], 2),
             "d200P": pct_rank(d200, i),
             "dd52": round(dd52, 2),
@@ -238,7 +240,7 @@ def main():
     with open(os.path.join(SITE_DATA, "screener.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(SITE_DATA, "screener.js"), "w", encoding="utf-8") as f:
-        f.write("window.SIGNALREGIME_SCREENER=")
+        f.write("window.DIPGOD_SCREENER=")
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";")
 

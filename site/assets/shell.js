@@ -3,8 +3,8 @@
    owns — the menus only mirror and dispatch, so there is one source of truth. */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var LANG_KEY = "signalregime.lang";
-  var THEME_KEY = "signalregime.theme";
+  var LANG_KEY = "dipgod.lang";
+  var THEME_KEY = "dipgod.theme";
 
   /* ------------------------------------------------------------------ drawer */
   function setupDrawer() {
@@ -28,6 +28,30 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") open(false);
     });
+  }
+
+  /* wide screens: the sidebar folds to icons and remembers it */
+  function setupCollapse() {
+    var btn = $("sbCollapse"), root = document.documentElement, KEY = "dipgod.sidebar";
+    if (!btn) return;
+    function set(on) {
+      root.classList.toggle("sb-mini", on);
+      btn.setAttribute("aria-expanded", String(!on));
+      // charts redraw once the width has settled
+      setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 280);
+    }
+    try { set(localStorage.getItem(KEY) === "mini"); } catch (e) {}
+    btn.addEventListener("click", function () {
+      var on = !root.classList.contains("sb-mini");
+      set(on);
+      try { localStorage.setItem(KEY, on ? "mini" : ""); } catch (e) {}
+    });
+    // folded items show their name on hover
+    function names() {
+      document.querySelectorAll(".sb-nav a, .sb-foot a").forEach(function (a) { a.title = a.textContent.trim(); });
+    }
+    document.addEventListener("dipgod:lang", names);
+    names();
   }
 
   /* ------------------------------------------------------------------ menus */
@@ -77,7 +101,7 @@
   }
 
   var THEME_ICON = { system: "monitor", light: "sun", dark: "moon" };
-  var tr = function (k, en) { return window.SIGNALREGIME_T ? window.SIGNALREGIME_T(k) : en; };
+  var tr = function (k, en) { return window.DIPGOD_T ? window.DIPGOD_T(k) : en; };
 
   function paintThemeBtn() {
     var btn = $("themeBtn");
@@ -110,6 +134,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     setupDrawer();
+    setupCollapse();
     wire("langBtn", "langMenu", buildLang);
     wire("themeBtn", "themeMenu", buildTheme);
     paintThemeBtn();
