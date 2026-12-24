@@ -34,7 +34,7 @@ const SIG = { as_of: "2026-12-23", buy: { AAPL: { n: "Apple <Inc>", px: 200.5, c
 beforeEach(() => {
   env = { DB: d1(), SITE_URL: SITE, API_URL: API, GOOGLE_CLIENT_ID: "cid", GOOGLE_CLIENT_SECRET: "gs", APP_SECRET: "app",
     RESEND_API_KEY: "rk", MAIL_FROM: "DipGod <alerts@dipgod.com>", MAIL_REPLY_TO: "contact@dipgod.com",
-    SNAPTRADE_CLIENT_ID: "sc", SNAPTRADE_CONSUMER_KEY: "sk", SNAPTRADE_MAX_USERS: "1" };
+    SNAPTRADE_CLIENT_ID: "sc", SNAPTRADE_CONSUMER_KEY: "sk", SNAPTRADE_MAX_USERS: "1", BROKER: "on" };
   calls = [];
   reply = { "/data/signals_today.json": () => Response.json(SIG) };
   globalThis.fetch = async (url, init = {}) => {
@@ -205,6 +205,9 @@ test("broker: signed as documented, read-only, secret encrypted, capped, deletab
   reply["/snapTrade/deleteUser"] = () => new Response("", { status: 500 });
   assert.equal((await req("DELETE", "/me", { cookie: a })).status, 502);
   assert.ok((await json(req("GET", "/me", { cookie: a }))).user, "account is kept when the broker side fails");
+  env.BROKER = "off";
+  assert.equal((await json(req("GET", "/me"))).features.broker, false);
+  assert.equal((await req("GET", "/portfolio", { cookie: a })).status, 503);
   reply["/snapTrade/deleteUser"] = () => Response.json({});
   assert.equal((await req("DELETE", "/me", { cookie: a })).status, 200);
   assert.equal(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM users").get().n, 1);

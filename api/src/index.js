@@ -18,10 +18,11 @@ const cookieName = (env, name) => (isLocal(env) ? name : "__Host-" + name);
 const setCookie = (env, name, value, maxAge) =>
   `${cookieName(env, name)}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${isLocal(env) ? "" : "; Secure"}`;
 
+const brokerKeys = (env) => !!(env.SNAPTRADE_CLIENT_ID && env.SNAPTRADE_CONSUMER_KEY);
 const features = (env) => ({
   signin: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.APP_SECRET),
   alerts: !!env.RESEND_API_KEY,
-  broker: !!(env.SNAPTRADE_CLIENT_ID && env.SNAPTRADE_CONSUMER_KEY)
+  broker: env.BROKER === "on" && brokerKeys(env)
 });
 
 function redirect(url, ...set) {
@@ -209,7 +210,8 @@ const signedIn = {
 
   "DELETE /me": async ({ env, user }) => {
     // brokerage data goes first: if that fails, the account stays and the person can retry
-    if (user.broker_key) { needBroker(env); await broker.forget(env, user); }
+    // (works with the feature switched off too, so nobody is stuck with an account)
+    if (user.broker_key) { if (!brokerKeys(env)) throw new HttpError(503, "not_configured"); await broker.forget(env, user); }
     await env.DB.batch(["DELETE FROM sessions WHERE user_id = ?", "DELETE FROM watchlist WHERE user_id = ?", "DELETE FROM holdings WHERE user_id = ?", "DELETE FROM users WHERE id = ?"]
       .map((q) => env.DB.prepare(q).bind(user.id)));
     return Response.json({ ok: true }, { headers: { "Set-Cookie": setCookie(env, "dg_session", "", 0) } });
