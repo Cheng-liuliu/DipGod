@@ -38,6 +38,10 @@ python3 pipeline/build_screener.py
 python3 pipeline/signal_log.py              # 买卖点写进价格文件；规则定稿后同时存档，只增不改
 python3 pipeline/recent_signals.py                      # 近一个月出过信号的标的（约 20 秒）
 python3 pipeline/build_holdings.py                      # 13F 持仓；要用上面的股票清单，不能提前
+# SEC 暂时连不上时沿用缓存，覆盖率由 verify.py 把关
+python3 pipeline/fetch_insiders.py || echo "内部人交易：这次没抓到，沿用缓存"      # Form 4，每天约 400 份
+python3 pipeline/fetch_financials.py || echo "公司财务：这次没抓到，沿用缓存"    # XBRL，首次约 3 分钟，之后几十秒
+python3 pipeline/build_company.py                       # 内部人页 + 每只股票的财务与内部人文件
 python3 pipeline/patterns.py                            # 形态选股 + 每种形态的历史结果（约 15 秒）
 python3 pipeline/build_watchlist.py                     # 个股 / ETF / Reddit 合并去重
 python3 pipeline/backtest_signals.py        # 信号证据（约 4-5 分钟）

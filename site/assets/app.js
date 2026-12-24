@@ -1050,7 +1050,7 @@
   const GLOBAL = window.DIPGOD_GLOBAL || null;
   const HOLDINGS = window.DIPGOD_HOLDINGS || null;
   const PATTERNS = window.DIPGOD_PATTERNS || null;
-  const ROUTES = ["overview", "screener", "patterns", "mine", "indicators", "sectors", "global", "crypto", "holdings", "research"];
+  const ROUTES = ["overview", "screener", "patterns", "mine", "indicators", "sectors", "global", "crypto", "holdings", "insiders", "research"];
   const rendered = {};
   let filerShown = null;
 
@@ -1110,6 +1110,7 @@
       if (r === "patterns") renderPatterns();
       if (r === "screener") renderScreener();
       if (r === "mine") window.DIPGOD_ACCOUNT.render();
+      if (r === "insiders") window.DIPGOD_COMPANY.render();
       if (r === "research") window.DIPGOD_TOOLS.render();
     }
     if (r === "holdings") renderHoldings();
@@ -2260,7 +2261,7 @@
           patternsOf(s.t).map((p) => " " + patBadge(p)).join("") + "</div>" +
         '<div class="ranges" id="stk-ranges"></div>' +
       "</div>" +
-      '<div class="chart-box" id="chart"></div><div id="stk-trades"></div><div id="stk-held"></div>';
+      '<div class="chart-box" id="chart"></div><div id="stk-trades"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div>';
 
     const rb = $("#stk-ranges");
     rb.innerHTML = STK_RANGES.map((r) => '<button class="range-btn' +
@@ -2273,6 +2274,7 @@
       });
     });
     paintHeld(s);
+    window.DIPGOD_COMPANY.onSheet(s);
 
     $("#chart").innerHTML = '<div class="chart-empty">' + t("modal.loading") + "</div>";
     loadPx(s.t, (px) => {
@@ -2487,7 +2489,7 @@
     t: t, rows: () => SCR_ROWS, hits: stockHits, last: lastSignal, sigCell: (g) => sigCell(g),
     logo: (tk) => logo(tk), stockCell: stockCell, nf: nf, pctS: pctS, clsOf: clsOf, spark: (s) => sparkline(s.spark, { tone: sparkTone(s.spark) }),
     esc: esc, lang: () => loc, chartInk: chartInk, rangeButtons: rangeButtons, fitText: fitText, textW: textW, heatBg: heatBg, loadPx: loadPx,
-    ind: (id) => BY_ID[id], indName: indName,
+    ind: (id) => BY_ID[id], indName: indName, lazyLoad: lazyLoad, shortDay: shortDay, sectorName: sectorName,
     open: (tk) => { const s = SCR_ROWS.find((x) => x.t === tk); if (s) openStockModal(s); }
   };
 

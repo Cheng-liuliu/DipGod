@@ -14,9 +14,11 @@ import os
 import re
 import subprocess
 import sys
+import datetime as dt
 from datetime import date, datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fetch_insiders  # noqa: E402
 from common import RAW, ROOT, asof  # noqa: E402
 
 SITE = os.path.join(ROOT, "site")
@@ -343,7 +345,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         warn("孤立文件", f"{len(orphans)} 个无对应指标的序列文件: {orphans[:5]}")
 
     # ---------------------------------------------------------- modules
-    for name in ["sectors", "global", "research", "holdings", "holders", "patterns", "crypto", "screener", "recent", "history"]:
+    for name in ["sectors", "global", "research", "holdings", "holders", "insiders", "patterns", "crypto", "screener", "recent", "history"]:
         for ext in ("json", "js"):
             if not os.path.exists(os.path.join(DATA, f"{name}.{ext}")):
                 bad("模块文件", f"缺少 {name}.{ext}")
@@ -389,6 +391,35 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             ok("回撤登记", f"{len(dd)} 次 ≥10% 回撤，最深 {min(d['depth'] for d in dd):.0f}%")
         if len(rs.get("seasonality", [])) != 12:
             bad("季节性", "月份数不为 12")
+
+    ins, co = mod("insiders"), {}
+    for p in glob.glob(os.path.join(DATA, "co", "*.js")):
+        with open(p, encoding="utf-8") as f:
+            s = f.read()
+        co[os.path.basename(p)[:-3]] = json.loads(s[s.index("]=") + 2:-1])
+    if ins:
+        year = ins["win"]["y"]
+        newest = max((d for r in year.values() for d in r[4:] if d), default="")
+        late = (dt.date.fromisoformat(ins["as_of"]) - dt.date.fromisoformat(newest or "2000-01-01")).days
+        lost = [t for t in year if t not in co]
+        if len(year) < 1500 or len(ins["months"]) < 120 or lost:
+            bad("内部人交易", f"近一年 {len(year)} 家、{len(ins['months'])} 个月，缺个股文件 {lost[:5]}")
+        elif late > 7:
+            bad("内部人交易", f"最新一笔申报是 {newest}")
+        else:
+            gap = [d for d in fetch_insiders.missing(ins["as_of"]) or [] if d < (dt.date.fromisoformat(ins["as_of"]) - dt.timedelta(days=5)).isoformat()]
+            if gap:
+                warn("内部人缺日", f"{len(gap)} 个工作日还没读到，最早 {gap[0]}")
+            ok("内部人交易", f"近一年 {len(year)} 家，最新申报 {newest}")
+        with_a, with_q = [d for d in co.values() if len(d["a"]) > 1], [d for d in co.values() if d["q"]]
+        # 单子公开、数量级不会变的几家，防止取错口径
+        want = {"AAPL": (3e11, 9e11), "JPM": (1.2e11, 4e11), "WMT": (5e11, 1.2e12), "XOM": (2e11, 7e11)}
+        off = [t for t, (lo, hi) in want.items() if not (co.get(t) and co[t]["a"] and lo < (co[t]["a"][-1][1] or 0) < hi)]
+        unsorted = [t for t, d in co.items() for k in "aq" if [r[0] for r in d[k]] != sorted({r[0] for r in d[k]})]
+        if len(with_a) < 2200 or len(with_q) < 1800 or off or unsorted:
+            bad("公司财务", f"年度 {len(with_a)} 家、季度 {len(with_q)} 家，营收不对 {off}，日期乱序 {unsorted[:5]}")
+        else:
+            ok("公司财务", f"年度 {len(with_a)} 家、季度 {len(with_q)} 家")
 
     hd = mod("holdings")
     if not hd or len(hd.get("filers", [])) < 60:
