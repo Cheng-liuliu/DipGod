@@ -63,31 +63,8 @@
     return (NAMES[loc] && NAMES[loc][ind.id]) || (NAMES.en && NAMES.en[ind.id]) || ind.name;
   }
 
-  function longText(ind) {
-    const L = window.I18N_LONG || {};
-    const zh = (L.zh && L.zh[ind.id]) || {};
-    const en = (L.en && L.en[ind.id]) || {};
-    return { zh: zh, en: en };
-  }
-  function indDesc(ind) {
-    const L = longText(ind);
-    if (loc === "zh-TW" && L.zh.d) return L.zh.d;
-    return L.en.d || (TEXT.en[ind.id] || {}).desc || ind.desc;
-  }
-  function deep(ind, field) {
-    const D = window.I18N_DEEP || {};
-    let e = null;
-    if (loc === "zh-TW") e = (D.zh || {})[ind.id];
-    else e = (D[loc] || D.en || {})[ind.id];
-    if (!e || !e[field]) return "";
-    return e[field];
-  }
-
-  function indRead(ind) {
-    const L = longText(ind);
-    if (loc === "zh-TW" && L.zh.r) return L.zh.r;
-    return L.en.r || (TEXT.en[ind.id] || {}).read || ind.read;
-  }
+  const ZN = window.DIPGOD_ZONES;
+  const zoneTag = (z) => (z ? `<span class="zone-tag ${z.tone}">${ZN.name(z.key, loc)}</span>` : "");
 
   /* ---------------------------------------------------------------- format */
   // left-to-right mark: in Arabic a leading sign would otherwise jump behind its number
@@ -189,6 +166,9 @@
     ).join("");
   }
 
+  // prices are green or red by direction; a gauge such as the VIX lights up in its zones instead
+  const indSpark = (i) => sparkline(i.spark, { zones: ZN.of(i.id), tone: i.chg === "pct" ? sparkTone(i.spark) : 0 });
+
   /* one row per indicator, used wherever a short list of them is shown */
   function indTable(list, spark) {
     return `<table class="data move-list"><thead><tr><th>${t("col.name")}</th><th>${t("col.last")}</th>` +
@@ -198,7 +178,7 @@
         <td>${fmtValue(i, i.latest.value)} <small>${unitOf(i)}</small></td>
         <td class="${deltaClass(i, i.latest.chg_1m)}">${fmtDelta(i, i.latest.chg_1m)}</td>
         <td class="c-opt ${deltaClass(i, i.latest.chg_1y)}">${fmtDelta(i, i.latest.chg_1y)}</td>
-        ${spark ? `<td class="spark-cell">${sparkline(i.spark, {})}</td>` : ""}
+        ${spark ? `<td class="spark-cell">${indSpark(i)}</td>` : ""}
       </tr>`).join("") + "</tbody></table>";
   }
 
@@ -224,19 +204,12 @@
          }).join("")}
        </div>`).join("");
 
-    const ranked = order.slice().sort((a, b) => subs[b].score - subs[a].score);
-    const best = ranked[0], worst = ranked[ranked.length - 1];
-    $("#heroNote").textContent = best && best !== worst ? t("note.parts", {
-      best: subName(best), bv: subs[best].score.toFixed(0),
-      worst: subName(worst), wv: subs[worst].score.toFixed(0)
-    }) : "";
-
     renderHist();
     $("#snapshot").innerHTML = KEY_MARKETS.map((id) => BY_ID[id]).filter(Boolean).map((i) =>
       `<button class="cell" data-ind="${i.id}"><span class="cell-k">${esc(indName(i))}</span>
         <span class="cell-v"><b>${fmtValue(i, i.latest.value)}${i.unit === "%" ? "%" : ""}</b>
         <span class="${deltaClass(i, i.latest.chg_1m)}">${fmtDelta(i, i.latest.chg_1m)}</span><small>1M</small></span>
-        ${sparkline(i.spark, {})}</button>`).join("");
+        ${indSpark(i)}</button>`).join("");
     const st = window.DIPGOD_STATS || {};
     $("#freshness").textContent = t("data.asof", { d: st.as_of || comp.as_of });
   }
@@ -258,7 +231,7 @@
     const pts = filterRange(comp.series, compRange);
     drawChart($("#comp-chart"), compRange === "1Y" ? pts : monthly(pts),
       { id: "composite", name: t("comp.name"), dec: 0 },
-      { height: 236, lo: 0, hi: 100, lineColor: "neutral" });
+      { height: 236, lo: 0, hi: 100, lineColor: "neutral", zones: ZN.of("composite") });
   }
 
   /* ---------------------------------------------------------------- sparkline */
@@ -274,9 +247,11 @@
     let d = "";
     vals.forEach((v, i) => { d += (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1); });
     const C = chartInk();
-    const color = ind.tone > 0 ? C.bull : ind.tone < 0 ? C.bear : C.axis;
-    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      <path d="${d}" fill="none" stroke="${color}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    const color = ind.tone > 0 ? C.bull : ind.tone < 0 ? C.bear : C.legend;
+    const z = ZN.paint(ind.zones || [], { d: d, Y: y, x0: p, x1: W - p, top: 0, bottom: H, spark: true });
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${z.under}
+      ${ind.tone ? `<path d="${d}L${W - p},${H} L${p},${H} Z" fill="${color}" opacity=".12"/>` : ""}
+      <path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${z.over}
     </svg>`;
   }
 
@@ -286,12 +261,12 @@
     c.tabIndex = 0;
     c.setAttribute("role", "button");
     c.dataset.id = ind.id;
-    const pct = ind.latest.pct_5y;
+    const pct = ind.latest.pct_5y, zones = ZN.of(ind.id);
     c.innerHTML = `
-      <div class="card-name">${indName(ind)}</div>
+      <div class="card-name">${zoneTag(ZN.hit(zones, ind.latest.value))}${indName(ind)}</div>
       <div class="card-val"><b>${fmtValue(ind, ind.latest.value)}</b><span>${unitOf(ind)}</span>
         ${pct == null ? "" : `<span class="pctl">${t("card.pctl")} ${pct.toFixed(0)}%</span>`}</div>
-      <div class="spark">${sparkline(ind.spark, {})}</div>
+      <div class="spark">${sparkline(ind.spark, { zones: zones, tone: ind.chg === "pct" ? sparkTone(ind.spark) : 0 })}</div>
       ${pct == null ? "" : `<div class="pbar"><u style="inset-inline-start:${Math.min(99, pct)}%"></u></div>`}
       <div class="card-delta">
         <span class="${deltaClass(ind, ind.latest.chg_1m)}"><em>1M</em>${fmtDelta(ind, ind.latest.chg_1m)}</span>
@@ -331,8 +306,7 @@
       shown += items.length;
       const sec = el("section", "section");
       sec.id = "cat-" + cat.id;
-      sec.innerHTML = `<div class="section-head"><h2>${catMeta(cat.id).name}<span class="num">${items.length}</span></h2>
-        <p>${catMeta(cat.id).desc}</p></div>`;
+      sec.innerHTML = `<div class="section-head"><h2>${catMeta(cat.id).name}<span class="num">${items.length}</span></h2></div>`;
       const grid = el("div", "grid");
       items.forEach((i) => grid.appendChild(card(i)));
       sec.appendChild(grid);
@@ -402,8 +376,10 @@
       halo: dark ? "#121212" : "#ffffff",     // marker outline = canvas colour
       band: dark ? "#ffffff" : "#16171a",     // recession / reference shading
       legend: dark ? "#d4d4d4" : "#3f3f46",
-      bull: dark ? "#34c46a" : "#15803d",
-      bear: dark ? "#ff6a45" : "#d1381c"
+      blue: dark ? "#3d9dff" : "#168eff",
+      heat: dark ? "#a78bfa" : "#8b5cf6",
+      bull: dark ? "#1fd13a" : "#00b812",
+      bear: dark ? "#ff5a1f" : "#f74d05"
     };
   }
 
@@ -418,15 +394,32 @@
     /* drawn at the size it is shown, so labels stay legible on a phone */
     const W = Math.max(300, Math.min(1400, host.clientWidth || 920)), H = opts.height || 330;
     host._chart = { args: [pts, ind, opts], w: host.clientWidth };
+    const zones = opts.zones || [], lines = opts.lines || [];
     const narrow = W < 560;
     const vals = pts.map((p) => p[1]);
-    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const lineVals = lines.flatMap((l) => l.v.filter((v) => v != null));
+    let lo = Math.min(...vals, ...lineVals), hi = Math.max(...vals, ...lineVals);
+    /* two prices are compared from a common start on one scale of percent change;
+       series that do not grow from a base keep an axis each */
+    const cvals = cmpPts ? pts.map((p) => asofArr(cmpPts, p[0])) : [];
+    const i0 = cvals.findIndex((v) => v != null);
+    const rebased = !!cmpInd && i0 >= 0 && ind.chg === "pct" && cmpInd.chg === "pct" &&
+      vals.every((v) => v > 0) && cvals.every((v) => v == null || v > 0);
+    const rel = (v, base) => (v / base - 1) * 100;
+    if (rebased) {
+      const all = vals.map((v) => rel(v, vals[i0])).concat(cvals.filter((v) => v != null).map((v) => rel(v, cvals[i0])));
+      lo = Math.min(...all); hi = Math.max(...all);
+    }
+    const pctLab = (u) => (u > 0 ? "+" : "") + nf(u, 1) + "%";
     const tagW = (v) => Math.ceil(textW(fmtValue(ind, v), 10.5)) + 12;
-    const m = { l: cmpInd ? (narrow ? 46 : 58) : 2, t: cmpInd ? 34 : 12, b: 30,
-                r: Math.max(40, tagW(lo), tagW(hi), tagW(vals[vals.length - 1])) + 6 };
+    const wide = (u) => Math.ceil(textW(pctLab(u), 10.5)) + 12;
+    const m = { l: cmpInd && !rebased ? (narrow ? 46 : 58) : 2, t: cmpInd || lines.length || opts.title ? 34 : 14, b: 30,
+                r: (rebased ? Math.max(wide(lo), wide(hi)) : Math.max(40, tagW(lo), tagW(hi), tagW(vals[vals.length - 1]))) + 6 };
+    m.r = host._right = Math.max(m.r, opts.right || 0);
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const pad = (hi - lo) * 0.08 || 1;
     lo -= pad; hi += pad;
+    if (zones.length) [lo, hi] = ZN.reach(zones, lo, hi);
     if (opts.lo != null) { lo = opts.lo; hi = opts.hi; }
     /* compact() keeps daily points for the recent years but only MONTHLY
        samples for older history. Spacing points equally by index would give
@@ -452,19 +445,19 @@
       if (a > 0 && Math.abs(times[a - 1] - want) < Math.abs(times[a] - want)) a--;
       return a;
     };
-    const Y = (v) => m.t + ph - ((v - lo) / (hi - lo)) * ph;
+    const S = (u) => m.t + ph - ((u - lo) / (hi - lo)) * ph;
+    const Y = rebased ? (v) => S(rel(v, vals[i0])) : S;
     const dec = ind.dec != null ? ind.dec : 2;
     /* a price line should stay quiet: colour is reserved for signals and for
        the measured range, so callers can force a neutral stroke */
     const C = chartInk();
     const color = opts.lineColor === "neutral" ? C.ink
       : opts.lineColor || (ind.tone > 0 ? C.bull : ind.tone < 0 ? C.bear : C.ink);
-    const cColor = C.dark ? "#dfae52" : "#b07d1e";
+    const cColor = C.blue;
 
-    let cvals = [], cLo = 0, cHi = 1;
-    const CY = (v) => m.t + ph - ((v - cLo) / (cHi - cLo)) * ph;
+    let cLo = 0, cHi = 1;
+    const CY = rebased ? (v) => S(rel(v, cvals[i0])) : (v) => m.t + ph - ((v - cLo) / (cHi - cLo)) * ph;
     if (cmpPts) {
-      cvals = pts.map((p) => asofArr(cmpPts, p[0]));
       const nums = cvals.filter((v) => v != null);
       if (nums.length) {
         cLo = Math.min(...nums); cHi = Math.max(...nums);
@@ -479,7 +472,9 @@
       if (b < firstD || a > lastD) return;
       const x0 = Xd(a < firstD ? firstD : a);
       const x1 = Xd(b > lastD ? lastD : b);
-      s += `<rect x="${x0.toFixed(1)}" y="${m.t}" width="${Math.max(1, x1 - x0).toFixed(1)}" height="${ph}" fill="${C.band}" opacity=".05"/>`;
+      s += `<rect x="${x0.toFixed(1)}" y="${m.t}" width="${Math.max(1, x1 - x0).toFixed(1)}" height="${ph}" fill="${C.band}" opacity=".07"/>`;
+      const nm = ZN.name("recession", loc);
+      if (x1 - x0 > textW(nm, 10.5) + 8) s += `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${m.t + ph - 7}" text-anchor="middle" font-size="10.5" fill="${C.axis}">${nm}</text>`;
     });
 
     // one small mark in the corner, so a shared screenshot names its source
@@ -488,15 +483,23 @@
     }
 
     const lastV = vals[vals.length - 1], lastY = Y(lastV);
-    const tag = (v, y, fill) => `<rect x="${W - m.r + 3}" y="${(y - 9).toFixed(1)}" width="${tagW(v)}" height="18" rx="3" fill="${fill}"/>` +
-      `<text x="${W - m.r + 9}" y="${(y + 3.7).toFixed(1)}" font-size="10.5" font-weight="600" fill="${C.halo}">${fmtValue(ind, v)}</text>`;
-    niceTicks(lo, hi, 5).forEach((tk) => {
-      const y = Y(tk);
+    const tagT = (txt, y, fill) => `<rect x="${W - m.r + 3}" y="${(y - 9).toFixed(1)}" width="${Math.ceil(textW(txt, 10.5)) + 12}" height="18" rx="3" fill="${fill}"/>` +
+      `<text x="${W - m.r + 9}" y="${(y + 3.7).toFixed(1)}" font-size="10.5" font-weight="600" fill="${C.halo}">${txt}</text>`;
+    const tag = (v, y, fill) => tagT(rebased ? pctLab(rel(v, vals[i0])) : fmtValue(ind, v), y, fill);
+    /* the value on the axis takes the colour of the zone it is in */
+    const inkAt = (v, base) => { const z = ZN.hit(zones, v); return z ? `var(--${z.tone})` : base; };
+    let d = "";
+    pts.forEach((p, i) => { d += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p[1]).toFixed(1); });
+    const zbox = { d: d, Y: Y, x0: m.l, x1: W - m.r, top: m.t, bottom: m.t + ph, loc: loc, fmt: (v) => nf(v, v % 1 ? 2 : 0) };
+    const zp = ZN.paint(zones, zbox);
+    s += zp.under;
+    niceTicks(lo, hi, H < 200 ? 3 : 5).forEach((tk) => {
+      const y = S(tk);
       if (y < m.t - 1 || y > m.t + ph + 1) return;
       s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="1 4"/>`;
-      if (Math.abs(y - lastY) > 14) s += `<text x="${W - m.r + 9}" y="${(y + 3.5).toFixed(1)}" font-size="10.5" fill="${C.axis}">${nf(tk, Math.abs(tk) >= 100 ? 0 : dec)}</text>`;
+      if (Math.abs(y - lastY) > 14) s += `<text x="${W - m.r + 9}" y="${(y + 3.5).toFixed(1)}" font-size="10.5" fill="${C.axis}">${rebased ? nf(tk, 0) + "%" : nf(tk, Math.abs(tk) >= 100 ? 0 : dec)}</text>`;
     });
-    if (cmpInd && cvals.some((v) => v != null)) {
+    if (cmpInd && !rebased && cvals.some((v) => v != null)) {
       niceTicks(cLo, cHi, 5).forEach((tk) => {
         const y = CY(tk);
         if (y < m.t - 1 || y > m.t + ph + 1) return;
@@ -504,22 +507,37 @@
       });
     }
 
-    let d = "";
-    pts.forEach((p, i) => { d += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p[1]).toFixed(1); });
-    s += `<path d="${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z" fill="${color}" fill-opacity=".045"/>`;
-    s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`;
-
-    s += tag(lastV, lastY, color);
+    const pathOf = (arr, y) => {
+      let q = "", on = false;
+      arr.forEach((v, i) => { if (v == null) { on = false; return; } q += (on ? "L" : "M") + X(i).toFixed(1) + "," + y(v).toFixed(1); on = true; });
+      return q;
+    };
+    if (!cmpInd && !zones.length) s += `<path d="${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z" fill="${color}" fill-opacity="${ind.tone && opts.lineColor !== "neutral" ? ".1" : ".05"}"/>`;
+    lines.forEach((l) => { s += `<path d="${pathOf(l.v, Y)}" fill="none" stroke="${l.c}" stroke-width="1.5" stroke-linejoin="round"/>`; });
 
     if (cmpInd) {
-      let cd = "", started = false;
-      cvals.forEach((v, i) => {
-        if (v == null) { started = false; return; }
-        cd += (started ? "L" : "M") + X(i).toFixed(1) + "," + CY(v).toFixed(1);
-        started = true;
-      });
-      if (cd) s += `<path d="${cd}" fill="none" stroke="${cColor}" stroke-width="1.5" stroke-dasharray="4 3" opacity=".95"/>`;
+      const cd = pathOf(cvals, CY);
+      if (cd) s += `<path d="${cd}" fill="none" stroke="${cColor}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
     }
+    s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>` + zp.over + ZN.labels(zones, zbox);
+
+    /* the top and bottom of the range on show */
+    if (!cmpInd && !opts.markers && H >= 200) [[vals.indexOf(Math.max(...vals)), -8], [vals.indexOf(Math.min(...vals)), 16]].forEach(([i, dy]) => {
+      if (X(i) > W - m.r - 40) return;
+      const x = X(i), y = Y(vals[i]), end = x < m.l + 40 ? "start" : "middle";
+      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="${C.halo}" stroke="${inkAt(vals[i], color)}" stroke-width="1.6"/>` +
+        `<text x="${x.toFixed(1)}" y="${Math.max(m.t + 9, Math.min(m.t + ph - 3, y + dy)).toFixed(1)}" text-anchor="${end}" font-size="10.5" font-weight="600" fill="${C.legend}" stroke="${C.halo}" stroke-width="3" paint-order="stroke">${fmtValue(ind, vals[i])}</text>`;
+    });
+
+    const lastC = cvals.length ? cvals[cvals.length - 1] : null;
+    let cy1 = lastC == null ? 0 : CY(lastC);
+    if (lastC != null) {
+      s += `<circle cx="${(W - m.r).toFixed(1)}" cy="${cy1.toFixed(1)}" r="3.4" fill="${cColor}"/>`;
+      if (Math.abs(cy1 - lastY) < 19) cy1 = lastY + (cy1 < lastY ? -19 : 19);
+      if (rebased) s += tagT(pctLab(rel(lastC, cvals[i0])), cy1, cColor);
+    }
+    s += `<circle cx="${(W - m.r).toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.4" fill="${inkAt(lastV, color)}"/>`;
+    s += tag(lastV, lastY, inkAt(lastV, color));
 
     // signals are triangles, not dots: buy points up from below the price,
     // sell points down from above it, so the marker never hides the candle
@@ -577,14 +595,15 @@
       s += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" font-size="10.5" fill="${C.axis}">${label}</text>`;
     });
 
-    if (cmpInd) {
-      const n0 = fitText(indName(ind), 11, pw * 0.42), n1 = fitText(indName(cmpInd), 11, pw * 0.42);
-      const lx = m.l + 11 + textW(n0, 11) + 22;
-      s += `<circle cx="${m.l + 3}" cy="${m.t - 14}" r="3.2" fill="${color}"/>`;
-      s += `<text x="${m.l + 11}" y="${m.t - 10}" font-size="11" fill="${C.legend}">${esc(n0)}</text>`;
-      s += `<line x1="${lx}" y1="${m.t - 14}" x2="${lx + 14}" y2="${m.t - 14}" stroke="${cColor}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-      s += `<text x="${lx + 20}" y="${m.t - 10}" font-size="11" fill="${C.legend}">${esc(n1)}</text>`;
-    }
+    const legend = cmpInd ? [[indName(ind), color], [indName(cmpInd), cColor]]
+      : lines.length ? [[ind.name, color]].concat(lines.map((l) => [l.n, l.c])) : opts.title ? [[opts.title, color]] : [];
+    let lx = m.l + 1;
+    legend.forEach(([n, c]) => {
+      const nm = fitText(n, 12, pw * 0.42);
+      s += `<line x1="${lx}" y1="${m.t - 16}" x2="${lx + 14}" y2="${m.t - 16}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>` +
+        `<text x="${lx + 21}" y="${m.t - 12}" font-size="12" fill="${C.legend}">${esc(nm)}</text>`;
+      lx += 21 + textW(nm, 12) + 22;
+    });
 
     s += `<g id="sel" style="display:none">
       <rect id="selRect" y="${m.t}" height="${ph}" fill="${C.bull}" fill-opacity=".10"/>
@@ -658,7 +677,7 @@
       selD2.setAttribute("stroke", col);
 
       const pct = p0 ? (p1 / p0 - 1) * 100 : 0;
-      const tone = pct >= 0 ? "#4ade80" : "#ff7a6b";
+      const tone = pct >= 0 ? "#2bd94a" : "#ff7a45";
       const html = '<b style="color:' + tone + '">' + (pct > 0 ? "+" : "") + pct.toFixed(2) + "%</b>" +
         "<br>" + pts[a][0] + " → " + pts[b][0] +
         "<br>" + fmtValue(ind, p0) + " → " + fmtValue(ind, p1);
@@ -679,16 +698,18 @@
       hx.setAttribute("x1", x); hx.setAttribute("x2", x);
       hd.setAttribute("cx", x); hd.setAttribute("cy", y);
       hy.setAttribute("y1", y); hy.setAttribute("y2", y);
-      hv.innerHTML = tag(pts[i][1], y, C.ink);
+      hv.innerHTML = tag(pts[i][1], y, inkAt(pts[i][1], C.ink));
+      hd.setAttribute("fill", inkAt(pts[i][1], color));
       const dw = textW(pts[i][0], 10.5) + 14, dx = Math.max(m.l, Math.min(W - m.r - dw, x - dw / 2));
       ht.innerHTML = `<rect x="${dx.toFixed(1)}" y="${H - 22}" width="${dw.toFixed(1)}" height="19" rx="3" fill="${C.ink}"/>` +
         `<text x="${(dx + dw / 2).toFixed(1)}" y="${H - 8.6}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${C.halo}">${pts[i][0]}</text>`;
       if (!cmpInd) { hd2.style.display = "none"; tip.classList.remove("on"); return; }   // the axes already say it
-      let html = `<b>${pts[i][0]}</b><br>${indName(ind)} <b>${fmtValue(ind, pts[i][1])}</b> ${unitOf(ind)}`;
+      const key = (c) => `<i style="background:${c}"></i>`, chg = (v, base) => (rebased ? " · " + pctLab(rel(v, base)) : "");
+      let html = `<b>${pts[i][0]}</b><br>${key(C.dark ? color : "#fff")}${indName(ind)} <b>${fmtValue(ind, pts[i][1])}</b> ${unitOf(ind)}${chg(pts[i][1], vals[i0])}`;
       if (cmpInd && cvals[i] != null) {
         hd2.style.display = "";
         hd2.setAttribute("cx", x); hd2.setAttribute("cy", CY(cvals[i]));
-        html += `<br>${indName(cmpInd)} <b>${fmtValue(cmpInd, cvals[i])}</b> ${unitOf(cmpInd)}`;
+        html += `<br>${key(cColor)}${indName(cmpInd)} <b>${fmtValue(cmpInd, cvals[i])}</b> ${unitOf(cmpInd)}${chg(cvals[i], cvals[i0])}`;
       } else {
         hd2.style.display = "none";
       }
@@ -766,7 +787,7 @@
     return points.filter((p) => p[0] >= iso);
   }
 
-  const chartHeight = () => (state.full ? Math.max(400, Math.round(window.innerHeight * 0.48)) : 330);
+  const chartHeight = () => (state.full ? Math.max(400, Math.round(window.innerHeight * 0.48)) : 400);
 
   function paintChart() {
     const host = $("#chart");
@@ -777,19 +798,20 @@
       host.innerHTML = `<div class="chart-empty">${t("modal.loading")}</div>`;
       return;
     }
-    const pts = filterRange(data.points, state.range);
+    const pts = filterRange(data.points, state.range), zones = ZN.of(ind.id, data.points);
+    $("#zone-now").innerHTML = zoneTag(ZN.hit(zones, ind.latest.value));
     const cid = state.compare;
     if (!cid) {
-      drawChart(host, pts, ind, { height: chartHeight(), lineColor: "neutral" });
+      drawChart(host, pts, ind, { height: chartHeight(), lineColor: "neutral", zones: zones });
       return;
     }
     loadSeries(cid).then(() => {
       drawChart(host, pts, ind, {
-        height: chartHeight(), lineColor: "neutral",
+        height: chartHeight(), lineColor: "neutral", zones: zones,
         comparePts: filterRange(seriesCache[cid].points, state.range),
         compareInd: BY_ID[cid]
       });
-    }).catch(() => drawChart(host, pts, ind, { height: chartHeight(), lineColor: "neutral" }));
+    }).catch(() => drawChart(host, pts, ind, { height: chartHeight(), lineColor: "neutral", zones: zones }));
   }
 
   /* ---- dialog state lives in the URL (#/screener?s=AAPL), so refresh, sharing and
@@ -879,9 +901,6 @@
     renderSheet(ind);
   }
 
-  const noteHTML = (rows) => rows.filter((x) => x[1])
-    .map((x) => `<div><h4>${t(x[0])}</h4><p>${x[1]}</p></div>`).join("");
-
   function renderSheet(ind) {
     $("#btnFull").style.display = "";
     $("#sheetTitle").textContent = indName(ind);
@@ -894,7 +913,7 @@
 
     $("#sheetBody").innerHTML = `
       <div class="sheet-top">
-        <div class="sheet-val">${fmtValue(ind, st.value)}<small>${unitOf(ind)}</small></div>
+        <div class="sheet-val">${fmtValue(ind, st.value)}<small>${unitOf(ind)}</small><span id="zone-now"></span></div>
         <div class="sheet-chg">
           <span class="${deltaClass(ind, st.chg_1m)}"><em>1M</em>${fmtDelta(ind, st.chg_1m)}</span>
           <span class="${deltaClass(ind, st.chg_3m)}"><em>3M</em>${fmtDelta(ind, st.chg_3m)}</span>
@@ -906,20 +925,12 @@
       <div class="compare-bar">
         <label for="compare">${t("modal.compare")}</label>
         <select id="compare"><option value="">${t("modal.none")}</option>${opts}</select>
-        <span id="cmp-note" hidden>${t("modal.compareNote")}</span>
       </div>
       <div class="stats">
         <div><div class="stat-k">${t("modal.pctlN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.pct_5y == null ? "—" : st.pct_5y.toFixed(0) + "%"}</div></div>
         <div><div class="stat-k">${t("modal.zN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.z_5y == null ? "—" : st.z_5y.toFixed(2)}</div></div>
         <div><div class="stat-k">${t("modal.rangeN", { y: st.pct_window || 5 })}</div><div class="stat-v">${fmtValue(ind, st.min_5y)} – ${fmtValue(ind, st.max_5y)}</div></div>
         <div><div class="stat-k">${t("modal.start")}</div><div class="stat-v">${ind.range[0]}</div></div>
-      </div>
-      <div class="notes">${noteHTML([["modal.def", deep(ind, "def")], ["modal.read", deep(ind, "read") || indRead(ind)]])}</div>
-      ${deep(ind, "calc") || deep(ind, "caveat") ? `<details class="more"><summary>${t("notes.more")}</summary>
-        <div class="notes">${noteHTML([["modal.calc", deep(ind, "calc")], ["modal.caveat", deep(ind, "caveat")]])}</div></details>` : ""}
-      <div class="sheet-foot">
-        <span>${t("modal.source")}: <a href="${ind.url}" target="_blank" rel="noopener">${ind.source} · ${ind.src_id}</a></span>
-        <span>${t("modal.recession")}</span>
       </div>`;
 
     const rbox = $("#ranges");
@@ -935,10 +946,8 @@
     });
 
     $("#compare").value = state.compare;
-    $("#cmp-note").hidden = !state.compare;
     $("#compare").addEventListener("change", (e) => {
       state.compare = e.target.value;
-      $("#cmp-note").hidden = !state.compare;
       paintChart();
     });
 
@@ -954,7 +963,6 @@
     document.body.style.overflow = "";
     state.stock = state.stockCtx = state.stockBt = state.stockSig = null;
     state.current = state.market = state.marketKind = null;
-    state.watch = false;
     state.full = false;
     $("#sheet").classList.remove("full");
     // rule edits made in the stock dialog also change the table behind it
@@ -982,26 +990,6 @@
     /* the chart paints its own colours, so it has to be redrawn; rebuilding
        the whole sheet would throw away the tab and the range the user picked */
     else if (state.stock && state.stockSig) paintStockChart(state.stock, state.stockTab, state.stockCtx, state.stockSig);
-    else if (state.watch) openWatchPanel();
-  }
-
-  /* ---------------------------------------------------------------- composite method */
-  function renderMethod() {
-    const comp = CAT.composite;
-    if (!comp) return;
-    const rows = ["trend", "vol", "sentiment", "macro", "liquidity"].filter((k) => comp.subs[k]).map((k) => {
-      const names = comp.subs[k].parts.map((p) =>
-        `${indName(BY_ID[p.id] || { id: p.id, name: p.id })} ${p.score.toFixed(0)}`).join(" · ");
-      return `<tr><td>${subName(k)}</td><td>${names}</td></tr>`;
-    }).join("");
-    $("#method").innerHTML = `
-      <summary>${t("method.title")}</summary>
-      <p>${t("method.intro")}</p>
-      <table class="mtable">
-        <thead><tr><th>${t("method.th1")}</th><th>${t("method.th4")}</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <p>${t("method.zones")}</p>`;
   }
 
   /* ---------------------------------------------------------------- locale apply */
@@ -1031,7 +1019,6 @@
     renderHero();
     renderChips();
     renderSections();
-    renderMethod();
   }
 
   function setLocale(code) {
@@ -1063,8 +1050,8 @@
   const clsOf = (v) => (v == null ? "flat" : v > 0 ? "up" : v < 0 ? "down" : "flat");
   function heatBg(v) {
     if (v == null) return "transparent";
-    const a = Math.min(0.4, Math.abs(v) / 12 * 0.34 + 0.05);
-    return v >= 0 ? `rgba(21,128,61,${a})` : `rgba(209,56,28,${a})`;
+    const a = Math.min(0.62, Math.abs(v) / 12 * 0.54 + 0.07);
+    return v >= 0 ? `rgba(0,193,4,${a})` : `rgba(247,77,5,${a})`;
   }
   const SECTOR_ZH = {
     "Information Technology": "資訊科技", "Energy": "能源", "Financials": "金融",
@@ -1152,7 +1139,7 @@
     const high = count((s) => s.dd52 != null && s.dd52 >= -5), low = count((s) => s.rsi != null && s.rsi < 30);
     const num = (k) => k.toLocaleString("en-US"), pc = (k) => share(k).toFixed(0) + "%";
     $("#breadth").innerHTML =
-      statCell(t("ov.up"), num(up), pc(up), share(up), "var(--bull)") + statCell(t("ov.down"), num(down), pc(down), share(down), "var(--bear)") +
+      statCell(t("ov.up"), num(up), pc(up), share(up), "var(--bull-fill)") + statCell(t("ov.down"), num(down), pc(down), share(down), "var(--bear-fill)") +
       statCell(t("ov.above"), pc(above), num(above), share(above)) + statCell(t("ov.high"), num(high), pc(high), share(high)) +
       statCell(t("ov.low"), num(low), pc(low), share(low)) +
       `<a class="cell" href="#/screener"><span class="cell-k">${t("scr.title")}</span><span class="cell-v"><b class="up">${buys}</b><small>${t("scr.buy")}</small></span>
@@ -1233,6 +1220,9 @@
     const Y = (v) => cy - (v / lim) * (H / 2 - pad);
     const K = chartInk();
     let svg = `<svg viewBox="0 0 ${W} ${H}" class="rrg" role="img" aria-label="RRG">`;
+    [[cx, pad, K.bull], [cx, cy, K.heat], [pad, cy, K.bear], [pad, pad, K.blue]].forEach(([x, y, c]) => {
+      svg += `<rect x="${x}" y="${y}" width="${cx - pad}" height="${cy - pad}" fill="${c}" opacity=".06"/>`;
+    });
     svg += `<line x1="${cx}" y1="${pad}" x2="${cx}" y2="${H - pad}" stroke="var(--line)"/>`;
     svg += `<line x1="${pad}" y1="${cy}" x2="${W - pad}" y2="${cy}" stroke="var(--line)"/>`;
     svg += `<text x="${cx + 8}" y="${pad + 16}" font-size="11" fill="${K.axis}">${t("sectors.leading")}</text>`;
@@ -1241,11 +1231,11 @@
     svg += `<text x="${pad + 8}" y="${pad + 16}" font-size="11" fill="${K.axis}">${t("sectors.improving")}</text>`;
     const placed = [];
     pts.forEach((p) => {
-      const col = p.x >= 0 ? (p.y >= 0 ? "var(--bull)" : "var(--warn)") : (p.y >= 0 ? "var(--blue)" : "var(--bear)");
+      const col = p.x >= 0 ? (p.y >= 0 ? K.bull : K.heat) : (p.y >= 0 ? K.blue : K.bear);
       const tr = trailOf(p.s);
       if (tr.length > 1) {
         const d = tr.map((q, i) => `${i ? "L" : "M"}${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join("");
-        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.2" opacity=".3"/>`;
+        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.8" opacity=".45"/>`;
       }
       const px = X(p.x), py = Y(p.y), flip = px > W - 60;
       let ly = py + 4;
@@ -1253,7 +1243,7 @@
         ly = py + 4 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 12;
       }
       placed.push([px, ly]);
-      svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="${col}"><title>${esc(sectorName(p.s.name))}</title></circle>`;
+      svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${col}"><title>${esc(sectorName(p.s.name))}</title></circle>`;
       svg += `<text x="${(px + (flip ? -8 : 8)).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${flip ? "end" : "start"}" font-size="11" fill="${K.legend}">${p.s.etf}</text>`;
     });
     svg += "</svg>";
@@ -1438,7 +1428,7 @@
   function paintPanic() {
     const mk = PANIC.markets.find((m) => m.k === panicKey) || PANIC.markets[0];
     const st = mk.stats, cur = mk.current, C = chartInk();
-    const blue = C.dark ? "#5aa9ff" : "#1668c7";
+    const blue = C.blue;
     const ofFalls = t("panic.ofFalls", { n: st.n });
 
     const cards = [];
@@ -1462,6 +1452,7 @@
     const maxDay = PANIC.maxDay || 150;
     const W = 1000, H = 392;
     const m = { l: 50, r: 104, t: 20, b: 38 };
+    m.r = host._right = Math.max(m.r, opts.right || 0);
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const yTop = 2, yBot = -40;
     const X = (d) => m.l + Math.min(d, maxDay) / maxDay * pw;
@@ -1476,6 +1467,7 @@
     };
 
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(mk.name)}">`;
+    s += `<rect x="${m.l}" y="${Y(-20).toFixed(1)}" width="${pw}" height="${(Y(yBot) - Y(-20)).toFixed(1)}" fill="${C.bear}" opacity=".06"/>`;
     [0, -10, -20, -30, -40].forEach((v) => {
       const y = Y(v);
       s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="1 4"/>`;
@@ -1492,7 +1484,7 @@
 
     /* stop each past line a little past its own low: the long crawl back to the
        old high is the least informative part and turns the plot into a hairball */
-    s += `<g clip-path="url(#pclip)" fill="none" stroke="${C.axis}" stroke-width="1" opacity=".26">`;
+    s += `<g clip-path="url(#pclip)" fill="none" stroke="${C.axis}" stroke-width="1" opacity=".34">`;
     mk.past.forEach((e) => { s += `<path d="${pathD(e.path, e.days + 12)}"/>`; });
     s += "</g>";
 
@@ -1522,7 +1514,7 @@
     });
 
     if (cur && cur.path.length) {
-      s += `<path d="${pathD(cur.path)}" fill="none" stroke="${blue}" stroke-width="2.2" ` +
+      s += `<path d="${pathD(cur.path)}" fill="none" stroke="${blue}" stroke-width="2.8" ` +
         `stroke-linejoin="round" stroke-linecap="round"/>`;
       const ld = cur.path[cur.path.length - 1];
       const cx = X(ld[0]), cy = Y(ld[1]);
@@ -1542,9 +1534,6 @@
       `<span><i style="border-color:${C.axis};opacity:.6"></i>${esc(t("panic.legend.past", { n: st.n }))}</span>` +
       `<span><span class="dot" style="border-color:${C.axis}"></span>${esc(t("panic.legend.low"))}</span>`;
 
-    const extra = (st.deeperNow != null && cur)
-      ? " " + t("panic.deeper", { d: st.nowDays, a: st.deeperNow, b: st.n }) : "";
-    $("#panic-note").textContent = t("panic.note", { n: st.n, from: mk.from.slice(0, 4) }) + extra;
   }
 
   function renderResearch() {
@@ -1643,7 +1632,7 @@
   function treemapFill(v) {
     if (v == null) return chartInk().grid;
     const a = Math.min(0.86, 0.16 + Math.abs(v) / 10 * 0.62);
-    return v >= 0 ? "rgba(21,128,61," + a.toFixed(2) + ")" : "rgba(209,56,28," + a.toFixed(2) + ")";
+    return v >= 0 ? "rgba(0,193,4," + a.toFixed(2) + ")" : "rgba(247,77,5," + a.toFixed(2) + ")";
   }
 
   /* Squarified treemap: lays out `value` as area inside a W x H box. */
@@ -1763,7 +1752,7 @@
     const host = $("#chart");
     if (!host) return;
     const pts = marketSeriesFor(m, state.marketRange);
-    const pseudo = { id: m.id, name: m.name, dec: dec, tone: (m.ret.m || 0) > 0 ? 1 : -1 };
+    const pseudo = { id: m.id, name: m.name, dec: dec, tone: pts && pts.length && pts[pts.length - 1][1] < pts[0][1] ? -1 : 1 };
     if (pts && pts.length > 1) drawChart(host, pts, pseudo, { height: 300 });
     else host.innerHTML = '<div class="chart-empty">' + t("modal.error") + "</div>";
   }
@@ -1792,9 +1781,7 @@
         "</div>" +
         '<div class="ranges" id="mkt-ranges"></div>' +
       "</div>" +
-      '<div class="chart-box" id="chart"></div>' +
-      '<div class="sheet-foot"><span>' + t("modal.source") + ": Yahoo Finance · " +
-        esc(m.symbol) + "</span><span>" + t("global.note") + "</span></div>";
+      '<div class="chart-box" id="chart"></div>';
 
     const keys = ["1Y", "3Y", "5Y", "MAX"];
     const rb = $("#mkt-ranges");
@@ -1822,7 +1809,7 @@
     host.innerHTML = treemapSVG(items, {
       W: 520, H: 380, label: t("sectors.map"),
       fill: (b) => treemapFill(b.pct),
-      textColor: (b) => (Math.abs(b.pct || 0) > 10.5 ? "#fff" : (isDark() ? "#ededed" : "#16171a")),
+      textColor: (b) => (isDark() ? "#ffffff" : "#16171a"),
       tip: (b) => b.name + " " + pctS(b.pct, 1),
       label: (b) => [textW(b.name, 12.5) < b.w - 12 ? b.name : b.etf, pctS(b.pct, 1)]
     });
@@ -1848,6 +1835,7 @@
     const pts = (trend || []).filter((d) => d.v > 0);
     if (pts.length < 2) return "";
     const W = Math.max(300, width || 900), H = 140, m = { l: 4, r: 4, t: 26, b: 24 };
+    m.r = host._right = Math.max(m.r, opts.right || 0);
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const vs = pts.map((d) => d.v);
     let lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
@@ -1860,10 +1848,10 @@
     let d = "";
     pts.forEach((p, i) => { d += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p.v).toFixed(1); });
     s += '<path d="' + d + "L" + X(pts.length - 1).toFixed(1) + "," + (m.t + ph) +
-      " L" + m.l + "," + (m.t + ph) + ' Z" fill="' + A.ink + '" fill-opacity=".08"/>';
-    s += '<path d="' + d + '" fill="none" stroke="' + A.ink + '" stroke-width="1.8"/>';
+      " L" + m.l + "," + (m.t + ph) + ' Z" fill="' + A.blue + '" fill-opacity=".12"/>';
+    s += '<path d="' + d + '" fill="none" stroke="' + A.blue + '" stroke-width="2"/>';
     pts.forEach((p, i) => {
-      s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="3.4" fill="' + A.ink + '"/>';
+      s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="3.4" fill="' + A.blue + '"/>';
       const anc = i === 0 ? "start" : (i === pts.length - 1 ? "end" : "middle");
       s += '<text x="' + X(i).toFixed(1) + '" y="' + (Y(p.v) - 9).toFixed(1) +
         '" text-anchor="' + anc + '" font-size="11" fill="' + A.legend + '">$' + p.v.toFixed(0) + "B</text>";
@@ -1902,7 +1890,7 @@
     const fngInd = { id: "crypto_fng", name: t("crypto.fng"), dec: 0, tone: 0 };
     const btcInd = { id: "btc", name: "BTC (USD)", dec: 0, tone: 1 };
     drawChart($("#fng-chart"), fpts, fngInd,
-      { height: 300, lo: 0, hi: 100, lineColor: "neutral", comparePts: bpts, compareInd: btcInd });
+      { height: 300, lo: 0, hi: 100, lineColor: "neutral", zones: ZN.of("crypto_fng"), comparePts: bpts, compareInd: btcInd });
   }
 
   function renderFng() {
@@ -1912,11 +1900,10 @@
     const now = CRYPTO.latest.value, key = fngKey(now);
     $("#fng-gauge").innerHTML = gaugeSVG(now, FNG_BANDS, t("fng." + key), t("crypto.fng"));
     const mx = Math.max.apply(null, CRYPTO.regimes.map((r) => r.pct)) || 1;
-    $("#fng-regimes").innerHTML = CRYPTO.regimes.map((r) =>
+    $("#fng-regimes").innerHTML = `<h3>${t("fng.share", { y: CRYPTO.fng_series[0][0].slice(0, 4) })}</h3>` + CRYPTO.regimes.map((r) =>
       `<div class="rg-row${r.key === key ? " on" : ""}"><span>${esc(t("fng." + r.key))}</span>` +
       `<div class="rg-track"><i style="width:${(r.pct / mx * 100).toFixed(1)}%"></i></div>` +
-      `<span>${r.pct.toFixed(0)}%</span></div>`).join("") +
-      `<p class="note">${t("fng.share", { y: CRYPTO.fng_series[0][0].slice(0, 4) })}</p>`;
+      `<span>${r.pct.toFixed(0)}%</span></div>`).join("");
     const rb = $("#fng-ranges");
     rb.innerHTML = FNG_RANGES.map((r) =>
       '<button class="range-btn' + (r[0] === fngRange ? " active" : "") +
@@ -2183,223 +2170,6 @@
      uncoloured: the gaps are not significant, and green/red would imply an edge. */
   const evPct = (v, d) => (v == null ? "—" : (v > 0 ? "+" : "") + v.toFixed(d == null ? 2 : d) + "%");
 
-  function evidenceHTML(title, cols, rows, note) {
-    return '<h4>' + esc(title) + '</h4><div class="table-wrap"><table class="ev-table"><thead><tr><th></th>' +
-      cols.map((c) => "<th>" + esc(c) + "</th>").join("") + "</tr></thead><tbody>" +
-      rows.map((r) => "<tr>" + r.map((c, i) => (i ? "<td>" : '<th scope="row">') + esc(c) +
-        (i ? "</td>" : "</th>")).join("") + "</tr>").join("") +
-      "</tbody></table></div><p>" + esc(note) + "</p>";
-  }
-  const evSides = () => (scrTab === "all" ? ["buy", "sell"] : [scrTab]);
-  const evSideName = (k) => t(k === "buy" ? "scr.buy" : "scr.sell");
-
-  /* ETF rows replay the same rules but have their own pooled track record;
-     showing the individual-stock evidence under the ETF chip would be wrong. */
-  function renderExtEvidence(box) {
-    const ev = EXTRA && EXTRA.evidence;
-    box.hidden = false;
-    if (state.scrGroup === "reddit" || !ev || !ev.summary) {
-      box.innerHTML = "<h4>" + t(state.scrGroup === "reddit" ? "scr.grp.reddit" : "scr.grp.etf") +
-        "</h4><p>" +
-        L2("沿用個股的凍結參數與買賣規則；回測口徑見「全部」分組，訊號僅作狀態標注，不構成買賣建議。",
-           "Same frozen rules as individual stocks; see the All tab for the backtest. "
-           + "Signals are status labels, not recommendations.") + "</p>";
-      return;
-    }
-    const b = ev.baseline || {};
-    const win = (v) => (v == null ? "—" : v + "%");
-    const rows = evSides().filter((k) => ev.summary[k]).map((k) => {
-      const s = ev.summary[k];
-      return [evSideName(k), s.signals.toLocaleString(), win(s.win20), evPct(s.med20)];
-    });
-    if (!rows.length) { box.hidden = true; return; }
-    rows.push([L2("隨機日", "Random day"), "—", win(b.win20), evPct(b.med20)]);
-    box.innerHTML = evidenceHTML(
-      L2("ETF 歷史回測（合併口徑，樣本內）", "ETF backtest (pooled, in-sample)"),
-      [t("scr.ev.n"), L2("20 日勝率", "20d win"), L2("20 日中位", "20d median")], rows,
-      L2("把每檔 ETF 的每次訊號合在一起統計；按 ETF 逐個平均會把小樣本放大。規則按個股制定，沒有在 ETF 上單獨驗證，僅供參考。",
-         "Pooled across every signal; averaging per-ETF inflates small samples. "
-         + "The rules were built on stocks and not validated on ETFs."));
-  }
-
-  function renderScrEvidence() {
-    const box = $("#scr-evidence");
-    if (!box) return;
-    if (state.scrGroup === "etf" || state.scrGroup === "reddit") {
-      renderExtEvidence(box);
-      return;
-    }
-    const g = SCR_EV && SCR_EV.groups;
-    if (!g || !g.oos) { box.hidden = true; return; }
-    const row = (name, x) => [name, x.n.toLocaleString(), x.win.toFixed(0) + "%", x.beat.toFixed(0) + "%",
-      evPct(x.avg, 1), evPct(x.exc, 1), String(x.days)];
-    const rows = [row(L2("2023-11 起（規則沒見過的資料）", "Since Nov 2023 (unseen data)"), g.oos)];
-    if (g.random) rows.push(row(L2("同期隨機買入，同樣賣點", "Random buys, same exits"), g.random));
-    if (g.train) rows.push(row(L2("2023-10 以前（用來定規則）", "To Oct 2023 (used to set the rules)"), g.train));
-    box.hidden = false;
-    box.innerHTML = evidenceHTML(L2("買入訊號到賣出訊號的歷史結果", "Results from buy signal to sell signal"),
-      [L2("筆數", "Trades"), L2("勝率", "Win rate"), L2("跑贏標普", "Beat S&P"), L2("每筆平均", "Average"),
-        L2("相對標普", "vs S&P"), L2("持有交易日", "Sessions held")], rows,
-      L2("訊號次日收盤成交，每筆扣 0.30% 成本，未賣出的按最新價計。相對標普的 95% 區間為 " + evPct(g.oos.ci[0], 1) + " 至 " +
-           evPct(g.oos.ci[1], 1) + (g.oos.ci[0] < 0 ? "，跑贏指數還不能算確定" : "") + "。只含目前仍上市的公司，結果偏樂觀。",
-         "Filled at the next close, 0.30% cost per trade, open positions at the last price. The 95% range against the S&P is " +
-           evPct(g.oos.ci[0], 1) + " to " + evPct(g.oos.ci[1], 1) +
-           (g.oos.ci[0] < 0 ? ", so the lead over the index is not certain" : "") +
-           ". Only companies still listed today are included, which flatters the results."));
-  }
-
-  /* One deduplicated universe: individual stocks, ETFs and the Reddit top-100
-     share a ticker key, so SPY (Reddit + ETF) is one row, not two. ETF buy/sell
-     marks reuse the stock rules, which were not validated on ETFs. */
-  let ETF_LIST = null, ETF_SIG = null, WATCH = null, EXT_LOADING = false;
-  /* ~1 MB of external data is injected only when the screener page opens. */
-  function ensureExtData(cb) {
-    if (WATCH) { cb(); return; }
-    if (EXT_LOADING) return;
-    EXT_LOADING = true;
-    const files = ["watchlist.js", "etf_list.js", "etf_signals.js"];
-    let left = files.length;
-    const done = () => {
-      if (--left) return;
-      WATCH = window.DIPGOD_WATCH || null;
-      ETF_LIST = window.DIPGOD_ETFLIST || null;
-      ETF_SIG = window.DIPGOD_ETF || null;
-      EXT_LOADING = false;
-      cb();
-    };
-    files.forEach((f) => {
-      const sc = document.createElement("script");
-      sc.src = "data/" + f;
-      sc.onload = done;
-      sc.onerror = done;     // a missing file must not leave the panel stuck
-      document.head.appendChild(sc);
-    });
-  }
-
-  function renderWatchStrip() {
-    const box = $("#scr-etf");
-    if (!box) return;
-    if (!WATCH) { box.hidden = true; return; }
-    box.hidden = false;
-    const o = WATCH.overlap || {};
-    const buys = (WATCH.etf_today || {}).buy || [];
-    const sells = (WATCH.etf_today || {}).sell || [];
-    const base = ETF_SIG && ETF_SIG.baseline ? ETF_SIG.baseline.win20 : null;
-    const buyWin = ETF_SIG && ETF_SIG.summary && ETF_SIG.summary.buy
-      ? ETF_SIG.summary.buy.win20 : null;
-    const redditRows = SCR_ROWS.filter((x) => (x.g || []).includes("reddit")).length;
-    const etfRows = SCR_ROWS.filter((x) => (x.g || []).includes("etf")).length;
-    const listed = (ETF_LIST && ETF_LIST.listed_count) || 0;
-    box.innerHTML =
-      "<h4>" + L2("外部清單與訊號", "External lists & signals") + "</h4><p>" +
-        L2("Reddit 熱議 100 檔，其中 " + redditRows + " 檔有行情可出訊號；主流 ETF " + etfRows +
-             " 檔，今日買入" + (buys.length ? " " + buys.join("、") : "無") + "，賣出" + (sells.length ? " " + sells.join("、") : "無") +
-             "。合併去重後共 " + (o.dedup_total || 0).toLocaleString() + " 檔。",
-           "Reddit top 100, " + redditRows + " with enough price history for signals. " + etfRows +
-             " mainstream ETFs; today's buys: " + (buys.join(", ") || "none") + "; sells: " +
-             (sells.join(", ") || "none") + ". " + (o.dedup_total || 0).toLocaleString() +
-             " instruments after removing duplicates.") + "</p><p>" +
-        L2("Nasdaq 接口返回 " + listed.toLocaleString() + " 條「交易所交易產品」，混有 ETN、單股槓桿與結構化票據；" +
-             "本站只保留按淨資產與成交量核驗過的 " + etfRows + " 檔。ETF 買入訊號合併勝率 " +
-             (buyWin == null ? "—" : buyWin + "%") + "，隨機日 " + (base == null ? "—" : base + "%") +
-             "；規則按個股制定，沒有在 ETF 上單獨驗證。",
-           "Nasdaq's screener returns " + listed.toLocaleString() + " exchange-traded products, including ETNs, " +
-             "single-stock leverage and structured notes; only " + etfRows + " funds verified by size and volume " +
-             "are kept. ETF buy signals won " + (buyWin == null ? "—" : buyWin + "%") + " of the time vs " +
-             (base == null ? "—" : base + "%") + " on a random day; the rules were built on stocks and not validated on ETFs.") + "</p>" +
-      '<button type="button" class="link-btn" id="etf-open">' +
-        L2("查看清單與訊號", "Open lists & signals") + "</button>";
-    const btn = $("#etf-open");
-    if (btn) btn.onclick = openWatchPanel;
-  }
-
-  function openWatchPanel() {
-    state.watch = true;
-    showSheet("");
-    $("#btnFull").style.display = "none";
-    $("#sheetTitle").textContent = L2("清單與訊號（已去重）", "Lists & signals (deduped)");
-    $("#sheetMeta").innerHTML = "<span>" + esc(WATCH.as_of || "") + "</span><span>" +
-      (WATCH.count || 0).toLocaleString() + L2(" 檔", " tickers") + "</span>";
-    const tabs = [["all", L2("全部（去重）", "All (deduped)")],
-                  ["reddit", L2("Reddit 100", "Reddit 100")],
-                  ["etf", L2("ETF 訊號", "ETF signals")]];
-    $("#sheetBody").innerHTML =
-      '<div class="stk-bar">' +
-        '<div class="seg-tabs mini" id="watch-tabs"></div>' +
-        '<label class="scr-q"><input type="search" id="watch-q" autocomplete="off" placeholder="' +
-          L2("搜尋代碼或名稱", "Search ticker or name") + '"></label>' +
-        '<span class="muted" id="watch-count"></span>' +
-      '</div>' +
-      '<div class="table-wrap" id="watch-table"></div>' +
-      '<p class="note">' +
-        L2("三個來源按代碼合併去重：同一檔股票只占一行，來源列標明它出現在哪里。"
-           + "ETF 的買入/賣出沿用個股那套規則試跑；沒有在 ETF 上單獨驗證，"
-           + "不構成買賣建議。",
-           "Sources are merged by ticker; each instrument appears once, with source badges. "
-           + "ETF marks reuse the stock rules, which were not validated on ETFs. "
-           + "They are not recommendations.") +
-      '</p>';
-    let view = "all";
-    const tb = $("#watch-tabs");
-    const paintTabs = () => {
-      tb.innerHTML = tabs.map((x) => '<button data-v="' + x[0] + '" class="' +
-        (x[0] === view ? "active" : "") + '">' + esc(x[1]) + '</button>').join("");
-      tb.querySelectorAll("button").forEach((b) => {
-        b.onclick = () => { view = b.dataset.v; paintTabs(); paint(); };
-      });
-    };
-    const badge = (src) => {
-      const parts = [];
-      if (src & 1) parts.push(L2("個股", "Stock"));
-      if (src & 2) parts.push("ETF");
-      if (src & 4) parts.push("Reddit");
-      return parts.map((p) => '<em class="mb">' + esc(p) + '</em>').join("");
-    };
-    const sigTag = (v) => v === "b"
-      ? '<span class="sig-tag up">' + L2("買入", "Buy") + '</span>'
-      : v === "s" ? '<span class="sig-tag down">' + L2("賣出", "Sell") + '</span>' : "—";
-    const stats = WATCH.etf_stats || {};
-    const paint = () => {
-      const q = (($("#watch-q") || {}).value || "").trim().toLowerCase();
-      let list = (WATCH.items || []).filter((e) => !q ||
-        e[0].toLowerCase().indexOf(q) >= 0 || (e[1] || "").toLowerCase().indexOf(q) >= 0);
-      if (view === "reddit") {
-        list = list.filter((e) => e[2] & 4)
-          .sort((a, b) => (a[3] == null ? 9999 : a[3]) - (b[3] == null ? 9999 : b[3]));
-      } else if (view === "etf") {
-        list = list.filter((e) => e[2] & 2).sort((a, b) => {
-          const sa = stats[a[0]] || {}, sb = stats[b[0]] || {};
-          return (b[6] ? 1 : 0) - (a[6] ? 1 : 0) ||
-            (sb.trig || 0) - (sa.trig || 0);
-        });
-      }
-      const top = list.slice(0, 100);
-      $("#watch-count").textContent = L2("顯示 ", "showing ") + top.length + " / " +
-        list.length.toLocaleString();
-      $("#watch-table").innerHTML = '<table class="scr scr-watch"><thead><tr>' +
-        '<th>' + L2("代碼", "Ticker") + '</th><th>' + L2("名稱", "Name") + '</th>' +
-        '<th>' + L2("來源", "Sources") + '</th><th>' + L2("今日訊號", "Today") + '</th>' +
-        '<th>' + L2("Reddit 排名", "Reddit #") + '</th><th>' + L2("提及", "Mentions") + '</th>' +
-        '<th>' + L2("24h 前", "24h ago") + '</th>' +
-        '<th>' + L2("ETF 20 日勝率", "ETF 20d win") + '</th>' +
-        '</tr></thead><tbody>' + top.map((e) => {
-          const st = stats[e[0]];
-          return '<tr><td><span class="scr-tick">' + esc(e[0]) + '</span></td>' +
-            '<td class="scr-name">' + esc(e[1] || "") + '</td>' +
-            '<td>' + badge(e[2]) + '</td>' +
-            '<td>' + sigTag(e[6]) + '</td>' +
-            '<td>' + (e[3] == null ? "—" : e[3]) + '</td>' +
-            '<td>' + (e[4] == null ? "—" : e[4]) + '</td>' +
-            '<td>' + (e[5] == null ? "—" : e[5]) + '</td>' +
-            '<td>' + (st && st.win != null ? st.win.toFixed(0) + "%" : "—") + '</td></tr>';
-        }).join("") + '</tbody></table>';
-    };
-    const inp = $("#watch-q");
-    if (inp) inp.addEventListener("input", paint);
-    paintTabs();
-    paint();
-  }
-
   function renderScreener() {
     if (!SCR) return;
     const tabs = [["all", "scr.tab.all"], ["buy", "scr.buy"], ["sell", "scr.sell"]];
@@ -2432,13 +2202,10 @@
       $("#scr-strip").innerHTML =
         statCell(t("scr.buy"), '<span class="up">' + signalsOf("buy").length + "</span>", SCR.as_of) +
         statCell(t("scr.sell"), '<span class="down">' + signalsOf("sell").length + "</span>", SCR.as_of) +
-        statCell(t("ev.win"), a.win.toFixed(1) + "%", "n=" + a.n.toLocaleString("en-US"), a.win, "var(--bull)") +
+        statCell(t("ev.win"), a.win.toFixed(1) + "%", "n=" + a.n.toLocaleString("en-US"), a.win, "var(--bull-fill)") +
         statCell(t("ev.rand"), r.win.toFixed(1) + "%", "n=" + r.n.toLocaleString("en-US"), r.win, "var(--border-strong)") +
-        statCell(t("ev.exc"), pctS(a.exc, 1), "95% " + pctS(a.ci[0], 1) + " – " + pctS(a.ci[1], 1)) +
         statCell(t("ev.days"), a.days);
     }
-    renderScrEvidence();
-    ensureExtData(renderWatchStrip);
 
     /* the old per-tab gate no longer exists: confirmation is part of the rule */
     const gateWrap = $("#scr-gate-wrap");
@@ -2852,8 +2619,13 @@
     const markers = sig.hits.filter((h) => h.i >= start)
       .map((h) => ({ d: ctx.d[h.i], type: h.type }));
     /* a stock's price line is neutral: colour only marks signals and ranges */
+    const C = chartInk(), at = (arr) => arr.slice(start);
     drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: 1 },
-      { height: 300, markers: markers, noWatermark: true, lineColor: "neutral" });
+      { height: 320, markers: markers, noWatermark: true, lineColor: "neutral",
+        lines: [{ v: at(ctx.ma50), c: C.blue, n: "MA50" }, { v: at(ctx.ma200), c: C.heat, n: "MA200" }] });
+    drawChart($("#chart-rsi"), pts.map((p, i) => [p[0], ctx.rsi[start + i]]).filter((p) => p[1] != null),
+      { id: "rsi", name: "RSI(14)", dec: 0 },
+      { height: 132, lo: 0, hi: 100, noWatermark: true, lineColor: "neutral", zones: ZN.of("rsi"), title: "RSI(14)", right: host._right });
   }
 
   function renderBtStats(s, tab, sig) {
@@ -2890,9 +2662,7 @@
     const body = tab === "all"
       ? row(t("scr.buy"), sig.buy) + row(t("scr.sell"), sig.sell) + pairRow(sig.pairs)
       : row("", tab === "sell" ? sig.sell : sig.buy);
-    box.innerHTML = body +
-      '<span class="bt-note">' + L2("超額 = 相對標普 500。“買入→賣出”按訊號次日收盤成交，每筆扣 0.30% 成本，未賣出的按最新價計。▲ = 買入，▼ = 賣出",
-        "Excess is vs the S&P 500. Buy to sell fills at the next close, takes off 0.30% per trade and values open positions at the last price. Up triangle = buy, down = sell") + "</span>";
+    box.innerHTML = body;
   }
 
   /* "all" is a view, not a rule set: it shows both sides stacked */
@@ -3068,12 +2838,10 @@
         "</div>" +
       "</div>" +
       '<div class="chart-box" id="chart"></div>' +
+      '<div class="chart-box" id="chart-rsi"></div>' +
       '<div class="bt-stats" id="bt-stats"></div>' +
-      '<div class="rk-head"><h4 class="sub-h">' + t("scr.detail") + "</h4>" +
-        '<span class="muted">' + L2("改參數即時生效，並同步到篩選表", "Edits apply instantly and sync to the screener") + "</span></div>" +
-      '<div id="stk-rules"></div>' +
-      '<div class="sheet-foot"><span>' +
-      L2("歷史 ", "history ") + s.hist + L2(" 個交易日", " sessions") + "</span></div>";
+      '<div class="rk-head"><h4 class="sub-h">' + t("scr.detail") + "</h4></div>" +
+      '<div id="stk-rules"></div>';
 
     const rb = $("#stk-ranges");
     rb.innerHTML = STK_RANGES.map((r) => '<button class="range-btn' +
@@ -3153,7 +2921,7 @@
       return { b: r.t, n: r.n, html: sig.length ? sig.map((x) => sigBadge(x.kind)).join(" ") : "",
         tag: (r.g || []).includes("etf") ? "ETF" : "", go: () => openStockModal(r) };
     }));
-    add(t("nav.indicators"), IND.filter((i) => (indName(i) + " " + i.src_id + " " + i.id + " " + indDesc(i)).toLowerCase().includes(s))
+    add(t("nav.indicators"), IND.filter((i) => (indName(i) + " " + i.src_id + " " + i.id + " " + ((TEXT.en[i.id] || {}).desc || "")).toLowerCase().includes(s))
       .sort((a, b) => indName(b).toLowerCase().includes(s) - indName(a).toLowerCase().includes(s)).slice(0, 8).map(ind));
     if (GLOBAL) add(t("global.title"), GLOBAL.markets.filter((m) => (marketName(m) + " " + m.name + " " + m.index).toLowerCase().includes(s))
       .map((m) => ({ b: marketName(m), n: m.index, go: () => openMarketModal(m, "market") })));

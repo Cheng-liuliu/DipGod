@@ -280,8 +280,6 @@ html[data-theme="dark"] :is(.cmd-q, .cmd-list) { border: 1px solid var(--line); 
 /* ------------------------------------------------------------------ content */
 .wrap { width: 100%; flex: 1; padding: 0 var(--pad); }
 
-.view-head { padding: var(--s4) 0 0; }
-.view-head p { max-width: 80ch; margin: 0; font-size: var(--t-base); color: var(--muted); line-height: 1.6; }
 
 .block-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 32px; margin-bottom: var(--s2); }
 .block-head h2 { font-size: 15px; font-weight: 600; }

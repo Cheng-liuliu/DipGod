@@ -633,7 +633,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
     if os.path.exists(lp) and os.path.exists(ap):
         lph = open(lp, encoding="utf-8").read()
         aph = open(ap, encoding="utf-8").read()
-        lp_need = ['class="lp-nav"', 'class="lp-hero"', 'id="live"', 'id="method"',
+        lp_need = ['class="lp-nav"', 'class="lp-hero"', 'id="signals"', 'id="zones"',
                    'assets/landing.js']
         ap_need = ['class="sidebar"', 'class="tabbar"', 'id="view-overview"',
                    'id="view-screener"', 'assets/shell.js']
@@ -670,27 +670,16 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         # indicators, 11 dimensions...). Check them against the real files.
         landing = open(os.path.join(SITE, "assets", "landing.js"), encoding="utf-8").read()
         n_ind = len(inds)
-        n_cat = len(cat["categories"])
         n_stocks = (mod("screener") or {}).get("count", 0)
         n_extra = (mod("extra_rows") or {}).get("count", 0)
         n_total = n_stocks + n_extra
         ev = mod("screener_evidence") or {}
         n_obs = (ev.get("baseline") or {}).get("n", 0)
         obs_m = round(n_obs / 1e6, 2)
-        readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
-        src_block = readme.split("## 数据来源")[1].split("**日线字段**")[0]
-        src_rows = [l for l in src_block.splitlines()
-                    if l.startswith("|") and not l.startswith("|---") and "来源 |" not in l]
-        n_src = len({re.sub(r"（.*?）", "", l.split("|")[1]).strip() for l in src_rows})
-        # Counts that move with the daily data (instruments, observations,
-        # indicators, institutions) are filled at runtime from site_stats.js,
-        # so check that file and the [data-stat] hooks, not the HTML fallback.
-        # Counts that only change with code (categories, sources) stay in HTML.
-        expect = {
-            "分类数": (f"{n_cat} categories", n_cat),
-            "数据源数": (f'data-count="{n_src}"', n_src),
-        }
-        stale = [f"{k} 应为 {v}" for k, (needle, v) in expect.items() if needle not in lph]
+        # Counts that move with the daily data are filled at runtime from
+        # site_stats.js, so check that file and the [data-stat] hooks, not the
+        # HTML fallback.
+        stale = []
         st_path = os.path.join(DATA, "site_stats.json")
         st = json.load(open(st_path, encoding="utf-8")) if os.path.exists(st_path) else {}
         n_hold = len((mod("holdings") or {}).get("filers") or [])
@@ -720,13 +709,20 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
                     stale.append("landing.json 与当前信号不一致（重跑 build_landing.py）")
         except (OSError, KeyError) as e:
             stale.append(f"landing.json 无法核对：{e!r}")
+        # user-facing pages carry no method notes or source lists (2026-12-24)
+        notes = [x for x in ("Method and sources", "How it is built", "How to read it", "How reliable the rules are")
+                 if any(x in t for t in (lph, landing, aph, app, open(os.path.join(ROOT, "pipeline", "build_pages.py"), encoding="utf-8").read()))]
+        if notes:
+            stale.append(f"页面又出现说明性文案 {notes}")
+        if "assets/zones.js" not in lph or "assets/zones.js" not in aph:
+            stale.append("落地页与工作台未共用 zones.js")
         if "data/landing.js" not in lph:
             stale.append("落地页未加载 landing.js")
         if stale:
             bad("落地页数字一致", "; ".join(stale[:6]))
         else:
             ok("落地页数字一致",
-               f"{n_ind} 指标 / {n_cat} 分类 / {n_total} 标的 / {n_src} 数据源 / "
+               f"{n_ind} 指标 / {n_total} 标的 / {n_hold} 家机构 / "
                f"{obs_m:.2f}M 观测，与实际数据一致")
 
         # charts must map X from calendar time, not from point index:

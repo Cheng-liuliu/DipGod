@@ -12,7 +12,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </script>
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="stylesheet" href="assets/shell.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M0 0h40v40H0z' fill='%2316171a'/><path d='M7 11l11 17' stroke='%23fff' stroke-width='4.4'/><path d='M16.2 30L33 10' stroke='%2334c46a' stroke-width='4.4'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M0 0h40v40H0z' fill='%2316171a'/><path d='M7 11l11 17' stroke='%23fff' stroke-width='4.4'/><path d='M16.2 30L33 10' stroke='%2300c104' stroke-width='4.4'/></svg>">
 </head>
 <body>
 
@@ -25,7 +25,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <path d="M0 0h40v40H0z" fill="var(--ink)"/>
         <path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/>
-        <path d="M16.2 30L33 10" stroke="#34c46a" stroke-width="4.4"/>
+        <path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/>
       </svg>
       <span class="sb-brand-t">DipGod</span>
     </a>
@@ -98,7 +98,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     <section class="ov-top">
       <div class="ov-gauge">
         <div id="gauge"></div>
-        <p class="hero-note" id="heroNote"></p>
       </div>
       <div class="ov-chart">
         <div class="hist-bar">
@@ -119,7 +118,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <section>
         <div class="block-head"><h2 data-i18n="movers.title">Biggest moves this month</h2></div>
         <div class="table-wrap" id="movers"></div>
-        <p class="note" data-i18n="movers.sub"></p>
       </section>
     </div>
     <div class="three-col">
@@ -136,7 +134,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <div id="ov-global"></div>
       </section>
     </div>
-    <details class="more band" id="method"></details>
   </div>
 
   <div class="view" id="view-indicators" data-title="nav.indicators" hidden>
@@ -155,12 +152,10 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <section class="card-block">
         <div class="block-head"><h2 data-i18n="sectors.rrg">Relative rotation</h2></div>
         <div id="sec-rrg"></div>
-        <p class="note" data-i18n="sectors.rrgNote"></p>
       </section>
       <section class="card-block">
         <div class="block-head"><h2 data-i18n="sectors.map">Sector map</h2></div>
         <div id="sec-map"></div>
-        <p class="note" data-i18n="sectors.mapNote"></p>
       </section>
     </div>
   </div>
@@ -181,7 +176,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <div class="view" id="view-global" data-title="global.title" hidden>
     <section class="card-block">
       <div class="table-wrap" id="global-table"></div>
-      <p class="note" data-i18n="global.note"></p>
     </section>
     <section class="card-block">
       <div class="block-head"><h2 data-i18n="global.fx">FX</h2></div>
@@ -190,16 +184,10 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   </div>
 
   <div class="view" id="view-holdings" data-title="holdings.title" hidden>
-    <div class="view-head">
-      <p data-i18n="holdings.note"></p>
-    </div>
     <div id="holdings-body"></div>
   </div>
 
   <div class="view" id="view-screener" data-title="scr.title" hidden>
-    <div class="view-head">
-      <p data-i18n="scr.desc">只有在条件已经成立、且当天价格确认转向时才会出信号——下跌途中不会提前报点。</p>
-    </div>
     <div class="cells" id="scr-strip"></div>
     <section class="card-block">
       <div class="block-head">
@@ -213,7 +201,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <div class="scr-grid" id="scr-params"></div>
         <div class="scr-foot">
           <button class="ghost-btn" id="scr-reset" data-i18n="scr.reset">恢复默认</button>
-          <span class="muted" data-i18n="scr.persist">参数保存在本地</span>
         </div>
       </div>
       <div class="scr-toolbar">
@@ -234,12 +221,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         </div>
       </div>
       <div class="table-wrap" id="scr-table"></div>
-      <details class="scr-about">
-        <summary data-i18n="scr.about">回测与数据说明</summary>
-        <div class="scr-evidence" id="scr-evidence" hidden></div>
-        <div class="scr-evidence" id="scr-etf" hidden></div>
-      </details>
-      <p class="note" data-i18n="scr.note">技术信号只描述价格状态，不含基本面与估值；成分股为当前名单，存在幸存者偏差。不构成投资建议。</p>
     </section>
   </div>
 
@@ -253,7 +234,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       </label>
       <div class="mine-hits" id="mine-hits"></div>
       <div class="table-wrap" id="mine-table"></div>
-      <p class="note" id="mine-where"></p>
     </section>
     <section class="card-block" id="mine-own">
       <div class="block-head"><h2 data-i18n="mine.h.title">My holdings</h2></div>
@@ -267,7 +247,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
           <button type="button" class="ghost-btn" data-do="hdel" id="mine-hd" data-i18n="mine.h.del" hidden>Delete</button></span>
       </form>
       <div class="table-wrap" id="mine-own-table"></div>
-      <p class="note" id="mine-own-where"></p>
     </section>
     <section class="card-block" id="mine-broker" hidden>
       <div class="block-head"><h2 data-i18n="mine.b.title">Broker holdings</h2></div>
@@ -288,7 +267,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <div class="panic-stats" id="panic-stats"></div>
       <div class="panic-chart" id="panic-chart"></div>
       <div class="panic-legend" id="panic-legend"></div>
-      <p class="note" id="panic-note"></p>
     </section>
     <section class="card-block">
       <div class="block-head"><h2 data-i18n="research.dd"></h2></div>
@@ -301,12 +279,10 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <select id="base-select" data-i18n-label="nav.indicators"></select>
       </div>
       <div class="table-wrap" id="base-table"></div>
-      <p class="note" data-i18n="research.baseNote"></p>
     </section>
     <section class="card-block">
       <div class="block-head"><h2 data-i18n="research.season"></h2></div>
       <div id="season"></div>
-      <p class="note" data-i18n="research.seasonNote"></p>
     </section>
   </div>
 
@@ -314,7 +290,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
 <footer class="site-foot">
   <p><span data-i18n="footer.disc">For research and learning only. Not investment advice.</span>
-    <a href="index.html#method" data-i18n="nav.method">Method and sources</a>
     <a href="privacy.html" data-i18n="mine.privacy">Privacy</a>
     <a href="terms.html" data-i18n="mine.terms">Terms</a></p>
 </footer>
@@ -393,16 +368,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="assets/i18n-crypto.js"></script>
 <script src="assets/i18n-ui.js"></script>
 <script src="assets/i18n-account.js"></script>
-<script src="assets/i18n-long-1.js"></script>
-<script src="assets/i18n-long-2.js"></script>
-<script src="assets/i18n-long-3.js"></script>
-<script src="assets/i18n-long-4.js"></script>
-<script src="assets/i18n-long-crypto.js"></script>
-<script src="assets/i18n-deep-1.js"></script>
-<script src="assets/i18n-deep-2.js"></script>
-<script src="assets/i18n-deep-3.js"></script>
-<script src="assets/i18n-deep-4.js"></script>
-<script src="assets/i18n-deep-5.js"></script>
+<script src="assets/zones.js"></script>
 <script src="assets/account.js"></script>
 <script src="assets/app.js"></script>
 </body>

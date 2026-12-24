@@ -291,11 +291,9 @@
     $("mine-msg").textContent = msg || "";
     $("mine-msg").hidden = !msg;
     $("mine-count").textContent = store.list.length + " / " + MAX;
-    $("mine-where").textContent = t(user ? "mine.synced" : "mine.local");
     $("mine-hits").innerHTML = hitsHTML();
     $("mine-table").innerHTML = watchTable(rows);
     $("mine-own-table").innerHTML = ownTable(rows);
-    $("mine-own-where").textContent = t(synced() ? "mine.h.synced" : "mine.h.local");
     $("mine-broker").hidden = !(can && features.broker);
     if (can && features.broker) {
       if (user && !holdings && !holdErr && !holdBusy) loadHoldings();

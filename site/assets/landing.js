@@ -25,203 +25,320 @@
   };
 
   /* ------------------------------------------------------------------ copy */
-  /* {i} indicators, {n} instruments, {h} institutions, {eq} backtested stocks and
-     {p} index inputs are filled from the data, so the prose cannot drift from it */
-  var KEYS = ("hero.h hero.sub cta.open cta.note live.h mod.h " +
-    "mod.overview mod.indicators mod.sectors mod.crypto mod.global mod.holdings mod.screener mod.research " +
-    "me.1t me.1p me.2t me.2p me.3t me.3p me.4t st.hold").split(" ");
+  /* {i} indicators, {n} instruments and {h} institutions are filled from the data */
+  var KEYS = ("hero.h hero.sub cta.signals cta.open cta.note nav.market nav.tools nav.alerts st.hold st.day mk.h mk.sub mk.cta zn.h zn.sub zn.cta al.h al.sub al.1 al.2 al.3 al.cta em.subject em.intro mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h f.product f.markets f.browse f.company f.contact").split(" ");
   var COPY = {
     "en": [
-      "Where the US market cycle stands",
-      "One 0–100 reading from {p} public indicators. Open it to see every input, its weight and its history.",
+      "Buy and sell signals for US stocks, every trading day",
+      "{n} stocks and ETFs checked after each close. Open any of them to see where the signals fell on its chart.",
+      "See today's signals",
       "Open DipGod",
-      "Free, no account",
-      "Latest numbers",
-      "What is inside",
-      "The composite reading, its five parts and what moved most.",
-      "{i} indicators in {c} categories, each with its definition, method and limits.",
-      "Returns, relative rotation and breadth for the 11 GICS sectors.",
-      "Fear and greed, market share, leverage and stablecoin supply.",
-      "Major stock indices and currencies over seven time frames.",
-      "What {h} large managers hold and what they changed, from SEC 13F filings.",
-      "{n} stocks and ETFs checked against buy and sell conditions you can edit.",
-      "What followed past readings, past falls and each calendar month.",
-      "Weighting",
-      "Each input becomes a percentile of its own last ten years. Inputs are averaged into five parts, and the parts are weighted into one score. It describes the present and does not forecast.",
-      "Signal test",
-      "We replayed the buy and sell signals on {eq} stocks. On data the rules had not seen, {w}% of trades made money after costs, against {r}% for random entries. The lead over the S&P 500 is small and not certain. This is not a recommendation.",
-      "Limits",
-      "Indices exclude dividends. 13F filings arrive about 45 days late. Stock lists use today's members, so past results carry survivorship bias.",
-      "Sources",
-      "Institutions"
+      "Free to use",
+      "Market",
+      "Tools",
+      "Alerts",
+      "Institutions tracked",
+      "Updated after the close",
+      "Know what kind of market you are buying into",
+      "One score from 0 to 100 for the whole US market, back to 1975.",
+      "Open the market overview",
+      "See when an indicator has gone too far",
+      "Every gauge marks its own danger and calm zones, and the line lights up when it enters one.",
+      "Browse all {i} indicators",
+      "Follow your stocks. Get one email when they signal.",
+      "Star the stocks you own or want to own.",
+      "Your list on every device",
+      "One email a day at most, only when there is a new signal",
+      "Your holdings next to today's signals",
+      "Start a watchlist",
+      "New signals: {names}",
+      "Stocks on your watchlist with a new signal at the close:",
+      "Everything around the trade",
+      "Which sectors lead, which fade.",
+      "World indices and currencies side by side.",
+      "What {h} large managers hold and what they changed.",
+      "Fear and greed, market share and leverage.",
+      "How past falls played out, day by day.",
+      "Rates, inflation, credit, breadth and volatility.",
+      "See which stocks turned today",
+      "Product",
+      "Markets",
+      "Browse",
+      "Company",
+      "Contact"
     ],
     "zh-TW": [
-      "美國市場週期走到哪了",
-      "用 {p} 個公開指標合成一個 0–100 的讀數。點開就能看到每項輸入、權重和歷史。",
+      "美股買賣訊號，每個交易日更新",
+      "每天收盤後檢查 {n} 檔股票與 ETF，點開就能在走勢圖上看到每一次買點和賣點。",
+      "查看今日訊號",
       "開啟 DipGod",
-      "免費，無需註冊",
-      "最新數據",
-      "包含哪些內容",
-      "綜合讀數、五個分項，以及變化最大的指標。",
-      "{c} 個分類共 {i} 個指標，每個都寫明定義、算法和局限。",
-      "11 個 GICS 板塊的收益、相對輪動與寬度。",
-      "恐懼與貪婪、市值占比、槓桿和穩定幣供應。",
-      "主要股指與匯率在七個週期上的表現。",
-      "{h} 家大型機構的持倉與調倉，來自 SEC 13F 文件。",
-      "按買入、賣出條件檢查 {n} 檔股票與 ETF，條件可以自己改。",
-      "類似讀數、歷次下跌和各個月份之後，市場怎麼走。",
-      "怎麼加權",
-      "每項輸入先換算成自身近十年的百分位，平均成五個分項，再加權成一個分數。它描述現狀，不做預測。",
-      "訊號測試",
-      "我們在 {eq} 檔股票上回放了買賣訊號。在規則沒見過的資料上，扣除成本後 {w}% 的交易賺錢，隨機買入為 {r}%。相對標普 500 的領先幅度不大，也還不能算確定。不構成買賣建議。",
-      "局限",
-      "指數不含股息；13F 文件約晚 45 天；股票名單用的是目前成分，歷史結果帶有倖存者偏差。",
-      "資料來源",
-      "家機構"
+      "免費使用",
+      "市場",
+      "工具",
+      "提醒",
+      "追蹤機構",
+      "收盤後更新",
+      "買之前，先看清市場",
+      "整個美股市場濃縮成 0 到 100 的一個分數，資料回溯至 1975 年。",
+      "查看市場總覽",
+      "指標過高過低，一眼看出",
+      "每個指標都標出過熱與低迷區間，曲線一進入就亮起。",
+      "瀏覽全部 {i} 個指標",
+      "關注你的股票，有訊號就收到郵件",
+      "把持有的、想買的股票加上星號。",
+      "自選股在所有裝置同步",
+      "每天最多一封，有新訊號才寄",
+      "持股旁邊直接看到今日訊號",
+      "建立自選股",
+      "新訊號：{names}",
+      "你的自選股在收盤時出現新訊號：",
+      "交易需要的，都在這裡",
+      "哪些板塊領漲，哪些轉弱。",
+      "全球股指與匯率並排比較。",
+      "{h} 家大型機構持有什麼、換了什麼。",
+      "恐懼與貪婪、市值占比與槓桿。",
+      "歷次下跌怎麼走，逐日對照。",
+      "利率、通膨、信用、市場寬度與波動率。",
+      "看看今天哪些股票轉向",
+      "產品",
+      "市場",
+      "瀏覽",
+      "公司",
+      "聯絡我們"
     ],
     "ja": [
-      "米国市場は今、サイクルのどこにいるか",
-      "{p}の公開指標から算出した0〜100の数値です。開けば、すべての入力、重み、履歴を確認できます。",
-      "DipGodを開く",
-      "無料・登録不要",
-      "最新の数値",
-      "収録内容",
-      "総合指数と5つの構成項目、動きの大きかった指標。",
-      "{c}分類・{i}指標。それぞれに定義、算出方法、限界を記載。",
-      "GICS 11セクターのリターン、相対ローテーション、騰落の広がり。",
-      "恐怖・強欲指数、時価総額シェア、レバレッジ、ステーブルコイン供給。",
-      "主要株価指数と為替を7つの期間で比較。",
-      "大手{h}機関の保有銘柄と売買の変化（SECの13F）。",
-      "{n}銘柄の株式・ETFを、編集できる売買条件で確認。",
-      "過去の同水準、過去の下落、各月の後に何が起きたか。",
-      "重み付け",
-      "各入力を過去10年のパーセンタイルに換算し、5項目に平均してから加重して1つの数値にします。現状を示すもので、予測ではありません。",
-      "シグナルの検証",
-      "売買シグナルを{eq}銘柄で再現しました。ルール作成に使っていないデータでは、コスト控除後に利益が出た取引は{w}%、無作為な買いでは{r}%でした。S&P 500に対する優位は小さく、確実とは言えません。推奨ではありません。",
-      "限界",
-      "指数は配当を含みません。13Fは約45日遅れです。銘柄リストは現在の構成のため、過去の結果には生存者バイアスがあります。",
-      "データ出典",
-      "機関"
+      "米国株の売買シグナルを毎営業日お届け",
+      "毎日の引け後に {n} 銘柄の株式と ETF をチェック。チャート上で過去の売買ポイントも確認できます。",
+      "今日のシグナルを見る",
+      "DipGod を開く",
+      "無料で使えます",
+      "市場",
+      "ツール",
+      "通知",
+      "追跡中の機関投資家",
+      "引け後に更新",
+      "買う前に、相場の状態を知る",
+      "米国市場全体を 0〜100 のスコアで表示。1975 年からの推移も見られます。",
+      "市場の概要を開く",
+      "行きすぎた指標がひと目でわかる",
+      "各指標に過熱と低迷のゾーンを表示。ラインが入ると色が変わります。",
+      "全 {i} 指標を見る",
+      "気になる銘柄にシグナルが出たらメールで通知",
+      "保有銘柄や狙っている銘柄に星をつけるだけ。",
+      "リストはすべての端末で同期",
+      "メールは 1 日最大 1 通、新しいシグナルがある日だけ",
+      "保有銘柄の横に今日のシグナルを表示",
+      "ウォッチリストを作る",
+      "新しいシグナル：{names}",
+      "ウォッチリストの銘柄に新しいシグナルが出ました。",
+      "取引に必要な情報をひとつに",
+      "強いセクターと弱いセクターがわかる。",
+      "世界の株価指数と為替を並べて比較。",
+      "大手 {h} 社の保有銘柄と売買の変化。",
+      "恐怖・強欲指数、市場シェア、レバレッジ。",
+      "過去の下落を日ごとに比較。",
+      "金利、インフレ、信用、騰落、ボラティリティ。",
+      "今日転換した銘柄を見る",
+      "製品",
+      "市場",
+      "一覧",
+      "会社情報",
+      "お問い合わせ"
     ],
     "ko": [
-      "미국 시장은 지금 사이클의 어디에 있나",
-      "공개 지표 {p}개로 만든 0~100 점수입니다. 열어 보면 모든 입력값과 가중치, 과거 기록을 확인할 수 있습니다.",
+      "미국 주식 매수·매도 신호, 매 거래일 업데이트",
+      "장 마감 후 {n}개 주식과 ETF를 점검합니다. 종목을 열면 차트에서 과거 신호를 모두 볼 수 있습니다.",
+      "오늘의 신호 보기",
       "DipGod 열기",
-      "무료, 가입 불필요",
-      "최신 수치",
-      "담긴 내용",
-      "종합 점수와 다섯 구성 항목, 크게 움직인 지표.",
-      "{c}개 분류, {i}개 지표. 각각 정의와 산출 방식, 한계를 설명합니다.",
-      "GICS 11개 섹터의 수익률, 상대 로테이션, 시장 폭.",
-      "공포·탐욕, 시가총액 비중, 레버리지, 스테이블코인 공급.",
-      "주요 주가지수와 환율을 일곱 가지 기간으로 비교.",
-      "대형 기관 {h}곳의 보유 종목과 변동, SEC 13F 기준.",
-      "주식과 ETF {n}개를 직접 수정할 수 있는 매수·매도 조건으로 점검.",
-      "과거 비슷한 수치, 하락, 각 달 이후에 무슨 일이 있었는지.",
-      "가중 방식",
-      "각 입력값을 최근 10년 백분위로 바꾸고 다섯 항목으로 평균한 뒤 가중해 하나의 점수로 만듭니다. 현재를 설명할 뿐 예측하지 않습니다.",
-      "신호 검증",
-      "매수·매도 신호를 {eq}개 종목에서 재현했습니다. 규칙을 만들 때 쓰지 않은 데이터에서 비용 차감 후 수익이 난 거래는 {w}%, 무작위 매수는 {r}%였습니다. S&P 500 대비 우위는 작고 확실하지 않습니다. 추천이 아닙니다.",
-      "한계",
-      "지수에는 배당이 빠져 있습니다. 13F는 약 45일 늦게 나옵니다. 종목 목록은 현재 구성 기준이라 과거 결과에 생존 편향이 있습니다.",
-      "데이터 출처",
-      "개 기관"
+      "무료로 이용",
+      "시장",
+      "도구",
+      "알림",
+      "추적 기관",
+      "장 마감 후 업데이트",
+      "사기 전에 시장부터 확인하세요",
+      "미국 시장 전체를 0에서 100까지 한 점수로. 1975년부터의 기록을 볼 수 있습니다.",
+      "시장 개요 열기",
+      "지나치게 오르거나 내린 지표를 한눈에",
+      "지표마다 과열과 침체 구간이 표시되고, 선이 들어가면 색이 바뀝니다.",
+      "지표 {i}개 모두 보기",
+      "관심 종목에 신호가 뜨면 이메일로 받으세요",
+      "보유 중이거나 사고 싶은 종목에 별표를 누르세요.",
+      "모든 기기에서 목록 동기화",
+      "하루 최대 한 통, 새 신호가 있을 때만",
+      "보유 종목 옆에 오늘의 신호 표시",
+      "관심 목록 만들기",
+      "새 신호: {names}",
+      "관심 종목에 새 신호가 나왔습니다:",
+      "거래에 필요한 모든 것",
+      "강한 섹터와 약해지는 섹터.",
+      "세계 지수와 환율을 나란히 비교.",
+      "대형 기관 {h}곳의 보유 종목과 변화.",
+      "공포와 탐욕, 점유율, 레버리지.",
+      "과거 하락장을 하루 단위로 비교.",
+      "금리, 물가, 신용, 시장 폭, 변동성.",
+      "오늘 방향을 바꾼 종목 보기",
+      "제품",
+      "시장",
+      "둘러보기",
+      "회사",
+      "문의"
     ],
     "de": [
-      "Wo der US-Marktzyklus steht",
-      "Ein Wert von 0 bis 100 aus {p} öffentlichen Indikatoren. Öffnen Sie ihn und sehen Sie jede Eingabe, ihr Gewicht und ihren Verlauf.",
+      "Kauf- und Verkaufssignale für US-Aktien, an jedem Handelstag",
+      "{n} Aktien und ETFs, geprüft nach jedem Börsenschluss. Im Chart siehst du, wo die Signale lagen.",
+      "Signale von heute",
       "DipGod öffnen",
-      "Kostenlos, ohne Konto",
-      "Aktuelle Zahlen",
-      "Was enthalten ist",
-      "Der Gesamtwert, seine fünf Teile und die größten Bewegungen.",
-      "{i} Indikatoren in {c} Kategorien, jeweils mit Definition, Berechnung und Grenzen.",
-      "Renditen, relative Rotation und Marktbreite der 11 GICS-Sektoren.",
-      "Angst und Gier, Marktanteile, Hebel und Stablecoin-Angebot.",
-      "Wichtige Aktienindizes und Währungen über sieben Zeiträume.",
-      "Was {h} große Verwalter halten und geändert haben, aus SEC-13F-Meldungen.",
-      "{n} Aktien und ETFs, geprüft anhand anpassbarer Kauf- und Verkaufsbedingungen.",
-      "Was auf frühere Werte, frühere Rückschläge und jeden Kalendermonat folgte.",
-      "Gewichtung",
-      "Jede Eingabe wird zum Perzentil ihrer letzten zehn Jahre. Daraus entstehen fünf Teile, die gewichtet einen Wert ergeben. Er beschreibt die Gegenwart und sagt nichts voraus.",
-      "Signaltest",
-      "Wir haben die Kauf- und Verkaufssignale an {eq} Aktien nachgespielt. Auf Daten, die die Regeln nicht kannten, waren {w}% der Trades nach Kosten im Gewinn, bei zufälligen Käufen {r}%. Der Vorsprung vor dem S&P 500 ist klein und nicht gesichert. Keine Empfehlung.",
-      "Grenzen",
-      "Indizes ohne Dividenden. 13F-Meldungen kommen rund 45 Tage später. Aktienlisten zeigen die heutigen Mitglieder, frühere Ergebnisse sind daher durch Überlebende verzerrt.",
-      "Quellen",
-      "Institutionen"
+      "Kostenlos nutzbar",
+      "Markt",
+      "Werkzeuge",
+      "Hinweise",
+      "Institutionen im Blick",
+      "Update nach Börsenschluss",
+      "Wisse, in welchen Markt du kaufst",
+      "Ein Wert von 0 bis 100 für den gesamten US-Markt, zurück bis 1975.",
+      "Marktüberblick öffnen",
+      "Sieh sofort, wann ein Indikator zu weit läuft",
+      "Jeder Indikator zeigt seine Stress- und Ruhezonen. Die Linie leuchtet auf, sobald sie eine erreicht.",
+      "Alle {i} Indikatoren ansehen",
+      "Folge deinen Aktien. Eine E-Mail, wenn es ein Signal gibt.",
+      "Markiere Aktien, die du hast oder haben willst.",
+      "Deine Liste auf jedem Gerät",
+      "Höchstens eine E-Mail am Tag, nur bei neuen Signalen",
+      "Deine Bestände neben den Signalen von heute",
+      "Watchlist anlegen",
+      "Neue Signale: {names}",
+      "Aktien auf deiner Watchlist mit neuem Signal zum Schluss:",
+      "Alles rund um den Trade",
+      "Welche Sektoren führen, welche nachlassen.",
+      "Weltindizes und Währungen im Vergleich.",
+      "Was {h} große Verwalter halten und ändern.",
+      "Angst und Gier, Marktanteile und Hebel.",
+      "Frühere Einbrüche, Tag für Tag.",
+      "Zinsen, Inflation, Kredit, Breite und Volatilität.",
+      "Sieh, welche Aktien heute gedreht haben",
+      "Produkt",
+      "Märkte",
+      "Stöbern",
+      "Unternehmen",
+      "Kontakt"
     ],
     "fr": [
-      "Où en est le cycle du marché américain",
-      "Une note de 0 à 100 tirée de {p} indicateurs publics. Ouvrez-la pour voir chaque donnée, son poids et son historique.",
+      "Signaux d'achat et de vente sur les actions US, chaque jour de bourse",
+      "{n} actions et ETF analysés après chaque clôture. Ouvrez une valeur pour voir ses signaux sur le graphique.",
+      "Voir les signaux du jour",
       "Ouvrir DipGod",
-      "Gratuit, sans compte",
-      "Derniers chiffres",
-      "Ce que vous y trouverez",
-      "La note composite, ses cinq composantes et les plus fortes variations.",
-      "{i} indicateurs en {c} catégories, chacun avec sa définition, son calcul et ses limites.",
-      "Rendements, rotation relative et ampleur des 11 secteurs GICS.",
-      "Peur et avidité, parts de marché, levier et offre de stablecoins.",
-      "Grands indices boursiers et devises sur sept périodes.",
-      "Ce que détiennent et modifient {h} grands gérants, d'après les déclarations 13F de la SEC.",
-      "{n} actions et ETF passés au crible de conditions d'achat et de vente modifiables.",
-      "Ce qui a suivi les niveaux passés, les baisses passées et chaque mois de l'année.",
-      "Pondération",
-      "Chaque donnée devient un percentile de ses dix dernières années. Elles forment cinq composantes, pondérées en une seule note. Elle décrit le présent et ne prévoit rien.",
-      "Test des signaux",
-      "Nous avons rejoué les signaux d'achat et de vente sur {eq} actions. Sur des données que les règles n'avaient pas vues, {w}% des opérations ont été gagnantes après frais, contre {r}% pour des achats au hasard. L'avance sur le S&P 500 est faible et incertaine. Ce n'est pas une recommandation.",
-      "Limites",
-      "Indices hors dividendes. Les 13F arrivent avec environ 45 jours de retard. Les listes reprennent les membres actuels : les résultats passés comportent un biais du survivant.",
-      "Sources",
-      "Institutions"
+      "Gratuit",
+      "Marché",
+      "Outils",
+      "Alertes",
+      "Institutions suivies",
+      "Mis à jour après la clôture",
+      "Sachez dans quel marché vous achetez",
+      "Un score de 0 à 100 pour tout le marché américain, depuis 1975.",
+      "Ouvrir la vue du marché",
+      "Repérez un indicateur allé trop loin",
+      "Chaque indicateur affiche ses zones de tension et de calme. La courbe s'illumine dès qu'elle y entre.",
+      "Parcourir les {i} indicateurs",
+      "Suivez vos actions. Un e-mail dès qu'un signal apparaît.",
+      "Marquez d'une étoile les actions que vous avez ou visez.",
+      "Votre liste sur tous vos appareils",
+      "Un e-mail par jour au plus, seulement en cas de nouveau signal",
+      "Vos positions à côté des signaux du jour",
+      "Créer ma liste",
+      "Nouveaux signaux : {names}",
+      "Valeurs de votre liste avec un nouveau signal à la clôture :",
+      "Tout ce qui entoure le trade",
+      "Les secteurs qui mènent, ceux qui faiblissent.",
+      "Indices mondiaux et devises côte à côte.",
+      "Ce que détiennent {h} grands gérants, et ce qu'ils changent.",
+      "Peur et avidité, parts de marché et levier.",
+      "Les baisses passées, jour par jour.",
+      "Taux, inflation, crédit, largeur et volatilité.",
+      "Voyez quelles actions ont tourné aujourd'hui",
+      "Produit",
+      "Marchés",
+      "Parcourir",
+      "Société",
+      "Contact"
     ],
     "nl": [
-      "Waar de Amerikaanse marktcyclus staat",
-      "Eén score van 0 tot 100 uit {p} openbare indicatoren. Open hem om elke invoer, het gewicht en de historie te zien.",
-      "DipGod openen",
-      "Gratis, zonder account",
-      "Laatste cijfers",
-      "Wat erin zit",
-      "De totaalscore, de vijf onderdelen en de grootste bewegingen.",
-      "{i} indicatoren in {c} categorieën, elk met definitie, berekening en beperkingen.",
-      "Rendement, relatieve rotatie en marktbreedte van de 11 GICS-sectoren.",
-      "Angst en hebzucht, marktaandeel, hefboom en aanbod van stablecoins.",
-      "Belangrijke aandelenindices en valuta over zeven periodes.",
-      "Wat {h} grote beheerders bezitten en wijzigden, uit 13F-meldingen bij de SEC.",
-      "{n} aandelen en ETF's getoetst aan koop- en verkoopvoorwaarden die je zelf aanpast.",
-      "Wat volgde op eerdere standen, eerdere dalingen en elke kalendermaand.",
-      "Weging",
-      "Elke invoer wordt een percentiel van de eigen laatste tien jaar. Die vormen vijf onderdelen, gewogen tot één score. Hij beschrijft het heden en voorspelt niets.",
-      "Signaaltest",
-      "We speelden de koop- en verkoopsignalen na op {eq} aandelen. Op data die de regels niet kenden, was {w}% van de transacties na kosten winstgevend, tegen {r}% bij willekeurige aankopen. De voorsprong op de S&P 500 is klein en niet zeker. Dit is geen aanbeveling.",
-      "Beperkingen",
-      "Indices zijn zonder dividend. 13F-meldingen komen zo'n 45 dagen later. Aandelenlijsten tonen de huidige leden, dus oude resultaten bevatten overlevingsbias.",
-      "Bronnen",
-      "Instellingen"
+      "Koop- en verkoopsignalen voor Amerikaanse aandelen, elke handelsdag",
+      "{n} aandelen en ETF's, gecontroleerd na elk slot. Open er een en zie waar de signalen in de grafiek vielen.",
+      "Bekijk de signalen van vandaag",
+      "Open DipGod",
+      "Gratis te gebruiken",
+      "Markt",
+      "Hulpmiddelen",
+      "Meldingen",
+      "Instellingen gevolgd",
+      "Bijgewerkt na het slot",
+      "Weet in wat voor markt je koopt",
+      "Eén score van 0 tot 100 voor de hele Amerikaanse markt, terug tot 1975.",
+      "Open het marktoverzicht",
+      "Zie wanneer een indicator te ver is gegaan",
+      "Elke indicator toont zijn stress- en rustzone. De lijn licht op zodra hij er een bereikt.",
+      "Bekijk alle {i} indicatoren",
+      "Volg je aandelen. Eén e-mail zodra er een signaal is.",
+      "Geef een ster aan aandelen die je hebt of wilt kopen.",
+      "Je lijst op elk apparaat",
+      "Hooguit één e-mail per dag, alleen bij een nieuw signaal",
+      "Je posities naast de signalen van vandaag",
+      "Maak een watchlist",
+      "Nieuwe signalen: {names}",
+      "Aandelen op je watchlist met een nieuw signaal bij het slot:",
+      "Alles rond de trade",
+      "Welke sectoren leiden en welke verzwakken.",
+      "Wereldindices en valuta naast elkaar.",
+      "Wat {h} grote beheerders bezitten en wijzigen.",
+      "Angst en hebzucht, marktaandeel en hefboom.",
+      "Eerdere dalingen, dag voor dag.",
+      "Rente, inflatie, krediet, breedte en volatiliteit.",
+      "Zie welke aandelen vandaag zijn gedraaid",
+      "Product",
+      "Markten",
+      "Bladeren",
+      "Bedrijf",
+      "Contact"
     ],
     "es": [
-      "En qué punto está el ciclo del mercado estadounidense",
-      "Una lectura de 0 a 100 con {p} indicadores públicos. Ábrala para ver cada dato, su peso y su historial.",
+      "Señales de compra y venta para acciones de EE. UU., cada día de mercado",
+      "{n} acciones y ETF revisados tras cada cierre. Abre cualquiera y mira en su gráfico dónde cayeron las señales.",
+      "Ver las señales de hoy",
       "Abrir DipGod",
-      "Gratis, sin cuenta",
-      "Últimas cifras",
-      "Qué incluye",
-      "La lectura compuesta, sus cinco partes y lo que más se movió.",
-      "{i} indicadores en {c} categorías, cada uno con su definición, cálculo y límites.",
-      "Rentabilidad, rotación relativa y amplitud de los 11 sectores GICS.",
-      "Miedo y codicia, cuota de mercado, apalancamiento y oferta de stablecoins.",
-      "Principales índices bursátiles y divisas en siete plazos.",
-      "Qué tienen y qué cambiaron {h} grandes gestores, según los 13F de la SEC.",
-      "{n} acciones y ETF contrastados con condiciones de compra y venta editables.",
-      "Qué siguió a lecturas pasadas, caídas pasadas y cada mes del año.",
-      "Ponderación",
-      "Cada dato se convierte en un percentil de sus últimos diez años. Se agrupan en cinco partes, ponderadas en una sola lectura. Describe el presente y no predice.",
-      "Prueba de señales",
-      "Reprodujimos las señales de compra y venta en {eq} acciones. Con datos que las reglas no habían visto, el {w}% de las operaciones ganó dinero tras costes, frente al {r}% de las compras al azar. La ventaja sobre el S&P 500 es pequeña y no es segura. No es una recomendación.",
-      "Límites",
-      "Los índices excluyen dividendos. Los 13F llegan unos 45 días tarde. Las listas usan los miembros actuales, por lo que los resultados pasados tienen sesgo de supervivencia.",
-      "Fuentes",
-      "Instituciones"
+      "Uso gratuito",
+      "Mercado",
+      "Herramientas",
+      "Alertas",
+      "Instituciones seguidas",
+      "Actualizado tras el cierre",
+      "Conoce el mercado en el que compras",
+      "Una puntuación de 0 a 100 para todo el mercado de EE. UU., desde 1975.",
+      "Abrir el resumen del mercado",
+      "Detecta cuándo un indicador ha ido demasiado lejos",
+      "Cada indicador marca sus zonas de tensión y de calma. La línea se ilumina al entrar en una.",
+      "Ver los {i} indicadores",
+      "Sigue tus acciones. Un correo cuando haya señal.",
+      "Marca con una estrella las que tienes o quieres comprar.",
+      "Tu lista en todos tus dispositivos",
+      "Un correo al día como máximo, solo si hay señal nueva",
+      "Tus posiciones junto a las señales de hoy",
+      "Crear mi lista",
+      "Nuevas señales: {names}",
+      "Acciones de tu lista con una señal nueva al cierre:",
+      "Todo lo que rodea a la operación",
+      "Qué sectores lideran y cuáles flojean.",
+      "Índices mundiales y divisas, lado a lado.",
+      "Qué tienen {h} grandes gestoras y qué cambiaron.",
+      "Miedo y codicia, cuota de mercado y apalancamiento.",
+      "Las caídas pasadas, día a día.",
+      "Tipos, inflación, crédito, amplitud y volatilidad.",
+      "Mira qué acciones giraron hoy",
+      "Producto",
+      "Mercados",
+      "Explorar",
+      "Empresa",
+      "Contacto"
     ]
   };
 
@@ -239,12 +356,7 @@
 
   function fill(str) {
     var num = function (v) { return v == null ? "—" : Number(v).toLocaleString("en-US"); };
-    var subs = (CAT.composite || {}).subs || {};
-    var parts = Object.keys(subs).reduce(function (a, k) { return a + (subs[k].parts || []).length; }, 0);
-    return str.replace(/\{i\}/g, num(STATS.indicators)).replace(/\{n\}/g, num(STATS.instruments))
-      .replace(/\{h\}/g, num(STATS.holders)).replace(/\{eq\}/g, num(STATS.equities))
-      .replace(/\{w\}/g, num(STATS.win)).replace(/\{r\}/g, num(STATS.win_random))
-      .replace(/\{p\}/g, parts || "—").replace(/\{c\}/g, (CAT.categories || []).length);
+    return str.replace(/\{i\}/g, num(STATS.indicators)).replace(/\{n\}/g, num(STATS.instruments)).replace(/\{h\}/g, num(STATS.holders));
   }
 
   function indName(i) {
@@ -272,10 +384,13 @@
     document.querySelectorAll("[data-l]").forEach(function (el) { el.textContent = t(el.getAttribute("data-l")); });
     applyStats();
     var day = STATS.as_of || String(CAT.generated_at || "").slice(0, 10);
-    $("footStamp").textContent = t("data.asof").replace("{d}", day);
+    $("footStamp").textContent = day;
     buildLangMenu();
     buildThemeMenu();
-    hero();
+    signals();
+    market();
+    zones();
+    mail();
     previews();
     document.dispatchEvent(new Event("dipgod:lang"));
   }
@@ -357,51 +472,146 @@
     });
   }
 
-  /* ------------------------------------------------------------------ hero */
-  /* the real index history since 1975, not an illustration */
-  function hero() {
-    var comp = CAT.composite;
-    if (!comp) return;
-    var zone = Math.min(4, Math.max(0, Math.floor(comp.score / 20)));
-    $("heroScore").textContent = Math.round(comp.score);
-    $("heroRegime").textContent = t("z" + zone);
-    $("heroRegime").style.color = "var(--z" + zone + ")";
-    $("heroDate").textContent = comp.as_of;
-    chart();
+  /* ------------------------------------------------------------------ charts */
+  /* `o`: d dates, v values, h height, zones, ma a second line, marks [[index, side]],
+     lo/hi fixed scale, tone "up" or "down", fmt. Redrawn when the width changes. */
+  var Z = window.DIPGOD_ZONES, drawn = [];
+  function plot(id, o) {
+    var host = $(id), W = Math.max(280, host.clientWidth), H = o.h, T = 14, B = 24, R = 52, n = o.v.length;
+    drawn = drawn.filter(function (x) { return x.id !== id; }).concat({ id: id, o: o, w: host.clientWidth });
+    var zs = o.zones || [], all = o.v.concat((o.ma || []).filter(function (x) { return x != null; }));
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * .08 || 1, r = Z.reach(zs, lo - pad, hi + pad);
+    lo = o.lo == null ? r[0] : o.lo; hi = o.hi == null ? r[1] : o.hi;
+    var ms = o.d.map(function (x) { return Date.parse(x + "T00:00:00Z"); }), t0 = ms[0], t1 = ms[n - 1];
+    var X = function (k) { return (ms[k] - t0) / (t1 - t0) * (W - R); }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+    var path = function (v) { var on = false; return v.map(function (y, k) { if (y == null) { on = false; return ""; } var s = (on ? "L" : "M") + X(k).toFixed(1) + "," + Y(y).toFixed(1); on = true; return s; }).join(""); };
+    var d = path(o.v), f = o.fmt || function (v) { return v.toFixed(0); }, box = { d: d, Y: Y, x0: 0, x1: W - R, top: T, bottom: H - B, loc: lang, fmt: function (v) { return String(v); } };
+    var zp = Z.paint(zs, box), last = o.v[n - 1], z = Z.hit(zs, last), ink = z ? "var(--" + z.tone + ")" : o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + ")" : "var(--ink)";
+    var stroke = o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + "-fill)" : "var(--ink)";
+    var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.name) + '">' + zp.under;
+    for (var i = 0; i < 5; i++) {
+      var v = lo + (hi - lo) * (i + .5) / 5, y = Y(v);
+      if (o.lo != null) { v = lo + (hi - lo) * i / 4; y = Y(v); }
+      s += '<line class="rule" x1="0" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>';
+      if (Math.abs(y - Y(last)) > 15) s += '<text x="' + (W - R + 8) + '" y="' + (y + 4).toFixed(1) + '">' + f(v) + "</text>";
+    }
+    var years = (t1 - t0) / 31557600000, seen = {};
+    if (years > 4) {
+      var step = [1, 2, 5, 10, 20].filter(function (q) { return years / q <= W / 90; })[0] || 20;
+      for (var yr = Math.ceil(new Date(t0).getUTCFullYear() / step) * step; yr <= new Date(t1).getUTCFullYear(); yr += step) {
+        var x = (Date.UTC(yr, 0, 1) - t0) / (t1 - t0) * (W - R);
+        if (x > 14 && x < W - R - 14) s += '<text x="' + x.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + yr + "</text>";
+      }
+    } else {
+      var mf = new Intl.DateTimeFormat(lang, { month: "short", timeZone: "UTC" }), gap = W < 520 ? 3 : 2;
+      o.d.forEach(function (x, k) {
+        var key = x.slice(0, 7);
+        if (seen[key]) return;
+        seen[key] = 1;
+        if (k && +x.slice(5, 7) % gap === 0 && X(k) > 14 && X(k) < W - R - 14) s += '<text x="' + X(k).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + mf.format(ms[k]) + "</text>";
+      });
+    }
+    if (!zs.length) s += '<path d="' + d + "L" + (W - R) + "," + (H - B) + "L0," + (H - B) + 'Z" fill="' + stroke + '" opacity=".1"/>';
+    if (o.ma) s += '<path class="ma" d="' + path(o.ma) + '"/>';
+    s += '<path class="ln" d="' + d + '" stroke="' + stroke + '"/>' + zp.over + Z.labels(zs, box);
+    (o.marks || []).forEach(function (m) {
+      var up = m[1] === "buy", a = X(m[0]), b = Y(o.v[m[0]]) + (up ? 8 : -8), c = up ? 11 : -11;
+      s += '<path class="mk" d="M' + a.toFixed(1) + "," + b.toFixed(1) + "l-6.5," + c + 'h13z" fill="var(--' + (up ? "bull" : "bear") + '-fill)"/>';
+    });
+    s += '<circle cx="' + (W - R) + '" cy="' + Y(last).toFixed(1) + '" r="4" fill="' + ink + '"/>' + tag(Y(last), f(last), ink) + '<g class="hv"></g></svg>';
+    host.innerHTML = s;
+    function tag(y, txt, c) {
+      return '<rect x="' + (W - R + 4) + '" y="' + (y - 10).toFixed(1) + '" width="' + (R - 4) + '" height="20" rx="2" fill="' + c + '"/><text class="tg" x="' + (W - R / 2 + 2) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="middle">' + txt + "</text>";
+    }
+    var g = host.querySelector(".hv");
+    host.onpointermove = function (e) {
+      var px = e.clientX - host.getBoundingClientRect().left, want = t0 + px / (W - R) * (t1 - t0), a = 0, b = n - 1;
+      if (px > W - R) { g.innerHTML = ""; return; }
+      while (a < b) { var mid = (a + b) >> 1; if (ms[mid] < want) a = mid + 1; else b = mid; }
+      var y = Y(o.v[a]), q = Z.hit(zs, o.v[a]), c = q ? "var(--" + q.tone + ")" : "var(--ink)", dx = Math.max(38, Math.min(W - R - 38, X(a)));
+      g.innerHTML = '<line x1="' + X(a) + '" x2="' + X(a) + '" y1="' + T + '" y2="' + (H - B) + '"/><circle cx="' + X(a) + '" cy="' + y + '" r="4" fill="' + c + '"/>' + tag(y, f(o.v[a]), c) +
+        '<rect x="' + (dx - 38) + '" y="' + (H - 19) + '" width="76" height="19" rx="2" fill="var(--ink)"/><text class="tg" x="' + dx + '" y="' + (H - 5) + '" text-anchor="middle">' + o.d[a] + "</text>";
+    };
+    host.onpointerleave = function () { g.innerHTML = ""; };
+  }
+  var tall = function (a, b) { return window.matchMedia("(max-width: 760px)").matches ? b : a; };
+  var money = function (v) { return v.toLocaleString("en-US", v >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  function tabs(id, rows, now, pick) {
+    $(id).innerHTML = rows.map(function (r) { return '<button type="button" data-k="' + r[0] + '" aria-pressed="' + (r[0] === now) + '">' + r[1] + "</button>"; }).join("");
+    $(id).querySelectorAll("button").forEach(function (b) { b.onclick = function () { pick(b.dataset.k); }; });
   }
 
+  /* ------------------------------------------------------------------ signals */
+  var side = "buy", at = null;
+  var kindTags = function (r) {
+    return r.k.map(function (k) { return '<em class="sig-tag ' + (k === "strong" ? "up" : "down") + '">' + esc(t("scr.sig." + k)) + "</em>"; }).join("");
+  };
+  function signals() {
+    if (!LAND.top) return;
+    var isBuy = function (r) { return r.k[0] === "strong"; };
+    var rows = LAND.top.filter(function (r) { return isBuy(r) === (side === "buy"); });
+    if (!rows.length) { side = side === "buy" ? "sell" : "buy"; rows = LAND.top; }
+    var r = rows.filter(function (x) { return x.t === at; })[0] || rows[0];
+    $("sigDate").textContent = LAND.as_of;
+    tabs("sigTabs", [["buy", esc(t("scr.buy")) + ' <i class="up">' + LAND.buy + "</i>"], ["sell", esc(t("scr.sell")) + ' <i class="down">' + LAND.sell + "</i>"]], side, function (k) { side = k; at = null; signals(); });
+    $("sigList").innerHTML = rows.map(function (x) {
+      return '<button type="button" data-t="' + esc(x.t) + '" aria-pressed="' + (x === r) + '"><span><strong>' + esc(x.t) + "</strong><small>" + esc(x.n) + "</small></span>" +
+        line(x.spark, 90, 26, x.spark[x.spark.length - 1] >= x.spark[0] ? "up" : "down") + "<span><b>" + money(x.px) + '</b><small class="' + toneOf(x.chg) + '">' + signed(x.chg, 2) + "%</small></span></button>";
+    }).join("") + '<a href="app.html#/screener">' + esc(t("scr.tab.all")) + "</a>";
+    $("sigList").querySelectorAll("button").forEach(function (b) { b.onclick = function () { at = b.dataset.t; signals(); }; });
+    $("sigHead").innerHTML = "<strong>" + esc(r.t) + "</strong><span>" + esc(r.n) + "</span>" + kindTags(r) + "<b>" + money(r.px) + '</b><b class="' + toneOf(r.chg) + '">' + signed(r.chg, 2) + "%</b>";
+    var dates = r.d || LAND.days, lead = r.c.length - dates.length, ma = [];
+    for (var i = lead; i < r.c.length; i++) ma.push(r.c.slice(i - 49, i + 1).reduce(function (a, b) { return a + b; }, 0) / 50);
+    plot("sigChart", { name: r.t, d: dates, v: r.c.slice(lead), ma: ma, marks: r.m, h: tall(344, 240), fmt: money });
+  }
+
+  /* ------------------------------------------------------------------ market */
   /* the file keeps daily points for recent years and monthly ones before that;
      one resolution throughout, or the recent years look falsely volatile */
   function monthly(pts) {
     return pts.filter(function (p, k) { return !pts[k + 1] || pts[k + 1][0].slice(0, 7) !== p[0].slice(0, 7); });
   }
+  var ends = function (pts, k) { return pts.map(function (p) { return p[k]; }); };
+  function market() {
+    var comp = CAT.composite;
+    if (!comp) return;
+    var zone = Math.min(4, Math.max(0, Math.floor(comp.score / 20))), pts = monthly(comp.series);
+    $("heroScore").textContent = Math.round(comp.score);
+    $("heroRegime").textContent = t("z" + zone);
+    $("heroRegime").style.color = "var(--z" + zone + ")";
+    plot("heroChart", { name: t("comp.name"), d: ends(pts, 0), v: ends(pts, 1), zones: Z.of("composite"), lo: 0, hi: 100, h: tall(400, 260) });
+  }
 
-  var drawnW = 0;
-  function chart() {
-    var host = $("heroChart"), pts = monthly((CAT.composite || {}).series || []);
-    if (pts.length < 2) return;
-    var W = Math.max(280, host.clientWidth), H = window.matchMedia("(max-width: 760px)").matches ? 200 : 252;
-    var B = 24, T = 8, R = 8, L = W < 560 ? 74 : 92;   // zone names sit in the left gutter
-    drawnW = W;
-    var ms = function (p) { return Date.parse(p[0] + "T00:00:00Z"); };
-    var t0 = ms(pts[0]), t1 = ms(pts[pts.length - 1]);
-    var X = function (m) { return (m - t0) / (t1 - t0) * (W - R - L) + L; };
-    var Y = function (v) { return T + (100 - v) / 100 * (H - T - B); };
-    var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(t("comp.name")) + '">';
-    [0, 20, 40, 60, 80, 100].forEach(function (v) {
-      s += '<line class="rule" x1="0" x2="' + W + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '"/>';
-    });
-    for (var i = 0; i < 5; i++) {
-      s += '<text x="0" y="' + (Y(i * 20 + 10) + 4).toFixed(1) + '">' + esc(t("z" + i)) + "</text>";
+  /* ------------------------------------------------------------------ zones */
+  /* the whole series is fetched only when its tab is opened */
+  var GAUGES = ["vix", "spx_rsi", "breadth_200", "t10y2y", "crypto_fng"], gauge = "vix";
+  function zones() {
+    var i = byId(gauge);
+    if (!i) return;
+    tabs("znTabs", GAUGES.map(byId).filter(Boolean).map(function (x) { return [x.id, esc(indName(x))]; }), gauge, function (k) { gauge = k; zones(); });
+    var ser = (window.DIPGOD_SERIES || {})[gauge], id = gauge;
+    var z = Z.hit(Z.of(id), i.latest.value);
+    $("znHead").innerHTML = "<strong>" + esc(indName(i)) + "</strong>" + (z ? '<em class="zone-tag ' + z.tone + '">' + esc(Z.name(z.key, lang)) + "</em>" : "") + "<b>" + value(i) + "</b>" + delta(i, "chg_1m").replace(/ class="\w+"/, "") + "<small>1M</small>";
+    if (!ser) {
+      $("znChart").style.minHeight = tall(380, 260) + "px";
+      var sc = document.createElement("script");
+      sc.src = "data/series/" + id + ".js";
+      sc.onload = function () { if (gauge === id && (window.DIPGOD_SERIES || {})[id]) zones(); };
+      document.head.appendChild(sc);
+      return;
     }
-    for (var y = 1980; y <= new Date(t1).getUTCFullYear(); y += 10) {
-      s += '<text x="' + X(Date.UTC(y, 0, 1)).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + y + "</text>";
-    }
-    var d = pts.map(function (p, k) { return (k ? "L" : "M") + X(ms(p)).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join("");
-    var last = pts[pts.length - 1];
-    s += '<path class="ln" pathLength="1" d="' + d + '"/>';
-    s += '<circle class="dot" cx="' + X(t1).toFixed(1) + '" cy="' + Y(last[1]).toFixed(1) + '" r="5"/></svg>';
-    host.innerHTML = s;
+    var from = String(+i.latest.date.slice(0, 4) - 5) + i.latest.date.slice(4), pts = ser.points.filter(function (p) { return p[0] >= from; });
+    plot("znChart", { name: indName(i), d: ends(pts, 0), v: ends(pts, 1), zones: Z.of(id, ser.points), h: tall(380, 260), fmt: function (v) { return v.toFixed(Math.abs(v) < 10 ? 2 : 0); } });
+  }
+
+  /* ------------------------------------------------------------------ alerts */
+  function mail() {
+    if (!LAND.top) return;
+    var rows = [LAND.top[0], LAND.top[1], LAND.top[LAND.top.length - 1]].filter(Boolean);
+    $("pvMail").innerHTML = '<div class="ml-h"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/><path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg><span><strong>' +
+      esc(t("em.subject").replace("{names}", rows.map(function (r) { return r.t; }).join(", "))) + "</strong><small>DipGod · " + LAND.as_of + "</small></span></div><p>" + esc(t("em.intro")) + "</p>" + rows.map(function (r) {
+        return '<div class="ml-r"><span><strong>' + esc(r.t) + "</strong><small>" + esc(r.n) + "</small></span>" + kindTags({ k: r.k.slice(0, 1) }) + "<span><b>" + money(r.px) + '</b><small class="' + toneOf(r.chg) + '">' + signed(r.chg, 2) + "%</small></span></div>";
+      }).join("");
   }
 
   /* ------------------------------------------------------------------ previews */
@@ -409,18 +619,20 @@
   var toneOf = function (v) { return v > 0 ? "up" : v < 0 ? "down" : ""; };
   var vals = function (pts) { return (pts || []).map(function (p) { return Array.isArray(p) ? p[1] : p; }); };
 
-  function line(pts, w, h, cls) {
+  var dir = function (pts) { var v = vals(pts); return v[v.length - 1] >= v[0] ? "up" : "down"; };
+  function line(pts, w, h, cls, zs) {
     var v = vals(pts), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
     if (v.length < 2) return "";
-    var d = v.map(function (y, k) {
-      return (k ? "L" : "M") + (k / (v.length - 1) * w).toFixed(1) + "," + (h - 1.5 - (y - lo) / (hi - lo || 1) * (h - 3)).toFixed(1);
-    }).join("");
-    return '<svg class="sp ' + (cls || "") + '" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + '"/></svg>';
+    var Y = function (y) { return h - 1.5 - (y - lo) / (hi - lo || 1) * (h - 3); };
+    var d = v.map(function (y, k) { return (k ? "L" : "M") + (k / (v.length - 1) * w).toFixed(1) + "," + Y(y).toFixed(1); }).join("");
+    var z = Z.paint(zs || [], { d: d, Y: Y, x0: 0, x1: w, top: 0, bottom: h, spark: true });
+    return '<svg class="sp ' + (cls || "") + '" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" aria-hidden="true">' + z.under +
+      (cls ? '<path class="ar" d="' + d + "L" + w + "," + h + "L0," + h + 'Z"/>' : "") + '<path class="sl" d="' + d + '"/>' + z.over + "</svg>";
   }
 
   function heat(v) {
     if (v == null) return "transparent";
-    return "color-mix(in srgb, var(--" + (v >= 0 ? "bull" : "bear") + ") " + Math.round(Math.min(46, Math.abs(v) / 12 * 38 + 6)) + "%, transparent)";
+    return "color-mix(in srgb, var(--" + (v >= 0 ? "bull" : "bear") + "-fill) " + Math.round(Math.min(62, Math.abs(v) / 12 * 54 + 7)) + "%, transparent)";
   }
 
   function byId(id) { return (CAT.indicators || []).filter(function (x) { return x.id === id; })[0]; }
@@ -436,15 +648,6 @@
     return lang === "zh-TW" ? SECTOR_TW[name] || name : name;
   }
 
-  /* same ranking as the workspace: the month's change as a share of the
-     series' own five-year range, one per category */
-  function moveSize(i) {
-    var s = i.latest, span = s.max_5y - s.min_5y;
-    if (s.chg_1m == null || !(span > 0) || s.pct_window < 3) return 0;
-    var prev = i.chg === "pct" ? s.value / (1 + s.chg_1m / 100) : s.value - s.chg_1m;
-    return Math.abs(s.value - prev) / span;
-  }
-
   /* rows of label, bar and figure; a signed scale grows both ways from the middle */
   function bars(rows, max, both) {
     return '<div class="bars' + (both ? " both" : "") + '">' + rows.map(function (r) {
@@ -455,33 +658,15 @@
   }
 
   function previews() {
-    var inds = CAT.indicators || [], seen = {};
-
     $("lpStrip").innerHTML = ["spx", "ndx", "vix", "dgs10", "gold", "btc"].map(byId).filter(Boolean).map(function (i) {
       return '<a href="app.html#/indicators?i=' + i.id + '"><span>' + esc(indName(i)) + "</span><strong>" + value(i) + "</strong>" +
-        '<small>' + delta(i, "chg_1m") + " 1M</small>" + line(i.spark, 160, 30) + "</a>";
+        '<small>' + delta(i, "chg_1m") + " 1M</small>" + line(i.spark, 160, 30, i.chg === "pct" ? dir(i.spark) : "", Z.of(i.id)) + "</a>";
     }).join("");
 
-    $("lpMovers").innerHTML = inds.slice().sort(function (a, b) { return moveSize(b) - moveSize(a); })
-      .filter(function (i) { return !seen[i.cat] && (seen[i.cat] = true); }).slice(0, 8)
-      .map(function (i) { return '<div class="lp-row"><span>' + esc(indName(i)) + "</span>" + delta(i, "chg_1m") + "</div>"; }).join("");
-
     if (LAND.top) {
-      $("pvSignals").innerHTML = '<div class="pv-h"><b class="up">' + LAND.buy + "</b> " + esc(t("scr.buy")) + '<b class="down">' + LAND.sell + "</b> " + esc(t("scr.sell")) +
-        "<small>" + LAND.as_of + "</small></div><table><tbody>" + LAND.top.map(function (r) {
-          return "<tr><td><strong>" + esc(r.t) + "</strong> <small>" + esc(r.n) + "</small></td><td>" + r.k.map(function (k) {
-            return '<em class="sig-tag ' + (k === "strong" ? "up" : "down") + '">' + esc(t("scr.sig." + k)) + "</em>";
-          }).join("") + "</td><td>" + r.px.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
-            '</td><td class="' + toneOf(r.chg) + '">' + signed(r.chg, 2) + "%</td><td>" +
-            line(r.spark, 90, 22, r.spark[r.spark.length - 1] >= r.spark[0] ? "up" : "down") + "</td></tr>";
-        }).join("") + "</tbody></table>";
       $("pvHoldings").innerHTML = '<div class="pv-h"><strong>' + esc(LAND.filer.name) + "</strong><small>" + LAND.filer.quarter + "</small></div>" +
         bars(LAND.filer.top.map(function (p) { return { n: p.t, v: p.w, c: "var(--blue)", t: p.w.toFixed(1) + "%" }; }), LAND.filer.top[0].w);
       falls();
-      var a = LAND.test.oos, r = LAND.test.random;
-      $("pvTest").innerHTML = '<div class="pv-h"><strong>' + esc(t("ev.win")) + "</strong></div>" + bars([
-        { n: t("nav.screener"), v: a.win, c: "var(--bull)", t: a.win.toFixed(1) + "%" },
-        { n: t("ev.rand"), v: r.win, c: "var(--border-strong)", t: r.win.toFixed(1) + "%" }], 100);
     }
 
     var subs = (CAT.composite || {}).subs || {};
@@ -492,12 +677,12 @@
     }).join("") + "</div>";
 
     $("pvIndicators").innerHTML = '<div class="pv-tiles">' + ["cpi_yoy", "unrate", "netliq", "hy_oas", "breadth_200", "oil"].map(byId).filter(Boolean).map(function (i) {
-      return "<div><span>" + esc(indName(i)) + "</span><strong>" + value(i) + "</strong>" + line(i.spark, 100, 26) + "</div>";
+      return "<div><span>" + esc(indName(i)) + "</span><strong>" + value(i) + "</strong>" + line(i.spark, 100, 26, i.chg === "pct" ? dir(i.spark) : "", Z.of(i.id)) + "</div>";
     }).join("") + "</div>";
 
     var secs = (SEC.sectors || []).filter(function (x) { return x.rel && x.rel.m3 != null; }).sort(function (a, b) { return b.rel.m3 - a.rel.m3; });
     $("pvSectors").innerHTML = '<div class="pv-h"><strong>' + esc(t("sectors.vs")) + "</strong></div>" + bars(secs.map(function (x) {
-      return { n: sector(x.name), v: x.rel.m3, c: x.rel.m3 < 0 ? "var(--bear)" : "var(--bull)", t: signed(x.rel.m3, 1) + "%" };
+      return { n: sector(x.name), v: x.rel.m3, c: x.rel.m3 < 0 ? "var(--bear-fill)" : "var(--bull-fill)", t: signed(x.rel.m3, 1) + "%" };
     }), Math.max.apply(null, secs.map(function (x) { return Math.abs(x.rel.m3); })), true);
 
     var cols = [["d", "1D"], ["w", "1W"], ["m", "1M"], ["m3", "3M"]];
@@ -568,6 +753,6 @@
   var rz = 0;
   window.addEventListener("resize", function () {
     clearTimeout(rz);
-    rz = setTimeout(function () { if ($("heroChart").clientWidth !== drawnW) { chart(); previews(); } }, 140);
+    rz = setTimeout(function () { drawn.slice().forEach(function (x) { if ($(x.id).clientWidth !== x.w) { x.o.h = { sigChart: tall(344, 240), heroChart: tall(400, 260), znChart: tall(380, 260) }[x.id]; plot(x.id, x.o); } }); }, 140);
   });
 })();

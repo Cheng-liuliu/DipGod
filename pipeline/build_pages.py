@@ -52,8 +52,9 @@ def english_copy():
     js = """
       global.window = global; const fs = require("fs"), vm = require("vm");
       const app = fs.readFileSync("site/app.html", "utf8");
-      for (const m of app.matchAll(/src="(assets\\/i18n[^"?]*)/g))
-        vm.runInThisContext(fs.readFileSync("site/" + m[1], "utf8"));
+      const packs = [...app.matchAll(/src="(assets\\/i18n[^"?]*)/g)].map(m => m[1])
+        .concat(fs.readdirSync("site/assets").filter(f => /^i18n-(long|deep)-/.test(f)).sort().map(f => "assets/" + f));
+      for (const f of new Set(packs)) vm.runInThisContext(fs.readFileSync("site/" + f, "utf8"));
       process.stdout.write(JSON.stringify({
         cats: Object.fromEntries(Object.entries(I18N.cats.en).map(([k, v]) => [k, v[0]])),
         names: I18N_NAMES.en, long: I18N_LONG.en, deep: I18N_DEEP.en || {} }));"""
@@ -112,7 +113,7 @@ def page(path, title, desc, body, crumbs):
 </head>
 <body class="pg">
 <header><a class="pg-brand" href="../index.html">{esc(SITE_NAME)}</a>
-<nav><a href="../stocks/index.html">Stocks</a> <a href="../indicators/index.html">Indicators</a> <a href="../app.html">Workspace</a></nav></header>
+<nav><a href="../stocks/index.html">Stocks</a> <a href="../indicators/index.html">Indicators</a> <a href="../app.html">Open DipGod</a></nav></header>
 <main>
 <p class="pg-trail">{trail}</p>
 {body}
@@ -156,16 +157,16 @@ def chart(dates, c, hits, name):
     return (f'<figure><svg viewBox="-6 0 712 220" role="img" aria-label="{esc(name)} close, last 12 months">'
             f'<polyline points="{line}"/>{marks}</svg>'
             f"<figcaption>Daily close, {dates[start]} to {dates[-1]}. Range {lo:,.2f} to {hi:,.2f}. "
-            "▲ buy condition, ▼ sell condition.</figcaption></figure>")
+            "▲ buy signal, ▼ sell signal.</figcaption></figure>")
 
 
-def stock_page(s, dates, c, hits, bench, bench_i, regime, ev):
+def stock_page(s, dates, c, hits, bench, bench_i, regime):
     t, name = s["t"], s["n"]
     above = (s["d200"] or 0) > 0
     trend = ("above" if above else "below") + " its 200-day average"
     recent = [(dates[hits[k][-1]], k) for k in ("buy", "sell") if hits[k]]
     last = max(recent) if recent else None
-    last_txt = f"The latest {last[1]} condition was met on {last[0]}." if last else "No condition was met in the sample."
+    last_txt = f"The latest {last[1]} signal was on {last[0]}." if last else ""
     path = f"stocks/{t}.html"
     desc = (f"{t} closed at {s['px']:,.2f} on {dates[-1]}, {abs(s['d200'] or 0):.1f}% {trend}. "
             f"RSI {s['rsi']:.0f}. {last_txt}")
@@ -177,12 +178,10 @@ def stock_page(s, dates, c, hits, bench, bench_i, regime, ev):
             return "—" if not o else f"{pct(o[0])} <small>{math.floor(o[1] + 0.5)}% positive, n={o[2]}</small>"
         rows.append([k.capitalize(), str(len(hits[k])), dates[hits[k][-1]] if hits[k] else "—", cell(a), cell(b)])
     ts = sr.trades(dates, c, {b[0]: b[1] for b in bench}, hits["buy"], hits["sell"])
-    paired = "No buy signal has been completed in the sample."
-    if ts:
-        paired = (f"Following every buy signal to the next sell signal gave {len(ts)} trade{'s' * (len(ts) > 1)}: "
-                  f"{sum(x[1] > 0 for x in ts)} made money, the average was {pct(statistics.mean(x[1] for x in ts))} "
-                  f"({pct(statistics.mean(x[2] for x in ts))} against the S&amp;P 500) after costs.")
-    o, r = ev["oos"], ev["random"]
+    results = facts([("Completed trades", str(len(ts))),
+                     ("Made money", f"{sum(x[1] > 0 for x in ts)} of {len(ts)}"),
+                     ("Average trade, after costs", pct(statistics.mean(x[1] for x in ts))),
+                     ("Average vs S&amp;P 500", pct(statistics.mean(x[2] for x in ts)))]) if ts else ""
     log = sorted([(i, k) for k in ("buy", "sell") for i in hits[k]], reverse=True)[:10]
     log_rows = []
     for i, k in log:
@@ -199,14 +198,11 @@ def stock_page(s, dates, c, hits, bench, bench_i, regime, ev):
         ("3-month return vs S&amp;P 500", pct(s['rs3m'])), ("Sector", esc(s['s'] or '—')),
         ("Market backdrop", regime)])}
 <h2>What followed past signals</h2>
-{table(["Condition", "Times", "Latest", "Median excess, 20 sessions", "Median excess, 60 sessions"], rows)}
-<p>Excess is the stock's return minus the S&amp;P 500's. A buy needs a stock that has beaten the index by 40 points over a year, is above its 200-day average, has pulled back 5% and then turns up. A sell needs an overheated or stalling price that turns down, or a lost trend.</p>
-<p>{paired}</p>
-<h2>How reliable the rules are</h2>
-<p>The rules were chosen on data up to October 2023. On later signals across all stocks, <b>{o['win']:.0f}% of {o['n']:,} trades made money</b> after costs, against {r['win']:.0f}% for random entries sold by the same rules. The average trade returned {pct(o['exc'])} against the S&amp;P 500, with a 95% range of {pct(o['ci'][0])} to {pct(o['ci'][1])}{', so the lead over the index is not certain' if o['ci'][0] < 0 else ''}. Only companies still listed today are included, which flatters the results.</p>
-<h2>Latest conditions</h2>
-{table(["Date", "Condition", "Close", "Return after 20 sessions"], log_rows) if log_rows else "<p>None in the sample.</p>"}
-<p><a href="../app.html#/screener?s={esc(t)}">Open {esc(t)} in the workspace</a> to edit the thresholds and replay the chart.</p>"""
+{table(["Signal", "Times", "Latest", "Median excess, 20 sessions", "Median excess, 60 sessions"], rows)}
+{results}
+<h2>Latest signals</h2>
+{table(["Date", "Signal", "Close", "Return after 20 sessions"], log_rows) if log_rows else "<p>None in the sample.</p>"}
+<p><a href="../app.html#/screener?s={esc(t)}">Open the {esc(t)} chart</a></p>"""
     page(path, f"{t} stock signals: trend, RSI and past results", desc, body,
          [(SITE_NAME, ""), ("Stocks", "stocks/index.html"), (t, path)])
     return path, dates[-1]
@@ -216,7 +212,7 @@ def indicator_page(ind, copy, cat_name, base):
     i, name = ind["id"], copy["names"][ind["id"]]
     lt, unit = ind["latest"], UNITS[ind["unit"]]
     val = f"{lt['value']:,.{ind['dec']}f}{unit}"
-    deep, long = copy["deep"].get(i) or {}, copy["long"][i]
+    what = (copy["deep"].get(i) or {}).get("def") or copy["long"][i]["d"]
     path = f"indicators/{i}.html"
 
     def delta(v):
@@ -226,9 +222,6 @@ def indicator_page(ind, copy, cat_name, base):
             return pct(v, 2)
         return f"{v:+,.{ind['dec']}f}" + (" pp" if ind["unit"] == "%" else "")
     rank = f"{lt['pct_5y']:.0f} / 100" if lt.get("pct_5y") is not None else "—"
-    parts = [("Definition", deep.get("def") or long["d"]), ("How it is built", deep.get("calc")),
-             ("How to read it", deep.get("read") or long["r"]), ("Limits", deep.get("caveat"))]
-    text = "".join(f"<h2>{h}</h2><p>{esc(x)}</p>" for h, x in parts if x)
     study = ""
     if base:
         rows = []
@@ -239,17 +232,15 @@ def indicator_page(ind, copy, cat_name, base):
             cells = [f"{pct(b['fwd'][k]['med'])} <small>{b['fwd'][k]['win']:.0f}% up</small>" for k in ("3m", "6m", "12m")]
             rows.append([rng + (" <b>(now)</b>" if here else "")] + cells + [f"{b['n']:,}"])
         study = ("<h2>S&amp;P 500 after past readings</h2>"
-                 + table(["Reading", "3 months, median", "6 months, median", "12 months, median", "Days"], rows)
-                 + "<p>Daily windows overlap, so the number of independent cases is far smaller than the day count. "
-                   "Past ranges do not predict the next one.</p>")
+                 + table(["Reading", "3 months, median", "6 months, median", "12 months, median", "Days"], rows))
     body = f"""<h1>{esc(name)}</h1>
-<p class="pg-lead"><b>{val}</b> on {lt['date']}. {FREQ[ind['freq']]} data from {esc(ind['source'])}.</p>
+<p class="pg-lead"><b>{val}</b> on {lt['date']}. {esc(what)}</p>
 {facts([("1-month change", delta(lt.get('chg_1m'))), ("3-month change", delta(lt.get('chg_3m'))),
         ("1-year change", delta(lt.get('chg_1y'))), ("5-year percentile", rank),
-        ("History", f"{ind['range'][0]} to {ind['range'][1]}"), ("Category", esc(cat_name))])}
-{study}{text}
-<p><a href="../app.html#/indicators?i={esc(i)}">Open the full chart</a> to change the range or compare with another series.</p>"""
-    desc = f"{name}: {val} on {lt['date']}. {long['d']}"
+        ("History", f"{ind['range'][0]} to {ind['range'][1]}"), ("Updated", FREQ[ind["freq"]]), ("Category", esc(cat_name))])}
+{study}
+<p><a href="../app.html#/indicators?i={esc(i)}">Open the full chart</a></p>"""
+    desc = f"{name}: {val} on {lt['date']}. {copy['long'][i]['d']}"
     page(path, f"{name}: current level and history", desc[:297] + ("…" if len(desc) > 297 else ""), body,
          [(SITE_NAME, ""), ("Indicators", "indicators/index.html"), (name, path)])
     return path, lt["date"]
@@ -272,14 +263,14 @@ def main():
                         for i in cat["indicators"] if i["cat"] == c["id"])
         groups += f"<h2>{esc(cats[c['id']])}</h2><ul>{items}</ul>"
     page("indicators/index.html", "Market indicators: macro, breadth, volatility and trend",
-         f"{len(cat['indicators'])} market and macro indicators with current level, history, method and limits.",
+         f"{len(cat['indicators'])} market and macro indicators with current level and history.",
          f"<h1>Market indicators</h1><p class=\"pg-lead\">{len(cat['indicators'])} series that describe the backdrop "
-         f"for US stocks, each with its method and limits.</p>{groups}",
+         f"for US stocks.</p>{groups}",
          [(SITE_NAME, ""), ("Indicators", "indicators/index.html")])
 
     bench = scr["bench"]
     bench_i = {b[0]: i for i, b in enumerate(bench)}
-    bmap, ev = dict(bench), load("screener_evidence")
+    bmap = dict(bench)
     score = cat["composite"]["score"]
     regime = (f'<a href="../app.html#/overview">Composite {score:.0f} / 100</a>, S&amp;P 500 '
               + ("above" if scr["market_up"] else "below") + " its 200-day average")
@@ -296,7 +287,7 @@ def main():
             continue
         dates, c = [r[0] for r in rows], [r[1] for r in rows]
         hits = sr.signals(dates, c, bmap, *sr.rules_for(params, s["t"]))
-        urls.append(stock_page(s, dates, c, hits, bench, bench_i, regime, ev["groups"]))
+        urls.append(stock_page(s, dates, c, hits, bench, bench_i, regime))
         done.append((s, dates, hits))
     sectors = {}
     for s, dates, hits in done:
@@ -305,10 +296,10 @@ def main():
         f'<li><a href="{esc(s["t"])}.html">{esc(s["t"])}</a> <small>{esc(s["n"])}</small></li>' for s in v) + "</ul>"
         for k, v in sorted(sectors.items()))
     page("stocks/index.html", "Stock signals: S&P 500 and Nasdaq 100",
-         f"Trend, RSI, buy and sell conditions and what followed them for {len(done)} US stocks.",
-         f"<h1>Stock signals</h1><p class=\"pg-lead\">Trend, RSI and past buy and sell conditions for {len(done)} members "
+         f"Trend, RSI, buy and sell signals and what followed them for {len(done)} US stocks.",
+         f"<h1>Stock signals</h1><p class=\"pg-lead\">Trend, RSI and past buy and sell signals for {len(done)} members "
          f"of the S&amp;P 500 and Nasdaq 100. {len(scr['stocks']):,} stocks are in the "
-         f'<a href="../app.html#/screener">workspace</a>.</p>{lists}',
+         f'<a href="../app.html#/screener">full list</a>.</p>{lists}',
          [(SITE_NAME, ""), ("Stocks", "stocks/index.html")])
 
     day = scr["as_of"]

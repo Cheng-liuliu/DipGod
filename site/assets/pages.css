@@ -17,8 +17,8 @@
 .pg figure { margin: 24px 0 0; }
 .pg figure svg { display: block; width: 100%; height: auto; }
 .pg polyline { fill: none; stroke: var(--ink-2); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
-.pg path.buy { fill: var(--bull); }
-.pg path.sell { fill: var(--bear); }
+.pg path.buy { fill: var(--bull-fill); }
+.pg path.sell { fill: var(--bear-fill); }
 .pg figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }
 .pg dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 32px; margin: 0; }
 .pg dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); }

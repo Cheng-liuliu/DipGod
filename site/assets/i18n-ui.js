@@ -204,6 +204,15 @@
     "stale.macro": "利率與信用資料截至 {d}。市場行情為最新。"
   });
 
+  put("en", { "a11y.skip": "Skip to content" });
+  put("zh-TW", { "a11y.skip": "跳到主要內容" });
+  put("ja", { "a11y.skip": "本文へ移動" });
+  put("ko", { "a11y.skip": "본문으로 이동" });
+  put("de", { "a11y.skip": "Zum Inhalt" });
+  put("fr", { "a11y.skip": "Aller au contenu" });
+  put("nl", { "a11y.skip": "Naar de inhoud" });
+  put("es", { "a11y.skip": "Ir al contenido" });
+
   var KEYS = ("nav.overview nav.indicators nav.sectors nav.crypto nav.global nav.holdings nav.research nav.home nav.method " +
     "unit.tn unit.kbtc unit.day " +
     "scr.settings scr.reset scr.persist scr.show scr.empty scr.detail scr.search scr.grp.all scr.resetOne scr.resetAll scr.threshold " +
@@ -326,14 +335,14 @@ Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es 
   /* market breadth on the overview, test results on the signals page and the landing page */
   var STAT = ("ov.up ov.down ov.above ov.high ov.low ov.dist ev.win ev.rand ev.exc ev.days").split(" ");
   var S = {
-    en: "Advancing|Declining|Above 200-day average|Within 5% of 52-week high|RSI below 30|One-day moves, all stocks|Win rate, unseen data|Random entries|Per trade vs S&P 500|Days held",
-    "zh-TW": "上漲|下跌|高於 200 日均線|距 52 週高點 5% 以內|RSI 低於 30|全部個股單日漲跌分布|獲利交易占比（規則未見過的資料）|隨機買入|每筆相對標普 500|持有天數",
-    ja: "値上がり|値下がり|200日線より上|52週高値から5%以内|RSI 30未満|全銘柄の1日騰落分布|勝率（未使用データ）|ランダム買い|1取引あたり対S&P 500|保有日数",
-    ko: "상승|하락|200일선 위|52주 고점 5% 이내|RSI 30 미만|전 종목 하루 등락 분포|수익 거래 비율(미사용 데이터)|무작위 매수|거래당 S&P 500 대비|보유 일수",
-    de: "Gestiegen|Gefallen|Über 200-Tage-Linie|Höchstens 5 % unter 52-Wochen-Hoch|RSI unter 30|Tagesbewegungen aller Aktien|Gewinntrades, ungesehene Daten|Zufällige Einstiege|Pro Trade ggü. S&P 500|Haltedauer in Tagen",
-    fr: "En hausse|En baisse|Au-dessus de la moyenne 200 j|À moins de 5 % du plus haut 52 sem.|RSI sous 30|Variations du jour, toutes actions|Trades gagnants, données inédites|Entrées aléatoires|Par trade vs S&P 500|Jours en position",
-    nl: "Gestegen|Gedaald|Boven 200-daags gemiddelde|Binnen 5% van 52-weekse top|RSI onder 30|Dagbewegingen, alle aandelen|Winstgevende trades, ongeziene data|Willekeurige instap|Per trade vs S&P 500|Dagen in bezit",
-    es: "Al alza|A la baja|Sobre la media de 200 días|A menos del 5 % del máximo anual|RSI por debajo de 30|Movimientos del día, todas las acciones|Operaciones ganadoras, datos no vistos|Entradas al azar|Por operación vs S&P 500|Días en cartera"
+    en: "Advancing|Declining|Above 200-day average|Within 5% of 52-week high|RSI below 30|One-day moves, all stocks|Win rate|Random entries|Per trade vs S&P 500|Days held",
+    "zh-TW": "上漲|下跌|高於 200 日均線|距 52 週高點 5% 以內|RSI 低於 30|全部個股單日漲跌分布|歷史勝率|隨機買入|每筆相對標普 500|持有天數",
+    ja: "値上がり|値下がり|200日線より上|52週高値から5%以内|RSI 30未満|全銘柄の1日騰落分布|勝率|ランダム買い|1取引あたり対S&P 500|保有日数",
+    ko: "상승|하락|200일선 위|52주 고점 5% 이내|RSI 30 미만|전 종목 하루 등락 분포|승률|무작위 매수|거래당 S&P 500 대비|보유 일수",
+    de: "Gestiegen|Gefallen|Über 200-Tage-Linie|Höchstens 5 % unter 52-Wochen-Hoch|RSI unter 30|Tagesbewegungen aller Aktien|Trefferquote|Zufällige Einstiege|Pro Trade ggü. S&P 500|Haltedauer in Tagen",
+    fr: "En hausse|En baisse|Au-dessus de la moyenne 200 j|À moins de 5 % du plus haut 52 sem.|RSI sous 30|Variations du jour, toutes actions|Taux de réussite|Entrées aléatoires|Par trade vs S&P 500|Jours en position",
+    nl: "Gestegen|Gedaald|Boven 200-daags gemiddelde|Binnen 5% van 52-weekse top|RSI onder 30|Dagbewegingen, alle aandelen|Winstpercentage|Willekeurige instap|Per trade vs S&P 500|Dagen in bezit",
+    es: "Al alza|A la baja|Sobre la media de 200 días|A menos del 5 % del máximo anual|RSI por debajo de 30|Movimientos del día, todas las acciones|Tasa de acierto|Entradas al azar|Por operación vs S&P 500|Días en cartera"
   };
   Object.keys(S).forEach(function (loc) {
     var vals = S[loc].split("|"), dict = {};
