@@ -27,29 +27,6 @@
       "panic.note": "A fall runs from a peak to its low and only ends once the index regains that peak, so 1929–54 counts as one episode. History from {from}. Price index, no dividends.",
       "research.ongoing": "ongoing"
     },
-    "zh-CN": {
-      "panic.title": "从高点回落的路径",
-      "panic.desc": "把所有 10% 以上的历史下跌放在同一个交易日坐标上，用来对照当下这一段。",
-      "panic.card.now": "距高点",
-      "panic.card.highOn": "高点 {d}",
-      "panic.card.since": "距高点交易日",
-      "panic.sessions": "个交易日",
-      "panic.card.median": "历史 10%+ 下跌的中位跌幅",
-      "panic.medianSub": "中位数；见底在第 {n} 个交易日",
-      "panic.card.worst20": "跌到 20% 或更深",
-      "panic.card.bottomed": "第 {n} 个交易日内已见底",
-      "panic.ofFalls": "共 {n} 次历史下跌",
-      "panic.xaxis": "距高点的交易日数",
-      "panic.correction": "回调",
-      "panic.bear": "熊市",
-      "panic.now": "当前",
-      "panic.dayN": "第 {n} 日",
-      "panic.legend.past": "历史 10%+ 下跌（{n} 次）",
-      "panic.legend.low": "各自低点",
-      "panic.deeper": "在第 {d} 个交易日，{b} 次历史下跌里有 {a} 次已跌得比现在更深。",
-      "panic.note": "一次下跌从高点算到最低点，直到指数重新站上该高点才算结束，因此 1929–54 年合并为一次。数据自 {from} 年起。价格为指数收盘，不含股息。",
-      "research.ongoing": "进行中"
-    },
     "zh-TW": {
       "panic.title": "從高點回落的路徑",
       "panic.desc": "把所有 10% 以上的歷史下跌放在同一個交易日座標上，用來對照當下這一段。",
@@ -210,29 +187,6 @@
       "panic.deeper": "En la sesión {d}, {a} de {b} caídas previas ya eran al menos igual de profundas.",
       "panic.note": "Una caída va del máximo a su mínimo y solo termina al recuperar ese máximo (1929–54 cuenta como una). Datos desde {from}. Índice de precios, sin dividendos.",
       "research.ongoing": "en curso"
-    },
-    ar: {
-      "panic.title": "المسافة من القمة",
-      "panic.desc": "كل الهبوطات بنسبة 10% أو أكثر على المقياس نفسه من جلسات التداول، لمقارنة الهبوط الحالي بها.",
-      "panic.card.now": "من القمة",
-      "panic.card.highOn": "القمة في {d}",
-      "panic.card.since": "جلسات منذ القمة",
-      "panic.sessions": "جلسة",
-      "panic.card.median": "الهبوط المعتاد من 10%+",
-      "panic.medianSub": "الوسيط؛ القاع بعد {n} جلسة",
-      "panic.card.worst20": "بلغ 20% أو أسوأ",
-      "panic.card.bottomed": "بلغ القاع قبل الجلسة {n}",
-      "panic.ofFalls": "من {n} هبوطات سابقة",
-      "panic.xaxis": "جلسات التداول منذ القمة",
-      "panic.correction": "تصحيح",
-      "panic.bear": "سوق هابطة",
-      "panic.now": "الآن",
-      "panic.dayN": "الجلسة {n}",
-      "panic.legend.past": "هبوطات سابقة من 10%+ ({n})",
-      "panic.legend.low": "قيعانها",
-      "panic.deeper": "في الجلسة {d}، كان {a} من {b} هبوطات سابقة أعمق من الحالي على الأقل.",
-      "panic.note": "يُحسب الهبوط من القمة إلى قاعه، ولا ينتهي إلا باستعادة تلك القمة (لذا تُعد 1929–54 هبوطًا واحدًا). البيانات من {from}. مؤشر أسعار دون توزيعات.",
-      "research.ongoing": "جارٍ"
     }
   };
   Object.keys(add).forEach(function (k) {

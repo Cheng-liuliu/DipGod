@@ -1,6 +1,6 @@
 /* Interface strings added or rewritten in the 2026-12 redesign, plus the module
    strings that used to exist only in English and Chinese. Loaded after every
-   other pack, so these win. zh-TW falls back to the converted zh-CN text. */
+   other pack, so these win. */
 (function () {
   var I = window.I18N;
   I.extra = I.extra || {};
@@ -33,23 +33,169 @@
     "stale.market": "Prices are from {d}. Newer data has not arrived yet.",
     "stale.macro": "Interest-rate and credit data is from {d}. Market prices are up to date."
   });
-  put("zh-CN", {
-    "comp.name": "综合牛熊指数",
-    "note.parts": "最强分项：{best}（{bv}）。最弱：{worst}（{wv}）。",
-    "movers.title": "本月变化最大", "movers.sub": "每个分类各取一个，按近 1 个月变化占自身 5 年区间的比例排序。",
-    "snap.title": "主要市场", "data.asof": "数据截至 {d}",
-    "search.ph": "搜索指标、股票、ETF", "search.stocks": "股票与 ETF", "empty.q": "没有找到“{q}”。",
-    "theme.system": "跟随系统", "theme.light": "浅色", "theme.dark": "深色",
-    "dd.all": "显示全部 {n} 次", "dd.less": "收起", "u.yr": "{n} 年", "u.d": "{n} 天",
-    "notes.more": "构造方式与局限", "fng.share": "{y} 年以来的天数占比",
-    "research.seasonNote": "标普 500 各月平均涨跌幅，下方为上涨年份占比。价格指数，不含股息。",
-    "research.recover": "收复用时", "research.days": "下跌用时",
-    "col.name": "名称", "col.last": "现值", "col.ma200": "200 日均线", "col.above": "上方", "col.below": "下方",
-    "sectors.breadth": "站上 200 日线的成分股", "sectors.map": "规模与 1 个月收益",
-    "nav.home": "首页", "nav.method": "方法与来源",
-    "footer.disc": "仅供研究与学习，不构成投资建议。",
-    "stale.market": "行情截至 {d}，更新的数据尚未到达。",
-    "stale.macro": "利率与信用数据截至 {d}。市场行情为最新。"
+  put("zh-TW", {
+    "nav.overview": "概覽",
+    "nav.indicators": "指標",
+    "nav.sectors": "板塊",
+    "nav.crypto": "加密",
+    "nav.global": "全球",
+    "nav.holdings": "持倉",
+    "nav.home": "首頁",
+    "unit.tn": "萬億美元",
+    "unit.kbtc": "萬枚",
+    "unit.btc": "枚",
+    "unit.day": "天",
+    "unit.sigma": "σ",
+    "nav.research": "研究",
+    "scr.settings": "參數",
+    "scr.mode": "閾值模式",
+    "scr.adaptive": "自適應（個股歷史分位）",
+    "scr.absolute": "絕對閾值",
+    "scr.reset": "恢復預設",
+    "scr.persist": "參數保存在本地",
+    "scr.show": "顯示前",
+    "scr.gateTrend": "只在上升趨勢中篩選（價格在上升的 200 日線上方）",
+    "scr.gateMa": "只保留 50 日線在 200 日線上方",
+    "scr.col.stock": "股票",
+    "scr.col.sector": "行業",
+    "scr.col.price": "現價",
+    "scr.col.chg": "1D",
+    "scr.col.score": "評分",
+    "scr.col.signals": "觸發項",
+    "scr.col.trend": "近一年",
+    "scr.empty": "沒有符合條件的股票，試著放寬參數。",
+    "scr.detail": "條件拆解",
+    "scr.rule": "規則",
+    "scr.value": "當前值",
+    "scr.state": "結果",
+    "scr.threshold": "閾值",
+    "scr.above": "高於",
+    "scr.below": "低於",
+    "scr.search": "搜尋代碼或公司名",
+    "scr.grp.all": "全部",
+    "scr.grp.sp500": "標普500",
+    "scr.grp.ndx": "納指100",
+    "scr.grp.r1000": "羅素1000",
+    "scr.grp.r2000": "羅素2000",
+    "scr.grp.etf": "ETF",
+    "scr.grp.reddit": "Reddit 100",
+    "scr.ev.n": "觸發次數",
+    "scr.ev.a20": "20 日超額",
+    "scr.ev.a60": "60 日超額",
+    "scr.ev.mdd": "60 日內最大回撤",
+    "scr.ev.base": "隨機個股",
+    "scr.resetOne": "恢復這條規則的預設值",
+    "scr.resetAll": "恢復全部預設參數",
+    "scr.matched": "檔符合",
+    "quick.sectors": "板塊輪動",
+    "quick.crypto": "加密貨幣",
+    "quick.global": "全球市場",
+    "quick.holdings": "機構持倉",
+    "quick.research": "歷史基準率",
+    "quick.dd": "次回撤",
+    "movers.title": "本月變化最大",
+    "movers.sub": "每個分類各取一個，按近 1 個月變化占自身 5 年區間的比例排序。",
+    "sectors.title": "板塊輪動",
+    "sectors.desc": "11 個 GICS 板塊的收益、相對強弱與寬度。",
+    "sectors.heat": "板塊熱力圖",
+    "sectors.rrg": "相對輪動（RRG）",
+    "sectors.rrgNote": "橫軸：3 個月相對標普的超額收益；縱軸：近 1 個月超額收益。",
+    "sectors.breadth": "站上 200 日線的成分股",
+    "sectors.breadthNote": "板塊內成分股站上 200 日均線的比例。",
+    "sectors.sector": "板塊",
+    "sectors.vs": "相對標普 3M",
+    "sectors.leading": "領先",
+    "sectors.weakening": "轉弱",
+    "sectors.lagging": "落後",
+    "sectors.improving": "改善",
+    "crypto.title": "加密貨幣",
+    "crypto.desc": "價格、槓桿與鏈上流動性，與美股用同一套框架對比。",
+    "crypto.fng": "恐懼 & 貪婪指數",
+    "fng.extreme_fear": "極度恐慌",
+    "fng.fear": "恐慌",
+    "fng.neutral": "中性",
+    "fng.greed": "貪婪",
+    "fng.extreme_greed": "極度貪婪",
+    "fng.days": "天",
+    "fng.total": "天歷史",
+    "fng.r.1Y": "1年",
+    "fng.r.3Y": "3年",
+    "fng.r.5Y": "5年",
+    "fng.r.10Y": "10年",
+    "fng.r.MAX": "全部",
+    "global.title": "全球市場",
+    "global.desc": "主要股指與匯率的近期表現，按 1 個月收益排序。",
+    "global.market": "市場",
+    "global.index": "指數",
+    "global.trend": "走勢",
+    "global.fx": "主要匯率",
+    "global.rate": "匯率",
+    "global.heat": "全球熱力圖",
+    "global.table": "市場明細",
+    "global.heatNote": "按所選週期著色：綠 = 上漲，紅 = 下跌；點擊任一市場查看完整走勢。",
+    "global.p.d": "1D",
+    "global.p.w": "1W",
+    "global.p.m": "1M",
+    "global.p.m3": "3M",
+    "global.p.m6": "6M",
+    "global.p.ytd": "YTD",
+    "global.p.y1": "1Y",
+    "global.above": "站上 200 日均線",
+    "global.below": "跌破 200 日均線",
+    "global.note": "本幣計價 · 價格指數（不含股息）",
+    "sectors.map": "規模與 1 個月收益",
+    "sectors.mapNote": "面積 = 成分股數量；顏色 = 近 1 個月收益。",
+    "holdings.dist": "持倉分布",
+    "holdings.trend": "持倉市值變化",
+    "holdings.title": "機構持倉（13F）",
+    "holdings.desc": "來自 SEC 13F 的公開持倉，季度披露，滯後約 45 天。",
+    "holdings.quarter": "季度",
+    "holdings.value": "持倉市值",
+    "holdings.positions": "持倉數",
+    "holdings.top": "前十大持倉",
+    "holdings.changes": "季度變動",
+    "holdings.mix": "行業分布",
+    "holdings.note": "13F 只含美股多頭，不含空頭、選擇權與海外持倉；資料滯後約 45 天。",
+    "holdings.new": "新建",
+    "holdings.add": "加倉",
+    "holdings.trim": "減倉",
+    "holdings.exit": "清倉",
+    "research.title": "歷史基準率",
+    "research.desc": "把「現在這個讀數」放回歷史：同樣的位置，之後發生了什麼。",
+    "research.base": "條件基準率",
+    "research.dd": "回撤登記",
+    "research.season": "季節性",
+    "modal.def": "定義",
+    "modal.calc": "構造方式",
+    "modal.caveat": "局限與陷阱",
+    "research.bucket": "分位區間",
+    "research.peak": "高點",
+    "research.trough": "低點",
+    "research.depth": "跌幅",
+    "research.days": "下跌用時",
+    "research.recover": "收復用時",
+    "research.d": "天",
+    "comp.name": "綜合牛熊指數",
+    "snap.title": "主要市場",
+    "data.asof": "資料截至 {d}",
+    "search.stocks": "股票與 ETF",
+    "empty.q": "沒有找到“{q}”。",
+    "theme.system": "跟隨系統",
+    "theme.light": "淺色",
+    "theme.dark": "深色",
+    "dd.all": "顯示全部 {n} 次",
+    "dd.less": "收起",
+    "u.yr": "{n} 年",
+    "u.d": "{n} 天",
+    "notes.more": "構造方式與局限",
+    "fng.share": "{y} 年以來的天數占比",
+    "research.seasonNote": "標普 500 各月平均漲跌幅，下方為上漲年份占比。價格指數，不含股息。",
+    "col.name": "名稱",
+    "col.last": "現值",
+    "col.ma200": "200 日均線",
+    "col.above": "上方",
+    "col.below": "下方",
+    "nav.method": "方法與來源"
   });
   put("zh-TW", {
     "note.parts": "最強分項：{best}（{bv}）。最弱：{worst}（{wv}）。",
@@ -151,24 +297,47 @@ Mercados globales|Mercado|Evolución|Divisas|Cambio|Sobre la media de 200 días|
 Carteras institucionales (13F)|Trimestre|Valor|Posiciones|10 mayores posiciones|Cambios del trimestre|Distribución sectorial|El 13F solo incluye acciones de EE. UU. compradas, sin cortos, opciones ni valores extranjeros, y llega unos 45 días después.|Nueva|Ampliada|Reducida|Cerrada|Distribución|Evolución del valor
 Tasas base históricas|Tasas base condicionales|Registro de caídas|Estacionalidad|Rentabilidad mensual media del S&P 500 y porcentaje de años con subida. Sin dividendos.|Tramo|Máximo|Mínimo|Caída|Duración de la caída|Recuperación
 Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es asesoramiento de inversión.|Precios del {d}. Aún no han llegado datos más recientes.|Datos de tipos y crédito del {d}. Los precios de mercado están al día.`;
-  L.ar = `نظرة عامة|المؤشرات|القطاعات|العملات الرقمية|العالم|الحيازات|الأبحاث|الرئيسية|المنهجية والمصادر
-تريليون $|ألف BTC|يوم
-الإعدادات|استعادة الافتراضي|محفوظ في هذا المتصفح|عرض|لا توجد نتائج. خفّف الشروط.|تفاصيل الشروط|ابحث عن رمز أو شركة|الكل|استعادة هذا الشرط|استعادة كل الشروط|الحد
-السهم|القطاع|السعر|الشروط المتحققة
-المؤشر المركّب للصعود والهبوط|أقوى مكوّن: {best} ({bv}). أضعف مكوّن: {worst} ({wv}).|أكبر التحركات هذا الشهر|أكبر تغير خلال شهر في كل فئة، نسبةً إلى نطاقه في خمس سنوات.|الأسواق الرئيسية|البيانات حتى {d}|ابحث عن مؤشرات وأسهم وصناديق|الأسهم والصناديق|لا نتائج لـ «{q}».
-النظام|فاتح|داكن|عرض الكل ({n})|عرض أقل|{n} سنة|{n} يوم|طريقة الحساب وحدودها
-الاسم|الأخير|متوسط 200 يوم|فوقه|تحته
-دوران القطاعات|القطاع|مقابل S&P 3M|أسهم فوق متوسط 200 يوم|الدوران النسبي (RRG)|أفقيًا: العائد الزائد على S&P 500 خلال 3 أشهر. عموديًا: خلال شهر.|متصدر|يضعف|متأخر|يتحسن|الحجم وعائد شهر|المساحة: عدد الأسهم. اللون: العائد خلال شهر.
-العملات الرقمية|مؤشر الخوف والطمع|خوف شديد|خوف|محايد|طمع|طمع شديد|نسبة الأيام منذ {y}
-الأسواق العالمية|السوق|المسار|العملات|السعر|فوق متوسط 200 يوم|تحت متوسط 200 يوم|مؤشرات أسعار بالعملة المحلية دون توزيعات.
-حيازات المؤسسات (13F)|الربع|القيمة|المراكز|أكبر 10 مراكز|تغيرات الربع|توزيع القطاعات|يشمل 13F الأسهم الأمريكية المشتراة فقط، دون البيع على المكشوف والخيارات والأسهم الأجنبية، ويصدر بعد نحو 45 يومًا.|جديد|زيادة|خفض|خروج|التوزيع|تطور قيمة الحيازات
-المعدلات التاريخية|المعدلات المشروطة|سجل الهبوط|الموسمية|متوسط عائد S&P 500 لكل شهر ونسبة السنوات الصاعدة. دون توزيعات.|النطاق|القمة|القاع|الهبوط|مدة الهبوط|التعافي
-التعريف|طريقة الحساب|محاذير|لأغراض البحث والتعلم فقط. ليست نصيحة استثمارية.|الأسعار بتاريخ {d}. لم تصل بيانات أحدث بعد.|بيانات الفائدة والائتمان بتاريخ {d}. أسعار السوق محدّثة.`;
 
   Object.keys(L).forEach(function (loc) {
     var vals = L[loc].split(/[|\n]/), dict = {};
     if (vals.length !== KEYS.length) throw new Error("i18n-ui " + loc + ": " + vals.length + " / " + KEYS.length);
     KEYS.forEach(function (k, i) { dict[k] = vals[i]; });
+    put(loc, dict);
+  });
+
+  /* shell and search strings, in the order below */
+  var SHELL = "nav.screener nav.g.market nav.g.ref nav.collapse search.pages sheet.prev sheet.next".split(" ");
+  var M = {
+    en: "Signals|Market|Reference|Collapse sidebar|Pages|Previous (K)|Next (J)",
+    "zh-TW": "訊號|市場|資料|收起側欄|頁面|上一個 (K)|下一個 (J)",
+    ja: "シグナル|市場|資料|サイドバーを折りたたむ|ページ|前へ (K)|次へ (J)",
+    ko: "신호|시장|자료|사이드바 접기|페이지|이전 (K)|다음 (J)",
+    de: "Signale|Markt|Hintergrund|Seitenleiste einklappen|Seiten|Zurück (K)|Weiter (J)",
+    fr: "Signaux|Marché|Références|Réduire le menu|Pages|Précédent (K)|Suivant (J)",
+    nl: "Signalen|Markt|Achtergrond|Zijbalk inklappen|Pagina's|Vorige (K)|Volgende (J)",
+    es: "Señales|Mercado|Referencia|Contraer menú|Páginas|Anterior (K)|Siguiente (J)"
+  };
+  Object.keys(M).forEach(function (loc) {
+    var vals = M[loc].split("|"), dict = {};
+    SHELL.forEach(function (k, i) { dict[k] = vals[i]; });
+    put(loc, dict);
+  });
+
+  /* market breadth on the overview, test results on the signals page and the landing page */
+  var STAT = ("ov.up ov.down ov.above ov.high ov.low ov.dist ev.win ev.rand ev.exc ev.days").split(" ");
+  var S = {
+    en: "Advancing|Declining|Above 200-day average|Within 5% of 52-week high|RSI below 30|One-day moves, all stocks|Win rate, unseen data|Random entries|Per trade vs S&P 500|Days held",
+    "zh-TW": "上漲|下跌|高於 200 日均線|距 52 週高點 5% 以內|RSI 低於 30|全部個股單日漲跌分布|獲利交易占比（規則未見過的資料）|隨機買入|每筆相對標普 500|持有天數",
+    ja: "値上がり|値下がり|200日線より上|52週高値から5%以内|RSI 30未満|全銘柄の1日騰落分布|勝率（未使用データ）|ランダム買い|1取引あたり対S&P 500|保有日数",
+    ko: "상승|하락|200일선 위|52주 고점 5% 이내|RSI 30 미만|전 종목 하루 등락 분포|수익 거래 비율(미사용 데이터)|무작위 매수|거래당 S&P 500 대비|보유 일수",
+    de: "Gestiegen|Gefallen|Über 200-Tage-Linie|Höchstens 5 % unter 52-Wochen-Hoch|RSI unter 30|Tagesbewegungen aller Aktien|Gewinntrades, ungesehene Daten|Zufällige Einstiege|Pro Trade ggü. S&P 500|Haltedauer in Tagen",
+    fr: "En hausse|En baisse|Au-dessus de la moyenne 200 j|À moins de 5 % du plus haut 52 sem.|RSI sous 30|Variations du jour, toutes actions|Trades gagnants, données inédites|Entrées aléatoires|Par trade vs S&P 500|Jours en position",
+    nl: "Gestegen|Gedaald|Boven 200-daags gemiddelde|Binnen 5% van 52-weekse top|RSI onder 30|Dagbewegingen, alle aandelen|Winstgevende trades, ongeziene data|Willekeurige instap|Per trade vs S&P 500|Dagen in bezit",
+    es: "Al alza|A la baja|Sobre la media de 200 días|A menos del 5 % del máximo anual|RSI por debajo de 30|Movimientos del día, todas las acciones|Operaciones ganadoras, datos no vistos|Entradas al azar|Por operación vs S&P 500|Días en cartera"
+  };
+  Object.keys(S).forEach(function (loc) {
+    var vals = S[loc].split("|"), dict = {};
+    STAT.forEach(function (k, i) { dict[k] = vals[i]; });
     put(loc, dict);
   });
 })();

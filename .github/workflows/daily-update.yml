@@ -1,4 +1,4 @@
-name: SignalRegime 每日数据更新与发布
+name: DipGod 每日数据更新与发布
 
 # 这是项目自带的调度器，取代了以前 WorkBuddy 里那个只在本机生效的定时任务。
 # 站点是纯静态的：页面只读 site/data/*.js，数据全部由本 workflow 在构建期生成。
@@ -37,7 +37,7 @@ permissions:
 
 # 定时和手动/推送撞在一起时排队，不互相打断，避免两份数据交叉覆盖
 concurrency:
-  group: signalregime-daily
+  group: dipgod-daily
   cancel-in-progress: false
 
 jobs:
@@ -68,9 +68,10 @@ jobs:
           path: |
             data/raw
             site/data/px
-          key: signalregime-data-${{ github.run_id }}
-          # 第二个是改名前的缓存：第一次运行接着用，不必冷启动重抓
+          key: dipgod-data-${{ github.run_id }}
+          # 后两个是改名前的缓存：第一次运行接着用，不必冷启动重抓
           restore-keys: |
+            dipgod-data-
             signalregime-data-
             signalyst-data-
 
@@ -100,10 +101,10 @@ jobs:
         env:
           # 可选。没设这个 Secret 时为空，fetch.py 自动改走 FRED 网站 CSV
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-          # 换域名时在仓库 Settings → Variables 里设 SITE_URL；没设就用 GitHub Pages 地址
+          # 默认 https://dipgod.com；要换地址时在仓库 Settings → Variables 里设 SITE_URL
           SITE_URL: ${{ vars.SITE_URL }}
           # 云端每次运行都只认 1 小时内的缓存：用默认的 20 小时，几小时前抓过一次就会整轮跳过抓取
-          SIGNALREGIME_MAX_AGE: '1'
+          DIPGOD_MAX_AGE: '1'
         run: |
           chmod +x update.sh
           if [ "${{ inputs.refresh }}" = "true" ]; then
@@ -130,7 +131,7 @@ jobs:
             _site/data/screener_evidence.js _site/data/signal_params.js \
             _site/data/extra_rows.js _site/data/etf_list.js \
             _site/data/etf_signals.js _site/data/watchlist.js \
-            _site/data/site_stats.js _site/assets/stale.js \
+            _site/data/site_stats.js _site/data/landing.js _site/assets/stale.js \
             _site/data/px/_BENCH.js _site/data/px/SPY.js ; do
             if [ ! -s "$f" ]; then
               echo "::error::发布目录缺少或为空：$f"
@@ -184,7 +185,7 @@ jobs:
           path: |
             data/raw
             site/data/px
-          key: signalregime-data-${{ github.run_id }}
+          key: dipgod-data-${{ github.run_id }}
 
   deploy:
     needs: build                 # build 失败就不会走到这里

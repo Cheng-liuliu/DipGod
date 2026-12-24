@@ -5,8 +5,8 @@ price history. The browser loads it with a <script> tag; the build pipeline
 reads the same file by stripping the assignment wrapper.
 
 Format
-    window.SIGNALREGIME_PX=window.SIGNALREGIME_PX||{};
-    window.SIGNALREGIME_PX["AAPL"]={"b":"2016-01-04","d":[0,1,2,4],"c":[...],"v":[...]};
+    window.DIPGOD_PX=window.DIPGOD_PX||{};
+    window.DIPGOD_PX["AAPL"]={"b":"2016-01-04","d":[0,1,2,4],"c":[...],"v":[...]};
 
   b  base date (first session), ISO
   d  session offsets in calendar days from b (integers, ~3.5 chars vs 11)
@@ -25,8 +25,8 @@ import os
 import re
 import sys
 
-PREFIX = 'window.SIGNALREGIME_PX=window.SIGNALREGIME_PX||{};'
-_ASSIGN = re.compile(r'window\.SIGNALREGIME_PX\["([^"]+)"\]=')
+PREFIX = 'window.DIPGOD_PX=window.DIPGOD_PX||{};'
+_ASSIGN = re.compile(r'window\.DIPGOD_PX\["([^"]+)"\]=')
 
 
 def _d(s):
@@ -73,7 +73,7 @@ def write_js(path, ticker, rows):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(PREFIX)
-        f.write('window.SIGNALREGIME_PX["' + ticker + '"]=')
+        f.write('window.DIPGOD_PX["' + ticker + '"]=')
         json.dump(obj, f, separators=(",", ":"))
         f.write(";")
     return True
@@ -115,7 +115,7 @@ def last_date(path):
     return rows[-1][0] if rows else None
 
 
-OLD_NAME, NEW_NAME = "SIGNALYST_", "SIGNALREGIME_"
+OLD_NAMES, NEW_NAME = ("SIGNALYST_", "SIGNALREGIME_"), "DIPGOD_"
 
 
 def migrate(root):
@@ -129,13 +129,15 @@ def migrate(root):
     n = 0
     for path in glob.glob(os.path.join(root, "**", "*.js"), recursive=True):
         with open(path, encoding="utf-8") as f:
-            if OLD_NAME not in f.read(200):
+            head = f.read(200)
+            old = next((o for o in OLD_NAMES if o in head), None)
+            if not old:
                 continue
             f.seek(0)
             text = f.read()
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
-            f.write(text.replace(OLD_NAME, NEW_NAME))
+            f.write(text.replace(old, NEW_NAME))
         os.replace(tmp, path)
         n += 1
     return n

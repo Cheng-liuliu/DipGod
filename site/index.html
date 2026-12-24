@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SignalRegime: where the US market cycle stands</title>
+<title>DipGod: where the US market cycle stands</title>
 <meta name="description" content="A 0–100 reading of the US market cycle built from public data, with its inputs, weights and history on show. Also sectors, crypto, global indices, 13F holdings and 3,000+ stocks and ETFs.">
-<meta name="theme-color" content="#17324d">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
 <script>
-(function(){try{var p=localStorage.getItem("signalregime.theme")||"system";
+(function(){try{var p=localStorage.getItem("dipgod.theme")||"system";
 var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </script>
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="stylesheet" href="assets/shell.css">
 <link rel="stylesheet" href="assets/landing.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2317324d'/><path d='M7 21l5-7 4 5 4-8 5 10' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M0 0h40v40H0z' fill='%2316171a'/><path d='M7 11l11 17' stroke='%23fff' stroke-width='4.4'/><path d='M16.2 30L33 10' stroke='%2334c46a' stroke-width='4.4'/></svg>">
 </head>
 <body class="lp">
 <a class="skip" href="#main" data-l="a11y.skip">Skip to content</a>
@@ -23,12 +24,11 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <div class="lp-wrap lp-nav-in">
     <a class="lp-brand" href="index.html">
       <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <rect width="40" height="40" rx="10" fill="#17324d"/>
-        <path d="M8 26.5l6.2-8.8 4.6 5.6 5.2-9.6L32 26.5" stroke="#fff" stroke-width="2.1"
-              stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="32" cy="26.5" r="2.4" fill="#e0b04a"/>
+        <path d="M0 0h40v40H0z" fill="var(--ink)"/>
+        <path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/>
+        <path d="M16.2 30L33 10" stroke="#34c46a" stroke-width="4.4"/>
       </svg>
-      <b>SignalRegime</b>
+      <b>DipGod</b>
     </a>
     <nav class="lp-links">
       <a href="#live" data-l="live.h">Latest numbers</a>
@@ -48,6 +48,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         </button>
         <div class="pop" id="lpThemeMenu" role="menu"></div>
       </div>
+      <a class="btn lp-open" href="app.html" data-l="cta.open">Open DipGod</a>
     </div>
   </div>
 </header>
@@ -58,44 +59,76 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     <h1 data-l="hero.h">Where the US market cycle stands</h1>
     <p class="lp-sub" data-l="hero.sub">One 0–100 reading from public data. Open it to see every input, its weight and its history.</p>
     <div class="lp-cta">
-      <a class="btn btn-primary btn-lg" href="app.html" data-l="cta.open">Open SignalRegime</a>
-      <span data-l="cta.note">Free, no account</span>
+      <a class="btn btn-primary btn-lg" href="app.html" data-l="cta.open">Open DipGod</a>
+      <a class="btn btn-lg" href="app.html#/screener" data-l="nav.screener">Signals</a>
     </div>
-    <a class="lp-index" href="app.html#/overview">
-      <span class="lp-index-head">
-        <b id="heroScore">—</b>
-        <span><strong id="heroRegime"></strong><small><span data-l="comp.name">Composite bull/bear index</span> · <span id="heroDate"></span></small></span>
-      </span>
-      <span class="lp-chart" id="heroChart"></span>
-    </a>
+    <p class="lp-note" data-l="cta.note">Free, no account</p>
   </div>
 </section>
 
-<section class="lp-sec" id="live">
-  <div class="lp-wrap">
-    <h2 data-l="live.h">Latest numbers</h2>
-    <div class="lp-live">
-      <div><h3><a href="app.html#/indicators" data-l="movers.title">Biggest moves this month</a></h3><div id="lpMovers"></div></div>
-      <div><h3><a href="app.html#/sectors" data-l="sectors.title">Sector rotation</a> <small data-l="sectors.vs">vs S&amp;P 3M</small></h3><div id="lpSectors"></div></div>
-      <div><h3><a href="app.html#/global" data-l="global.title">Global markets</a> <small>1M</small></h3><div id="lpGlobal"></div></div>
-      <div><h3><a href="app.html#/crypto" data-l="crypto.title">Crypto</a></h3><div id="lpCrypto"></div></div>
+<section class="lp-wrap" id="live">
+  <div class="lw">
+    <div class="lw-strip" id="lpStrip"></div>
+    <div class="lw-main">
+      <a class="lw-idx" href="app.html#/overview">
+        <span class="lp-index-head">
+          <b id="heroScore">—</b>
+          <span><strong id="heroRegime"></strong><small><span data-l="comp.name">Composite bull/bear index</span> · <span id="heroDate"></span></small></span>
+        </span>
+        <span class="lp-chart" id="heroChart"></span>
+      </a>
+      <a class="lw-side" href="app.html#/indicators">
+        <h3 data-l="movers.title">Biggest moves this month</h3>
+        <div id="lpMovers"></div>
+      </a>
     </div>
+    <ul class="lw-strip lp-stats">
+      <li><b data-stat="indicators">118</b> <span data-l="nav.indicators">Indicators</span></li>
+      <li><b data-stat="instruments">3,007</b> <span data-l="search.stocks">Stocks and ETFs</span></li>
+      <li><b data-stat="holders">18</b> <span data-l="st.hold">Institutions</span></li>
+      <li><b data-count="12">12</b> <span data-l="me.4t">Sources</span></li>
+    </ul>
   </div>
 </section>
 
 <section class="lp-sec" id="modules">
   <div class="lp-wrap">
     <h2 data-l="mod.h">What is inside</h2>
-    <div class="lp-mods">
-      <a href="app.html#/overview"><b data-l="nav.overview">Overview</b><span data-l="mod.overview">The composite reading, its five parts and what moved most.</span></a>
-      <a href="app.html#/indicators"><b data-l="nav.indicators">Indicators</b><span data-l="mod.indicators">118 indicators in 10 categories, each with its definition, method and limits.</span></a>
-      <a href="app.html#/sectors"><b data-l="nav.sectors">Sectors</b><span data-l="mod.sectors">Returns, relative rotation and breadth for the 11 GICS sectors.</span></a>
-      <a href="app.html#/crypto"><b data-l="nav.crypto">Crypto</b><span data-l="mod.crypto">Fear and greed, market share, leverage and stablecoin supply.</span></a>
-      <a href="app.html#/global"><b data-l="nav.global">Global</b><span data-l="mod.global">Major stock indices and currencies over seven time frames.</span></a>
-      <a href="app.html#/holdings"><b data-l="nav.holdings">Holdings</b><span data-l="mod.holdings">What 18 large managers hold and what they changed, from SEC 13F filings.</span></a>
-      <a href="app.html#/screener"><b data-l="nav.screener">Screens</b><span data-l="mod.screener">Stocks and ETFs checked against buy and sell conditions you can edit.</span></a>
-      <a href="app.html#/research"><b data-l="nav.research">Research</b><span data-l="mod.research">What followed past readings, past falls and each calendar month.</span></a>
+    <div class="lp-cards">
+      <a class="lp-card wide" href="app.html#/screener">
+        <h3 data-l="nav.screener">Signals</h3><p data-l="mod.screener">Stocks and ETFs checked against buy and sell conditions you can edit.</p>
+        <div class="pv" id="pvSignals"></div>
+      </a>
+      <a class="lp-card" href="app.html#/overview">
+        <h3 data-l="nav.overview">Overview</h3><p data-l="mod.overview">The composite reading, its five parts and what moved most.</p>
+        <div class="pv" id="pvOverview"></div>
+      </a>
+      <a class="lp-card" href="app.html#/indicators">
+        <h3 data-l="nav.indicators">Indicators</h3><p data-l="mod.indicators">118 indicators in 10 categories, each with its definition, method and limits.</p>
+        <div class="pv" id="pvIndicators"></div>
+      </a>
+      <a class="lp-card" href="app.html#/sectors">
+        <h3 data-l="nav.sectors">Sectors</h3><p data-l="mod.sectors">Returns, relative rotation and breadth for the 11 GICS sectors.</p>
+        <div class="pv" id="pvSectors"></div>
+      </a>
+      <a class="lp-card" href="app.html#/global">
+        <h3 data-l="nav.global">Global</h3><p data-l="mod.global">Major stock indices and currencies over seven time frames.</p>
+        <div class="pv" id="pvGlobal"></div>
+      </a>
+      <a class="lp-card" href="app.html#/crypto">
+        <h3 data-l="nav.crypto">Crypto</h3><p data-l="mod.crypto">Fear and greed, market share, leverage and stablecoin supply.</p>
+        <div class="pv" id="pvCrypto"></div>
+      </a>
+      <a class="lp-card" href="app.html#/holdings">
+        <h3 data-l="nav.holdings">Holdings</h3><p data-l="mod.holdings">What 18 large managers hold and what they changed, from SEC 13F filings.</p>
+        <div class="pv" id="pvHoldings"></div>
+      </a>
+      <a class="lp-card" href="app.html#/research">
+        <h3 data-l="nav.research">Research</h3><p data-l="mod.research">What followed past readings, past falls and each calendar month.</p>
+        <div class="pv" id="pvResearch"></div>
+      </a>
     </div>
+    <p class="lp-more"><a class="btn btn-lg" href="app.html" data-l="cta.open">Open DipGod</a></p>
   </div>
 </section>
 
@@ -104,16 +137,10 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     <h2 data-l="nav.method">Method and sources</h2>
     <dl class="lp-method">
       <div><dt data-l="me.1t">Weighting</dt><dd data-l="me.1p">Each input becomes a percentile of its own last ten years. Inputs are averaged into five parts, and the parts are weighted into one score. It describes the present and does not forecast.</dd></div>
-      <div><dt data-l="me.2t">Signal test</dt><dd data-l="me.2p">We tested the buy and sell signals on thousands of stocks over ten years and found no usable edge. Read them as a description of price, not a recommendation.</dd></div>
+      <div><dt data-l="me.2t">Signal test</dt><dd data-l="me.2p">We replayed the buy and sell signals on thousands of stocks and compared them with random entries. The lead over the S&amp;P 500 is small and not certain. This is not a recommendation.</dd><dd class="pv" id="pvTest"></dd></div>
       <div><dt data-l="me.3t">Limits</dt><dd data-l="me.3p">Indices exclude dividends. 13F filings arrive about 45 days late. Stock lists use today's members, so past results carry survivorship bias.</dd></div>
       <div><dt data-l="me.4t">Sources</dt><dd>FRED, Cboe, CFTC, SEC EDGAR, Yahoo Finance, Nasdaq, Binance, CoinMarketCap, CoinMetrics, DefiLlama, ApeWisdom, Wikipedia</dd></div>
     </dl>
-    <ul class="lp-stats">
-      <li><b data-stat="indicators">118</b> <span data-l="nav.indicators">Indicators</span></li>
-      <li><b data-stat="instruments">3,007</b> <span data-l="search.stocks">Stocks and ETFs</span></li>
-      <li><b data-stat="holders">18</b> <span data-l="st.hold">Institutions</span></li>
-      <li><b data-count="12">12</b> <span data-l="me.4t">Sources</span></li>
-    </ul>
   </div>
 </section>
 </main>
@@ -134,12 +161,14 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="data/sectors.js"></script>
 <script src="data/global.js"></script>
 <script src="data/crypto.js"></script>
+<script src="data/landing.js"></script>
 <script src="assets/i18n.js"></script>
 <script src="assets/i18n-more.js"></script>
 <script src="assets/i18n-data.js"></script>
 <script src="assets/i18n-extra.js"></script>
 <script src="assets/i18n-add.js"></script>
 <script src="assets/i18n-crypto.js"></script>
+<script src="assets/i18n-signals.js"></script>
 <script src="assets/i18n-ui.js"></script>
 <script src="assets/landing.js"></script>
 </body>

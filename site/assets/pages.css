@@ -7,7 +7,7 @@
 .pg a:hover { text-decoration: underline; }
 .pg > header a { color: var(--ink-2); }
 .pg .pg-brand { color: var(--ink); font-weight: 650; }
-.pg-trail { margin: 36px 0 6px; font-size: 13px; color: var(--muted); }
+.pg .pg-trail { margin: 40px 0 8px; font-size: 13px; color: var(--muted); }
 .pg h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.25; letter-spacing: -.01em; color: var(--ink); text-wrap: balance; }
 .pg h2 { margin: 36px 0 10px; font-size: 18px; line-height: 1.35; color: var(--ink); }
 .pg p { margin: 0 0 12px; }

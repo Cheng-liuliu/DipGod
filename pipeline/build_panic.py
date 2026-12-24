@@ -169,7 +169,7 @@ def main():
     with open(os.path.join(SITE_DATA, "panic.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(SITE_DATA, "panic.js"), "w", encoding="utf-8") as f:
-        f.write("window.SIGNALREGIME_PANIC=")
+        f.write("window.DIPGOD_PANIC=")
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";")
     kb = os.path.getsize(os.path.join(SITE_DATA, "panic.json")) / 1024

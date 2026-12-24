@@ -17,7 +17,7 @@ REFRESH = "--refresh" in sys.argv
 if "--max-age" in sys.argv:
     MAX_AGE = float(sys.argv[sys.argv.index("--max-age") + 1])
 SEC_AGE = 168.0  # filings are immutable once published; weekly is plenty
-UA_SEC = "SignalRegime research signalregime@example.com"
+UA_SEC = "DipGod research dipgod@example.com"
 
 SECTOR_ETFS = ["XLK", "XLE", "XLF", "XLV", "XLI", "XLB", "XLRE", "XLU", "XLP", "XLY", "XLC"]
 GLOBAL_SYMBOLS = {

@@ -37,7 +37,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
 import yahoo  # noqa: E402
-from backtest_signals import BUY, SELL, COOL, WARMUP, sma, rsi_w, rolling  # noqa: E402
+import signal_rules as sr  # noqa: E402
 from build_screener import (sma as bs_sma, rsi_series, rolling_vol,  # noqa: E402
                             pct_rank, ret, spark_values)
 from common import RAW, SITE_DATA, is_fresh, save_json  # noqa: E402
@@ -90,7 +90,7 @@ def load_one(job, refresh):
     return sym, "ok", len(final)
 
 
-def build_row(sym, meta, rows):
+def build_row(sym, meta, rows, bmap):
     """Same shape as a screener.json stock row, so the UI needs no special case."""
     if not rows or len(rows) < MIN_SESSIONS:
         return None
@@ -127,7 +127,7 @@ def build_row(sym, meta, rows):
         "d20P": pct_rank(d20, i),
         "d5": round(d5[i], 2) if d5[i] is not None else None,
         "offLow": round((c[i] / lo20[i] - 1) * 100, 2) if lo20[i] else None,
-        "offHigh": None,
+        **sr.live_fields(dates, c, bmap),
         "d200": round(d200[i], 2),
         "d200P": pct_rank(d200, i),
         "dd52": round(dd52, 2),
@@ -146,7 +146,7 @@ def build_row(sym, meta, rows):
 
 
 def pct_fast(series, min_n=60):
-    """Expanding percentile, O(n log n), equivalent to backtest_signals.expanding_pct."""
+    """Expanding percentile, O(n log n), share of past values at or below today's."""
     out, seen = [None] * len(series), []
     for i, x in enumerate(series):
         if x is None:
@@ -158,11 +158,11 @@ def pct_fast(series, min_n=60):
 
 
 def baseline_returns(rows):
-    if not rows or len(rows) < WARMUP + 21:
+    if not rows or len(rows) < sr.WARMUP + 21:
         return []
     c = [r[1] for r in rows]
     out = []
-    for i in range(WARMUP, len(c) - 20, 3):
+    for i in range(sr.WARMUP, len(c) - 20, 3):
         r = (c[i + 20] / c[i] - 1) * 100
         if -90 < r < 300:
             out.append(r)
@@ -171,54 +171,16 @@ def baseline_returns(rows):
 
 def evaluate(rows, bench):
     """Replay the stock rules over one ETF, return trade stats + today's state."""
-    if not rows or len(rows) < WARMUP + 61:
+    if not rows or len(rows) < sr.WARMUP + 61:
         return None
     dates = [r[0] for r in rows]
     c = [r[1] for r in rows]
     n = len(c)
-    ma5, ma20, ma200 = sma(c, 5), sma(c, 20), sma(c, 200)
-    rsi = rsi_w(c)
-    hi252, lo252 = rolling(c, 252, True), rolling(c, 252, False)
-    lo20 = rolling(c, 20, False)
-    d20, d5, d200, dd52, pos52, offLow = ([None] * n for _ in range(6))
-    for i in range(n):
-        if ma20[i]:
-            d20[i] = (c[i] / ma20[i] - 1) * 100
-        if ma5[i]:
-            d5[i] = (c[i] / ma5[i] - 1) * 100
-        if ma200[i]:
-            d200[i] = (c[i] / ma200[i] - 1) * 100
-        if hi252[i]:
-            dd52[i] = (c[i] / hi252[i] - 1) * 100
-            if lo252[i] and hi252[i] > lo252[i]:
-                pos52[i] = (c[i] - lo252[i]) / (hi252[i] - lo252[i]) * 100
-        if lo20[i]:
-            offLow[i] = (c[i] / lo20[i] - 1) * 100
-    rsiP = pct_fast(rsi)
     bmap = {b[0]: b[1] for b in bench}
     bdates = [b[0] for b in bench]
     bidx = {d: i for i, d in enumerate(bdates)}
-
-    hits = {"buy": [], "sell": []}
-    cool = {"buy": -99, "sell": -99}
-    for i in range(WARMUP, n):
-        chg = c[i] - c[i - 1]
-        if (i - cool["buy"] > COOL and chg > 0 and d5[i] is not None and d5[i] >= BUY["d5"]
-                and offLow[i] is not None and offLow[i] >= BUY["offLow"]
-                and ((d20[i] is not None and d20[i] <= BUY["d20"] and rsi[i] is not None
-                      and rsi[i] <= BUY["rsi"])
-                     or (dd52[i] is not None and dd52[i] <= BUY["dd"]
-                         and pos52[i] is not None and pos52[i] <= BUY["pos"]))):
-            hits["buy"].append(i)
-            cool["buy"] = i
-        if (i - cool["sell"] > COOL and chg < 0 and d5[i] is not None and d5[i] <= SELL["d5"]
-                and ((rsiP[i] is not None and rsiP[i] >= SELL["rsiP"]
-                      and pos52[i] is not None and pos52[i] >= SELL["pos52"]
-                      and d200[i] is not None and d200[i] >= SELL["d200"])
-                     or (rsi[i] is not None and rsi[i] >= SELL["exhRsi"]
-                         and dd52[i] is not None and dd52[i] >= SELL["exhDD"]))):
-            hits["sell"].append(i)
-            cool["sell"] = i
+    hits = sr.signals(dates, c, bmap)
+    hits = {"buy": hits["buy"], "sell": hits["sell"]}
 
     def fwd(idxs):
         rs, ex = [], []
@@ -313,13 +275,15 @@ def main():
     with open(os.path.join(SITE_DATA, "etf_list.json"), "w", encoding="utf-8") as f:
         f.write(wtext)
     with open(os.path.join(SITE_DATA, "etf_list.js"), "w", encoding="utf-8") as f:
-        f.write("window.SIGNALREGIME_ETFLIST=" + wtext + ";")
+        f.write("window.DIPGOD_ETFLIST=" + wtext + ";")
     print(f"etf: list {len(listing)} mainstream ETFs (+ browser copy)", flush=True)
 
     # ---- 2. rows for the main screener table
+    bench = pxstore.read(os.path.join(PX, "_BENCH.js"))
+    bmap = {b[0]: b[1] for b in bench}
     rows_out = []
     for t, m in meta.items():
-        r = build_row(t, m, pxstore.read(os.path.join(PX, f"{t}.js")))
+        r = build_row(t, m, pxstore.read(os.path.join(PX, f"{t}.js")), bmap)
         if r:
             rows_out.append(r)
     rows_out.sort(key=lambda x: x["t"])
@@ -338,14 +302,13 @@ def main():
         with open(os.path.join(SITE_DATA, "extra_rows.json"), "w", encoding="utf-8") as f:
             f.write(etext)
         with open(os.path.join(SITE_DATA, "extra_rows.js"), "w", encoding="utf-8") as f:
-            f.write("window.SIGNALREGIME_EXTRA=" + etext + ";")
+            f.write("window.DIPGOD_EXTRA=" + etext + ";")
 
     write_extra()
     print(f"etf: {len(rows_out)} screener rows ({extra['etf_count']} ETF + "
           f"{len(rows_out) - extra['etf_count']} Reddit-only)", flush=True)
 
     # ---- 3. replay the stock rules over ETFs only
-    bench = pxstore.read(os.path.join(PX, "_BENCH.js"))
     by_etf, agg, base_rs = [], {"buy": [], "sell": []}, []
     pooled = {"buy": [], "sell": []}
     for t in mainstream:
@@ -384,16 +347,15 @@ def main():
     out = {
         "generated_at": datetime.datetime.now(datetime.timezone.utc)
                         .isoformat(timespec="seconds").replace("+00:00", "Z"),
-        "source": "Yahoo ETF daily history; rules imported from backtest_signals.py",
+        "source": "Yahoo ETF daily history; rules from signal_rules.py",
         "list_count": len(listing),
         "listed_count": ms.get("listed_count"),
         "history_count": len(by_etf),
-        "rules": {"buy": BUY, "sell": SELL, "cooldown": COOL},
+        "rules": {"buy": sr.BUY, "exit": sr.EXIT, "sell": sr.SELL},
         "baseline": baseline,
         "summary": summary,
         "note": "win20 pools every signal; per-ETF averaging inflates tiny samples. "
-                "See data/raw/etf_edge_validation.json for clustered bootstrap, "
-                "matched random-day control, costs and the out-of-sample split.",
+                "The rules were chosen on stocks and not validated on ETFs.",
         "today": {
             "buy": [x["t"] for x in by_etf if "buy" in x["today"]],
             "sell": [x["t"] for x in by_etf if "sell" in x["today"]],
@@ -404,7 +366,7 @@ def main():
     with open(os.path.join(SITE_DATA, "etf_signals.json"), "w", encoding="utf-8") as f:
         f.write(text)
     with open(os.path.join(SITE_DATA, "etf_signals.js"), "w", encoding="utf-8") as f:
-        f.write("window.SIGNALREGIME_ETF=" + text + ";")
+        f.write("window.DIPGOD_ETF=" + text + ";")
     # the ETF chip needs its own evidence numbers available synchronously
     extra["evidence"] = {"baseline": baseline, "summary": summary,
                          "note": out["note"]}

@@ -18,6 +18,7 @@
     "arrow-left": '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
     "arrow-right": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
     "arrow-up-right": '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+    "panel": '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
     "menu": '<path d="M4 6h16M4 12h16M4 18h16"/>',
     "x": '<path d="M18 6 6 18M6 6l12 12"/>',
     "check": '<path d="M20 6 9 17l-5-5"/>',

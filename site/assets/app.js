@@ -1,8 +1,8 @@
-/* SignalRegime dashboard — vanilla JS, no dependencies */
+/* DipGod dashboard — vanilla JS, no dependencies */
 (function () {
   "use strict";
 
-  const CAT = window.SIGNALREGIME_CATALOG;
+  const CAT = window.DIPGOD_CATALOG;
   const I18N = window.I18N || { locales: [{ code: "en", label: "English", dir: "ltr" }], ui: { en: {} }, cats: {} };
   const NAMES = window.I18N_NAMES || {};
   const TEXT = window.I18N_TEXT || {};
@@ -16,14 +16,14 @@
 
   if (!CAT) {
     document.body.innerHTML =
-      '<div style="padding:60px;font-family:sans-serif">数据文件缺失：请先运行 <code>python3 pipeline/build.py</code>。</div>';
+      '<div style="padding:60px;font-family:sans-serif">資料文件缺失：請先運行 <code>python3 pipeline/build.py</code>。</div>';
     return;
   }
 
   const IND = CAT.indicators;
   const BY_ID = Object.fromEntries(IND.map((i) => [i.id, i]));
   const LOCALES = I18N.locales;
-  const STORE = "signalregime.lang";
+  const STORE = "dipgod.lang";
 
   /* ---------------------------------------------------------------- i18n */
   let loc = detectLocale();
@@ -43,9 +43,6 @@
     const extra = I18N.extra || {};
     let s = pack[key];
     if (s == null && extra[loc]) s = extra[loc][key];
-    if (s == null && loc === "zh-TW" && extra["zh-CN"] && extra["zh-CN"][key]) {
-      s = toTW(extra["zh-CN"][key]);
-    }
     if (s == null) s = (I18N.ui.en || {})[key];
     if (s == null && extra.en) s = extra.en[key];
     if (s == null) return key;
@@ -63,37 +60,7 @@
   }
 
   function indName(ind) {
-    if (loc === "zh-CN") return ind.name;
     return (NAMES[loc] && NAMES[loc][ind.id]) || (NAMES.en && NAMES.en[ind.id]) || ind.name;
-  }
-
-  // conservative simplified → traditional map (unambiguous characters only)
-  const TW = ("与與为為这這个個数數据據时時間間发發关關键鍵经經济濟长長债債险險风風币幣货貨场場宽寬标標" +
-    "势勢动動观觀测測预預变變图圖线線红紅绿綠涨漲买買卖賣资資产產负負汇匯银銀联聯储儲备備准準机機构構" +
-    "权權报報财財务務营營业業员員贸貿进進顺順胀脹缩縮温溫贷貸评評级級优優违違约約监監紧緊松鬆净淨压壓" +
-    "撑撐溃潰复復苏蘇条條扩擴张張转轉点點离離价價仓倉减減结結额額头頭极極历歷样樣订訂滞滯领領频頻统統" +
-    "计計显顯页頁网網语語选選择擇缓緩对對来來说說读讀详詳闭閉开開暂暫无無错錯误誤请請试試设設组組综綜" +
-    "盘盤绪緒贪貪挂掛亏虧实實际際职職劳勞国國内內总總销銷费費购購账賬户戶应應广廣义義黄黃铜銅参參于於" +
-    "从從众眾会會传傳体體侧側倾傾偿償兴興养養军軍农農决決况況几幾划劃则則刚剛创創别別剧劇办辦医醫华華" +
-    "协協单單卫衛厂廠县縣双雙号號响響启啟问問声聲处處够夠夺奪奋奮妇婦妈媽娱娛孙孫学學宁寧宝寶审審宾賓" +
-    "宪憲岁歲岛島峡峽师師帅帥帐帳带帶帮幫库庫庙廟庆慶异異弃棄弥彌弯彎弹彈强強归歸当當录錄征徵径徑忆憶" +
-    "态態怀懷怜憐恋戀恶惡恼惱悬懸惊驚惧懼惨慘惩懲愤憤愿願杀殺毕畢气氣汉漢汤湯沟溝没沒浅淺浆漿浑渾浓濃" +
-    "湿濕满滿灭滅灯燈灵靈灾災炉爐炼煉烂爛烟煙热熱爱愛爷爺牵牽状狀犹猶独獨狱獄猎獵猪豬猫貓献獻环環现現" +
-    "疗療皱皺盐鹽码碼础礎硕碩确確礼禮积積称稱稳穩穷窮竞競笔筆筑築简簡类類织織终終绕繞绘繪给給络絡绝絕" +
-    "继繼绩績续續维維缀綴罗羅罚罰聪聰肤膚肾腎胁脅胆膽胜勝脉脈脑腦脚腳脸臉艺藝节節苹蘋范範荣榮药藥获獲" +
-    "蓝藍虑慮虚虛虫蟲虽雖见見规規视視览覽觉覺誉譽讨討让讓训訓议議讯訊记記讲講论論访訪证證识識诉訴词詞" +
-    "译譯诗詩诚誠话話诸諸课課谁誰调調谈談谢謝谱譜贝貝贡貢质質贩販贫貧贯貫贱賤贴貼贵貴贺賀贼賊赋賦赌賭" +
-    "赏賞赔賠赖賴赚賺赛賽赞讚赠贈赢贏践踐车車轨軌轮輪软軟轰轰轴軸轻輕载載较較辅輔辆輛输輸辞辭边邊达達" +
-    "迁遷过過迈邁运運还還远遠适適递遞逻邏遗遺遥遙邮郵邻鄰酱醬释釋钉釘针針钟鐘钢鋼钥鑰钱錢铁鐵铃鈴铺鋪" +
-    "链鏈锁鎖锅鍋锻鍛镜鏡门門闻聞阀閥阅閱阔闊队隊阶階阳陽阴陰陆陸陈陳随隨难難项項须須顾顧顿頓颗顆题題" +
-    "颜顏飞飛饭飯饮飲饰飾饱飽饿餓马馬驱驅驾駕验驗骑騎鱼魚鲜鮮鸟鳥鸡雞鸣鳴鸭鴨鹰鷹齐齊齿齒龙龍龟龜");
-  const TW_MAP = {};
-  for (let i = 0; i + 1 < TW.length; i += 2) TW_MAP[TW[i]] = TW[i + 1];
-  function toTW(s) {
-    if (!s) return s;
-    let out = "";
-    for (const ch of s) out += TW_MAP[ch] || ch;
-    return out;
   }
 
   function longText(ind) {
@@ -104,24 +71,21 @@
   }
   function indDesc(ind) {
     const L = longText(ind);
-    if (loc === "zh-CN") return L.zh.d || ind.desc;
-    if (loc === "zh-TW") return toTW(L.zh.d || ind.desc);
+    if (loc === "zh-TW" && L.zh.d) return L.zh.d;
     return L.en.d || (TEXT.en[ind.id] || {}).desc || ind.desc;
   }
   function deep(ind, field) {
     const D = window.I18N_DEEP || {};
     let e = null;
-    if (loc === "zh-CN") e = (D.zh || {})[ind.id];
-    else if (loc === "zh-TW") e = (D.zh || {})[ind.id];
+    if (loc === "zh-TW") e = (D.zh || {})[ind.id];
     else e = (D[loc] || D.en || {})[ind.id];
     if (!e || !e[field]) return "";
-    return loc === "zh-TW" ? toTW(e[field]) : e[field];
+    return e[field];
   }
 
   function indRead(ind) {
     const L = longText(ind);
-    if (loc === "zh-CN") return L.zh.r || ind.read;
-    if (loc === "zh-TW") return toTW(L.zh.r || ind.read);
+    if (loc === "zh-TW" && L.zh.r) return L.zh.r;
     return L.en.r || (TEXT.en[ind.id] || {}).read || ind.read;
   }
 
@@ -207,15 +171,13 @@
 
   const SUB_LABEL = {
     en: { trend: "Trend", vol: "Volatility", sentiment: "Positioning", macro: "Macro", liquidity: "Liquidity" },
-    "zh-CN": { trend: "趋势", vol: "波动率", sentiment: "情绪仓位", macro: "宏观信用", liquidity: "流动性" },
     "zh-TW": { trend: "趨勢", vol: "波動率", sentiment: "情緒倉位", macro: "宏觀信用", liquidity: "流動性" },
     ja: { trend: "トレンド", vol: "ボラティリティ", sentiment: "ポジション", macro: "マクロ信用", liquidity: "流動性" },
     ko: { trend: "추세", vol: "변동성", sentiment: "포지션", macro: "거시 신용", liquidity: "유동성" },
     de: { trend: "Trend", vol: "Volatilität", sentiment: "Positionierung", macro: "Makro-Kredit", liquidity: "Liquidität" },
     fr: { trend: "Tendance", vol: "Volatilité", sentiment: "Positionnement", macro: "Crédit macro", liquidity: "Liquidité" },
     nl: { trend: "Trend", vol: "Volatiliteit", sentiment: "Positionering", macro: "Macrokrediet", liquidity: "Liquiditeit" },
-    es: { trend: "Tendencia", vol: "Volatilidad", sentiment: "Posicionamiento", macro: "Crédito macro", liquidity: "Liquidez" },
-    ar: { trend: "الاتجاه", vol: "التقلب", sentiment: "المراكز", macro: "الائتمان الكلي", liquidity: "السيولة" }
+    es: { trend: "Tendencia", vol: "Volatilidad", sentiment: "Posicionamiento", macro: "Crédito macro", liquidity: "Liquidez" }
   };
   const subName = (k) => (SUB_LABEL[loc] || SUB_LABEL.en)[k];
 
@@ -240,6 +202,8 @@
       </tr>`).join("") + "</tbody></table>";
   }
 
+  const KEY_MARKETS = ["spx", "ndx", "rut", "vix", "dgs10", "dxy", "gold", "oil", "hy_oas", "btc"];
+
   function renderHero() {
     const comp = CAT.composite;
     if (!comp) return;
@@ -249,10 +213,15 @@
     const subs = comp.subs || {};
     const order = ["trend", "vol", "sentiment", "macro", "liquidity"].filter((k) => subs[k]);
     $("#subs").innerHTML = order.map((k) =>
-      `<div class="sub-row">
-         <div class="sub-name">${subName(k)}<small>${subs[k].weight}%</small></div>
-         <div class="sub-track"><div class="sub-fill" style="width:${subs[k].score}%"></div></div>
-         <div class="sub-val">${subs[k].score.toFixed(0)}</div>
+      `<div class="cell">
+         <div class="cell-k">${subName(k)}<small>${subs[k].weight}%</small></div>
+         <div class="cell-v"><b>${subs[k].score.toFixed(0)}</b><span style="color:${BANDS[zoneIdx(subs[k].score)]}">${zoneName(subs[k].score)}</span></div>
+         <div class="sub-track"><div class="sub-fill" style="width:${subs[k].score}%;background:${BANDS[zoneIdx(subs[k].score)]}"></div></div>
+         ${subs[k].parts.map((p) => {
+           const name = esc(indName(BY_ID[p.id] || { id: p.id, name: p.id }));
+           return `<button class="part" data-ind="${p.id}" title="${name}"><span>${name}</span>
+             <i><u style="inset-inline-start:${Math.min(98, p.score)}%;background:${BANDS[zoneIdx(p.score)]}"></u></i><b>${p.score.toFixed(0)}</b></button>`;
+         }).join("")}
        </div>`).join("");
 
     const ranked = order.slice().sort((a, b) => subs[b].score - subs[a].score);
@@ -263,8 +232,12 @@
     }) : "";
 
     renderHist();
-    $("#snapshot").innerHTML = indTable(["spx", "ndx", "vix", "dgs10", "hy_oas"].map((id) => BY_ID[id]).filter(Boolean));
-    const st = window.SIGNALREGIME_STATS || {};
+    $("#snapshot").innerHTML = KEY_MARKETS.map((id) => BY_ID[id]).filter(Boolean).map((i) =>
+      `<button class="cell" data-ind="${i.id}"><span class="cell-k">${esc(indName(i))}</span>
+        <span class="cell-v"><b>${fmtValue(i, i.latest.value)}${i.unit === "%" ? "%" : ""}</b>
+        <span class="${deltaClass(i, i.latest.chg_1m)}">${fmtDelta(i, i.latest.chg_1m)}</span><small>1M</small></span>
+        ${sparkline(i.spark, {})}</button>`).join("");
+    const st = window.DIPGOD_STATS || {};
     $("#freshness").textContent = t("data.asof", { d: st.as_of || comp.as_of });
   }
 
@@ -302,9 +275,7 @@
     vals.forEach((v, i) => { d += (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1); });
     const C = chartInk();
     const color = ind.tone > 0 ? C.bull : ind.tone < 0 ? C.bear : C.axis;
-    const area = d + `L${x(pts.length - 1).toFixed(1)},${H} L${x(0).toFixed(1)},${H} Z`;
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      <path d="${area}" fill="${color}" opacity=".07"/>
       <path d="${d}" fill="none" stroke="${color}" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
     </svg>`;
   }
@@ -321,6 +292,7 @@
       <div class="card-val"><b>${fmtValue(ind, ind.latest.value)}</b><span>${unitOf(ind)}</span>
         ${pct == null ? "" : `<span class="pctl">${t("card.pctl")} ${pct.toFixed(0)}%</span>`}</div>
       <div class="spark">${sparkline(ind.spark, {})}</div>
+      ${pct == null ? "" : `<div class="pbar"><u style="inset-inline-start:${Math.min(99, pct)}%"></u></div>`}
       <div class="card-delta">
         <span class="${deltaClass(ind, ind.latest.chg_1m)}"><em>1M</em>${fmtDelta(ind, ind.latest.chg_1m)}</span>
         <span class="${deltaClass(ind, ind.latest.chg_1y)}"><em>1Y</em>${fmtDelta(ind, ind.latest.chg_1y)}</span>
@@ -333,9 +305,9 @@
   }
 
   /* ---------------------------------------------------------------- sections */
-  const state = { cat: null, q: "", current: null, range: "5Y", compare: "", full: false, market: null, marketKind: null, globalPeriod: "m", marketRange: "MAX", stock: null, stockTab: null, stockRange: "3Y", stockCtx: null, stockBt: null, stockSig: null, scrQ: "", scrGroup: "all" };
+  const state = { cat: null, current: null, range: "5Y", compare: "", full: false, market: null, marketKind: null, globalPeriod: "m", marketRange: "MAX", stock: null, stockTab: null, stockRange: "3Y", stockCtx: null, stockBt: null, stockSig: null, scrQ: "", scrGroup: "all", scrSort: null };
 
-  /* the top search also finds tickers and company names: exact ticker first,
+  /* the search panel finds tickers and company names: exact ticker first,
      then ticker prefix, then a word in the name */
   function stockHits(q) {
     if (!q || !SCR) return [];
@@ -354,13 +326,7 @@
     let shown = 0;
     CAT.categories.forEach((cat) => {
       if (state.cat && state.cat !== cat.id) return;
-      let items = IND.filter((i) => i.cat === cat.id);
-      if (state.q) {
-        const s = state.q.toLowerCase();
-        items = items.filter((i) =>
-          (indName(i) + " " + indDesc(i) + " " + i.src_id + " " + i.id + " " + catMeta(cat.id).name)
-            .toLowerCase().includes(s));
-      }
+      const items = IND.filter((i) => i.cat === cat.id);
       if (!items.length) return;
       shown += items.length;
       const sec = el("section", "section");
@@ -372,17 +338,6 @@
       sec.appendChild(grid);
       host.appendChild(sec);
     });
-    const stocks = stockHits(state.q);
-    if (stocks.length) {
-      const sec = el("section", "section");
-      sec.innerHTML = `<div class="section-head"><h2>${t("search.stocks")}</h2></div><div class="hits">` +
-        stocks.map((r) => `<button class="hit-row" data-t="${esc(r.t)}"><b>${esc(r.t)}</b><span>${esc(r.n)}</span></button>`).join("") + "</div>";
-      sec.querySelectorAll("button").forEach((b) => {
-        b.addEventListener("click", () => openStockModal(SCR_ROWS.find((r) => r.t === b.dataset.t)));
-      });
-      host.prepend(sec);
-    }
-    if (!shown && !stocks.length) host.innerHTML = `<div class="empty">${esc(t("empty.q", { q: state.q }))}</div>`;
     $("#count").textContent = t("count", { n: shown, total: IND.length });
   }
 
@@ -441,15 +396,14 @@
     const dark = document.documentElement.dataset.theme === "dark";
     return {
       dark: dark,
-      ink: dark ? "#dbe4ef" : "#10151d",      // series line, hover rule, needle
-      grid: dark ? "#1a2330" : "#eef1f6",     // horizontal rules: barely there
-      axis: dark ? "#7d8a9a" : "#8b95a3",     // tick and date labels
-      halo: dark ? "#0b1017" : "#ffffff",     // marker outline = canvas colour
-      band: dark ? "#8ab6e0" : "#17324d",     // recession / reference shading
-      legend: dark ? "#c8d2de" : "#3d4756",
-      bull: dark ? "#35cf9b" : "#0f7a5a",
-      bear: dark ? "#ff7a6b" : "#c02b21",
-      pane: dark ? "#0e141c" : "#fafbfd"
+      ink: dark ? "#ededed" : "#16171a",      // series line, hover rule, needle
+      grid: dark ? "#424242" : "#dcdce0",     // horizontal rules: barely there
+      axis: dark ? "#92929a" : "#75757e",     // tick and date labels
+      halo: dark ? "#121212" : "#ffffff",     // marker outline = canvas colour
+      band: dark ? "#ffffff" : "#16171a",     // recession / reference shading
+      legend: dark ? "#d4d4d4" : "#3f3f46",
+      bull: dark ? "#34c46a" : "#15803d",
+      bear: dark ? "#ff6a45" : "#d1381c"
     };
   }
 
@@ -465,10 +419,12 @@
     const W = Math.max(300, Math.min(1400, host.clientWidth || 920)), H = opts.height || 330;
     host._chart = { args: [pts, ind, opts], w: host.clientWidth };
     const narrow = W < 560;
-    const m = { l: narrow ? 46 : 56, r: cmpInd ? (narrow ? 46 : 58) : 8, t: cmpInd ? 34 : 12, b: 30 };
-    const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const vals = pts.map((p) => p[1]);
     let lo = Math.min(...vals), hi = Math.max(...vals);
+    const tagW = (v) => Math.ceil(textW(fmtValue(ind, v), 10.5)) + 12;
+    const m = { l: cmpInd ? (narrow ? 46 : 58) : 2, t: cmpInd ? 34 : 12, b: 30,
+                r: Math.max(40, tagW(lo), tagW(hi), tagW(vals[vals.length - 1])) + 6 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const pad = (hi - lo) * 0.08 || 1;
     lo -= pad; hi += pad;
     if (opts.lo != null) { lo = opts.lo; hi = opts.hi; }
@@ -528,27 +484,32 @@
 
     // one small mark in the corner, so a shared screenshot names its source
     if (!opts.noWatermark) {
-      s += `<text x="${W - m.r - 6}" y="${m.t + ph - 8}" text-anchor="end" font-size="11" fill="${C.axis}" opacity=".6">SignalRegime</text>`;
+      s += `<text x="${W - m.r - 6}" y="${m.t + ph - 8}" text-anchor="end" font-size="11" fill="${C.axis}" opacity=".6">DipGod</text>`;
     }
 
+    const lastV = vals[vals.length - 1], lastY = Y(lastV);
+    const tag = (v, y, fill) => `<rect x="${W - m.r + 3}" y="${(y - 9).toFixed(1)}" width="${tagW(v)}" height="18" rx="3" fill="${fill}"/>` +
+      `<text x="${W - m.r + 9}" y="${(y + 3.7).toFixed(1)}" font-size="10.5" font-weight="600" fill="${C.halo}">${fmtValue(ind, v)}</text>`;
     niceTicks(lo, hi, 5).forEach((tk) => {
       const y = Y(tk);
       if (y < m.t - 1 || y > m.t + ph + 1) return;
-      s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1"/>`;
-      s += `<text x="${m.l - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${C.axis}">${nf(tk, Math.abs(tk) >= 100 ? 0 : dec)}</text>`;
+      s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="1 4"/>`;
+      if (Math.abs(y - lastY) > 14) s += `<text x="${W - m.r + 9}" y="${(y + 3.5).toFixed(1)}" font-size="10.5" fill="${C.axis}">${nf(tk, Math.abs(tk) >= 100 ? 0 : dec)}</text>`;
     });
     if (cmpInd && cvals.some((v) => v != null)) {
       niceTicks(cLo, cHi, 5).forEach((tk) => {
         const y = CY(tk);
         if (y < m.t - 1 || y > m.t + ph + 1) return;
-        s += `<text x="${W - m.r + 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="start" font-size="10.5" fill="${cColor}">${nf(tk, Math.abs(tk) >= 100 ? 0 : (cmpInd.dec != null ? cmpInd.dec : 2))}</text>`;
+        s += `<text x="${m.l - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${cColor}">${nf(tk, Math.abs(tk) >= 100 ? 0 : (cmpInd.dec != null ? cmpInd.dec : 2))}</text>`;
       });
     }
 
     let d = "";
     pts.forEach((p, i) => { d += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p[1]).toFixed(1); });
-    s += `<path d="${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z" fill="${color}" fill-opacity=".08"/>`;
-    s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<path d="${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z" fill="${color}" fill-opacity=".045"/>`;
+    s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+    s += tag(lastV, lastY, color);
 
     if (cmpInd) {
       let cd = "", started = false;
@@ -633,9 +594,10 @@
       <circle id="selD1" r="3.8" fill="${C.halo}" stroke="${C.bull}" stroke-width="2"/>
       <circle id="selD2" r="3.8" fill="${C.halo}" stroke="${C.bull}" stroke-width="2"/>
     </g>`;
-    s += `<g id="hover" style="display:none"><line id="hx" y1="${m.t}" y2="${m.t + ph}" stroke="${C.ink}" stroke-width="1" stroke-dasharray="3 3" opacity=".4"/>
+    s += `<g id="hover" style="display:none"><line id="hx" y1="${m.t}" y2="${m.t + ph}" stroke="${C.axis}" stroke-width="1" stroke-dasharray="2 3"/>
+      <line id="hy" x1="${m.l}" x2="${W - m.r}" stroke="${C.axis}" stroke-width="1" stroke-dasharray="2 3"/>
       <circle id="hd" r="3.6" fill="${color}" stroke="${C.halo}" stroke-width="1.6"/>
-      <circle id="hd2" r="3.2" fill="${cColor}" stroke="${C.halo}" stroke-width="1.4"/></g>`;
+      <circle id="hd2" r="3.2" fill="${cColor}" stroke="${C.halo}" stroke-width="1.4"/><g id="hv"></g><g id="ht"></g></g>`;
     s += `<rect id="hit" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent" style="cursor:crosshair"/>`;
     s += "</svg>";
 
@@ -646,6 +608,7 @@
     const hx = host.querySelector("#hx");
     const hd = host.querySelector("#hd");
     const hd2 = host.querySelector("#hd2");
+    const hy = host.querySelector("#hy"), hv = host.querySelector("#hv"), ht = host.querySelector("#ht");
     const hov = host.querySelector("#hover");
     const selG = host.querySelector("#sel");
     const selRect = host.querySelector("#selRect");
@@ -715,6 +678,12 @@
       hov.style.display = "";
       hx.setAttribute("x1", x); hx.setAttribute("x2", x);
       hd.setAttribute("cx", x); hd.setAttribute("cy", y);
+      hy.setAttribute("y1", y); hy.setAttribute("y2", y);
+      hv.innerHTML = tag(pts[i][1], y, C.ink);
+      const dw = textW(pts[i][0], 10.5) + 14, dx = Math.max(m.l, Math.min(W - m.r - dw, x - dw / 2));
+      ht.innerHTML = `<rect x="${dx.toFixed(1)}" y="${H - 22}" width="${dw.toFixed(1)}" height="19" rx="3" fill="${C.ink}"/>` +
+        `<text x="${(dx + dw / 2).toFixed(1)}" y="${H - 8.6}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${C.halo}">${pts[i][0]}</text>`;
+      if (!cmpInd) { hd2.style.display = "none"; tip.classList.remove("on"); return; }   // the axes already say it
       let html = `<b>${pts[i][0]}</b><br>${indName(ind)} <b>${fmtValue(ind, pts[i][1])}</b> ${unitOf(ind)}`;
       if (cmpInd && cvals[i] != null) {
         hd2.style.display = "";
@@ -772,15 +741,15 @@
   const seriesCache = {};
   function loadSeries(id) {
     if (seriesCache[id]) return Promise.resolve(seriesCache[id]);
-    if (window.SIGNALREGIME_SERIES && window.SIGNALREGIME_SERIES[id]) {
-      seriesCache[id] = window.SIGNALREGIME_SERIES[id];
+    if (window.DIPGOD_SERIES && window.DIPGOD_SERIES[id]) {
+      seriesCache[id] = window.DIPGOD_SERIES[id];
       return Promise.resolve(seriesCache[id]);
     }
     return new Promise((res, rej) => {
       const sc = document.createElement("script");
       sc.src = "data/series/" + id + ".js";
       sc.onload = () => {
-        const d = window.SIGNALREGIME_SERIES && window.SIGNALREGIME_SERIES[id];
+        const d = window.DIPGOD_SERIES && window.DIPGOD_SERIES[id];
         if (d) { seriesCache[id] = d; res(d); } else rej(new Error("empty"));
       };
       sc.onerror = () => rej(new Error("load " + id));
@@ -837,7 +806,40 @@
       if (wasOpen || restoring) history.replaceState(null, "", url);
       else { history.pushState(null, "", url); sheetPushed = true; }
     }
-    if (!wasOpen) { box.scrollTop = 0; $("#sheet").focus({ preventScroll: true }); }
+    $("#sheet").scrollTop = 0;
+    paintStep();
+    if (!wasOpen) $("#sheet").focus({ preventScroll: true });
+  }
+
+  /* the panel steps through whatever list it was opened from: signals, markets
+     or indicators, in the order shown on the page behind it */
+  const rowKey = (n) => n.dataset.t || n.dataset.fx || n.dataset.ind || n.dataset.id;
+  function stepRows() {
+    const kind = state.stock ? "tr[data-t]" : state.market ? (state.marketKind === "fx" ? "tr[data-fx]" : "tr[data-id]")
+      : state.current ? ".card, [data-ind]" : "";
+    const seen = new Set();
+    return kind ? Array.from(document.querySelectorAll(kind)).filter((n) =>
+      n.offsetParent && n.closest(".view") && !seen.has(rowKey(n)) && seen.add(rowKey(n))) : [];
+  }
+  function stepAt(rows) {
+    const key = state.stock ? state.stock.t : state.market ? state.market.id : state.current;
+    return rows.findIndex((n) => rowKey(n) === key);
+  }
+  function paintStep() {
+    const rows = stepRows(), at = stepAt(rows);
+    document.querySelectorAll(".row-on").forEach((n) => n.classList.remove("row-on"));
+    if (at >= 0) rows[at].classList.add("row-on");
+    $("#stepPrev").hidden = $("#stepNext").hidden = at < 0 || rows.length < 2;
+    $("#stepPrev").disabled = at <= 0;
+    $("#stepNext").disabled = at >= rows.length - 1;
+  }
+  function step(d) {
+    const rows = stepRows(), at = stepAt(rows), n = at < 0 ? null : rows[at + d];
+    if (!n) return;
+    n.scrollIntoView({ block: "nearest" });
+    sheetFocus = n;
+    n.click();
+    if ((document.activeElement || {}).disabled) $("#sheet").focus({ preventScroll: true });
   }
 
   function openFromHash() {
@@ -871,7 +873,7 @@
     state.current = id;
     state.market = null;
     state.marketKind = null;
-    state.range = "5Y";
+    if ($("#modal").hidden) state.range = "5Y";   // stepping keeps the range you picked
     state.compare = "";
     showSheet("i=" + id);
     renderSheet(ind);
@@ -960,6 +962,7 @@
       paintScreener();   // the row that opened the dialog is a new element now
       if (!document.contains(sheetFocus)) sheetFocus = document.querySelector(`#scr-table tr[data-t="${wasStock.t}"]`);
     }
+    document.querySelectorAll(".row-on").forEach((n) => n.classList.remove("row-on"));
     if (sheetFocus && document.contains(sheetFocus)) sheetFocus.focus({ preventScroll: true });
     sheetFocus = null;
   }
@@ -1019,8 +1022,8 @@
     });
     $("#btnFull").title = t("modal.full");
     // the shell menus and the stale-data notice translate themselves
-    window.SIGNALREGIME_T = t;
-    document.dispatchEvent(new Event("signalregime:lang"));
+    window.DIPGOD_T = t;
+    document.dispatchEvent(new Event("dipgod:lang"));
   }
 
   function renderAll() {
@@ -1041,12 +1044,12 @@
   }
 
   /* ---------------------------------------------------------------- modules */
-  const SECTORS = window.SIGNALREGIME_SECTORS || null;
-  const GLOBAL = window.SIGNALREGIME_GLOBAL || null;
-  const RESEARCH = window.SIGNALREGIME_RESEARCH || null;
-  const PANIC = window.SIGNALREGIME_PANIC || null;
-  const HOLDINGS = window.SIGNALREGIME_HOLDINGS || null;
-  const ROUTES = ["overview", "indicators", "sectors", "crypto", "global", "holdings", "screener", "research"];
+  const SECTORS = window.DIPGOD_SECTORS || null;
+  const GLOBAL = window.DIPGOD_GLOBAL || null;
+  const RESEARCH = window.DIPGOD_RESEARCH || null;
+  const PANIC = window.DIPGOD_PANIC || null;
+  const HOLDINGS = window.DIPGOD_HOLDINGS || null;
+  const ROUTES = ["overview", "screener", "indicators", "sectors", "global", "crypto", "holdings", "research"];
   const rendered = {};
   let filerIdx = 0;
   let baseIdx = 0;
@@ -1061,26 +1064,25 @@
   function heatBg(v) {
     if (v == null) return "transparent";
     const a = Math.min(0.4, Math.abs(v) / 12 * 0.34 + 0.05);
-    return v >= 0 ? `rgba(15,122,90,${a})` : `rgba(192,43,33,${a})`;
+    return v >= 0 ? `rgba(21,128,61,${a})` : `rgba(209,56,28,${a})`;
   }
   const SECTOR_ZH = {
-    "Information Technology": "信息技术", "Energy": "能源", "Financials": "金融",
-    "Health Care": "医疗保健", "Industrials": "工业", "Materials": "原材料",
-    "Real Estate": "房地产", "Utilities": "公用事业", "Consumer Staples": "必需消费",
-    "Consumer Discretionary": "可选消费", "Communication Services": "通信服务",
+    "Information Technology": "資訊科技", "Energy": "能源", "Financials": "金融",
+    "Health Care": "醫療保健", "Industrials": "工業", "Materials": "原材料",
+    "Real Estate": "房地產", "Utilities": "公用事業", "Consumer Staples": "必需消費",
+    "Consumer Discretionary": "可選消費", "Communication Services": "通訊服務",
     // the all-market list uses Nasdaq's sector names
-    "Technology": "科技", "Finance": "金融", "Telecommunications": "电信",
-    "Basic Materials": "基础材料", "Miscellaneous": "其他", "Other": "其他"
+    "Technology": "科技", "Finance": "金融", "Telecommunications": "電信",
+    "Basic Materials": "基礎材料", "Miscellaneous": "其他", "Other": "其他"
   };
-  const ETF_CAT_ZH = (window.SIGNALREGIME_EXTRA && window.SIGNALREGIME_EXTRA.categories) || {};
-  const zhLoc = (x) => (loc === "zh-TW" ? toTW(x) : x);
-  const sectorName = (n) => (loc === "zh-CN" || loc === "zh-TW")
-    ? zhLoc(SECTOR_ZH[n] || ETF_CAT_ZH[n] || (n === "Reddit" ? "Reddit 热议" : n)) : n;
+  const ETF_CAT_ZH = (window.DIPGOD_EXTRA && window.DIPGOD_EXTRA.categories) || {};
+  const sectorName = (n) => loc === "zh-TW"
+    ? (SECTOR_ZH[n] || ETF_CAT_ZH[n] || (n === "Reddit" ? "Reddit 熱議" : n)) : n;
   const MARKET_ZH = {
-    us: "美国", jp: "日本", de: "德国", gb: "英国", fr: "法国", cn: "中国内地",
-    hk: "中国香港", kr: "韩国", in: "印度", au: "澳大利亚", br: "巴西", ca: "加拿大"
+    us: "美國", jp: "日本", de: "德國", gb: "英國", fr: "法國", cn: "中國內地",
+    hk: "中國香港", kr: "韓國", in: "印度", au: "澳大利亞", br: "巴西", ca: "加拿大"
   };
-  const marketName = (m) => ((loc === "zh-CN" || loc === "zh-TW") ? zhLoc(MARKET_ZH[m.id] || m.name) : m.name);
+  const marketName = (m) => (loc === "zh-TW" ? MARKET_ZH[m.id] || m.name : m.name);
 
   /* ---------------------------------------------------------------- router */
   function routeFromHash() {
@@ -1109,7 +1111,7 @@
     });
     if (!rendered[r]) {
       rendered[r] = true;
-      if (r === "overview") { renderHero(); renderCompChart(); renderMovers(); }
+      if (r === "overview") { renderHero(); renderCompChart(); renderMovers(); renderTopSignals(); }
       if (r === "sectors") renderSectors();
       if (r === "crypto") renderCrypto();
       if (r === "global") renderGlobal();
@@ -1117,8 +1119,9 @@
       if (r === "screener") renderScreener();
       if (r === "research") renderResearch();
     }
-    document.title = t("nav." + r) + " · SignalRegime";
-    if (moved) window.scrollTo(0, 0);
+    document.title = t("nav." + r) + " · DipGod";
+    $("#pageTitle").textContent = t($("#view-" + r).dataset.title);
+    if (moved) { window.scrollTo(0, 0); document.querySelector(".shell-main").scrollTop = 0; }
   }
 
   /* ---------------------------------------------------------------- overview extras */
@@ -1131,11 +1134,75 @@
     return Math.abs(s.value - prev) / span;
   }
 
+  const signalsOf = (tab) => SCR_ROWS.map((s) => ({ s: s, score: 0, passed: scrScore(s, tab).passed }))
+    .filter((r) => r.passed.length).sort(scrOrder(tab));
+
+  /* one ruled cell: label, figure, and an optional share drawn as a bar */
+  const statCell = (label, value, sub, share, color) =>
+    `<div class="cell"><span class="cell-k" title="${esc(label)}">${label}</span><span class="cell-v"><b>${value}</b>${sub ? `<small>${sub}</small>` : ""}</span>` +
+    (share == null ? "" : `<div class="sub-track"><div class="sub-fill" style="width:${share}%;background:${color || "var(--ink)"}"></div></div>`) + "</div>";
+
+  /* the state of every stock in the pool; ETFs are left out so nothing counts twice */
+  function renderBreadth(buys, sells) {
+    const all = SCR.stocks, n = all.length;
+    const count = (f) => all.filter(f).length;
+    const share = (k) => k / n * 100;
+    const up = count((s) => s.chg > 0), down = count((s) => s.chg < 0), above = count((s) => s.d200 > 0);
+    const high = count((s) => s.dd52 != null && s.dd52 >= -5), low = count((s) => s.rsi != null && s.rsi < 30);
+    const num = (k) => k.toLocaleString("en-US"), pc = (k) => share(k).toFixed(0) + "%";
+    $("#breadth").innerHTML =
+      statCell(t("ov.up"), num(up), pc(up), share(up), "var(--bull)") + statCell(t("ov.down"), num(down), pc(down), share(down), "var(--bear)") +
+      statCell(t("ov.above"), pc(above), num(above), share(above)) + statCell(t("ov.high"), num(high), pc(high), share(high)) +
+      statCell(t("ov.low"), num(low), pc(low), share(low)) +
+      `<a class="cell" href="#/screener"><span class="cell-k">${t("scr.title")}</span><span class="cell-v"><b class="up">${buys}</b><small>${t("scr.buy")}</small></span>
+        <span class="cell-v"><b class="down">${sells}</b><small>${t("scr.sell")}</small></span></a>`;
+
+    // one-point bins; everything past five points either way shares the end bars
+    const bins = new Array(12).fill(0);
+    all.forEach((s) => { if (s.chg != null) bins[Math.max(0, Math.min(11, Math.floor(s.chg) + 6))]++; });
+    const W = 420, H = 312, top = 18, base = H - 20, mx = Math.max(...bins), w = W / 12, C = chartInk();
+    $("#ov-dist").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("ov.dist"))}">` + bins.map((k, i) => {
+      const h = k / mx * (base - top), x = i * w;
+      return `<rect x="${(x + 1).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${(w - 2).toFixed(1)}" height="${h.toFixed(1)}" fill="${i < 6 ? C.bear : C.bull}"/>` +
+        `<text x="${(x + w / 2).toFixed(1)}" y="${(base - h - 5).toFixed(1)}" text-anchor="middle" font-size="11" fill="${C.legend}">${k}</text>`;
+    }).join("") + [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((v, i) =>
+      `<text x="${((i + 1) * w).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="11" fill="${C.axis}">${v > 0 ? "+" : ""}${v}${v ? "%" : ""}</text>`).join("") + "</svg>";
+  }
+
+  /* sectors and indices side by side on one colour scale */
+  function renderHeatStrips() {
+    const cols = [["d", "1D"], ["w", "1W"], ["m", "1M"], ["m3", "3M"]];
+    const table = (rows) => '<table class="data heat mini"><thead><tr><th></th>' + cols.map((c) => "<th>" + c[1] + "</th>").join("") + "</tr></thead><tbody>" +
+      rows.map((r) => `<tr><td class="g-name">${esc(r.n)}</td>` + cols.map(([k]) =>
+        `<td class="heat-cell" style="background:${heatBg(r.ret[k])}">${pctS(r.ret[k], 1)}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+    const by = (a, b) => (b.ret.m || 0) - (a.ret.m || 0);
+    if (SECTORS) $("#ov-sectors").innerHTML = table(SECTORS.sectors.slice().sort(by).map((s) => ({ n: sectorName(s.name), ret: s.ret })));
+    if (GLOBAL) $("#ov-global").innerHTML = table(GLOBAL.markets.slice().sort(by).slice(0, 11).map((m) => ({ n: m.index, ret: m.ret })));
+  }
+
+  /* the strongest few on each side, ranked as on the signals page */
+  function renderTopSignals() {
+    renderHeatStrips();
+    if (!SCR) return;
+    const buys = signalsOf("buy"), sells = signalsOf("sell");
+    renderBreadth(buys.length, sells.length);
+    const rows = buys.slice(0, 5).concat(sells.slice(0, 5));
+    $("#ov-signals").innerHTML = rows.length ? '<table class="scr scr-top"><thead><tr><th>' + t("scr.col.stock") + "</th><th>" +
+      t("scr.col.signal") + "</th><th>" + t("scr.col.price") + "</th><th>" + t("scr.col.chg") + '</th><th class="c-w">1M</th></tr></thead><tbody>' +
+      rows.map((r) => '<tr tabindex="0" data-t="' + r.s.t + '"><td>' + stockCell(r.s) + "</td><td>" +
+        r.passed.map((x) => sigBadge(x.kind)).join(" ") + "</td><td>" + nf(r.s.px, 2) +
+        '</td><td class="' + clsOf(r.s.chg) + '">' + pctS(r.s.chg, 2) + '</td><td class="c-w ' + clsOf(r.s.r1m) + '">' + pctS(r.s.r1m, 1) + "</td></tr>").join("") + "</tbody></table>"
+      : '<p class="note">' + t("scr.empty") + "</p>";
+    $("#ov-signals").querySelectorAll("tr[data-t]").forEach((tr) => {
+      tr.addEventListener("click", () => openStockModal(SCR_ROWS.find((x) => x.t === tr.dataset.t)));
+    });
+  }
+
   function renderMovers() {
     // one per category, or a single volatility spike fills the list with VIX variants
     const seen = new Set();
     $("#movers").innerHTML = indTable(IND.slice().sort((a, b) => moveSize(b) - moveSize(a))
-      .filter((i) => !seen.has(i.cat) && seen.add(i.cat)).slice(0, 8), true);
+      .filter((i) => !seen.has(i.cat) && seen.add(i.cat)).slice(0, 10), true);
   }
 
   /* ---------------------------------------------------------------- sectors */
@@ -1144,13 +1211,13 @@
     renderSectorMap();
     const rows = SECTORS.sectors.slice().sort((a, b) => (b.ret.m3 || 0) - (a.ret.m3 || 0));
     $("#sec-heat").innerHTML = `<table class="data heat pin">
-      <thead><tr><th>${t("sectors.sector")}</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th>
+      <thead><tr><th>${t("sectors.sector")}</th><th>1D</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th>
       <th>${t("sectors.vs")}</th><th>${t("sectors.breadth")}</th><th></th></tr></thead>
       <tbody>${rows.map((s) => `<tr>
         <td class="g-name">${sectorName(s.name)}<small>${s.etf}</small></td>
-        ${["w", "m", "m3", "m6"].map((k) => `<td class="heat-cell" style="background:${heatBg(s.ret[k])}">${pctS(s.ret[k], 1)}</td>`).join("")}
+        ${["d", "w", "m", "m3", "m6"].map((k) => `<td class="heat-cell" style="background:${heatBg(s.ret[k])}">${pctS(s.ret[k], 1)}</td>`).join("")}
         <td class="${clsOf(s.rel.m3)}">${pctS(s.rel.m3, 1)}</td>
-        <td>${s.breadth == null ? "—" : s.breadth.toFixed(0) + "%"}</td>
+        <td class="barcell">${s.breadth == null ? "—" : `<i><u style="width:${s.breadth}%"></u></i>${s.breadth.toFixed(0)}%`}</td>
         <td class="spark-cell">${sparkline(s.spark, { tone: s.ret.m3 > 0 ? 1 : -1 })}</td>
       </tr>`).join("")}</tbody></table>`;
 
@@ -1300,7 +1367,7 @@
         <section>
           <div class="block-head"><h2>${t("holdings.top")}</h2></div>
           <div class="table-wrap"><table class="data"><tbody>
-            ${f.top.map((p) => `<tr>${org(p)}<td>${money(p.value)}</td><td>${p.weight.toFixed(1)}%</td></tr>`).join("")}
+            ${f.top.map((p) => `<tr>${org(p)}<td>${money(p.value)}</td><td class="barcell"><i><u style="width:${p.weight / f.top[0].weight * 100}%"></u></i>${p.weight.toFixed(1)}%</td></tr>`).join("")}
           </tbody></table></div>
         </section>
         ${f.changes.length ? `<section>
@@ -1370,7 +1437,7 @@
   function paintPanic() {
     const mk = PANIC.markets.find((m) => m.k === panicKey) || PANIC.markets[0];
     const st = mk.stats, cur = mk.current, C = chartInk();
-    const blue = C.dark ? "#6aa9e9" : "#1f5c99";
+    const blue = C.dark ? "#5aa9ff" : "#1668c7";
     const ofFalls = t("panic.ofFalls", { n: st.n });
 
     const cards = [];
@@ -1410,7 +1477,7 @@
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(mk.name)}">`;
     [0, -10, -20, -30, -40].forEach((v) => {
       const y = Y(v);
-      s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1"/>`;
+      s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="1 4"/>`;
       s += `<text x="${m.l - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${C.axis}">${v}%</text>`;
     });
     s += `<text x="${W - m.r + 10}" y="${(Y(-10) + 3.5).toFixed(1)}" font-size="10" fill="${C.axis}">${esc(t("panic.correction"))}</text>`;
@@ -1575,7 +1642,7 @@
   function treemapFill(v) {
     if (v == null) return chartInk().grid;
     const a = Math.min(0.86, 0.16 + Math.abs(v) / 10 * 0.62);
-    return v >= 0 ? "rgba(15,122,90," + a.toFixed(2) + ")" : "rgba(192,43,33," + a.toFixed(2) + ")";
+    return v >= 0 ? "rgba(21,128,61," + a.toFixed(2) + ")" : "rgba(209,56,28," + a.toFixed(2) + ")";
   }
 
   /* Squarified treemap: lays out `value` as area inside a W x H box. */
@@ -1653,7 +1720,7 @@
     s += "<defs>" + defs + "</defs>";
 
     boxes.forEach((b, i) => {
-      const fill = opts.fill ? opts.fill(b) : "#17324d";
+      const fill = opts.fill ? opts.fill(b) : "#16171a";
       const tc = opts.textColor ? opts.textColor(b) : "#fff";
       s += '<rect x="' + b.x.toFixed(1) + '" y="' + b.y.toFixed(1) +
         '" width="' + Math.max(0, b.w - 1.5).toFixed(1) +
@@ -1754,7 +1821,7 @@
     host.innerHTML = treemapSVG(items, {
       W: 520, H: 380, label: t("sectors.map"),
       fill: (b) => treemapFill(b.pct),
-      textColor: (b) => (Math.abs(b.pct || 0) > 10.5 ? "#fff" : (isDark() ? "#e7eef6" : "#1b2430")),
+      textColor: (b) => (Math.abs(b.pct || 0) > 10.5 ? "#fff" : (isDark() ? "#ededed" : "#16171a")),
       tip: (b) => b.name + " " + pctS(b.pct, 1),
       label: (b) => [textW(b.name, 12.5) < b.w - 12 ? b.name : b.etf, pctS(b.pct, 1)]
     });
@@ -1769,7 +1836,7 @@
     const mx = Math.max.apply(null, items.map((i) => i.weight)) || 1;
     return treemapSVG(items, {
       W: 520, H: 320, label: t("holdings.dist"),
-      fill: (b) => `color-mix(in srgb, var(--navy) ${Math.round(14 + 70 * (b.weight / mx))}%, var(--bg))`,
+      fill: (b) => `color-mix(in srgb, var(--accent) ${Math.round(14 + 70 * (b.weight / mx))}%, var(--bg))`,
       textColor: (b) => (b.weight / mx > 0.5 ? "var(--bg)" : "var(--ink)"),
       tip: (b) => b.name + " $" + (b.value / 1e9).toFixed(2) + "B",
       label: (b) => [b.ticker || b.name, "$" + (b.value / 1e9).toFixed(1) + "B", b.weight + "%"]
@@ -1807,7 +1874,7 @@
   }
 
   /* ---------------------------------------------------------------- fear & greed */
-  const CRYPTO = window.SIGNALREGIME_CRYPTO || null;
+  const CRYPTO = window.DIPGOD_CRYPTO || null;
   const FNG_RANGES = [["1Y", 365], ["3Y", 1095], ["5Y", 1825], ["10Y", 3650], ["MAX", 0]];
   const FNG_BANDS = [[0, 25, "var(--z0)", "extreme_fear"], [25, 45, "var(--z1)", "fear"], [45, 55, "var(--z2)", "neutral"],
                      [55, 75, "var(--z3)", "greed"], [75, 100, "var(--z4)", "extreme_greed"]];
@@ -1865,8 +1932,8 @@
   }
 
   /* ---------------------------------------------------------------- screener */
-  const SCR = window.SIGNALREGIME_SCREENER || null;
-  const EXTRA = window.SIGNALREGIME_EXTRA || null;
+  const SCR = window.DIPGOD_SCREENER || null;
+  const EXTRA = window.DIPGOD_EXTRA || null;
   /* One deduplicated pool: individual stocks, mainstream ETFs and the Reddit
      top-100 share a ticker key. ETFs bring their own full metric row (same
      shape as a stock row, so every screen and the detail modal just work);
@@ -1885,15 +1952,13 @@
       return g.length === (s.g || []).length ? s : Object.assign({}, s, { g: g });
     });
   })();
-  const SCR_EV = window.SIGNALREGIME_EVIDENCE || null;
-  const SCR_KEY = "signalregime.screener";
-  /* Per-stock rules are FROZEN in site/data/signal_params.js: fitted once on a
+  const SCR_EV = window.DIPGOD_EVIDENCE || null;
+  const SCR_KEY = "dipgod.screener";
+  /* Per-stock sell thresholds are FROZEN in site/data/signal_params.js: fitted once on a
      fixed training window, never regenerated by the daily pipeline. That is
      what keeps historical markers from moving between visits. */
-  const SCR_PARAMS = window.SIGNALREGIME_PARAMS || null;
+  const SCR_PARAMS = window.DIPGOD_PARAMS || null;
   const PARAM_PATHS = {
-    d20: "buy.d20Max", rsi: "buy.rsiMax", dd: "buy.ddMax", pos: "buy.posMax",
-    lowRise: "buy.lowRise", d5: "buy.d5Min",
     rsiP: "sell.rsiP", pos52: "sell.pos52", d200: "sell.d200Min",
     exRsi: "sell.exhRsi", exDD: "sell.exhDD", sellD5: "sell.d5Max"
   };
@@ -1912,7 +1977,7 @@
       const p = SCR_PARAMS.presets[name];
       if (p) {
         Object.keys(PARAM_PATHS).forEach((k) => {
-          const v = (k in p.buy ? p.buy[k] : p.sell[k]);
+          const v = p.sell[k];
           if (v != null) setPath(cfg, PARAM_PATHS[k], v);
         });
         cfg.cooldown = rec ? rec[1] : (p.cooldown || 10);
@@ -1923,29 +1988,28 @@
     return cfg;
   }
   let scrActive = null;
-  const L2 = (zh, en) => (loc === "zh-CN" || loc === "zh-TW" ? zh : en);
+  const L2 = (zh, en) => (loc === "zh-TW" ? zh : en);
 
-  /* Every adjustable threshold. A buy is a setup plus a turn confirmation;
-     a sell is an overheat/exhaustion setup plus a turn down. */
+  /* Every adjustable threshold. pipeline/signal_rules.py holds the same rules
+     and defaults for the backtest and the static pages; change both together. */
   const SCR_DEFS = [
-    { tab: "buy", k: "buy.d20Max", zh: "距 20 日线 ≤ %", en: "Below 20DMA ≤ %", min: -25, max: 0, step: 0.5 },
-    { tab: "buy", k: "buy.rsiMax", zh: "RSI ≤", en: "RSI ≤", min: 10, max: 60, step: 1 },
-    { tab: "buy", k: "buy.ddMax", zh: "距 52 周高点 ≤ %", en: "From 52w high ≤ %", min: -70, max: -5, step: 1 },
-    { tab: "buy", k: "buy.posMax", zh: "52 周区间位置 ≤", en: "52w range ≤", min: 0, max: 70, step: 1 },
-    { tab: "buy", k: "buy.lowRise", zh: "已离 20 日低点 ≥ %", en: "Off the 20d low ≥ %", min: 0, max: 15, step: 0.5 },
-    { tab: "buy", k: "buy.d5Min", zh: "距 5 日线 ≥ %", en: "Above 5DMA ≥ %", min: -3, max: 5, step: 0.5 },
+    { tab: "buy", k: "buy.rsMin", zh: "一年跑贏標普 ≥ 點", en: "1Y lead over S&P ≥ pts", min: 0, max: 200, step: 5 },
+    { tab: "buy", k: "buy.dipMax", zh: "距 20 日高點 ≤ %", en: "From 20d high ≤ %", min: -40, max: 0, step: 1 },
+    { tab: "buy", k: "buy.d200Min", zh: "高於 200 日線 ≥ %", en: "Above 200DMA ≥ %", min: -20, max: 80, step: 1 },
 
     { tab: "sell", k: "sell.rsiP", zh: "RSI 分位 ≥", en: "RSI percentile ≥", min: 50, max: 100, step: 1 },
-    { tab: "sell", k: "sell.pos52", zh: "52 周区间位置 ≥", en: "52w range ≥", min: 50, max: 100, step: 1 },
-    { tab: "sell", k: "sell.d200Min", zh: "高于 200 日线 ≥ %", en: "Above 200DMA ≥ %", min: 0, max: 80, step: 1 },
-    { tab: "sell", k: "sell.exhRsi", zh: "转弱 RSI ≥", en: "Exhaustion RSI ≥", min: 40, max: 90, step: 1 },
-    { tab: "sell", k: "sell.exhDD", zh: "距 52 周高点 ≤ %", en: "From 52w high ≤ %", min: -30, max: 0, step: 1 },
-    { tab: "sell", k: "sell.d5Max", zh: "距 5 日线 ≤ %", en: "Below 5DMA ≤ %", min: -5, max: 3, step: 0.5 }
+    { tab: "sell", k: "sell.pos52", zh: "52 週區間位置 ≥", en: "52w range ≥", min: 50, max: 100, step: 1 },
+    { tab: "sell", k: "sell.d200Min", zh: "高於 200 日線 ≥ %", en: "Above 200DMA ≥ %", min: 0, max: 80, step: 1 },
+    { tab: "sell", k: "sell.exhRsi", zh: "轉弱 RSI ≥", en: "Exhaustion RSI ≥", min: 40, max: 90, step: 1 },
+    { tab: "sell", k: "sell.exhDD", zh: "距 52 週高點 ≤ %", en: "From 52w high ≤ %", min: -30, max: 0, step: 1 },
+    { tab: "sell", k: "sell.d5Max", zh: "距 5 日線 ≤ %", en: "Below 5DMA ≤ %", min: -5, max: 3, step: 0.5 },
+    { tab: "sell", k: "sell.exitRs", zh: "一年相對標普 < 點", en: "1Y lead over S&P < pts", min: -100, max: 100, step: 5 },
+    { tab: "sell", k: "sell.exitD200", zh: "距 200 日線 < %", en: "vs 200DMA < %", min: -40, max: 20, step: 1 }
   ];
 
   const SCR_DEFAULTS = {
-    buy: { d20Max: -2.5, rsiMax: 42, ddMax: -18, posMax: 30, lowRise: 3, d5Min: 0 },
-    sell: { rsiP: 73, pos52: 78, d200Min: 5, exhRsi: 58, exhDD: -12, d5Max: 0 },
+    buy: { rsMin: 40, dipMax: -5, d200Min: 0 },
+    sell: { rsiP: 73, pos52: 78, d200Min: 5, exhRsi: 58, exhDD: -12, d5Max: 0, exitRs: 0, exitD200: 0 },
     gate: {},
     limit: 50
   };
@@ -2002,77 +2066,52 @@
     return SCR_DEFS.filter((d) => d.tab === tab);
   }
 
-  /* Rule definitions: weight, chip text, config paths, pass test.
-     The rules describe the SETUP only; the turn confirmation is a gate, so a
-     row that shows up here has already printed the confirming session. */
+  /* Rule definitions: chip text, config paths, setup test, same-day turn.
+     `pass` is the setup; `turn` is what must happen in the session itself. */
+  const COOL_TREND = 20;
+  const lead = (s) => (s.rs12 == null ? "—" : (s.rs12 > 0 ? "+" : "") + Math.round(s.rs12));
   function scrRules(tab) {
     const c = scrActive || scrCfg;
     if (tab === "buy") return [
-      { w: 50, kind: "dip", p: ["buy.d20Max", "buy.rsiMax"],
-        chip: (s) => pctS(s.d20, 1) + " " + L2("对 20 日线", "vs 20D"),
-        pass: (s) => s.d20 != null && s.d20 <= c.buy.d20Max &&
-          s.rsi != null && s.rsi <= c.buy.rsiMax },
-      { w: 50, kind: "rev", p: ["buy.ddMax", "buy.posMax"],
-        chip: (s) => "DD " + pctS(s.dd52, 1) + " · " + L2("区间 ", "range ") +
-          (s.pos52 == null ? "—" : Math.round(s.pos52)),
-        pass: (s) => s.dd52 != null && s.dd52 <= c.buy.ddMax &&
-          s.pos52 != null && s.pos52 <= c.buy.posMax }
+      { kind: "strong", p: ["buy.rsMin", "buy.dipMax", "buy.d200Min"], cool: COOL_TREND,
+        chip: (s) => L2("一年相對標普 ", "1Y vs S&P ") + lead(s) + L2(" 點 · 距 20 日高點 ", " pts · from 20d high ") + pctS(s.offHigh, 1),
+        pass: (s) => s.rs12 != null && s.rs12 > c.buy.rsMin && s.offHigh != null && s.offHigh <= c.buy.dipMax &&
+          s.d200 != null && s.d200 > c.buy.d200Min,
+        turn: (s) => s.d5 != null && s.d5 > 0 && s.d5p != null && s.d5p <= 0 }
     ];
+    const down = (s) => s.chg != null && s.chg < 0 && s.d5 != null && s.d5 <= c.sell.d5Max;
+    const gone = (rs, d200) => rs != null && rs < c.sell.exitRs && d200 != null && d200 < c.sell.exitD200;
     return [
-      { w: 50, kind: "over", p: ["sell.rsiP", "sell.pos52", "sell.d200Min"],
-        chip: (s) => "RSI " + s.rsi + " · " + pctS(s.d200, 1) + " " + L2("对 200 日线", "vs 200D"),
+      { kind: "exit", p: ["sell.exitRs", "sell.exitD200"], cool: COOL_TREND,
+        chip: (s) => L2("一年相對標普 ", "1Y vs S&P ") + lead(s) + L2(" 點 · ", " pts · ") + pctS(s.d200, 1) + " " + L2("對 200 日線", "vs 200D"),
+        pass: (s) => gone(s.rs12, s.d200),
+        turn: (s) => !gone(s.rs12p, s.d200p) },
+      { kind: "over", p: ["sell.rsiP", "sell.pos52", "sell.d200Min"],
+        chip: (s) => "RSI " + s.rsi + " · " + pctS(s.d200, 1) + " " + L2("對 200 日線", "vs 200D"),
         pass: (s) => s.rsiP != null && s.rsiP >= c.sell.rsiP &&
           s.pos52 != null && s.pos52 >= c.sell.pos52 &&
-          s.d200 != null && s.d200 >= c.sell.d200Min },
-      { w: 50, kind: "weak", p: ["sell.exhRsi", "sell.exhDD"],
-        chip: (s) => L2("距高点 ", "from high ") + pctS(s.dd52, 1),
+          s.d200 != null && s.d200 >= c.sell.d200Min,
+        turn: down },
+      { kind: "weak", p: ["sell.exhRsi", "sell.exhDD"],
+        chip: (s) => L2("距高點 ", "from high ") + pctS(s.dd52, 1),
         pass: (s) => s.rsi != null && s.rsi >= c.sell.exhRsi &&
-          s.dd52 != null && s.dd52 >= c.sell.exhDD }
+          s.dd52 != null && s.dd52 >= c.sell.exhDD,
+        turn: down }
     ];
   }
 
-  /* The confirmation gate: a setup alone is not a signal — the tape has to
-     turn first. This is what stops the list filling up mid-decline. */
-  function scrGatePass(s, tab, ignoreRegime) {
+  /* A setup alone is not a signal: the session has to turn as well. */
+  function scrScore(s, tab) {
     // daySnap() has no ticker; keep the rule set already chosen by the caller
     if (s && s.t) scrActive = cfgFor(s.t);
-    const c = scrActive || scrCfg;
-    if (tab === "buy") {
-      if (s.chg == null || s.chg <= 0) return false;
-      if (s.d5 == null || s.d5 < c.buy.d5Min) return false;
-      if (s.offLow == null || s.offLow < c.buy.lowRise) return false;
-      return true;
-    }
-    if (s.chg == null || s.chg >= 0) return false;
-    if (s.d5 == null || s.d5 > c.sell.d5Max) return false;
-    return true;
-  }
-
-  function scrScore(s, tab) {
-    if (s && s.t) scrActive = cfgFor(s.t);
-    if (tab === "all") {
-      const passed = [];
-      [["buy"], ["sell"]].forEach(([side]) => {
-        if (!scrGatePass(s, side)) return;
-        const r = scrScore(s, side);
-        if (r.score >= MARKER_MIN) passed.push.apply(passed, r.passed);
-      });
-      return { score: passed.length ? 100 : 0, passed: passed, rules: [] };
-    }
-    const rules = scrRules(tab);
-    let got = 0, all = 0;
-    const passed = [];
-    rules.forEach((r) => {
-      all += r.w;
-      if (r.pass(s)) { got += r.w; passed.push(r); }
-    });
-    return { score: all ? Math.round((got / all) * 100) : 0, passed: passed, rules: rules };
+    const passed = scrRulesFor(tab).filter((r) => r.pass(s) && r.turn(s));
+    return { score: passed.length ? 100 : 0, passed: passed };
   }
 
   /* the signal badge: which setup produced this row */
   function sigBadge(kind, tab) {
     const map = {
-      dip: ["scr.sig.dip", "up"], rev: ["scr.sig.rev", "up"],
+      strong: ["scr.sig.strong", "up"], exit: ["scr.sig.exit", "down"],
       over: ["scr.sig.over", "down"], weak: ["scr.sig.weak", "down"]
     };
     const m = map[kind];
@@ -2083,7 +2122,7 @@
   /* In the modal the score is binary now, so show the signal instead of a bar. */
   function sigStateHTML(sc, tab) {
     if (!sc || sc.score < MARKER_MIN) return '<span class="sig-none">' + esc(t("scr.sig.none")) + "</span>";
-    return sc.passed.slice(0, tab === "buy" ? 2 : 1)
+    return sc.passed
       .map((x) => sigBadge(x.kind, tab)).join(" ");
   }
 
@@ -2103,7 +2142,7 @@
     }));
     box.innerHTML = SCR_GROUPS.map((g) => {
       const n = g[0] === "all" ? SCR_ROWS.length : (counts[g[0]] || 0);
-      const tip = n.toLocaleString() + " " + L2("只", "instruments");
+      const tip = n.toLocaleString() + " " + L2("檔", "instruments");
       return '<button data-g="' + g[0] + '" class="' + (g[0] === state.scrGroup ? "active" : "") +
         '" data-tip="' + tip + '" aria-label="' + esc(t(g[1])) + ", " + tip + '">' + esc(t(g[1])) + "</button>";
     }).join("");
@@ -2161,7 +2200,7 @@
     if (state.scrGroup === "reddit" || !ev || !ev.summary) {
       box.innerHTML = "<h4>" + t(state.scrGroup === "reddit" ? "scr.grp.reddit" : "scr.grp.etf") +
         "</h4><p>" +
-        L2("沿用个股的冻结参数与买卖规则；回测口径见「全部」分组，信号仅作状态标注，不构成买卖建议。",
+        L2("沿用個股的凍結參數與買賣規則；回測口徑見「全部」分組，訊號僅作狀態標注，不構成買賣建議。",
            "Same frozen rules as individual stocks; see the All tab for the backtest. "
            + "Signals are status labels, not recommendations.") + "</p>";
       return;
@@ -2173,13 +2212,13 @@
       return [evSideName(k), s.signals.toLocaleString(), win(s.win20), evPct(s.med20)];
     });
     if (!rows.length) { box.hidden = true; return; }
-    rows.push([L2("随机日", "Random day"), "—", win(b.win20), evPct(b.med20)]);
+    rows.push([L2("隨機日", "Random day"), "—", win(b.win20), evPct(b.med20)]);
     box.innerHTML = evidenceHTML(
-      L2("ETF 历史回测（合并口径，样本内）", "ETF backtest (pooled, in-sample)"),
-      [t("scr.ev.n"), L2("20 日胜率", "20d win"), L2("20 日中位", "20d median")], rows,
-      L2("把每只 ETF 的每次信号合在一起统计；按 ETF 逐个平均会把小样本放大。严格复核未发现可利用的 edge，信号仅作状态标注。",
+      L2("ETF 歷史回測（合併口徑，樣本內）", "ETF backtest (pooled, in-sample)"),
+      [t("scr.ev.n"), L2("20 日勝率", "20d win"), L2("20 日中位", "20d median")], rows,
+      L2("把每檔 ETF 的每次訊號合在一起統計；按 ETF 逐個平均會把小樣本放大。規則按個股制定，沒有在 ETF 上單獨驗證，僅供參考。",
          "Pooled across every signal; averaging per-ETF inflates small samples. "
-         + "Validation found no usable edge, so marks are status labels only."));
+         + "The rules were built on stocks and not validated on ETFs."));
   }
 
   function renderScrEvidence() {
@@ -2189,25 +2228,28 @@
       renderExtEvidence(box);
       return;
     }
-    const tabs = SCR_EV && SCR_EV.tabs;
-    const sides = tabs ? evSides().filter((k) => tabs[k]) : [];
-    if (!sides.length) { box.hidden = true; return; }
-    const b = SCR_EV.baseline || {};
-    const rows = sides.map((k) => {
-      const ev = tabs[k];
-      return [evSideName(k), ev.n.toLocaleString(), evPct(ev.a20), evPct(ev.a60), evPct(ev.mdd, 1),
-        ev.capture == null ? "—" : ev.capture.toFixed(0) + "%"];
-    });
-    rows.push([t("scr.ev.base"), "—", evPct(b.a20), evPct(b.a60), evPct(b.mdd, 1), "—"]);
+    const g = SCR_EV && SCR_EV.groups;
+    if (!g || !g.oos) { box.hidden = true; return; }
+    const row = (name, x) => [name, x.n.toLocaleString(), x.win.toFixed(0) + "%", x.beat.toFixed(0) + "%",
+      evPct(x.avg, 1), evPct(x.exc, 1), String(x.days)];
+    const rows = [row(L2("2023-11 起（規則沒見過的資料）", "Since Nov 2023 (unseen data)"), g.oos)];
+    if (g.random) rows.push(row(L2("同期隨機買入，同樣賣點", "Random buys, same exits"), g.random));
+    if (g.train) rows.push(row(L2("2023-10 以前（用來定規則）", "To Oct 2023 (used to set the rules)"), g.train));
     box.hidden = false;
-    box.innerHTML = evidenceHTML(t("scr.evidence"),
-      [t("scr.ev.n"), t("scr.ev.a20"), t("scr.ev.a60"), t("scr.ev.mdd"), t("scr.ev.capture")],
-      rows, t("scr.ev.warn") + " " + t("scr.ev.note"));
+    box.innerHTML = evidenceHTML(L2("買入訊號到賣出訊號的歷史結果", "Results from buy signal to sell signal"),
+      [L2("筆數", "Trades"), L2("勝率", "Win rate"), L2("跑贏標普", "Beat S&P"), L2("每筆平均", "Average"),
+        L2("相對標普", "vs S&P"), L2("持有交易日", "Sessions held")], rows,
+      L2("訊號次日收盤成交，每筆扣 0.30% 成本，未賣出的按最新價計。相對標普的 95% 區間為 " + evPct(g.oos.ci[0], 1) + " 至 " +
+           evPct(g.oos.ci[1], 1) + (g.oos.ci[0] < 0 ? "，跑贏指數還不能算確定" : "") + "。只含目前仍上市的公司，結果偏樂觀。",
+         "Filled at the next close, 0.30% cost per trade, open positions at the last price. The 95% range against the S&P is " +
+           evPct(g.oos.ci[0], 1) + " to " + evPct(g.oos.ci[1], 1) +
+           (g.oos.ci[0] < 0 ? ", so the lead over the index is not certain" : "") +
+           ". Only companies still listed today are included, which flatters the results."));
   }
 
   /* One deduplicated universe: individual stocks, ETFs and the Reddit top-100
      share a ticker key, so SPY (Reddit + ETF) is one row, not two. ETF buy/sell
-     marks are status labels - the clustered bootstrap found no usable edge. */
+     marks reuse the stock rules, which were not validated on ETFs. */
   let ETF_LIST = null, ETF_SIG = null, WATCH = null, EXT_LOADING = false;
   /* ~1 MB of external data is injected only when the screener page opens. */
   function ensureExtData(cb) {
@@ -2218,9 +2260,9 @@
     let left = files.length;
     const done = () => {
       if (--left) return;
-      WATCH = window.SIGNALREGIME_WATCH || null;
-      ETF_LIST = window.SIGNALREGIME_ETFLIST || null;
-      ETF_SIG = window.SIGNALREGIME_ETF || null;
+      WATCH = window.DIPGOD_WATCH || null;
+      ETF_LIST = window.DIPGOD_ETFLIST || null;
+      ETF_SIG = window.DIPGOD_ETF || null;
       EXT_LOADING = false;
       cb();
     };
@@ -2248,25 +2290,24 @@
     const etfRows = SCR_ROWS.filter((x) => (x.g || []).includes("etf")).length;
     const listed = (ETF_LIST && ETF_LIST.listed_count) || 0;
     box.innerHTML =
-      "<h4>" + L2("外部清单与信号", "External lists & signals") + "</h4><p>" +
-        L2("Reddit 热议 100 只，其中 " + redditRows + " 只有行情可出信号；主流 ETF " + etfRows +
-             " 只，今日买入" + (buys.length ? " " + buys.join("、") : "无") + "，卖出" + (sells.length ? " " + sells.join("、") : "无") +
-             "。合并去重后共 " + (o.dedup_total || 0).toLocaleString() + " 只。",
+      "<h4>" + L2("外部清單與訊號", "External lists & signals") + "</h4><p>" +
+        L2("Reddit 熱議 100 檔，其中 " + redditRows + " 檔有行情可出訊號；主流 ETF " + etfRows +
+             " 檔，今日買入" + (buys.length ? " " + buys.join("、") : "無") + "，賣出" + (sells.length ? " " + sells.join("、") : "無") +
+             "。合併去重後共 " + (o.dedup_total || 0).toLocaleString() + " 檔。",
            "Reddit top 100, " + redditRows + " with enough price history for signals. " + etfRows +
              " mainstream ETFs; today's buys: " + (buys.join(", ") || "none") + "; sells: " +
              (sells.join(", ") || "none") + ". " + (o.dedup_total || 0).toLocaleString() +
              " instruments after removing duplicates.") + "</p><p>" +
-        L2("Nasdaq 接口返回 " + listed.toLocaleString() + " 条「交易所交易产品」，混有 ETN、单股杠杆与结构化票据；" +
-             "本站只保留按净资产与成交量核验过的 " + etfRows + " 只。ETF 买入信号合并胜率 " +
-             (buyWin == null ? "—" : buyWin + "%") + "，随机日 " + (base == null ? "—" : base + "%") +
-             "；复核无可利用的 edge，信号仅作状态标注。",
+        L2("Nasdaq 接口返回 " + listed.toLocaleString() + " 條「交易所交易產品」，混有 ETN、單股槓桿與結構化票據；" +
+             "本站只保留按淨資產與成交量核驗過的 " + etfRows + " 檔。ETF 買入訊號合併勝率 " +
+             (buyWin == null ? "—" : buyWin + "%") + "，隨機日 " + (base == null ? "—" : base + "%") +
+             "；規則按個股制定，沒有在 ETF 上單獨驗證。",
            "Nasdaq's screener returns " + listed.toLocaleString() + " exchange-traded products, including ETNs, " +
              "single-stock leverage and structured notes; only " + etfRows + " funds verified by size and volume " +
              "are kept. ETF buy signals won " + (buyWin == null ? "—" : buyWin + "%") + " of the time vs " +
-             (base == null ? "—" : base + "%") + " on a random day; validation found no usable edge, so marks " +
-             "are status labels only.") + "</p>" +
+             (base == null ? "—" : base + "%") + " on a random day; the rules were built on stocks and not validated on ETFs.") + "</p>" +
       '<button type="button" class="link-btn" id="etf-open">' +
-        L2("查看清单与信号", "Open lists & signals") + "</button>";
+        L2("查看清單與訊號", "Open lists & signals") + "</button>";
     const btn = $("#etf-open");
     if (btn) btn.onclick = openWatchPanel;
   }
@@ -2275,27 +2316,27 @@
     state.watch = true;
     showSheet("");
     $("#btnFull").style.display = "none";
-    $("#sheetTitle").textContent = L2("清单与信号（已去重）", "Lists & signals (deduped)");
+    $("#sheetTitle").textContent = L2("清單與訊號（已去重）", "Lists & signals (deduped)");
     $("#sheetMeta").innerHTML = "<span>" + esc(WATCH.as_of || "") + "</span><span>" +
-      (WATCH.count || 0).toLocaleString() + L2(" 只", " tickers") + "</span>";
+      (WATCH.count || 0).toLocaleString() + L2(" 檔", " tickers") + "</span>";
     const tabs = [["all", L2("全部（去重）", "All (deduped)")],
                   ["reddit", L2("Reddit 100", "Reddit 100")],
-                  ["etf", L2("ETF 信号", "ETF signals")]];
+                  ["etf", L2("ETF 訊號", "ETF signals")]];
     $("#sheetBody").innerHTML =
       '<div class="stk-bar">' +
         '<div class="seg-tabs mini" id="watch-tabs"></div>' +
         '<label class="scr-q"><input type="search" id="watch-q" autocomplete="off" placeholder="' +
-          L2("搜索代码或名称", "Search ticker or name") + '"></label>' +
+          L2("搜尋代碼或名稱", "Search ticker or name") + '"></label>' +
         '<span class="muted" id="watch-count"></span>' +
       '</div>' +
       '<div class="table-wrap" id="watch-table"></div>' +
       '<p class="note">' +
-        L2("三个来源按代码合并去重：同一只股票只占一行，来源列标明它出现在哪里。"
-           + "ETF 的买入/卖出沿用个股那套规则试跑；严格复核未发现可利用的 edge，"
-           + "仅作状态标注，不构成买卖建议。",
+        L2("三個來源按代碼合併去重：同一檔股票只占一行，來源列標明它出現在哪里。"
+           + "ETF 的買入/賣出沿用個股那套規則試跑；沒有在 ETF 上單獨驗證，"
+           + "不構成買賣建議。",
            "Sources are merged by ticker; each instrument appears once, with source badges. "
-           + "ETF marks reuse the stock rule; strict validation found no usable edge, so they "
-           + "are status labels, not recommendations.") +
+           + "ETF marks reuse the stock rules, which were not validated on ETFs. "
+           + "They are not recommendations.") +
       '</p>';
     let view = "all";
     const tb = $("#watch-tabs");
@@ -2308,14 +2349,14 @@
     };
     const badge = (src) => {
       const parts = [];
-      if (src & 1) parts.push(L2("个股", "Stock"));
+      if (src & 1) parts.push(L2("個股", "Stock"));
       if (src & 2) parts.push("ETF");
       if (src & 4) parts.push("Reddit");
       return parts.map((p) => '<em class="mb">' + esc(p) + '</em>').join("");
     };
     const sigTag = (v) => v === "b"
-      ? '<span class="sig-tag up">' + L2("买入", "Buy") + '</span>'
-      : v === "s" ? '<span class="sig-tag down">' + L2("卖出", "Sell") + '</span>' : "—";
+      ? '<span class="sig-tag up">' + L2("買入", "Buy") + '</span>'
+      : v === "s" ? '<span class="sig-tag down">' + L2("賣出", "Sell") + '</span>' : "—";
     const stats = WATCH.etf_stats || {};
     const paint = () => {
       const q = (($("#watch-q") || {}).value || "").trim().toLowerCase();
@@ -2332,14 +2373,14 @@
         });
       }
       const top = list.slice(0, 100);
-      $("#watch-count").textContent = L2("显示 ", "showing ") + top.length + " / " +
+      $("#watch-count").textContent = L2("顯示 ", "showing ") + top.length + " / " +
         list.length.toLocaleString();
       $("#watch-table").innerHTML = '<table class="scr scr-watch"><thead><tr>' +
-        '<th>' + L2("代码", "Ticker") + '</th><th>' + L2("名称", "Name") + '</th>' +
-        '<th>' + L2("来源", "Sources") + '</th><th>' + L2("今日信号", "Today") + '</th>' +
+        '<th>' + L2("代碼", "Ticker") + '</th><th>' + L2("名稱", "Name") + '</th>' +
+        '<th>' + L2("來源", "Sources") + '</th><th>' + L2("今日訊號", "Today") + '</th>' +
         '<th>' + L2("Reddit 排名", "Reddit #") + '</th><th>' + L2("提及", "Mentions") + '</th>' +
         '<th>' + L2("24h 前", "24h ago") + '</th>' +
-        '<th>' + L2("ETF 20 日胜率", "ETF 20d win") + '</th>' +
+        '<th>' + L2("ETF 20 日勝率", "ETF 20d win") + '</th>' +
         '</tr></thead><tbody>' + top.map((e) => {
           const st = stats[e[0]];
           return '<tr><td><span class="scr-tick">' + esc(e[0]) + '</span></td>' +
@@ -2370,6 +2411,7 @@
     $("#scr-settings-btn").onclick = () => {
       const box = $("#scr-settings");
       box.hidden = !box.hidden;
+      $("#scr-settings-btn").setAttribute("aria-expanded", String(!box.hidden));
       if (!box.hidden) renderScrParams();
     };
     renderScrParams();
@@ -2384,6 +2426,16 @@
       gate2.style.display = "none";
     }
 
+    if (SCR_EV && SCR_EV.groups) {
+      const a = SCR_EV.groups.oos, r = SCR_EV.groups.random;
+      $("#scr-strip").innerHTML =
+        statCell(t("scr.buy"), '<span class="up">' + signalsOf("buy").length + "</span>", SCR.as_of) +
+        statCell(t("scr.sell"), '<span class="down">' + signalsOf("sell").length + "</span>", SCR.as_of) +
+        statCell(t("ev.win"), a.win.toFixed(1) + "%", "n=" + a.n.toLocaleString("en-US"), a.win, "var(--bull)") +
+        statCell(t("ev.rand"), r.win.toFixed(1) + "%", "n=" + r.n.toLocaleString("en-US"), r.win, "var(--border-strong)") +
+        statCell(t("ev.exc"), pctS(a.exc, 1), "95% " + pctS(a.ci[0], 1) + " – " + pctS(a.ci[1], 1)) +
+        statCell(t("ev.days"), a.days);
+    }
     renderScrEvidence();
     ensureExtData(renderWatchStrip);
 
@@ -2440,6 +2492,23 @@
       .map((g) => '<em class="mb">' + GRP_BADGE[g] + "</em>").join("");
   }
 
+  const scrOrder = (tab) => (a, b) => {
+    if (b.score !== a.score) return b.score - a.score;
+    if (tab === "sell") return (b.s.dd52 || 0) - (a.s.dd52 || 0);
+    const side = (x) => (x.passed.some((r) => r.kind === "strong") ? 0 : 1);
+    return side(a) - side(b) || (b.s.rs12 || 0) - (a.s.rs12 || 0);   // buys first, strongest on top
+  };
+
+  const stockCell = (s) => '<span class="scr-id"><b class="scr-tick">' + esc(s.t) + '</b><span class="scr-name">' +
+    esc(s.n) + "</span>" + grpBadges(s) + "</span>";
+
+  /* first click sorts, second reverses, third goes back to signal order */
+  const sortHead = (k, label, cls) => {
+    const on = state.scrSort && state.scrSort.k === k, d = on ? state.scrSort.d : 0;
+    return "<th" + (cls ? ' class="' + cls + '"' : "") + (on ? ' aria-sort="' + (d > 0 ? "ascending" : "descending") + '"' : "") + '><button data-sort="' + k + '">' +
+      label + (on ? (d > 0 ? " ↑" : " ↓") : "") + "</button></th>";
+  };
+
   function paintScreener() {
     if (!SCR) return;
     const tab = scrTab;
@@ -2449,21 +2518,16 @@
       if (!scrMatch(s)) return;
       const r = scrScore(s, tab);
       // a search is a lookup, so it also returns names that fail the current screen
-      if (!looking) {
-        if (tab === "all") {
-          if (!r.passed.length) return;    // neither side has a confirmed signal
-        } else {
-          if (!scrGatePass(s, tab)) return;
-          if (r.score < 50) return;        // no setup, no signal
-        }
-      }
-      rows.push({ s: s, score: r.score, passed: r.passed, rules: r.rules });
+      if (!looking && !r.passed.length) return;
+      rows.push({ s: s, score: r.score, passed: r.passed });
     });
-    rows.sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      if (tab === "sell") return (b.s.dd52 || 0) - (a.s.dd52 || 0);
-      return (a.s.dd52 || 0) - (b.s.dd52 || 0);
-    });
+    rows.sort(scrOrder(tab));
+    const by = state.scrSort;
+    if (by) {
+      const v = (r) => r.s[by.k];
+      rows.sort((a, b) => (v(a) == null) - (v(b) == null) ||
+        by.d * (by.k === "t" ? v(a).localeCompare(v(b)) : v(a) - v(b)));
+    }
     // a search is an explicit request for specific names, so do not truncate it hard
     const cap = state.scrQ ? Math.max(scrCfg.limit, 200) : scrCfg.limit;
     const top = rows.slice(0, cap);
@@ -2472,9 +2536,9 @@
     if (asof) {
       const inGroup = state.scrGroup === "all" ? SCR_ROWS.length :
         SCR_ROWS.filter((s) => (s.g || []).includes(state.scrGroup)).length;
-      asof.textContent = rows.length.toLocaleString() + " " + L2("只", "matches") + " · " + SCR.as_of;
+      asof.textContent = rows.length.toLocaleString() + " " + L2("檔", "matches") + " · " + SCR.as_of;
       asof.title = rows.length.toLocaleString() + " / " + inGroup.toLocaleString() + " " +
-        L2("只", "instruments");
+        L2("檔", "instruments");
     }
 
     if (!top.length) {
@@ -2483,25 +2547,37 @@
     }
 
     $("#scr-table").innerHTML = '<table class="scr scr-main"><thead><tr>' +
-      '<th class="scr-rank"></th><th>' + t("scr.col.stock") + "</th><th>" + t("scr.col.sector") + "</th>" +
-      "<th>" + t("scr.col.price") + "</th><th>" + t("scr.col.chg") + "</th><th>" + t("scr.col.signal") + "</th>" +
-      "<th>" + t("scr.col.signals") + "</th><th>" + t("scr.col.trend") + "</th></tr></thead><tbody>" +
-      top.map((r, i) => {
+      sortHead("t", t("scr.col.stock")) + "<th>" + t("scr.col.signal") + "</th>" +
+      sortHead("px", t("scr.col.price")) + sortHead("chg", t("scr.col.chg")) + sortHead("r1m", "1M", "c-m") + sortHead("r12m", "1Y", "c-m") +
+      sortHead("rsi", "RSI", "c-m") + sortHead("d200", "200D", "c-m") + sortHead("pos52", "52W", "c-m") + '<th class="c-sec">' + t("scr.col.sector") + "</th>" +
+      '<th class="c-trig">' + t("scr.col.signals") + "</th><th class=\"c-m\"></th></tr></thead><tbody>" +
+      top.map((r) => {
         const s = r.s;
         const chips = r.passed.slice(0, 4).map((x) => '<span class="scr-chip on">' + esc(x.chip(s)) + "</span>").join("");
         return '<tr tabindex="0" data-t="' + s.t + '">' +
-          '<td class="scr-rank">' + (i + 1) + "</td>" +
-          "<td><span class=\"scr-tick\">" + esc(s.t) + "</span>" + grpBadges(s) +
-          '<span class="scr-name">' + esc(s.n) + "</span></td>" +
-          '<td class="scr-sector">' + esc(sectorName(s.s)) + "</td>" +
+          "<td>" + stockCell(s) + "</td>" +
+          "<td>" + r.passed
+            .map((x) => sigBadge(x.kind, tab)).join(" ") + "</td>" +
           "<td>" + nf(s.px, 2) + "</td>" +
           '<td class="' + clsOf(s.chg) + '">' + pctS(s.chg, 2) + "</td>" +
-          "<td>" + r.passed.slice(0, tab === "buy" ? 2 : 1)
-            .map((x) => sigBadge(x.kind, tab)).join(" ") + "</td>" +
-          '<td><div class="scr-chips">' + chips + "</div></td>" +
-          '<td class="scr-spark">' + sparkline(s.spark, { tone: sparkTone(s.spark) }) + "</td></tr>";
+          '<td class="c-m ' + clsOf(s.r1m) + '">' + pctS(s.r1m, 1) + "</td>" +
+          '<td class="c-m ' + clsOf(s.r12m) + '">' + pctS(s.r12m, 0) + "</td>" +
+          '<td class="c-m">' + nf(s.rsi, 0) + "</td>" +
+          '<td class="c-m ' + clsOf(s.d200) + '">' + pctS(s.d200, 0) + "</td>" +
+          '<td class="c-m barcell">' + (s.pos52 == null ? "—" : '<i class="pin"><u style="inset-inline-start:' + Math.min(96, s.pos52) + '%"></u></i>' + s.pos52.toFixed(0) + "%") + "</td>" +
+          '<td class="scr-sector c-sec">' + esc(sectorName(s.s)) + "</td>" +
+          '<td class="c-trig"><div class="scr-chips">' + chips + "</div></td>" +
+          '<td class="scr-spark c-m">' + sparkline(s.spark, { tone: sparkTone(s.spark) }) + "</td></tr>";
       }).join("") + "</tbody></table>";
 
+    $("#scr-table").querySelectorAll("[data-sort]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const k = b.dataset.sort, by = state.scrSort, first = k === "t" ? 1 : -1;
+        state.scrSort = !by || by.k !== k ? { k: k, d: first } : by.d === first ? { k: k, d: -first } : null;
+        paintScreener();
+        $('#scr-table [data-sort="' + k + '"]').focus();
+      });
+    });
     $("#scr-table").querySelectorAll("tr[data-t]").forEach((tr) => {
       tr.addEventListener("click", () => {
         const s = SCR_ROWS.find((x) => x.t === tr.dataset.t);
@@ -2511,7 +2587,7 @@
   }
 
   /* ------------------------------------------------------- stock detail + backtest */
-  const PX_CACHE = window.SIGNALREGIME_PX || (window.SIGNALREGIME_PX = {});
+  const PX_CACHE = window.DIPGOD_PX || (window.DIPGOD_PX = {});
   const STK_RANGES = [["1Y", 1], ["3Y", 3], ["5Y", 5], ["MAX", 0]];
   const MARKER_MIN = 50;
 
@@ -2632,6 +2708,14 @@
 
     const bmap = {};
     (bench || []).forEach((x) => { bmap[x[0]] = x[1]; });
+    const rs12 = new Array(n).fill(null), offHigh = new Array(n).fill(null);
+    for (let i = 0; i < n; i++) {
+      let hi20 = -Infinity;
+      for (let j = Math.max(0, i - 19); j <= i; j++) if (c[j] > hi20) hi20 = c[j];
+      offHigh[i] = (c[i] / hi20 - 1) * 100;
+      const a = bmap[d[i - 252]], b = bmap[d[i - 21]];
+      if (a && b) rs12[i] = (c[i - 21] / c[i - 252] - b / a) * 100;
+    }
     const rs3m = new Array(n).fill(null);
     for (let i = 63; i < n; i++) {
       const d0 = d[i - 63];
@@ -2643,7 +2727,7 @@
       d: d, c: c, v: v, n: n, ma5: ma5, ma20: ma20, ma50: ma50, ma200: ma200,
       rsi: rsi, vol: vol, d20: d20, d5: d5, offLow: offLow,
       d200: d200, dd52: dd52, pos52: pos52,
-      vr: vr, slope200: slope200, rs3m: rs3m,
+      vr: vr, slope200: slope200, rs3m: rs3m, rs12: rs12, offHigh: offHigh, bmap: bmap,
       pct: { rsi: expandingPct(rsi), d20: expandingPct(d20), d200: expandingPct(d200), vol: expandingPct(vol) }
     };
   }
@@ -2653,7 +2737,8 @@
       rsi: ctx.rsi[i] == null ? null : Math.round(ctx.rsi[i] * 10) / 10,
       rsiP: ctx.pct.rsi[i],
       d20: ctx.d20[i], d20P: ctx.pct.d20[i],
-      d5: ctx.d5[i], offLow: ctx.offLow[i],
+      d5: ctx.d5[i], offLow: ctx.offLow[i], offHigh: ctx.offHigh[i],
+      rs12: ctx.rs12[i], rs12p: ctx.rs12[i - 1], d5p: ctx.d5[i - 1], d200p: ctx.d200[i - 1],
       chg: i ? (ctx.c[i] / ctx.c[i - 1] - 1) * 100 : null,
       d200: ctx.d200[i], d200P: ctx.pct.d200[i],
       dd52: ctx.dd52[i], pos52: ctx.pos52[i],
@@ -2671,8 +2756,8 @@
   })();
 
   /* Replay the live rule over one stock's history. A signal is the session
-     where the setup is already in place AND the tape confirms the turn; one
-     signal per episode, so a long decline cannot spam the chart. */
+     where the setup is in place AND the price turns; one per episode, so a
+     long move cannot spam the chart. */
   /* one entry point for the three tabs: "all" merges both sides */
   function stockSignals(ctx, tab) {
     const res = { buy: null, sell: null, hits: [] };
@@ -2680,25 +2765,44 @@
     if (tab === "all" || tab === "sell") res.sell = backtest(ctx, "sell");
     if (res.buy) res.buy.hits.forEach((i) => res.hits.push({ i: i, type: "buy" }));
     if (res.sell) res.sell.hits.forEach((i) => res.hits.push({ i: i, type: "sell" }));
+    if (res.buy && res.sell) res.pairs = pairTrades(ctx, res.buy.hits, res.sell.hits);
     res.hits.sort((a, b) => a.i - b.i);
     return res;
   }
 
+  /* Same accounting as trades() in pipeline/signal_rules.py: act at the close
+     after each signal, one position at a time, 0.30% per round trip, and an
+     unsold position is valued at the last close. */
+  function pairTrades(ctx, buys, sells) {
+    const c = ctx.c, stop = ctx.n - 1, out = [];
+    let free = 0;
+    buys.forEach((b) => {
+      const e = b + 1;
+      if (b < free || e >= stop) return;
+      const s = sells.find((x) => x > b);
+      const x = Math.min(s == null ? stop : s + 1, stop);
+      if (x <= e) return;
+      const m0 = ctx.bmap[ctx.d[e]], m1 = ctx.bmap[ctx.d[x]];
+      const r = (c[x] / c[e] - 1) * 100;
+      if (m0 && m1) out.push([r - 0.3, r - 0.3 - (m1 / m0 - 1) * 100]);
+      free = x;
+    });
+    return out;
+  }
+
   function backtest(ctx, tab) {
     const hits = [];
-    let cool = -99;
     // daySnap() carries no ticker, so pin the frozen rule set for this stock
     // before replaying its history.
     scrActive = cfgFor(state.stock ? state.stock.t : "");
-    const coolDays = scrActive.cooldown || 10;
-    for (let i = 210; i < ctx.n; i++) {
-      const snap = daySnap(ctx, i);
-      if (!scrGatePass(snap, tab, true)) continue;   // regime filter is a live-only toggle
-      const r = scrScore(snap, tab);
-      if (r.score < MARKER_MIN) continue;
-      if (i - cool <= coolDays) continue;            // per-stock frozen cooldown
+    const last = {};
+    for (let i = 253; i < ctx.n; i++) {
+      // trend rules keep their own cooldown; the two overheat rules share one
+      const fired = scrScore(daySnap(ctx, i), tab).passed.filter((r) =>
+        i - (last[r.cool ? r.kind : "sell"] || -99) > (r.cool || scrActive.cooldown || 10));
+      if (!fired.length) continue;
+      fired.forEach((r) => { last[r.cool ? r.kind : "sell"] = i; });
       hits.push(i);
-      cool = i;
     }
     const bench = (SCR && SCR.bench) || [];
     // excess over the index: what the stock did that the market did not
@@ -2737,7 +2841,7 @@
     if (!host) return;
     if (!ctx) {
       host.innerHTML = '<div class="chart-empty">' +
-        L2("这只股票没有可用的历史数据（可能已退市或代码变更）。",
+        L2("這檔股票沒有可用的歷史資料（可能已退市或代碼變更）。",
            "No price history available for this ticker.") + "</div>";
       return;
     }
@@ -2764,20 +2868,30 @@
       if (!bt) return "";
       if (!bt.hits.length) {
         return '<div class="bt-row"><span class="bt-label">' + label + "</span>" +
-          '<span class="muted">' + L2("该参数下历史没有触发点。", "No historical triggers under these parameters.") +
+          '<span class="muted">' + L2("該參數下歷史沒有觸發點。", "No historical triggers under these parameters.") +
           "</span></div>";
       }
       return '<div class="bt-row"><span class="bt-label">' + label + "</span>" +
-        '<span class="bt-count">' + L2("触发 ", "Triggers ") + bt.hits.length + L2(" 次", "") + "</span>" +
-        seg(L2("之后 20 日超额", "20d excess"), bt.s20) +
-        seg(L2("之后 60 日超额", "60d excess"), bt.s60) + "</div>";
+        '<span class="bt-count">' + L2("觸發 ", "Triggers ") + bt.hits.length + L2(" 次", "") + "</span>" +
+        seg(L2("之後 20 日超額", "20d excess"), bt.s20) +
+        seg(L2("之後 60 日超額", "60d excess"), bt.s60) + "</div>";
     };
+    const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const pairRow = (ps) => (!ps || !ps.length ? "" :
+      '<div class="bt-row"><span class="bt-label">' + L2("買入→賣出", "Buy to sell") + "</span>" +
+      '<span class="bt-count">' + ps.length + L2(" 筆", ps.length > 1 ? " trades" : " trade") + "</span>" +
+      '<span class="bt-seg"><em>' + L2("勝率", "Win rate") + "</em><b>" +
+        (ps.filter((p) => p[0] > 0).length / ps.length * 100).toFixed(0) + "%</b></span>" +
+      '<span class="bt-seg"><em>' + L2("每筆平均", "Average") + '</em><b class="' + clsOf(mean(ps.map((p) => p[0]))) + '">' +
+        pctS(mean(ps.map((p) => p[0])), 1) + "</b></span>" +
+      '<span class="bt-seg"><em>' + L2("相對標普", "vs S&P") + '</em><b class="' + clsOf(mean(ps.map((p) => p[1]))) + '">' +
+        pctS(mean(ps.map((p) => p[1])), 1) + "</b></span></div>");
     const body = tab === "all"
-      ? row(t("scr.buy"), sig.buy) + row(t("scr.sell"), sig.sell)
+      ? row(t("scr.buy"), sig.buy) + row(t("scr.sell"), sig.sell) + pairRow(sig.pairs)
       : row("", tab === "sell" ? sig.sell : sig.buy);
     box.innerHTML = body +
-      '<span class="bt-note">' + L2("超额 = 相对标普 500；条件成立且当日确认转向才记为触发；▲ = 买入，▼ = 卖出",
-        "Excess is vs the S&P 500; a signal needs the setup plus same-day confirmation; up triangle = buy, down = sell") + "</span>";
+      '<span class="bt-note">' + L2("超額 = 相對標普 500。“買入→賣出”按訊號次日收盤成交，每筆扣 0.30% 成本，未賣出的按最新價計。▲ = 買入，▼ = 賣出",
+        "Excess is vs the S&P 500. Buy to sell fills at the next close, takes off 0.30% per trade and values open positions at the last price. Up triangle = buy, down = sell") + "</span>";
   }
 
   /* "all" is a view, not a rule set: it shows both sides stacked */
@@ -2791,7 +2905,7 @@
     scrActive = cfgFor(s.t);
     const rules = scrRulesFor(tab);
     const rows = rules.map((r, i) => {
-      const ok = r.pass(s);
+      const ok = r.pass(s) && r.turn(s);
       const inputs = r.p.map((k) => {
         const d = scrDef(k);
         return '<label class="rk-f"><span>' + esc(L2(d.zh, d.en)) + "</span>" +
@@ -2858,7 +2972,7 @@
     return;
     const ad = scrCfg.mode === "adaptive";
     box.innerHTML = '<button data-m="adaptive" class="' + (ad ? "active" : "") + '">' + L2("分位", "pct") + "</button>" +
-      '<button data-m="absolute" class="' + (!ad ? "active" : "") + '">' + L2("绝对", "abs") + "</button>";
+      '<button data-m="absolute" class="' + (!ad ? "active" : "") + '">' + L2("絕對", "abs") + "</button>";
     box.querySelectorAll("button").forEach((btn) => {
       btn.addEventListener("click", () => {
         scrCfg.mode = btn.dataset.m;
@@ -2900,13 +3014,12 @@
       const chip = tr.querySelector(".rk-chip");
       if (chip) chip.textContent = r.chip(s);
       const st = tr.querySelector(".rk-state");
-      const ok = r.pass(s);
+      const ok = r.pass(s) && r.turn(s);
       if (st) { st.className = "rk-state " + (ok ? "scr-ok" : "scr-no"); st.textContent = ok ? "✓" : "✗"; }
     });
     const box = $("#stk-score");
     if (box) {
-      // same gate as the table: without the day's confirmation there is no signal
-      const sides = (tab === "all" ? ["buy", "sell"] : [tab]).filter((k) => scrGatePass(s, k))
+      const sides = (tab === "all" ? ["buy", "sell"] : [tab])
         .map((k) => sigStateHTML(scrScore(s, k), k)).filter((h) => h.indexOf("sig-none") < 0);
       box.innerHTML = sides.length ? sides.join(" ")
         : '<span class="sig-none">' + esc(t("scr.sig.none")) + "</span>";
@@ -2956,10 +3069,10 @@
       '<div class="chart-box" id="chart"></div>' +
       '<div class="bt-stats" id="bt-stats"></div>' +
       '<div class="rk-head"><h4 class="sub-h">' + t("scr.detail") + "</h4>" +
-        '<span class="muted">' + L2("改参数即时生效，并同步到筛选表", "Edits apply instantly and sync to the screener") + "</span></div>" +
+        '<span class="muted">' + L2("改參數即時生效，並同步到篩選表", "Edits apply instantly and sync to the screener") + "</span></div>" +
       '<div id="stk-rules"></div>' +
       '<div class="sheet-foot"><span>' +
-      L2("历史 ", "history ") + s.hist + L2(" 个交易日", " sessions") + "</span></div>";
+      L2("歷史 ", "history ") + s.hist + L2(" 個交易日", " sessions") + "</span></div>";
 
     const rb = $("#stk-ranges");
     rb.innerHTML = STK_RANGES.map((r) => '<button class="range-btn' +
@@ -2998,7 +3111,7 @@
   }
 
   /* ---------------------------------------------------------------- theme */
-  const THEME_KEY = "signalregime.theme";
+  const THEME_KEY = "dipgod.theme";
   const isDark = () => document.documentElement.dataset.theme === "dark";
 
   function themePref() {
@@ -3020,6 +3133,94 @@
     repaintSheet(false);
   }
 
+  /* ---------------------------------------------------------------- search panel */
+  /* one box for pages, stocks, indicators and markets, opened with Cmd/Ctrl+K or "/" */
+  let cmdItems = [], cmdAt = 0, cmdFocus = null;
+
+  function searchItems(q) {
+    const s = q.toLowerCase(), out = [];
+    const add = (group, list) => list.forEach((x) => out.push(Object.assign({ group: group }, x)));
+    const ind = (i) => ({ b: indName(i), tag: fmtValue(i, i.latest.value) + " " + unitOf(i), go: () => openModal(i.id) });
+    const pages = ROUTES.map((r) => ({ b: t("nav." + r), n: t($("#view-" + r).dataset.title), go: () => { location.hash = "#/" + r; } }));
+    if (!s) {
+      add(t("search.pages"), pages.map((p) => (p.b === p.n ? Object.assign(p, { n: "" }) : p)));
+      add(t("snap.title"), KEY_MARKETS.map((id) => BY_ID[id]).filter(Boolean).map(ind));
+      return out;
+    }
+    add(t("search.stocks"), stockHits(q).map((r) => {
+      const sig = scrScore(r, "all").passed;
+      return { b: r.t, n: r.n, html: sig.length ? sig.map((x) => sigBadge(x.kind)).join(" ") : "",
+        tag: (r.g || []).includes("etf") ? "ETF" : "", go: () => openStockModal(r) };
+    }));
+    add(t("nav.indicators"), IND.filter((i) => (indName(i) + " " + i.src_id + " " + i.id + " " + indDesc(i)).toLowerCase().includes(s))
+      .sort((a, b) => indName(b).toLowerCase().includes(s) - indName(a).toLowerCase().includes(s)).slice(0, 8).map(ind));
+    if (GLOBAL) add(t("global.title"), GLOBAL.markets.filter((m) => (marketName(m) + " " + m.name + " " + m.index).toLowerCase().includes(s))
+      .map((m) => ({ b: marketName(m), n: m.index, go: () => openMarketModal(m, "market") })));
+    add(t("search.pages"), pages.filter((p) => (p.b + " " + p.n).toLowerCase().includes(s)));
+    return out;
+  }
+
+  function paintSearch() {
+    const q = $("#search").value.trim(), list = $("#cmdList");
+    cmdItems = searchItems(q);
+    cmdAt = 0;
+    let group = null;
+    list.innerHTML = cmdItems.map((x, i) => {
+      const head = x.group === group ? "" : '<div class="cmd-g" role="presentation">' + esc(group = x.group) + "</div>";
+      return head + '<div class="cmd-i" role="option" id="cmd-' + i + '" data-i="' + i + '"><b>' + esc(x.b) + "</b><span>" + esc(x.n || "") +
+        "</span>" + (x.html || "") + (x.tag ? "<small>" + esc(x.tag) + "</small>" : "") + "</div>";
+    }).join("") || '<p class="cmd-none">' + esc(t("empty.q", { q: q })) + "</p>";
+    list.scrollTop = 0;
+    markSearch();
+  }
+  function markSearch(scroll) {
+    $("#cmdList").querySelectorAll(".cmd-i").forEach((n, i) => {
+      n.setAttribute("aria-selected", String(i === cmdAt));
+      if (i === cmdAt && scroll) n.scrollIntoView({ block: "nearest" });
+    });
+    if (cmdItems.length) $("#search").setAttribute("aria-activedescendant", "cmd-" + cmdAt);
+    else $("#search").removeAttribute("aria-activedescendant");
+  }
+  function openSearch() {
+    if (!$("#cmd").hidden) return;
+    cmdFocus = document.activeElement;
+    $("#cmd").hidden = false;
+    $("#search").value = "";
+    paintSearch();
+    $("#search").focus();
+  }
+  function closeSearch(go) {
+    const item = go ? cmdItems[cmdAt] : null;
+    if (go && !item) return;
+    $("#cmd").hidden = true;
+    if (cmdFocus && document.contains(cmdFocus)) cmdFocus.focus({ preventScroll: true });
+    if (item) item.go();
+  }
+  function setupSearch() {
+    if (!/Mac|iP(hone|ad)/.test(navigator.platform || "")) $("#searchKey").textContent = "Ctrl K";
+    $("#searchBtn").addEventListener("click", openSearch);
+    $("#search").addEventListener("input", paintSearch);
+    $("#cmd").addEventListener("keydown", (e) => {
+      e.stopPropagation();   // the dialog underneath has its own Escape and Tab handling
+      if (e.isComposing) return;
+      const d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+      if (d && cmdItems.length) { cmdAt = (cmdAt + d + cmdItems.length) % cmdItems.length; markSearch(true); }
+      else if (e.key === "Enter") closeSearch(true);
+      else if (e.key === "Escape" || (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey))) closeSearch();
+      else if (e.key !== "Tab") return;
+      e.preventDefault();
+    });
+    $("#cmd").addEventListener("click", (e) => {
+      const n = e.target.closest(".cmd-i");
+      if (n) { cmdAt = +n.dataset.i; closeSearch(true); }
+      else if (e.target.id === "cmd") closeSearch();
+    });
+    $("#cmdList").addEventListener("pointermove", (e) => {
+      const n = e.target.closest(".cmd-i");
+      if (n && +n.dataset.i !== cmdAt) { cmdAt = +n.dataset.i; markSearch(); }
+    });
+  }
+
   /* ---------------------------------------------------------------- boot */
   function boot() {
     const sel = $("#lang");
@@ -3034,18 +3235,10 @@
 
     renderAll();
 
-    const input = $("#search");
-    let timer = null;
-    input.addEventListener("input", (e) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        state.q = e.target.value.trim();
-        renderSections();
-        // results live on the indicators page, so a search from elsewhere goes there
-        if (state.q && routeFromHash() !== "indicators") location.hash = "#/indicators";
-      }, 140);
-    });
+    setupSearch();
 
+    $("#stepPrev").addEventListener("click", () => step(-1));
+    $("#stepNext").addEventListener("click", () => step(1));
     $("#closeModal").addEventListener("click", closeModal);
     $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
 
@@ -3060,7 +3253,8 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && !$("#modal").hidden) closeModal();
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
-      if (e.key === "/" && !typing && $("#modal").hidden) { e.preventDefault(); input.focus(); }
+      if ((e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) { e.preventDefault(); openSearch(); }
+      else if (!typing && !$("#modal").hidden && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === "j" || e.key === "k")) step(e.key === "j" ? 1 : -1);
     });
     let rz = null;
     window.addEventListener("resize", () => {
@@ -3074,7 +3268,7 @@
     });
     // indicator rows open from the mouse and the keyboard alike
     document.addEventListener("click", (e) => {
-      const tr = e.target.closest("tr[data-ind]");
+      const tr = e.target.closest("[data-ind]");
       if (tr) openModal(tr.dataset.ind);
     });
     document.addEventListener("keydown", (e) => {

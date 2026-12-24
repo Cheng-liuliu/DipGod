@@ -1,0 +1,89 @@
+"""The few signal, holdings and drawdown figures shown on the landing page.
+
+The workspace loads the full screener (about 2 MB). The landing page must open
+fast, so this script picks the rows its cards show and writes a few KB to
+site/data/landing.js. Rules and ranking match site/assets/app.js; verify.py
+recounts the signals.
+
+Usage: python3 pipeline/build_landing.py   (after build_screener, fetch_etf)
+"""
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import signal_rules as sr  # noqa: E402
+from common import SITE_DATA  # noqa: E402
+
+
+def load(name):
+    with open(os.path.join(SITE_DATA, f"{name}.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def kinds(s, sell):
+    """(buy kinds, sell kinds) of one screener row today, as scrRules() in app.js."""
+    def num(*keys):
+        return all(s.get(k) is not None for k in keys)
+    buy = (num("rs12", "offHigh", "d200", "d5", "d5p") and s["rs12"] > sr.BUY["rs"]
+           and s["offHigh"] <= sr.BUY["dip"] and s["d200"] > sr.BUY["d200"]
+           and s["d5"] > 0 and s["d5p"] <= 0)
+
+    def gone(rs, d200):
+        return rs is not None and rs < sr.EXIT["rs"] and d200 is not None and d200 < sr.EXIT["d200"]
+    out = []
+    if gone(s.get("rs12"), s.get("d200")) and not gone(s.get("rs12p"), s.get("d200p")):
+        out.append("exit")
+    if num("chg", "d5") and s["chg"] < 0 and s["d5"] <= sell["sellD5"]:
+        if num("rsiP", "pos52", "d200") and s["rsiP"] >= sell["rsiP"] and s["pos52"] >= sell["pos52"] \
+                and s["d200"] >= sell["d200"]:
+            out.append("over")
+        if num("rsi", "dd52") and s["rsi"] >= sell["exRsi"] and s["dd52"] >= sell["exDD"]:
+            out.append("weak")
+    return (["strong"] if buy else []), out
+
+
+def compute():
+    scr, extra, params = load("screener"), load("extra_rows"), load("signal_params")
+    pool = {s["t"]: s for s in scr["stocks"]}
+    for r in extra["rows"]:
+        pool.setdefault(r["t"], r)
+    buys, sells = [], []
+    for s in pool.values():
+        b, x = kinds(s, sr.rules_for(params, s["t"])[0])
+        if b:
+            buys.append((s, b))
+        if x:
+            sells.append((s, x))
+    buys.sort(key=lambda r: -(r[0].get("rs12") or 0))
+    sells.sort(key=lambda r: -(r[0].get("dd52") or 0))
+
+    def row(r):
+        s = r[0]
+        return {k: s.get(k) for k in ("t", "n", "px", "chg", "r1m", "spark")} | {"k": r[1]}
+
+    ev = load("screener_evidence")["groups"]
+    filer = load("holdings")["filers"][0]
+    spx = load("panic")["markets"][0]
+    past = sorted(spx["past"], key=lambda p: p["peak"], reverse=True)[:8]
+    return {
+        "as_of": scr["as_of"], "buy": len(buys), "sell": len(sells),
+        "top": [row(r) for r in buys[:5] + sells[:3]],
+        "test": {k: {f: ev[k][f] for f in ("n", "win", "beat", "exc")} for k in ("oos", "random")},
+        "filer": {"name": filer["name"], "quarter": filer["quarter"],
+                  "top": [{"t": p["ticker"], "w": p["weight"]} for p in filer["top"] if p.get("ticker")][:7]},
+        "falls": {"now": [q[1] for q in spx["current"]["path"]],
+                  "past": [[q[1] for q in p["path"][:121:2]] for p in past]},
+    }
+
+
+def main():
+    body = json.dumps(compute(), ensure_ascii=False, separators=(",", ":"))
+    for ext, text in (("json", body), ("js", f"window.DIPGOD_LANDING={body};\n")):
+        with open(os.path.join(SITE_DATA, f"landing.{ext}"), "w", encoding="utf-8") as f:
+            f.write(text)
+    print(f"landing: {len(body) / 1024:.1f} KB")
+
+
+if __name__ == "__main__":
+    main()

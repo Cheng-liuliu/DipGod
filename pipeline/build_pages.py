@@ -15,7 +15,6 @@ including its rounding, so a page and the workspace show the same dates.
 Usage: SITE_URL=https://example.com python3 pipeline/build_pages.py
 Everything written here is generated (git-ignored) and rebuilt on every run.
 """
-import bisect
 import html
 import json
 import math
@@ -27,16 +26,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
-from backtest_signals import rsi_w, sma  # noqa: E402
+import signal_rules as sr  # noqa: E402
 from common import ROOT, SITE_DATA  # noqa: E402
 
 SITE = os.path.join(ROOT, "site")
-# In CI the default follows the repository, so renaming it needs no edit here.
-_OWNER, _REPO = (os.environ.get("GITHUB_REPOSITORY") or "Cheng-liuliu/SignalRegime").split("/")
-SITE_URL = (os.environ.get("SITE_URL") or f"https://{_OWNER.lower()}.github.io/{_REPO}").rstrip("/")
-SITE_NAME = os.environ.get("SITE_NAME") or "SignalRegime"
+SITE_URL = (os.environ.get("SITE_URL") or "https://dipgod.com").rstrip("/")
+SITE_NAME = os.environ.get("SITE_NAME") or "DipGod"
 PAGE_GROUPS = {"sp500", "ndx"}
-WARMUP = 210
 UNITS = {"%": "%", "点": " pts", "指数": "", "倍": "×", "家": " companies", "张": " contracts",
          "天": " days", "千人": "k people", "人": " people", "千套": "k units",
          "十亿美元": " bn USD", "美元": " USD", "万亿美元": " tn USD", "σ": " σ",
@@ -65,53 +61,6 @@ def english_copy():
     if r.returncode:
         sys.exit("build_pages: node could not read the i18n files\n" + r.stderr[:400])
     return json.loads(r.stdout)
-
-
-# ------------------------------------------------------------------ signals
-def r1(x):
-    """JavaScript's Math.round(x * 10) / 10 (Python rounds halves to even)."""
-    return math.floor(x * 10 + 0.5) / 10
-
-
-def rules_for(params, ticker):
-    rec = params["stocks"].get(ticker)
-    preset = params["preset_names"][rec[0]] if rec else params["defaults"]["preset"]
-    p = params["presets"][preset]
-    return dict(p["buy"], **p["sell"]), (rec[1] if rec else p.get("cooldown") or 10)
-
-
-def signals(c, p, cool):
-    """Indices of buy and sell triggers over one stock's closes."""
-    ma5, ma20, ma200 = sma(c, 5), sma(c, 20), sma(c, 200)
-    rsi = [None if x is None else r1(x) for x in rsi_w(c)]
-    raw, seen, rsi_p = rsi_w(c), [], [None] * len(c)
-    for i, x in enumerate(raw):
-        if x is not None:
-            k = bisect.bisect_left(seen, x)
-            seen.insert(k, x)
-            rsi_p[i] = r1(k / (len(seen) - 1) * 100) if len(seen) > 1 else 50
-    out = {"buy": [], "sell": []}
-    last = {"buy": -99, "sell": -99}
-    for i in range(WARMUP, len(c)):
-        win = c[max(0, i - 251):i + 1]
-        hi, lo = max(win), min(win)
-        dd = (c[i] / hi - 1) * 100
-        pos = (c[i] - lo) / (hi - lo) * 100 if hi > lo else 50
-        d5 = (c[i] / ma5[i] - 1) * 100
-        d20 = (c[i] / ma20[i] - 1) * 100
-        d200 = (c[i] / ma200[i] - 1) * 100
-        off_low = (c[i] / min(c[max(0, i - 19):i + 1]) - 1) * 100
-        buy = (c[i] > c[i - 1] and d5 >= p["d5"] and off_low >= p["lowRise"]
-               and ((d20 <= p["d20"] and rsi[i] <= p["rsi"])
-                    or (dd <= p["dd"] and pos <= p["pos"])))
-        sell = (c[i] < c[i - 1] and d5 <= p["sellD5"]
-                and ((rsi_p[i] >= p["rsiP"] and pos >= p["pos52"] and d200 >= p["d200"])
-                     or (rsi[i] >= p["exRsi"] and dd >= p["exDD"])))
-        for side, hit in (("buy", buy), ("sell", sell)):
-            if hit and i - last[side] > cool:
-                out[side].append(i)
-                last[side] = i
-    return out
 
 
 def outcome(dates, c, hits, bench, bench_i, k):
@@ -156,7 +105,7 @@ def page(path, title, desc, body, crumbs):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{esc(url)}">
-<script>(function(){{try{{var p=localStorage.getItem("signalregime.theme")||"system";document.documentElement.dataset.theme=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}}catch(e){{}}}})();</script>
+<script>(function(){{try{{var p=localStorage.getItem("dipgod.theme")||"system";document.documentElement.dataset.theme=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}}catch(e){{}}}})();</script>
 <link rel="stylesheet" href="../assets/styles.css">
 <link rel="stylesheet" href="../assets/pages.css">
 <script type="application/ld+json">{json.dumps(ld).replace("<", chr(92) + "u003c")}</script>
@@ -210,7 +159,7 @@ def chart(dates, c, hits, name):
             "▲ buy condition, ▼ sell condition.</figcaption></figure>")
 
 
-def stock_page(s, dates, c, hits, bench, bench_i, regime):
+def stock_page(s, dates, c, hits, bench, bench_i, regime, ev):
     t, name = s["t"], s["n"]
     above = (s["d200"] or 0) > 0
     trend = ("above" if above else "below") + " its 200-day average"
@@ -227,7 +176,14 @@ def stock_page(s, dates, c, hits, bench, bench_i, regime):
         def cell(o):
             return "—" if not o else f"{pct(o[0])} <small>{math.floor(o[1] + 0.5)}% positive, n={o[2]}</small>"
         rows.append([k.capitalize(), str(len(hits[k])), dates[hits[k][-1]] if hits[k] else "—", cell(a), cell(b)])
-    log = sorted([(i, k) for k in hits for i in hits[k]], reverse=True)[:10]
+    ts = sr.trades(dates, c, {b[0]: b[1] for b in bench}, hits["buy"], hits["sell"])
+    paired = "No buy signal has been completed in the sample."
+    if ts:
+        paired = (f"Following every buy signal to the next sell signal gave {len(ts)} trade{'s' * (len(ts) > 1)}: "
+                  f"{sum(x[1] > 0 for x in ts)} made money, the average was {pct(statistics.mean(x[1] for x in ts))} "
+                  f"({pct(statistics.mean(x[2] for x in ts))} against the S&amp;P 500) after costs.")
+    o, r = ev["oos"], ev["random"]
+    log = sorted([(i, k) for k in ("buy", "sell") for i in hits[k]], reverse=True)[:10]
     log_rows = []
     for i, k in log:
         after = (c[i + 20] / c[i] - 1) * 100 if i + 20 < len(c) else None
@@ -244,7 +200,10 @@ def stock_page(s, dates, c, hits, bench, bench_i, regime):
         ("Market backdrop", regime)])}
 <h2>What followed past signals</h2>
 {table(["Condition", "Times", "Latest", "Median excess, 20 sessions", "Median excess, 60 sessions"], rows)}
-<p>Excess is the stock's return minus the S&amp;P 500's. A condition needs both a price setup and a same-day turn. Rules were fitted on data up to October 2023, so earlier results are in-sample. Tested across all stocks, these conditions <b>did not beat random entry dates</b> after costs. Use them to describe price, not to decide a trade.</p>
+<p>Excess is the stock's return minus the S&amp;P 500's. A buy needs a stock that has beaten the index by 40 points over a year, is above its 200-day average, has pulled back 5% and then turns up. A sell needs an overheated or stalling price that turns down, or a lost trend.</p>
+<p>{paired}</p>
+<h2>How reliable the rules are</h2>
+<p>The rules were chosen on data up to October 2023. On later signals across all stocks, <b>{o['win']:.0f}% of {o['n']:,} trades made money</b> after costs, against {r['win']:.0f}% for random entries sold by the same rules. The average trade returned {pct(o['exc'])} against the S&amp;P 500, with a 95% range of {pct(o['ci'][0])} to {pct(o['ci'][1])}{', so the lead over the index is not certain' if o['ci'][0] < 0 else ''}. Only companies still listed today are included, which flatters the results.</p>
 <h2>Latest conditions</h2>
 {table(["Date", "Condition", "Close", "Return after 20 sessions"], log_rows) if log_rows else "<p>None in the sample.</p>"}
 <p><a href="../app.html#/screener?s={esc(t)}">Open {esc(t)} in the workspace</a> to edit the thresholds and replay the chart.</p>"""
@@ -320,6 +279,7 @@ def main():
 
     bench = scr["bench"]
     bench_i = {b[0]: i for i, b in enumerate(bench)}
+    bmap, ev = dict(bench), load("screener_evidence")
     score = cat["composite"]["score"]
     regime = (f'<a href="../app.html#/overview">Composite {score:.0f} / 100</a>, S&amp;P 500 '
               + ("above" if scr["market_up"] else "below") + " its 200-day average")
@@ -331,13 +291,12 @@ def main():
         # screener.json is the snapshot of record: ignore closes fetched after it was built
         rows = [r for r in rows or [] if r[0] <= scr["as_of"]]
         # a split applied after the snapshot would put two price scales on one page
-        if len(rows) <= WARMUP or s["d200"] is None or abs(rows[-1][1] / s["px"] - 1) > 0.01:
+        if len(rows) <= sr.WARMUP or s["d200"] is None or abs(rows[-1][1] / s["px"] - 1) > 0.01:
             skipped.append(s["t"])
             continue
         dates, c = [r[0] for r in rows], [r[1] for r in rows]
-        p, cool = rules_for(params, s["t"])
-        hits = signals(c, p, cool)
-        urls.append(stock_page(s, dates, c, hits, bench, bench_i, regime))
+        hits = sr.signals(dates, c, bmap, *sr.rules_for(params, s["t"]))
+        urls.append(stock_page(s, dates, c, hits, bench, bench_i, regime, ev["groups"]))
         done.append((s, dates, hits))
     sectors = {}
     for s, dates, hits in done:
