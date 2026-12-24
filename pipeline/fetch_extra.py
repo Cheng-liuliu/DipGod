@@ -11,15 +11,14 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import filers  # noqa: E402
 from common import MAX_AGE, RAW, http_get, is_fresh, norm_date  # noqa: E402
+from sector_funds import ALL_ETFS  # noqa: E402
 
 REFRESH = "--refresh" in sys.argv
 if "--max-age" in sys.argv:
     MAX_AGE = float(sys.argv[sys.argv.index("--max-age") + 1])
-SEC_AGE = 168.0  # filings are immutable once published; weekly is plenty
-UA_SEC = "DipGod research dipgod@example.com"
 
-SECTOR_ETFS = ["XLK", "XLE", "XLF", "XLV", "XLI", "XLB", "XLRE", "XLU", "XLP", "XLY", "XLC"]
 GLOBAL_SYMBOLS = {
     "us": "^GSPC", "jp": "^N225", "de": "^GDAXI", "gb": "^FTSE", "fr": "^FCHI",
     "cn": "000001.SS", "hk": "^HSI", "kr": "^KS11", "in": "^BSESN", "au": "^AXJO",
@@ -32,28 +31,6 @@ ALT_SYMBOLS = ["ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT", "ADAUSDT", "DOGEUSDT"
                "AVAXUSDT", "LINKUSDT", "DOTUSDT", "LTCUSDT", "TRXUSDT", "TONUSDT",
                "SUIUSDT", "APTUSDT", "ARBUSDT", "OPUSDT", "NEARUSDT", "ATOMUSDT",
                "FILUSDT", "INJUSDT"]
-
-# 13F filers (CIK, display name, person)
-FILERS = [
-    ("0001067983", "Berkshire Hathaway", "Warren Buffett"),
-    ("0001350694", "Bridgewater Associates", "Ray Dalio"),
-    ("0001697748", "ARK Investment Management", "Cathie Wood"),
-    ("0001649339", "Scion Asset Management", "Michael Burry"),
-    ("0001336528", "Pershing Square Capital", "Bill Ackman"),
-    ("0001040273", "Third Point", "Dan Loeb"),
-    ("0001079114", "Greenlight Capital", "David Einhorn"),
-    ("0001656456", "Appaloosa", "David Tepper"),
-    ("0001709323", "Himalaya Capital", "Li Lu"),
-    ("0001061768", "Baupost Group", "Seth Klarman"),
-    ("0001037389", "Renaissance Technologies", "Jim Simons"),
-    ("0001423053", "Citadel Advisors", "Ken Griffin"),
-    ("0001167483", "Tiger Global", "Chase Coleman"),
-    ("0001103804", "Viking Global", "Andreas Halvorsen"),
-    ("0001135730", "Coatue Management", "Philippe Laffont"),
-    ("0001061165", "Lone Pine Capital", "Stephen Mandel"),
-    ("0001536411", "Duquesne Family Office", "Stanley Druckenmiller"),
-    ("0001603466", "Point72 Asset Management", "Steve Cohen"),
-]
 
 
 def yahoo(sym: str, rng: str, path: str):
@@ -186,46 +163,6 @@ def json_get(name: str, url: str, ua: str | None = None):
         return False
 
 
-def sec(path_name: str, url: str):
-    p = os.path.join(RAW, "sec", f"{path_name}")
-    if not REFRESH and is_fresh(p, SEC_AGE):
-        return True
-    try:
-        data = http_get(url, tries=2, timeout=30, ua=UA_SEC)
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, "wb") as f:
-            f.write(data)
-        time.sleep(0.25)
-        return True
-    except Exception as e:  # noqa: BLE001
-        print(f"  ! sec {path_name}: {e}")
-        return False
-
-
-def fetch_filings(cik: str):
-    """Latest two 13F-HR filings: submissions -> index -> infotable."""
-    sub_path = f"sub_{cik}.json"
-    if not sec(sub_path, f"https://data.sec.gov/submissions/CIK{cik}.json"):
-        return
-    sub = json.load(open(os.path.join(RAW, "sec", sub_path)))
-    recent = sub["filings"]["recent"]
-    accs = [recent["accessionNumber"][i] for i, f in enumerate(recent["form"])
-            if f.startswith("13F-HR")][:4]
-    for acc in accs:
-        nodash = acc.replace("-", "")
-        idx = f"idx_{nodash}.html"
-        if not sec(idx, f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{nodash}/{acc}-index.htm"):
-            continue
-        html = open(os.path.join(RAW, "sec", idx), encoding="utf-8", errors="ignore").read()
-        import re
-        links = re.findall(r'href="(/Archives/edgar/data/[^"]+\.xml)"', html)
-        tables = [l for l in links if "primary_doc" not in l and "xslForm" not in l]
-        if not tables:
-            continue
-        url = "https://www.sec.gov" + tables[0]
-        sec(f"info_{nodash}.xml", url)
-
-
 def main():
     os.makedirs(os.path.join(RAW, "yahoo_extra"), exist_ok=True)
     os.makedirs(os.path.join(RAW, "crypto"), exist_ok=True)
@@ -233,8 +170,8 @@ def main():
     os.makedirs(os.path.join(RAW, "sec"), exist_ok=True)
 
     print("sector ETFs ...")
-    for s in SECTOR_ETFS + ["SPY"]:
-        yahoo(s, "2y", s)
+    for s in ALL_ETFS + ["SPY"]:
+        yahoo(s, "10y", s)
 
     print("global indices + FX ...")
     for sym in GLOBAL_SYMBOLS.values():
@@ -284,8 +221,7 @@ def main():
              f"&end_time={dt.date.today()}&page_size=10000")
 
     print("13F filings ...")
-    for cik, _, _ in FILERS:
-        fetch_filings(cik)
+    filers.fetch(REFRESH, MAX_AGE)
 
     print("wikipedia sectors ...")
     p = os.path.join(RAW, "wiki_sp500.html")

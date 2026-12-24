@@ -43,7 +43,7 @@
       "One score from 0 to 100 for the whole US market, back to 1975.",
       "Open the market overview",
       "See when an indicator has gone too far",
-      "Every gauge marks its own danger and calm zones, and the line lights up when it enters one.",
+      "Red when it runs too high, blue when it drops too low.",
       "Browse all {i} indicators",
       "Follow your stocks. Get one email when they signal.",
       "Star the stocks you own or want to own.",
@@ -82,7 +82,7 @@
       "整個美股市場濃縮成 0 到 100 的一個分數，資料回溯至 1975 年。",
       "查看市場總覽",
       "指標過高過低，一眼看出",
-      "每個指標都標出過熱與低迷區間，曲線一進入就亮起。",
+      "過高變紅，過低變藍。",
       "瀏覽全部 {i} 個指標",
       "關注你的股票，有訊號就收到郵件",
       "把持有的、想買的股票加上星號。",
@@ -121,7 +121,7 @@
       "米国市場全体を 0〜100 のスコアで表示。1975 年からの推移も見られます。",
       "市場の概要を開く",
       "行きすぎた指標がひと目でわかる",
-      "各指標に過熱と低迷のゾーンを表示。ラインが入ると色が変わります。",
+      "高すぎれば赤、低すぎれば青に変わります。",
       "全 {i} 指標を見る",
       "気になる銘柄にシグナルが出たらメールで通知",
       "保有銘柄や狙っている銘柄に星をつけるだけ。",
@@ -160,7 +160,7 @@
       "미국 시장 전체를 0에서 100까지 한 점수로. 1975년부터의 기록을 볼 수 있습니다.",
       "시장 개요 열기",
       "지나치게 오르거나 내린 지표를 한눈에",
-      "지표마다 과열과 침체 구간이 표시되고, 선이 들어가면 색이 바뀝니다.",
+      "너무 높으면 빨강, 너무 낮으면 파랑으로 바뀝니다.",
       "지표 {i}개 모두 보기",
       "관심 종목에 신호가 뜨면 이메일로 받으세요",
       "보유 중이거나 사고 싶은 종목에 별표를 누르세요.",
@@ -199,7 +199,7 @@
       "Ein Wert von 0 bis 100 für den gesamten US-Markt, zurück bis 1975.",
       "Marktüberblick öffnen",
       "Sieh sofort, wann ein Indikator zu weit läuft",
-      "Jeder Indikator zeigt seine Stress- und Ruhezonen. Die Linie leuchtet auf, sobald sie eine erreicht.",
+      "Rot, wenn er zu hoch steht, blau, wenn er zu tief fällt.",
       "Alle {i} Indikatoren ansehen",
       "Folge deinen Aktien. Eine E-Mail, wenn es ein Signal gibt.",
       "Markiere Aktien, die du hast oder haben willst.",
@@ -238,7 +238,7 @@
       "Un score de 0 à 100 pour tout le marché américain, depuis 1975.",
       "Ouvrir la vue du marché",
       "Repérez un indicateur allé trop loin",
-      "Chaque indicateur affiche ses zones de tension et de calme. La courbe s'illumine dès qu'elle y entre.",
+      "Rouge quand il monte trop haut, bleu quand il descend trop bas.",
       "Parcourir les {i} indicateurs",
       "Suivez vos actions. Un e-mail dès qu'un signal apparaît.",
       "Marquez d'une étoile les actions que vous avez ou visez.",
@@ -277,7 +277,7 @@
       "Eén score van 0 tot 100 voor de hele Amerikaanse markt, terug tot 1975.",
       "Open het marktoverzicht",
       "Zie wanneer een indicator te ver is gegaan",
-      "Elke indicator toont zijn stress- en rustzone. De lijn licht op zodra hij er een bereikt.",
+      "Rood als hij te hoog staat, blauw als hij te ver daalt.",
       "Bekijk alle {i} indicatoren",
       "Volg je aandelen. Eén e-mail zodra er een signaal is.",
       "Geef een ster aan aandelen die je hebt of wilt kopen.",
@@ -316,7 +316,7 @@
       "Una puntuación de 0 a 100 para todo el mercado de EE. UU., desde 1975.",
       "Abrir el resumen del mercado",
       "Detecta cuándo un indicador ha ido demasiado lejos",
-      "Cada indicador marca sus zonas de tensión y de calma. La línea se ilumina al entrar en una.",
+      "Rojo cuando sube demasiado, azul cuando cae demasiado.",
       "Ver los {i} indicadores",
       "Sigue tus acciones. Un correo cuando haya señal.",
       "Marca con una estrella las que tienes o quieres comprar.",
@@ -472,14 +472,19 @@
     });
   }
 
+  /* a company's logo over the first letter, which stays when there is no image */
+  var logo = function (x) {
+    return '<i class="logo" aria-hidden="true">' + esc(x.charAt(0)) + '<img src="assets/logos/' + encodeURIComponent(x) + '.webp" alt="" loading="lazy" onerror="this.remove()"></i>';
+  };
+
   /* ------------------------------------------------------------------ charts */
-  /* `o`: d dates, v values, h height, zones, ma a second line, marks [[index, side]],
+  /* `o`: d dates, v values, h height, zones, marks [[index, side]],
      lo/hi fixed scale, tone "up" or "down", fmt. Redrawn when the width changes. */
   var Z = window.DIPGOD_ZONES, drawn = [];
   function plot(id, o) {
     var host = $(id), W = Math.max(280, host.clientWidth), H = o.h, T = 14, B = 24, R = 52, n = o.v.length;
     drawn = drawn.filter(function (x) { return x.id !== id; }).concat({ id: id, o: o, w: host.clientWidth });
-    var zs = o.zones || [], all = o.v.concat((o.ma || []).filter(function (x) { return x != null; }));
+    var zs = o.zones || [], all = o.v;
     var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * .08 || 1, r = Z.reach(zs, lo - pad, hi + pad);
     lo = o.lo == null ? r[0] : o.lo; hi = o.hi == null ? r[1] : o.hi;
     var ms = o.d.map(function (x) { return Date.parse(x + "T00:00:00Z"); }), t0 = ms[0], t1 = ms[n - 1];
@@ -488,7 +493,7 @@
     var d = path(o.v), f = o.fmt || function (v) { return v.toFixed(0); }, box = { d: d, Y: Y, x0: 0, x1: W - R, top: T, bottom: H - B, loc: lang, fmt: function (v) { return String(v); } };
     var zp = Z.paint(zs, box), last = o.v[n - 1], z = Z.hit(zs, last), ink = z ? "var(--" + z.tone + ")" : o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + ")" : "var(--ink)";
     var stroke = o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + "-fill)" : "var(--ink)";
-    var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.name) + '">' + zp.under;
+    var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.name) + '">' + Z.mark(0, W - R, T, H - B) + zp.under;
     for (var i = 0; i < 5; i++) {
       var v = lo + (hi - lo) * (i + .5) / 5, y = Y(v);
       if (o.lo != null) { v = lo + (hi - lo) * i / 4; y = Y(v); }
@@ -512,7 +517,6 @@
       });
     }
     if (!zs.length) s += '<path d="' + d + "L" + (W - R) + "," + (H - B) + "L0," + (H - B) + 'Z" fill="' + stroke + '" opacity=".1"/>';
-    if (o.ma) s += '<path class="ma" d="' + path(o.ma) + '"/>';
     s += '<path class="ln" d="' + d + '" stroke="' + stroke + '"/>' + zp.over + Z.labels(zs, box);
     (o.marks || []).forEach(function (m) {
       var up = m[1] === "buy", a = X(m[0]), b = Y(o.v[m[0]]) + (up ? 8 : -8), c = up ? 11 : -11;
@@ -555,14 +559,13 @@
     $("sigDate").textContent = LAND.as_of;
     tabs("sigTabs", [["buy", esc(t("scr.buy")) + ' <i class="up">' + LAND.buy + "</i>"], ["sell", esc(t("scr.sell")) + ' <i class="down">' + LAND.sell + "</i>"]], side, function (k) { side = k; at = null; signals(); });
     $("sigList").innerHTML = rows.map(function (x) {
-      return '<button type="button" data-t="' + esc(x.t) + '" aria-pressed="' + (x === r) + '"><span><strong>' + esc(x.t) + "</strong><small>" + esc(x.n) + "</small></span>" +
+      return '<button type="button" data-t="' + esc(x.t) + '" aria-pressed="' + (x === r) + '">' + logo(x.t) + '<span><strong>' + esc(x.t) + "</strong><small>" + esc(x.n) + "</small></span>" +
         line(x.spark, 90, 26, x.spark[x.spark.length - 1] >= x.spark[0] ? "up" : "down") + "<span><b>" + money(x.px) + '</b><small class="' + toneOf(x.chg) + '">' + signed(x.chg, 2) + "%</small></span></button>";
     }).join("") + '<a href="app.html#/screener">' + esc(t("scr.tab.all")) + "</a>";
     $("sigList").querySelectorAll("button").forEach(function (b) { b.onclick = function () { at = b.dataset.t; signals(); }; });
-    $("sigHead").innerHTML = "<strong>" + esc(r.t) + "</strong><span>" + esc(r.n) + "</span>" + kindTags(r) + "<b>" + money(r.px) + '</b><b class="' + toneOf(r.chg) + '">' + signed(r.chg, 2) + "%</b>";
-    var dates = r.d || LAND.days, lead = r.c.length - dates.length, ma = [];
-    for (var i = lead; i < r.c.length; i++) ma.push(r.c.slice(i - 49, i + 1).reduce(function (a, b) { return a + b; }, 0) / 50);
-    plot("sigChart", { name: r.t, d: dates, v: r.c.slice(lead), ma: ma, marks: r.m, h: tall(344, 240), fmt: money });
+    $("sigHead").innerHTML = logo(r.t) + "<strong>" + esc(r.t) + "</strong><span>" + esc(r.n) + "</span>" + kindTags(r) + "<b>" + money(r.px) + '</b><b class="' + toneOf(r.chg) + '">' + signed(r.chg, 2) + "%</b>";
+    var dates = r.d || LAND.days;
+    plot("sigChart", { name: r.t, d: dates, v: r.c, marks: r.m, h: tall(344, 240), fmt: money });
   }
 
   /* ------------------------------------------------------------------ market */
@@ -610,7 +613,7 @@
     var rows = [LAND.top[0], LAND.top[1], LAND.top[LAND.top.length - 1]].filter(Boolean);
     $("pvMail").innerHTML = '<div class="ml-h"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/><path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg><span><strong>' +
       esc(t("em.subject").replace("{names}", rows.map(function (r) { return r.t; }).join(", "))) + "</strong><small>DipGod · " + LAND.as_of + "</small></span></div><p>" + esc(t("em.intro")) + "</p>" + rows.map(function (r) {
-        return '<div class="ml-r"><span><strong>' + esc(r.t) + "</strong><small>" + esc(r.n) + "</small></span>" + kindTags({ k: r.k.slice(0, 1) }) + "<span><b>" + money(r.px) + '</b><small class="' + toneOf(r.chg) + '">' + signed(r.chg, 2) + "%</small></span></div>";
+        return '<div class="ml-r">' + logo(r.t) + '<span><strong>' + esc(r.t) + "</strong><small>" + esc(r.n) + "</small></span>" + kindTags({ k: r.k.slice(0, 1) }) + "<span><b>" + money(r.px) + '</b><small class="' + toneOf(r.chg) + '">' + signed(r.chg, 2) + "%</small></span></div>";
       }).join("");
   }
 
@@ -645,7 +648,7 @@
     return '<b class="' + toneOf(v) + '">' + signed(v, i.chg === "pct" || i.dec == null ? 2 : i.dec) + unit + "</b>";
   }
   function sector(name) {
-    return lang === "zh-TW" ? SECTOR_TW[name] || name : name;
+    return ((window.DIPGOD_SECTOR_NAMES || {})[lang] || {})[name] || name;
   }
 
   /* rows of label, bar and figure; a signed scale grows both ways from the middle */
@@ -665,7 +668,7 @@
 
     if (LAND.top) {
       $("pvHoldings").innerHTML = '<div class="pv-h"><strong>' + esc(LAND.filer.name) + "</strong><small>" + LAND.filer.quarter + "</small></div>" +
-        bars(LAND.filer.top.map(function (p) { return { n: p.t, v: p.w, c: "var(--blue)", t: p.w.toFixed(1) + "%" }; }), LAND.filer.top[0].w);
+        bars(LAND.filer.top.map(function (p) { return { n: p.t, v: p.w, c: "var(--alt)", t: p.w.toFixed(1) + "%" }; }), LAND.filer.top[0].w);
       falls();
     }
 
@@ -730,13 +733,6 @@
     $("pvResearch").innerHTML = '<div class="pv-h"><strong>S&amp;P 500</strong><b class="down">' + signed(now[now.length - 1], 1) + "%</b></div>" + s +
       '<div class="pv-x"><span>0</span><span>' + t("u.d").replace("{n}", 60) + "</span><span>" + t("u.d").replace("{n}", 120) + '</span></div>';
   }
-
-  var SECTOR_TW = {
-    "Information Technology": "資訊科技", "Energy": "能源", "Financials": "金融",
-    "Health Care": "醫療保健", "Industrials": "工業", "Materials": "原材料",
-    "Real Estate": "房地產", "Utilities": "公用事業", "Consumer Staples": "必需消費",
-    "Consumer Discretionary": "非必需消費", "Communication Services": "通訊服務"
-  };
 
   /* ------------------------------------------------------------------ boot */
   wireMenu("lpLangBtn", "lpLangMenu", buildLangMenu);

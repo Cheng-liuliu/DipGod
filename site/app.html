@@ -36,7 +36,8 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     <nav class="sb-nav" id="sidebar-nav">
       <a href="#/overview" data-route="overview"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span data-i18n="nav.overview">概览</span></a>
       <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">信号</span></a>
-      <a href="#/mine" data-route="mine"><svg class="i"><use href="#i-star"></use></svg><span data-i18n="nav.mine">My stocks</span></a>
+      <a href="#/patterns" data-route="patterns"><svg class="i"><use href="#i-chart-line"></use></svg><span data-i18n="nav.patterns">Patterns</span></a>
+  <a href="#/mine" data-route="mine"><svg class="i"><use href="#i-star"></use></svg><span data-i18n="nav.mine">My stocks</span></a>
       <h2 class="sb-group" data-i18n="nav.g.market">市场</h2>
       <a href="#/indicators" data-route="indicators"><svg class="i"><use href="#i-activity"></use></svg><span data-i18n="nav.indicators">指标</span></a>
       <a href="#/sectors" data-route="sectors"><svg class="i"><use href="#i-grid-3x3"></use></svg><span data-i18n="nav.sectors">板块</span></a>
@@ -146,6 +147,11 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
   <div class="view" id="view-sectors" data-title="sectors.title" hidden>
     <section class="card-block">
+      <div class="block-head"><h2 class="who" id="sec-name"></h2><div class="ranges" id="sec-ranges"></div></div>
+      <div class="chart-box" id="sec-chart"></div>
+    </section>
+    <section class="card-block">
+      <div class="scr-toolbar"><div class="seg-tabs" id="sec-tabs"></div></div>
       <div class="table-wrap" id="sec-heat"></div>
     </section>
     <div class="two-col">
@@ -194,13 +200,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <div class="seg-tabs" id="scr-tabs"></div>
         <div class="scr-actions">
           <span class="muted" id="scr-asof"></span>
-          <button class="btn btn-sm" id="scr-settings-btn" aria-expanded="false" aria-controls="scr-settings" data-i18n="scr.settings">参数</button>
-        </div>
-      </div>
-      <div class="scr-settings" id="scr-settings" hidden>
-        <div class="scr-grid" id="scr-params"></div>
-        <div class="scr-foot">
-          <button class="ghost-btn" id="scr-reset" data-i18n="scr.reset">恢复默认</button>
         </div>
       </div>
       <div class="scr-toolbar">
@@ -213,14 +212,27 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
           <div class="seg-tabs mini" id="scr-groups"></div>
         </div>
         <div class="scr-right">
-          <label class="scr-gate" id="scr-gate2-wrap"><input type="checkbox" id="scr-gate2"><span data-i18n="scr.gateRegime">大盘站上 200 日线</span></label>
-          <label class="scr-gate" id="scr-gate-wrap"><input type="checkbox" id="scr-gate"><span></span></label>
           <label class="scr-show"><span data-i18n="scr.show">显示前</span>
             <select id="scr-limit"><option>20</option><option selected>50</option><option>100</option><option>200</option></select>
           </label>
         </div>
       </div>
       <div class="table-wrap" id="scr-table"></div>
+    </section>
+  </div>
+
+  <div class="view" id="view-patterns" data-title="nav.patterns" hidden>
+    <section class="card-block">
+      <div class="scr-toolbar">
+        <div class="seg-tabs" id="pat-sides"></div>
+        <div class="seg-tabs mini" id="pat-kinds"></div>
+      </div>
+      <div class="pat-grid" id="pat-grid"></div>
+      <button class="btn btn-sm" id="pat-more" hidden></button>
+    </section>
+    <section class="card-block">
+      <div class="block-head"><h2 data-i18n="pat.record">60 trading days later</h2></div>
+      <div class="table-wrap" id="pat-stats"></div>
     </section>
   </div>
 
@@ -334,6 +346,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <nav class="tabbar" id="tabs" aria-label="Modules">
   <a href="#/overview" data-route="overview"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span data-i18n="nav.overview">概览</span></a>
   <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">信号</span></a>
+  <a href="#/patterns" data-route="patterns"><svg class="i"><use href="#i-chart-line"></use></svg><span data-i18n="nav.patterns">Patterns</span></a>
   <a href="#/mine" data-route="mine"><svg class="i"><use href="#i-star"></use></svg><span data-i18n="nav.mine">My stocks</span></a>
   <a href="#/indicators" data-route="indicators"><svg class="i"><use href="#i-activity"></use></svg><span data-i18n="nav.indicators">指标</span></a>
   <a href="#/sectors" data-route="sectors"><svg class="i"><use href="#i-grid-3x3"></use></svg><span data-i18n="nav.sectors">板块</span></a>
@@ -347,13 +360,13 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="assets/shell.js"></script>
 <script src="data/catalog.js"></script>
 <script src="data/site_stats.js"></script>
-<script src="assets/stale.js"></script>
 <script src="data/sectors.js"></script>
 <script src="data/global.js"></script>
 <script src="data/research.js"></script>
 <script src="data/panic.js"></script>
 <script src="data/holdings.js"></script>
 <script src="data/crypto.js"></script>
+<script src="data/patterns.js"></script>
 <script src="data/screener.js"></script>
 <script src="data/extra_rows.js"></script>
 <script src="data/screener_evidence.js"></script>
@@ -367,6 +380,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="assets/i18n-add.js"></script>
 <script src="assets/i18n-crypto.js"></script>
 <script src="assets/i18n-ui.js"></script>
+<script src="assets/i18n-pages.js"></script>
 <script src="assets/i18n-account.js"></script>
 <script src="assets/zones.js"></script>
 <script src="assets/account.js"></script>

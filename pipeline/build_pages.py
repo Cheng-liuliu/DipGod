@@ -155,21 +155,24 @@ def chart(dates, c, hits, name):
                 x, y = xy(i)
                 marks += f'<path class="{side}" d="M{x:.1f},{y + dy:.1f}{d}"><title>{side} {dates[i]}</title></path>'
     return (f'<figure><svg viewBox="-6 0 712 220" role="img" aria-label="{esc(name)} close, last 12 months">'
-            f'<polyline points="{line}"/>{marks}</svg>'
+            f'<text class="mark" x="350" y="122" text-anchor="middle">DipGod.com</text><polyline points="{line}"/>{marks}</svg>'
             f"<figcaption>Daily close, {dates[start]} to {dates[-1]}. Range {lo:,.2f} to {hi:,.2f}. "
             "▲ buy signal, ▼ sell signal.</figcaption></figure>")
 
 
+def logo(t):
+    p = f"assets/logos/{t}.webp"
+    return f'<img class="pg-logo" src="../{p}" alt="" width="32" height="32">' if os.path.exists(os.path.join(SITE, p)) else ""
+
+
 def stock_page(s, dates, c, hits, bench, bench_i, regime):
     t, name = s["t"], s["n"]
-    above = (s["d200"] or 0) > 0
-    trend = ("above" if above else "below") + " its 200-day average"
     recent = [(dates[hits[k][-1]], k) for k in ("buy", "sell") if hits[k]]
     last = max(recent) if recent else None
     last_txt = f"The latest {last[1]} signal was on {last[0]}." if last else ""
     path = f"stocks/{t}.html"
-    desc = (f"{t} closed at {s['px']:,.2f} on {dates[-1]}, {abs(s['d200'] or 0):.1f}% {trend}. "
-            f"RSI {s['rsi']:.0f}. {last_txt}")
+    desc = (f"{t} closed at {s['px']:,.2f} on {dates[-1]}. {last_txt} "
+            f"See every buy and sell signal and what followed.")
     rows = []
     for k in ("buy", "sell"):
         a, b = (outcome(dates, c, hits[k], bench, bench_i, n) for n in (20, 60))
@@ -188,12 +191,11 @@ def stock_page(s, dates, c, hits, bench, bench_i, regime):
         after = (c[i + 20] / c[i] - 1) * 100 if i + 20 < len(c) else None
         log_rows.append([dates[i], k.capitalize(), f"{c[i]:,.2f}",
                          f"<span{cls(after)}>{pct(after)}</span>" if after is not None else "pending"])
-    body = f"""<h1>{esc(name)} ({esc(t)}): trend and signals</h1>
-<p class="pg-lead">{esc(t)} closed at <b>{s['px']:,.2f}</b> on {dates[-1]}, {abs(s['d200'] or 0):.1f}% {trend}. {last_txt}</p>
+    body = f"""<h1>{logo(t)}{esc(name)} ({esc(t)}): buy and sell signals</h1>
+<p class="pg-lead">{esc(t)} closed at <b>{s['px']:,.2f}</b> on {dates[-1]}. {last_txt}</p>
 {chart(dates, c, hits, name)}
 <h2>Where {esc(t)} stands</h2>
-{facts([("vs 20-day average", pct(s['d20'])), ("vs 200-day average", pct(s['d200'])),
-        ("RSI(14)", f"{s['rsi']:.1f}"), ("From 52-week high", pct(s['dd52'])),
+{facts([("1 month", pct(s['r1m'])), ("1 year", pct(s['r12m'])), ("From 52-week high", pct(s['dd52'])),
         ("52-week range position", f"{s['pos52']:.0f} / 100"),
         ("3-month return vs S&amp;P 500", pct(s['rs3m'])), ("Sector", esc(s['s'] or '—')),
         ("Market backdrop", regime)])}
@@ -203,7 +205,7 @@ def stock_page(s, dates, c, hits, bench, bench_i, regime):
 <h2>Latest signals</h2>
 {table(["Date", "Signal", "Close", "Return after 20 sessions"], log_rows) if log_rows else "<p>None in the sample.</p>"}
 <p><a href="../app.html#/screener?s={esc(t)}">Open the {esc(t)} chart</a></p>"""
-    page(path, f"{t} stock signals: trend, RSI and past results", desc, body,
+    page(path, f"{t} stock: buy and sell signals and past results", desc, body,
          [(SITE_NAME, ""), ("Stocks", "stocks/index.html"), (t, path)])
     return path, dates[-1]
 
@@ -272,8 +274,7 @@ def main():
     bench_i = {b[0]: i for i, b in enumerate(bench)}
     bmap = dict(bench)
     score = cat["composite"]["score"]
-    regime = (f'<a href="../app.html#/overview">Composite {score:.0f} / 100</a>, S&amp;P 500 '
-              + ("above" if scr["market_up"] else "below") + " its 200-day average")
+    regime = (f'<a href="../app.html#/overview">Composite {score:.0f} / 100</a>')
     done, skipped = [], []
     for s in sorted(scr["stocks"], key=lambda x: x["t"]):
         if not PAGE_GROUPS & set(s["g"]):
@@ -296,8 +297,8 @@ def main():
         f'<li><a href="{esc(s["t"])}.html">{esc(s["t"])}</a> <small>{esc(s["n"])}</small></li>' for s in v) + "</ul>"
         for k, v in sorted(sectors.items()))
     page("stocks/index.html", "Stock signals: S&P 500 and Nasdaq 100",
-         f"Trend, RSI, buy and sell signals and what followed them for {len(done)} US stocks.",
-         f"<h1>Stock signals</h1><p class=\"pg-lead\">Trend, RSI and past buy and sell signals for {len(done)} members "
+         f"Buy and sell signals and what followed them for {len(done)} US stocks.",
+         f"<h1>Stock signals</h1><p class=\"pg-lead\">Past and present buy and sell signals for {len(done)} members "
          f"of the S&amp;P 500 and Nasdaq 100. {len(scr['stocks']):,} stocks are in the "
          f'<a href="../app.html#/screener">full list</a>.</p>{lists}',
          [(SITE_NAME, ""), ("Stocks", "stocks/index.html")])

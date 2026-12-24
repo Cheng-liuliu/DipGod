@@ -71,7 +71,7 @@ def alerts(as_of, buys, sells):
     return {"as_of": as_of, "buy": side(buys), "sell": side(sells)}
 
 
-SHOWN, LEAD = 252, 49      # sessions on the chart, and the extra ones its 50-day average needs
+SHOWN = 252      # sessions on the chart
 
 
 def history(s, as_of, bmap, params):
@@ -82,7 +82,7 @@ def history(s, as_of, bmap, params):
     dates, c = [r[0] for r in rows], [r[1] for r in rows]
     hits = sr.signals(dates, c, bmap, *sr.rules_for(params, s["t"]))
     first = len(c) - SHOWN
-    return {"d": dates[first:], "c": [float(f"{x:.5g}") for x in c[first - LEAD:]],
+    return {"d": dates[first:], "c": [float(f"{x:.5g}") for x in c[first:]],
             "m": [[i - first, k] for k in ("buy", "sell") for i in hits[k] if i >= first]}
 
 
@@ -106,7 +106,7 @@ def compute(as_of, buys, sells):
     for r in top:
         if r["d"] == days:
             del r["d"]
-    filer = load("holdings")["filers"][0]
+    filer = next(f for f in load("holdings")["filers"] if f["id"] == "berkshire")
     spx = load("panic")["markets"][0]
     past = sorted(spx["past"], key=lambda p: p["peak"], reverse=True)[:8]
     return {

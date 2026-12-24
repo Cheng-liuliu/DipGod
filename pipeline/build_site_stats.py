@@ -30,8 +30,7 @@ def macro_as_of(cat):
     """Median latest date of FRED's daily series (yields, spreads, breakevens).
 
     The median, because a few of them (dollar index, oil, term premium) are
-    always published about a week late. stale.js warns when this falls behind:
-    as_of only follows market prices, which keep moving when FRED does not.
+    always published about a week late.
     """
     days = sorted(i["latest"]["date"] for i in cat.get("indicators") or []
                   if i.get("source") == "FRED" and i.get("freq") == "日")

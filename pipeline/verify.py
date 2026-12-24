@@ -277,7 +277,7 @@ def main():
 const fs=require('fs'),vm=require('vm');
 global.window={};
 vm.runInThisContext(fs.readFileSync('site/data/catalog.js','utf8'));
-['i18n.js','i18n-more.js','i18n-data.js','i18n-extra.js','i18n-add.js',
+['i18n.js','i18n-more.js','i18n-data.js','i18n-extra.js','i18n-add.js','i18n-ui.js','i18n-pages.js',
  'i18n-long-1.js','i18n-long-2.js','i18n-long-3.js','i18n-long-4.js','i18n-long-crypto.js',
  'i18n-deep-1.js','i18n-deep-2.js','i18n-deep-3.js','i18n-deep-4.js','i18n-deep-5.js']
   .forEach(f=>vm.runInThisContext(fs.readFileSync('site/assets/'+f,'utf8')));
@@ -343,7 +343,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         warn("孤立文件", f"{len(orphans)} 个无对应指标的序列文件: {orphans[:5]}")
 
     # ---------------------------------------------------------- modules
-    for name in ["sectors", "global", "research", "holdings", "crypto", "screener"]:
+    for name in ["sectors", "global", "research", "holdings", "holders", "patterns", "crypto", "screener"]:
         for ext in ("json", "js"):
             if not os.path.exists(os.path.join(DATA, f"{name}.{ext}")):
                 bad("模块文件", f"缺少 {name}.{ext}")
@@ -353,13 +353,14 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             os.path.join(DATA, f"{name}.json")) else None
 
     sec = mod("sectors")
-    if not sec or len(sec.get("sectors", [])) != 11:
-        bad("板块模块", f"{len(sec.get('sectors', [])) if sec else 0} 个板块")
+    if not sec or len(sec.get("sectors", [])) != 11 or len(sec.get("industries", [])) < 40:
+        bad("板块模块", f"{len(sec.get('sectors', [])) if sec else 0} 个板块、{len(sec.get('industries', [])) if sec else 0} 个行业")
     else:
-        missing_br = [x["etf"] for x in sec["sectors"] if x.get("breadth") is None]
-        if missing_br:
-            warn("板块宽度", f"缺宽度: {missing_br}")
-        ok("板块模块", f"11 个板块，宽度覆盖 {11 - len(missing_br)}/11，as_of {sec['as_of']}")
+        rows = sec["sectors"] + sec["industries"]
+        no_px = [x["etf"] for x in rows + [{"etf": "SPY"}] if not os.path.exists(os.path.join(DATA, "sector_px", f"{x['etf']}.js"))]
+        if no_px:
+            bad("板块走势", f"缺价格文件: {no_px}")
+        ok("板块模块", f"11 个板块 + {len(sec['industries'])} 个行业，as_of {sec['as_of']}")
 
     gl = mod("global")
     if not gl or len(gl.get("markets", [])) < 10:
@@ -390,7 +391,7 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             bad("季节性", "月份数不为 12")
 
     hd = mod("holdings")
-    if not hd or len(hd.get("filers", [])) < 8:
+    if not hd or len(hd.get("filers", [])) < 60:
         bad("13F 持仓", f"{len(hd.get('filers', [])) if hd else 0} 家机构")
     else:
         empty = [f["name"] for f in hd["filers"] if not f.get("top") or not f.get("changes")]
@@ -398,6 +399,14 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             warn("13F 内容", f"缺持仓/变动: {empty}")
         ok("13F 持仓", f"{len(hd['filers'])} 家机构，最大 "
            f"${max(f['value'] for f in hd['filers']) / 1e9:.0f}B")
+
+    pt = mod("patterns")
+    if not pt or not pt.get("stats", {}).get("any"):
+        bad("形态选股", "缺少 patterns.json 或历史结果")
+    elif pt["as_of"] != mod("screener")["as_of"]:
+        bad("形态选股", f"日期 {pt['as_of']} 与信号 {mod('screener')['as_of']} 不一致")
+    else:
+        ok("形态选股", f"{pt['stocks']} 只股票，当前 {len(pt['rows'])} 个形态")
 
     cp = mod("crypto")
     if not cp or not cp.get("regimes"):
