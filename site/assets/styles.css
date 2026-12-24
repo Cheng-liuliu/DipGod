@@ -531,11 +531,20 @@ svg { direction: ltr; }
 .star.on { color: var(--warn); }
 .star.on .i { fill: currentColor; }
 .starred { display: flex; align-items: center; min-width: 0; }
-#mine-table, #mine-holdings .table-wrap { margin-inline: calc(var(--pad) * -1); }
-:is(#mine-table, #mine-holdings) :is(th, td):first-child { padding-inline-start: var(--pad); }
-:is(#mine-table, #mine-holdings) :is(th, td):last-child { padding-inline-end: var(--pad); }
-#mine-table > .note { padding: 0 var(--pad); }
-#mine-holdings tr:not([data-t]) { cursor: default; }
+#mine-table, #mine-own-table, #mine-holdings .table-wrap { margin-inline: calc(var(--pad) * -1); }
+:is(#mine-table, #mine-own-table, #mine-holdings) :is(th, td):first-child { padding-inline-start: var(--pad); }
+:is(#mine-table, #mine-own-table, #mine-holdings) :is(th, td):last-child { padding-inline-end: var(--pad); }
+:is(#mine-table, #mine-own-table) > .note { padding: 0 var(--pad); }
+:is(#mine-own-table, #mine-holdings) tr:not([data-t]) { cursor: default; }
+.mine-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 16px; }
+.mine-form label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
+.mine-form input { width: 170px; height: 32px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 3px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; }
+.mine-form input:read-only { background: var(--hover); }
+.mine-form .mine-acts { min-height: 32px; }
+#mine-own-table .star { margin: -4px -7px -4px 0; color: var(--muted); }
+#mine-own-table .scr-main th:last-child { width: 48px; }
+#mine-own-table tfoot td { font-weight: 600; }
+@media (max-width: 760px) { .mine-form { display: grid; grid-template-columns: 1fr 1fr; } .mine-form label:first-child { grid-column: 1 / -1; } .mine-form input { width: 100%; height: 40px; font-size: 16px; } }
 .mine-hits { max-width: 420px; margin-bottom: 12px; }
 .mine-hit { display: flex; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-bottom: 1px solid var(--line-soft); background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
 .mine-hit:hover, .mine-hit:focus-visible { background: var(--hover); }

@@ -255,6 +255,20 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <div class="table-wrap" id="mine-table"></div>
       <p class="note" id="mine-where"></p>
     </section>
+    <section class="card-block" id="mine-own">
+      <div class="block-head"><h2 data-i18n="mine.h.title">My holdings</h2></div>
+      <form class="mine-form" id="mine-form" autocomplete="off" novalidate>
+        <label><span data-i18n="mine.h.ticker">Ticker</span><input id="mine-ht" list="mine-hl" maxlength="12" autocapitalize="characters" spellcheck="false"></label>
+        <datalist id="mine-hl"></datalist>
+        <label><span data-i18n="mine.b.units">Units</span><input id="mine-hu" type="number" inputmode="decimal" min="0" step="any"></label>
+        <label><span data-i18n="mine.h.cost">Avg. cost, USD (optional)</span><input id="mine-hc" type="number" inputmode="decimal" min="0" step="any"></label>
+        <span class="mine-acts"><button type="submit" class="btn btn-sm" data-i18n="mine.h.save">Save</button>
+          <button type="button" class="ghost-btn" data-do="hcancel" id="mine-hx" data-i18n="mine.h.cancel" hidden>Cancel</button>
+          <button type="button" class="ghost-btn" data-do="hdel" id="mine-hd" data-i18n="mine.h.del" hidden>Delete</button></span>
+      </form>
+      <div class="table-wrap" id="mine-own-table"></div>
+      <p class="note" id="mine-own-where"></p>
+    </section>
     <section class="card-block" id="mine-broker" hidden>
       <div class="block-head"><h2 data-i18n="mine.b.title">Broker holdings</h2></div>
       <div id="mine-holdings"></div>

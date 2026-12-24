@@ -1,4 +1,4 @@
-/* DipGod API: sign-in, watchlist, alert settings, read-only brokerage holdings.
+/* DipGod API: sign-in, watchlist, hand-entered holdings, alert settings, read-only brokerage holdings.
    The site itself stays static; everything that needs an account lives here. */
 import * as google from "./google.js";
 import * as broker from "./snaptrade.js";
@@ -61,9 +61,14 @@ async function watchlist(env, id) {
   return results.map((r) => r.ticker);
 }
 
+async function holdings(env, id) {
+  const { results } = await env.DB.prepare("SELECT ticker t, units, cost FROM holdings WHERE user_id = ? ORDER BY added_at DESC, ticker").bind(id).all();
+  return results;
+}
+
 async function me(env, u) {
   const out = { features: features(env), user: null };
-  if (u) out.user = { id: u.id, email: u.email, alerts: !!u.alerts, broker: !!u.broker_key, watchlist: await watchlist(env, u.id) };
+  if (u) out.user = { id: u.id, email: u.email, alerts: !!u.alerts, broker: !!u.broker_key, watchlist: await watchlist(env, u.id), holdings: await holdings(env, u.id) };
   return out;
 }
 
@@ -71,6 +76,14 @@ const tickers = (v) => {
   if (v == null) return [];
   if (!Array.isArray(v) || v.length > MAX_TICKERS || !v.every((t) => typeof t === "string" && TICKER.test(t))) throw new HttpError(400, "bad_ticker");
   return [...new Set(v)];
+};
+
+const amount = (n) => typeof n === "number" && n > 0 && n <= 1e12;
+const positions = (v) => {
+  if (v == null) return [];
+  if (!Array.isArray(v) || !v.every((p) => p && amount(p.units) && (p.cost == null || amount(p.cost)))) throw new HttpError(400, "bad_position");
+  tickers(v.map((p) => p.t));
+  return v;
 };
 
 /* ------------------------------------------------------------------ routes */
@@ -145,6 +158,19 @@ const signedIn = {
     return { watchlist: await watchlist(env, user.id) };
   },
 
+  "POST /holdings": async ({ req, env, user }) => {
+    const b = await body(req), set = positions(b.set), remove = tickers(b.remove);
+    const run = [
+      ...remove.map((t) => env.DB.prepare("DELETE FROM holdings WHERE user_id = ? AND ticker = ?").bind(user.id, t)),
+      ...set.map((p) => env.DB.prepare(
+        `INSERT INTO holdings (user_id, ticker, units, cost, added_at) SELECT ?1, ?2, ?3, ?4, ?5
+         WHERE (SELECT COUNT(*) FROM holdings WHERE user_id = ?1) < ${MAX_TICKERS}
+            OR EXISTS (SELECT 1 FROM holdings WHERE user_id = ?1 AND ticker = ?2)
+         ON CONFLICT DO UPDATE SET units = excluded.units, cost = excluded.cost`).bind(user.id, p.t, p.units, p.cost ?? null, now()))];
+    if (run.length) await env.DB.batch(run);
+    return { holdings: await holdings(env, user.id) };
+  },
+
   "PUT /settings": async ({ req, env, user }) => {
     const b = await body(req);
     if (b.lang !== undefined) {
@@ -184,7 +210,7 @@ const signedIn = {
   "DELETE /me": async ({ env, user }) => {
     // brokerage data goes first: if that fails, the account stays and the person can retry
     if (user.broker_key) { needBroker(env); await broker.forget(env, user); }
-    await env.DB.batch(["DELETE FROM sessions WHERE user_id = ?", "DELETE FROM watchlist WHERE user_id = ?", "DELETE FROM users WHERE id = ?"]
+    await env.DB.batch(["DELETE FROM sessions WHERE user_id = ?", "DELETE FROM watchlist WHERE user_id = ?", "DELETE FROM holdings WHERE user_id = ?", "DELETE FROM users WHERE id = ?"]
       .map((q) => env.DB.prepare(q).bind(user.id)));
     return Response.json({ ok: true }, { headers: { "Set-Cookie": setCookie(env, "dg_session", "", 0) } });
   }
