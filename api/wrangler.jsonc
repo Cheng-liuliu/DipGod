@@ -1,0 +1,23 @@
+{
+  // 账号、自选股、邮件提醒、只读券商连接。密钥用 `wrangler secret put` 设置，见 README「后端」一节
+  "name": "dipgod-api",
+  "account_id": "10a5c45ffb22865fe64e4480ac6ab2a8",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "api.dipgod.com", "custom_domain": true }],
+  "triggers": { "crons": ["23 * * * *"] },
+  "observability": { "enabled": true },
+  "vars": {
+    "SITE_URL": "https://dipgod.com",
+    "API_URL": "https://api.dipgod.com",
+    "MAIL_FROM": "DipGod <alerts@dipgod.com>",
+    "MAIL_REPLY_TO": "contact@dipgod.com",
+    // SnapTrade 免费档最多 5 个连接；换到付费档时再调高
+    "SNAPTRADE_MAX_USERS": "5"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dipgod", "database_id": "f080162f-7fe5-41d9-a7db-1c0838b083e0", "migrations_dir": "migrations" }
+  ]
+}

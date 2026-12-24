@@ -1049,7 +1049,7 @@
   const RESEARCH = window.DIPGOD_RESEARCH || null;
   const PANIC = window.DIPGOD_PANIC || null;
   const HOLDINGS = window.DIPGOD_HOLDINGS || null;
-  const ROUTES = ["overview", "screener", "indicators", "sectors", "global", "crypto", "holdings", "research"];
+  const ROUTES = ["overview", "screener", "mine", "indicators", "sectors", "global", "crypto", "holdings", "research"];
   const rendered = {};
   let filerIdx = 0;
   let baseIdx = 0;
@@ -1102,7 +1102,7 @@
     document.querySelectorAll("[data-route]").forEach((a) => {
       a.classList.toggle("active", a.dataset.route === r);
       if (a.dataset.route === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-      // eight tabs do not fit a phone: bring the current one into view
+      // nine tabs do not fit a phone: bring the current one into view
       const bar = a.closest(".tabbar");
       if (bar && a.dataset.route === r) {
         const x = a.getBoundingClientRect(), y = bar.getBoundingClientRect();
@@ -1117,6 +1117,7 @@
       if (r === "global") renderGlobal();
       if (r === "holdings") renderHoldings();
       if (r === "screener") renderScreener();
+      if (r === "mine") window.DIPGOD_ACCOUNT.render();
       if (r === "research") renderResearch();
     }
     document.title = t("nav." + r) + " · DipGod";
@@ -2555,7 +2556,7 @@
         const s = r.s;
         const chips = r.passed.slice(0, 4).map((x) => '<span class="scr-chip on">' + esc(x.chip(s)) + "</span>").join("");
         return '<tr tabindex="0" data-t="' + s.t + '">' +
-          "<td>" + stockCell(s) + "</td>" +
+          '<td><span class="starred">' + window.DIPGOD_ACCOUNT.star(s.t) + stockCell(s) + "</span></td>" +
           "<td>" + r.passed
             .map((x) => sigBadge(x.kind, tab)).join(" ") + "</td>" +
           "<td>" + nf(s.px, 2) + "</td>" +
@@ -3048,7 +3049,7 @@
     const sc = scrScore(s, state.stockTab);
     $("#sheetBody").innerHTML =
       '<div class="sheet-top">' +
-        '<div class="sheet-val">' + nf(s.px, 2) + "<small>USD</small></div>" +
+        '<div class="sheet-val">' + nf(s.px, 2) + "<small>USD</small></div>" + window.DIPGOD_ACCOUNT.star(s.t) +
         '<div class="sheet-chg">' +
           '<span class="' + clsOf(s.chg) + '"><em>1D</em>' + pctS(s.chg, 2) + "</span>" +
           '<span class="' + clsOf(s.r1m) + '"><em>1M</em>' + pctS(s.r1m, 1) + "</span>" +
@@ -3305,5 +3306,13 @@
     openFromHash();
   }
 
+  /* what account.js draws its tables with */
+  window.DIPGOD_APP = {
+    t: t, rows: () => SCR_ROWS, hits: stockHits, passed: (s) => scrScore(s, "all").passed, sigBadge: (k) => sigBadge(k),
+    stockCell: stockCell, nf: nf, pctS: pctS, clsOf: clsOf, spark: (s) => sparkline(s.spark, { tone: sparkTone(s.spark) }),
+    open: (tk) => { const s = SCR_ROWS.find((x) => x.t === tk); if (s) openStockModal(s); }
+  };
+
   boot();
+  window.DIPGOD_ACCOUNT.boot();
 })();

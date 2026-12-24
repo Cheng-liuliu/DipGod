@@ -13,3 +13,8 @@ _archive/
 __pycache__/
 *.pyc
 .DS_Store
+
+# 后端（api/）本机文件与密钥
+api/node_modules/
+api/.wrangler/
+api/.dev.vars

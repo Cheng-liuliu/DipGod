@@ -1,5 +1,8 @@
 """The few signal, holdings and drawdown figures shown on the landing page.
 
+Also writes site/data/signals_today.json, every buy and sell signal of the day
+by ticker, which api/ reads to send watchlist alerts.
+
 The workspace loads the full screener (about 2 MB). The landing page must open
 fast, so this script picks the rows its cards show and writes a few KB to
 site/data/landing.js. Rules and ranking match site/assets/app.js; verify.py
@@ -43,7 +46,8 @@ def kinds(s, sell):
     return (["strong"] if buy else []), out
 
 
-def compute():
+def today():
+    """(screener date, buys, sells); each entry is (row, kinds)."""
     scr, extra, params = load("screener"), load("extra_rows"), load("signal_params")
     pool = {s["t"]: s for s in scr["stocks"]}
     for r in extra["rows"]:
@@ -57,6 +61,16 @@ def compute():
             sells.append((s, x))
     buys.sort(key=lambda r: -(r[0].get("rs12") or 0))
     sells.sort(key=lambda r: -(r[0].get("dd52") or 0))
+    return scr["as_of"], buys, sells
+
+
+def alerts(as_of, buys, sells):
+    def side(rows):
+        return {s["t"]: {"n": s.get("n"), "px": s.get("px"), "chg": s.get("chg"), "k": k} for s, k in rows}
+    return {"as_of": as_of, "buy": side(buys), "sell": side(sells)}
+
+
+def compute(as_of, buys, sells):
 
     def row(r):
         s = r[0]
@@ -67,7 +81,7 @@ def compute():
     spx = load("panic")["markets"][0]
     past = sorted(spx["past"], key=lambda p: p["peak"], reverse=True)[:8]
     return {
-        "as_of": scr["as_of"], "buy": len(buys), "sell": len(sells),
+        "as_of": as_of, "buy": len(buys), "sell": len(sells),
         "top": [row(r) for r in buys[:5] + sells[:3]],
         "test": {k: {f: ev[k][f] for f in ("n", "win", "beat", "exc")} for k in ("oos", "random")},
         "filer": {"name": filer["name"], "quarter": filer["quarter"],
@@ -78,7 +92,10 @@ def compute():
 
 
 def main():
-    body = json.dumps(compute(), ensure_ascii=False, separators=(",", ":"))
+    day = today()
+    with open(os.path.join(SITE_DATA, "signals_today.json"), "w", encoding="utf-8") as f:
+        json.dump(alerts(*day), f, ensure_ascii=False, separators=(",", ":"))
+    body = json.dumps(compute(*day), ensure_ascii=False, separators=(",", ":"))
     for ext, text in (("json", body), ("js", f"window.DIPGOD_LANDING={body};\n")):
         with open(os.path.join(SITE_DATA, f"landing.{ext}"), "w", encoding="utf-8") as f:
             f.write(text)

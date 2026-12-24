@@ -66,16 +66,18 @@ pipeline/
   verify.py          数据与前端一致性校验
 site/
   index.html         落地页（数据窗口 + 8 张模块预览卡 + 方法与来源）
-  app.html           工作台（侧栏 + 顶栏 + 8 个模块 + 页脚）
+  app.html           工作台（侧栏 + 顶栏 + 9 个模块 + 页脚）
+  privacy.html terms.html   隐私政策与服务条款（Google 登录要求提供）
   assets/shell.css   设计令牌、侧栏、顶栏、控件规范、响应式
   assets/shell.js    抽屉、语言/主题菜单
   assets/landing.css 落地页样式
   assets/landing.js  落地页文案（8 种语言）、历史曲线、各模块预览
   assets/stale.js    数据过期横幅（落地页与工作台共用）
   assets/icons.js    Lucide 图标 sprite（ISC 许可）
+  assets/account.js  「我的股票」：自选股、登录、提醒、券商持仓；与 api/ 通信
   assets/app.js      工作台逻辑：路由、SVG 图表、弹窗、信号页
   assets/styles.css  组件样式（含暗色覆盖）
-  assets/i18n*.js    8 种语言文案（i18n-signals.js 为信号页专用，i18n-panic.js 为回撤路径专用，i18n-ui.js 为界面短文案、最后加载并覆盖前面的同名键）
+  assets/i18n*.js    8 种语言文案（i18n-signals.js 为信号页专用，i18n-account.js 为「我的股票」专用，i18n-panic.js 为回撤路径专用，i18n-ui.js 为界面短文案、最后加载并覆盖前面的同名键）
   assets/pages.css   静态个股 / 指标页样式
   stocks/ indicators/ sitemap.xml robots.txt   由 build_pages.py 生成，不进 git
   data/sectors.json     11 个板块：收益、相对强弱、RRG、宽度
@@ -83,6 +85,7 @@ site/
   data/research.json    条件基准率、回撤登记、季节性
   data/panic.json       回撤路径：26 段标普历史下跌 + 当前一段，按交易日叠加
   data/holdings.json    18 家机构 × 4 个季度的 13F 持仓与季度变动
+  data/signals_today.json  当天全部买卖信号（按代码），后端发邮件提醒时读取
   data/crypto.json      恐惧 & 贪婪指数：仪表盘、五档分布、BTC 叠加序列
   data/screener.json    2872 只可筛个股的指标（含个股自身历史分位）、指数归属与迷你走势，1.6 MB
   data/screener_evidence.json  信号证据：样本外 / 训练期 / 随机买入三组的胜率与相对标普收益
@@ -93,6 +96,7 @@ site/
   data/watchlist.json        个股 / ETF / Reddit 合并去重后的统一池（信号页懒加载）
   data/px/             个股 + 主流 ETF 日线，**唯一一份**（构建与前端共用，见「价格存储」）
   data/              构建产物（catalog + 序列，JSON 与 JS 双份）
+api/                 后端（Cloudflare Worker + D1），见「后端」一节
 research/
   signals/           买卖信号的调研方案与评估（不存放实现代码，见该目录 README）
 data/raw/            原始数据缓存（可删除后重下）
@@ -109,7 +113,7 @@ data/raw/            原始数据缓存（可删除后重下）
 | 页面 | 文件 | 内容 |
 |---|---|---|
 | **落地页** | `site/index.html` | 导航、标题与入口、数据窗口（6 个市场 + 综合指数 1975 年以来曲线 + 本月异动 + 规模数字）、8 张模块卡（每张用当天真实数据画出该页的缩略预览）、方法与来源（含信号测试对照）、页脚 |
-| **工作台** | `site/app.html` | 左侧栏 8 个模块 + 顶栏（搜索/语言/主题）+ 内容区；移动端改为抽屉式侧栏与底部标签栏 |
+| **工作台** | `site/app.html` | 左侧栏 9 个模块 + 顶栏（搜索/语言/主题）+ 内容区；移动端改为抽屉式侧栏与底部标签栏 |
 
 设计系统：
 - `assets/shell.css` — 令牌（字阶、间距、圆角、控件尺寸 `--ctl-h`）、按钮/下拉/输入、侧栏、顶栏、响应式
@@ -135,6 +139,31 @@ data/raw/            原始数据缓存（可删除后重下）
 **响应式断点**：≥1101px 左侧导航（可折叠为图标栏）+ 面板内滚动（滚动容器是 `.shell-main`，不是 `window`）；≤1100px 侧栏变抽屉、页面整体滚动；
 ≤1020px 并排的两栏改为上下；≤760px 显示底部标签栏、隐藏次要表格列、数字格每行两个。信号表：≥1700px 显示触发项，≥1900px 再显示行业。
 
+## 后端（api/）
+
+页面仍是静态站。只有需要账号的功能走 `https://api.dipgod.com`（Cloudflare Worker + D1 数据库）：
+
+| 功能 | 做法 |
+|---|---|
+| 自选股 | 不登录时存在浏览器（`dipgod.watch`）；登录后合并并同步，上限 200 只 |
+| Google 登录 | 授权码流程（PKCE + state + nonce），只取账号 ID 和邮箱；会话 30 天，数据库只存 Cookie 的哈希 |
+| 邮件提醒 | 每小时检查一次 `signals_today.json`，自选股有新信号才发，每人每个交易日最多一封；用冻结参数，不受浏览器里改过的阈值影响 |
+| 券商连接 | 通过 SnapTrade，固定只读；持仓在打开页面时读取，不入库；用户密钥加密保存 |
+
+没有配置密钥的功能不会显示；后端连不上时，网站和本地自选股照常可用。
+
+```bash
+cd api && npm install       # wrangler 需要 Node 22.19+，已作为项目依赖装好，不影响系统 Node
+npm test                    # 10 项接口测试，不联网
+npm run dev                 # http://localhost:8787，配合 python3 serve.py 用 http://localhost:8765 打开
+npm run deploy              # 迁移数据库并发布
+```
+
+密钥用 `npx wrangler secret put 名称` 设置：`APP_SECRET`（随机长字符串，更换后已连接的券商要重连）、`GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`、
+`RESEND_API_KEY`、`SNAPTRADE_CLIENT_ID`、`SNAPTRADE_CONSUMER_KEY`。本地放 `api/.dev.vars`（不进 git），并把 `SITE_URL`、`API_URL` 设为上面两个 localhost 地址。
+Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPTRADE_MAX_USERS` 限制连接人数，免费档为 5。
+产品邮箱 `contact@dipgod.com` 由 Cloudflare Email Routing 转发。
+
 ## 静态页与站点地图
 
 工作台用 hash 路由，搜索引擎看不到 `#` 之后的内容。`build_pages.py` 因此为每个指标、每只标普 500 / 纳指 100 成分股
@@ -147,7 +176,7 @@ data/raw/            原始数据缓存（可删除后重下）
 
 ## 信息架构
 
-左侧导航分三组共 8 个页面，用 hash 路由切换（`#/overview` 等），全部是静态渲染。右上角可切换**浅色 / 深色 / 跟随系统**（默认跟随系统，选择会记住）。
+左侧导航分三组共 9 个页面，用 hash 路由切换（`#/overview` 等），全部是静态渲染。右上角可切换**浅色 / 深色 / 跟随系统**（默认跟随系统，选择会记住）。
 
 | 页面 | 内容 |
 |---|---|

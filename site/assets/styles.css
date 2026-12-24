@@ -523,3 +523,28 @@ svg { direction: ltr; }
 /* a Latin name and its Latin ticker would otherwise merge into one run in Arabic */
 .g-name small, .lp-row small { unicode-bidi: isolate; }
 /* Latin names, signed figures and period labels keep their own direction too */
+
+/* ------------------------------------------------------------- my stocks */
+.star { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -4px 2px -4px -7px; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--border-strong); cursor: pointer; }
+.star .i { width: 15px; height: 15px; }
+.star:hover { color: var(--ink); }
+.star.on { color: var(--warn); }
+.star.on .i { fill: currentColor; }
+.starred { display: flex; align-items: center; min-width: 0; }
+#mine-table, #mine-holdings .table-wrap { margin-inline: calc(var(--pad) * -1); }
+:is(#mine-table, #mine-holdings) :is(th, td):first-child { padding-inline-start: var(--pad); }
+:is(#mine-table, #mine-holdings) :is(th, td):last-child { padding-inline-end: var(--pad); }
+#mine-table > .note { padding: 0 var(--pad); }
+#mine-holdings tr:not([data-t]) { cursor: default; }
+.mine-hits { max-width: 420px; margin-bottom: 12px; }
+.mine-hit { display: flex; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-bottom: 1px solid var(--line-soft); background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.mine-hit:hover, .mine-hit:focus-visible { background: var(--hover); }
+.mine-hit span { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
+.mine-msg { position: sticky; top: 0; z-index: 3; margin: 0; padding: 12px var(--pad); background: var(--bear-bg); color: var(--ink); }
+.mine-conn { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.mine-conn h3 { margin: 0; font-size: 14px; }
+.mine-acct { margin: 12px 0 4px; }
+.mine-acts { display: flex; align-items: center; gap: 16px; }
+.mine-check { display: flex; align-items: center; gap: 8px; margin: 12px 0; cursor: pointer; }
+.acct-in { width: 30px; padding: 0; justify-content: center; }
+@media (max-width: 760px) { .star { width: 36px; height: 40px; margin-inline-start: -11px; } }
