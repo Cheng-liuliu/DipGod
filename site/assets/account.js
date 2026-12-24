@@ -144,9 +144,9 @@
     return '<table class="scr scr-main"><thead><tr><th>' + t("scr.col.stock") + "</th><th>" + t("scr.col.signal") + "</th><th>" + esc(t("mine.b.value")) + "</th><th>" + esc(t("mine.b.gain")) +
       '</th><th class="c-m">' + esc(t("mine.b.units")) + '</th><th class="c-m">' + t("scr.col.price") + '</th><th class="c-m">' + esc(t("mine.b.cost")) + "</th><th></th></tr></thead><tbody>" +
       list.map(function (r) {
-        var s = r.s, sig = s ? a.passed(s) : [];
+        var s = r.s, sig = s && a.last(s);
         return "<tr" + (s ? ' tabindex="0" data-t="' + esc(s.t) + '"' : "") + "><td>" + (s ? a.stockCell(s) : '<span class="scr-id">' + a.logo(r.p.t) + '<b class="scr-tick">' + esc(r.p.t) + "</b></span>") + "</td><td>" +
-          (s ? sig.map(function (k) { return a.sigBadge(k.kind); }).join(" ") || dash : '<span class="muted">' + esc(t("mine.h.nodata")) + "</span>") + "</td><td>" + (r.val == null ? "—" : a.nf(r.val, 2)) +
+          (s ? (sig ? a.sigCell(sig) : dash) : '<span class="muted">' + esc(t("mine.h.nodata")) + "</span>") + "</td><td>" + (r.val == null ? "—" : a.nf(r.val, 2)) +
           '</td><td class="' + a.clsOf(r.gain) + '">' + a.pctS(r.gain, 1) + '</td><td class="c-m">' + +r.p.units.toFixed(6) + '</td><td class="c-m">' + (s ? a.nf(s.px, 2) : "—") +
           '</td><td class="c-m">' + (r.p.cost == null ? "—" : a.nf(r.p.cost, 2)) + '</td><td><button type="button" class="star" data-do="hedit" data-id="' + esc(r.p.t) + '" aria-label="' + esc(t("mine.h.edit") + " " + r.p.t) + '" title="' + esc(t("mine.h.edit")) + '"><svg class="i"><use href="#i-pencil"></use></svg></button></td></tr>';
       }).join("") + "</tbody>" + (own.length > 1 && sum ? "<tfoot><tr><td>" + esc(t("mine.h.total")) + "</td><td></td><td>" + a.nf(sum, 2) + '</td><td class="' + a.clsOf(gain) + '">' + a.pctS(gain, 1) +
@@ -216,9 +216,9 @@
   function watchTable(rows) {
     var a = A();
     if (!store.list.length) return '<p class="note">' + esc(t("mine.empty")) + "</p>";
-    var list = store.list.map(function (x) { return { x: x, s: rows[x], sig: rows[x] ? a.passed(rows[x]) : [] }; });
-    // new signals first, then the order they were added
-    list = list.filter(function (r) { return r.sig.length; }).concat(list.filter(function (r) { return !r.sig.length; }));
+    var list = store.list.map(function (x) { return { x: x, s: rows[x], sig: rows[x] ? a.last(rows[x]) : null }; });
+    // latest signals first, then the order they were added
+    list.sort(function (x, y) { return (y.sig ? y.sig.d : "").localeCompare(x.sig ? x.sig.d : ""); });
     return '<table class="scr scr-main"><thead><tr><th>' + t("scr.col.stock") + "</th><th>" + t("scr.col.signal") + "</th><th>" +
       t("scr.col.price") + "</th><th>" + t("scr.col.chg") + '</th><th class="c-m">1M</th><th class="c-m">1Y</th><th class="c-m"></th></tr></thead><tbody>' +
       list.map(function (r) {
@@ -226,7 +226,7 @@
         if (!s) return '<tr><td><span class="starred">' + starHTML(r.x) + '<b class="scr-tick">' + esc(r.x) + '</b></span></td><td colspan="6" class="muted">' + esc(t("mine.nodata")) + "</td></tr>";
         var pct = function (v, d, c) { return '<td class="' + (c || "") + " " + a.clsOf(v) + '">' + a.pctS(v, d) + "</td>"; };
         return '<tr tabindex="0" data-t="' + esc(s.t) + '"><td><span class="starred">' + starHTML(s.t) + a.stockCell(s) + "</span></td><td>" +
-          (r.sig.map(function (k) { return a.sigBadge(k.kind); }).join(" ") || '<span class="muted">—</span>') + "</td><td>" + a.nf(s.px, 2) + "</td>" +
+          a.sigCell(r.sig) + "</td><td>" + a.nf(s.px, 2) + "</td>" +
           pct(s.chg, 2) + pct(s.r1m, 1, "c-m") + pct(s.r12m, 0, "c-m") +
           '<td class="scr-spark c-m">' + a.spark(s) + "</td></tr>";
       }).join("") + "</tbody></table>";
@@ -250,7 +250,7 @@
     var signal = function (p) {
       // brokers write BRK.B, the signal data BRK-B; other currencies are other listings
       var s = p.cur === "USD" && ["stock", "etf", "adr", "preferred_stock", "cef"].indexOf(p.kind) >= 0 ? rows[p.t.replace(/[. ]/g, "-")] : null;
-      return { s: s, sig: s ? a.passed(s) : [] };
+      return { s: s, sig: s ? a.last(s) : null };
     };
     var body = holdings.connections.map(function (c) {
       var accts = holdings.accounts.filter(function (x) { return x.connection === c.id; });
@@ -268,7 +268,7 @@
               var k = signal(p), val = p.units != null && p.px != null ? p.units * p.px : null;
               var gain = p.cost > 0 && p.px != null ? (p.px / p.cost - 1) * 100 * (p.units < 0 ? -1 : 1) : null;
               return "<tr" + (k.s ? ' tabindex="0" data-t="' + esc(k.s.t) + '"' : "") + '><td><span class="scr-id">' + a.logo(p.t) + '<b class="scr-tick">' + esc(p.t) + '</b><span class="scr-name">' + esc(p.n) + "</span></span></td><td>" +
-                (k.sig.map(function (r) { return a.sigBadge(r.kind); }).join(" ") || '<span class="muted">—</span>') + "</td><td>" + (val == null ? "—" : a.nf(val, 2) + (p.cur && p.cur !== "USD" ? " " + esc(p.cur) : "")) +
+                a.sigCell(k.sig) + "</td><td>" + (val == null ? "—" : a.nf(val, 2) + (p.cur && p.cur !== "USD" ? " " + esc(p.cur) : "")) +
                 '</td><td class="' + a.clsOf(gain) + '">' + a.pctS(gain, 1) + '</td><td class="c-m">' + (p.units == null ? "—" : +p.units.toFixed(4)) + '</td><td class="c-m">' + (p.px == null ? "—" : a.nf(p.px, 2)) + '</td><td class="c-m">' + (p.cost == null ? "—" : a.nf(p.cost, 2)) + "</td></tr>";
             }).join("") + "</tbody></table></div>";
         }).join("");

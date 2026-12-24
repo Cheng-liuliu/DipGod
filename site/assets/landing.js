@@ -29,9 +29,9 @@
   var KEYS = ("hero.h hero.sub cta.signals cta.open cta.note nav.market nav.tools nav.alerts st.hold st.day mk.h mk.sub mk.cta zn.h zn.sub zn.cta al.h al.sub al.1 al.2 al.3 al.cta em.subject em.intro mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h f.product f.markets f.browse f.company f.contact").split(" ");
   var COPY = {
     "en": [
-      "Buy and sell signals for US stocks, every trading day",
+      "Know when to buy and when to sell",
       "{n} stocks and ETFs checked after each close. Open any of them to see where the signals fell on its chart.",
-      "See today's signals",
+      "See the latest signals",
       "Open DipGod",
       "Free to use",
       "Market",
@@ -40,7 +40,7 @@
       "Institutions tracked",
       "Updated after the close",
       "Know what kind of market you are buying into",
-      "One score from 0 to 100 for the whole US market, back to 1975.",
+      "One score from 0 to 100 for the whole market, back to 1975.",
       "Open the market overview",
       "See when an indicator has gone too far",
       "Red when it runs too high, blue when it drops too low.",
@@ -49,7 +49,7 @@
       "Star the stocks you own or want to own.",
       "Your list on every device",
       "One email a day at most, only when there is a new signal",
-      "Your holdings next to today's signals",
+      "Your holdings next to the latest signals",
       "Start a watchlist",
       "New signals: {names}",
       "Stocks on your watchlist with a new signal at the close:",
@@ -60,7 +60,7 @@
       "Fear and greed, market share and leverage.",
       "How past falls played out, day by day.",
       "Rates, inflation, credit, breadth and volatility.",
-      "See which stocks turned today",
+      "See which stocks just turned",
       "Product",
       "Markets",
       "Browse",
@@ -68,9 +68,9 @@
       "Contact"
     ],
     "zh-TW": [
-      "美股買賣訊號，每個交易日更新",
+      "買點賣點，一眼看清",
       "每天收盤後檢查 {n} 檔股票與 ETF，點開就能在走勢圖上看到每一次買點和賣點。",
-      "查看今日訊號",
+      "查看最新訊號",
       "開啟 DipGod",
       "免費使用",
       "市場",
@@ -79,7 +79,7 @@
       "追蹤機構",
       "收盤後更新",
       "買之前，先看清市場",
-      "整個美股市場濃縮成 0 到 100 的一個分數，資料回溯至 1975 年。",
+      "整個市場濃縮成 0 到 100 的一個分數，資料回溯至 1975 年。",
       "查看市場總覽",
       "指標過高過低，一眼看出",
       "過高變紅，過低變藍。",
@@ -88,7 +88,7 @@
       "把持有的、想買的股票加上星號。",
       "自選股在所有裝置同步",
       "每天最多一封，有新訊號才寄",
-      "持股旁邊直接看到今日訊號",
+      "持股旁邊直接看到最新訊號",
       "建立自選股",
       "新訊號：{names}",
       "你的自選股在收盤時出現新訊號：",
@@ -99,7 +99,7 @@
       "恐懼與貪婪、市值占比與槓桿。",
       "歷次下跌怎麼走，逐日對照。",
       "利率、通膨、信用、市場寬度與波動率。",
-      "看看今天哪些股票轉向",
+      "看看哪些股票剛剛轉向",
       "產品",
       "市場",
       "瀏覽",
@@ -107,9 +107,9 @@
       "聯絡我們"
     ],
     "ja": [
-      "米国株の売買シグナルを毎営業日お届け",
+      "買い時も売り時も、ひと目でわかる",
       "毎日の引け後に {n} 銘柄の株式と ETF をチェック。チャート上で過去の売買ポイントも確認できます。",
-      "今日のシグナルを見る",
+      "最新のシグナルを見る",
       "DipGod を開く",
       "無料で使えます",
       "市場",
@@ -118,7 +118,7 @@
       "追跡中の機関投資家",
       "引け後に更新",
       "買う前に、相場の状態を知る",
-      "米国市場全体を 0〜100 のスコアで表示。1975 年からの推移も見られます。",
+      "市場全体を 0〜100 のスコアで表示。1975 年からの推移も見られます。",
       "市場の概要を開く",
       "行きすぎた指標がひと目でわかる",
       "高すぎれば赤、低すぎれば青に変わります。",
@@ -127,7 +127,7 @@
       "保有銘柄や狙っている銘柄に星をつけるだけ。",
       "リストはすべての端末で同期",
       "メールは 1 日最大 1 通、新しいシグナルがある日だけ",
-      "保有銘柄の横に今日のシグナルを表示",
+      "保有銘柄の横に最新のシグナル",
       "ウォッチリストを作る",
       "新しいシグナル：{names}",
       "ウォッチリストの銘柄に新しいシグナルが出ました。",
@@ -138,7 +138,7 @@
       "恐怖・強欲指数、市場シェア、レバレッジ。",
       "過去の下落を日ごとに比較。",
       "金利、インフレ、信用、騰落、ボラティリティ。",
-      "今日転換した銘柄を見る",
+      "転換したばかりの銘柄を見る",
       "製品",
       "市場",
       "一覧",
@@ -146,9 +146,9 @@
       "お問い合わせ"
     ],
     "ko": [
-      "미국 주식 매수·매도 신호, 매 거래일 업데이트",
+      "언제 사고 언제 팔지, 한눈에",
       "장 마감 후 {n}개 주식과 ETF를 점검합니다. 종목을 열면 차트에서 과거 신호를 모두 볼 수 있습니다.",
-      "오늘의 신호 보기",
+      "최신 신호 보기",
       "DipGod 열기",
       "무료로 이용",
       "시장",
@@ -157,7 +157,7 @@
       "추적 기관",
       "장 마감 후 업데이트",
       "사기 전에 시장부터 확인하세요",
-      "미국 시장 전체를 0에서 100까지 한 점수로. 1975년부터의 기록을 볼 수 있습니다.",
+      "시장 전체를 0에서 100까지 한 점수로. 1975년부터의 기록을 볼 수 있습니다.",
       "시장 개요 열기",
       "지나치게 오르거나 내린 지표를 한눈에",
       "너무 높으면 빨강, 너무 낮으면 파랑으로 바뀝니다.",
@@ -166,7 +166,7 @@
       "보유 중이거나 사고 싶은 종목에 별표를 누르세요.",
       "모든 기기에서 목록 동기화",
       "하루 최대 한 통, 새 신호가 있을 때만",
-      "보유 종목 옆에 오늘의 신호 표시",
+      "보유 종목 옆에 최신 신호 표시",
       "관심 목록 만들기",
       "새 신호: {names}",
       "관심 종목에 새 신호가 나왔습니다:",
@@ -177,7 +177,7 @@
       "공포와 탐욕, 점유율, 레버리지.",
       "과거 하락장을 하루 단위로 비교.",
       "금리, 물가, 신용, 시장 폭, 변동성.",
-      "오늘 방향을 바꾼 종목 보기",
+      "막 방향을 바꾼 종목 보기",
       "제품",
       "시장",
       "둘러보기",
@@ -185,9 +185,9 @@
       "문의"
     ],
     "de": [
-      "Kauf- und Verkaufssignale für US-Aktien, an jedem Handelstag",
+      "Wissen, wann kaufen und wann verkaufen",
       "{n} Aktien und ETFs, geprüft nach jedem Börsenschluss. Im Chart siehst du, wo die Signale lagen.",
-      "Signale von heute",
+      "Aktuelle Signale ansehen",
       "DipGod öffnen",
       "Kostenlos nutzbar",
       "Markt",
@@ -196,7 +196,7 @@
       "Institutionen im Blick",
       "Update nach Börsenschluss",
       "Wisse, in welchen Markt du kaufst",
-      "Ein Wert von 0 bis 100 für den gesamten US-Markt, zurück bis 1975.",
+      "Ein Wert von 0 bis 100 für den gesamten Markt, zurück bis 1975.",
       "Marktüberblick öffnen",
       "Sieh sofort, wann ein Indikator zu weit läuft",
       "Rot, wenn er zu hoch steht, blau, wenn er zu tief fällt.",
@@ -205,7 +205,7 @@
       "Markiere Aktien, die du hast oder haben willst.",
       "Deine Liste auf jedem Gerät",
       "Höchstens eine E-Mail am Tag, nur bei neuen Signalen",
-      "Deine Bestände neben den Signalen von heute",
+      "Deine Bestände neben den neuesten Signalen",
       "Watchlist anlegen",
       "Neue Signale: {names}",
       "Aktien auf deiner Watchlist mit neuem Signal zum Schluss:",
@@ -216,7 +216,7 @@
       "Angst und Gier, Marktanteile und Hebel.",
       "Frühere Einbrüche, Tag für Tag.",
       "Zinsen, Inflation, Kredit, Breite und Volatilität.",
-      "Sieh, welche Aktien heute gedreht haben",
+      "Sieh, welche Aktien gerade gedreht haben",
       "Produkt",
       "Märkte",
       "Stöbern",
@@ -224,9 +224,9 @@
       "Kontakt"
     ],
     "fr": [
-      "Signaux d'achat et de vente sur les actions US, chaque jour de bourse",
+      "Savoir quand acheter et quand vendre",
       "{n} actions et ETF analysés après chaque clôture. Ouvrez une valeur pour voir ses signaux sur le graphique.",
-      "Voir les signaux du jour",
+      "Voir les derniers signaux",
       "Ouvrir DipGod",
       "Gratuit",
       "Marché",
@@ -235,7 +235,7 @@
       "Institutions suivies",
       "Mis à jour après la clôture",
       "Sachez dans quel marché vous achetez",
-      "Un score de 0 à 100 pour tout le marché américain, depuis 1975.",
+      "Un score de 0 à 100 pour tout le marché, depuis 1975.",
       "Ouvrir la vue du marché",
       "Repérez un indicateur allé trop loin",
       "Rouge quand il monte trop haut, bleu quand il descend trop bas.",
@@ -244,7 +244,7 @@
       "Marquez d'une étoile les actions que vous avez ou visez.",
       "Votre liste sur tous vos appareils",
       "Un e-mail par jour au plus, seulement en cas de nouveau signal",
-      "Vos positions à côté des signaux du jour",
+      "Vos positions à côté des derniers signaux",
       "Créer ma liste",
       "Nouveaux signaux : {names}",
       "Valeurs de votre liste avec un nouveau signal à la clôture :",
@@ -255,7 +255,7 @@
       "Peur et avidité, parts de marché et levier.",
       "Les baisses passées, jour par jour.",
       "Taux, inflation, crédit, largeur et volatilité.",
-      "Voyez quelles actions ont tourné aujourd'hui",
+      "Voyez quelles actions viennent de tourner",
       "Produit",
       "Marchés",
       "Parcourir",
@@ -263,9 +263,9 @@
       "Contact"
     ],
     "nl": [
-      "Koop- en verkoopsignalen voor Amerikaanse aandelen, elke handelsdag",
+      "Weet wanneer je koopt en wanneer je verkoopt",
       "{n} aandelen en ETF's, gecontroleerd na elk slot. Open er een en zie waar de signalen in de grafiek vielen.",
-      "Bekijk de signalen van vandaag",
+      "Bekijk de nieuwste signalen",
       "Open DipGod",
       "Gratis te gebruiken",
       "Markt",
@@ -274,7 +274,7 @@
       "Instellingen gevolgd",
       "Bijgewerkt na het slot",
       "Weet in wat voor markt je koopt",
-      "Eén score van 0 tot 100 voor de hele Amerikaanse markt, terug tot 1975.",
+      "Eén score van 0 tot 100 voor de hele markt, terug tot 1975.",
       "Open het marktoverzicht",
       "Zie wanneer een indicator te ver is gegaan",
       "Rood als hij te hoog staat, blauw als hij te ver daalt.",
@@ -283,7 +283,7 @@
       "Geef een ster aan aandelen die je hebt of wilt kopen.",
       "Je lijst op elk apparaat",
       "Hooguit één e-mail per dag, alleen bij een nieuw signaal",
-      "Je posities naast de signalen van vandaag",
+      "Je posities naast de nieuwste signalen",
       "Maak een watchlist",
       "Nieuwe signalen: {names}",
       "Aandelen op je watchlist met een nieuw signaal bij het slot:",
@@ -294,7 +294,7 @@
       "Angst en hebzucht, marktaandeel en hefboom.",
       "Eerdere dalingen, dag voor dag.",
       "Rente, inflatie, krediet, breedte en volatiliteit.",
-      "Zie welke aandelen vandaag zijn gedraaid",
+      "Zie welke aandelen net zijn gedraaid",
       "Product",
       "Markten",
       "Bladeren",
@@ -302,9 +302,9 @@
       "Contact"
     ],
     "es": [
-      "Señales de compra y venta para acciones de EE. UU., cada día de mercado",
+      "Sepa cuándo comprar y cuándo vender",
       "{n} acciones y ETF revisados tras cada cierre. Abre cualquiera y mira en su gráfico dónde cayeron las señales.",
-      "Ver las señales de hoy",
+      "Ver las últimas señales",
       "Abrir DipGod",
       "Uso gratuito",
       "Mercado",
@@ -313,7 +313,7 @@
       "Instituciones seguidas",
       "Actualizado tras el cierre",
       "Conoce el mercado en el que compras",
-      "Una puntuación de 0 a 100 para todo el mercado de EE. UU., desde 1975.",
+      "Una puntuación de 0 a 100 para todo el mercado, desde 1975.",
       "Abrir el resumen del mercado",
       "Detecta cuándo un indicador ha ido demasiado lejos",
       "Rojo cuando sube demasiado, azul cuando cae demasiado.",
@@ -322,7 +322,7 @@
       "Marca con una estrella las que tienes o quieres comprar.",
       "Tu lista en todos tus dispositivos",
       "Un correo al día como máximo, solo si hay señal nueva",
-      "Tus posiciones junto a las señales de hoy",
+      "Tus posiciones junto a las últimas señales",
       "Crear mi lista",
       "Nuevas señales: {names}",
       "Acciones de tu lista con una señal nueva al cierre:",
@@ -333,7 +333,7 @@
       "Miedo y codicia, cuota de mercado y apalancamiento.",
       "Las caídas pasadas, día a día.",
       "Tipos, inflación, crédito, amplitud y volatilidad.",
-      "Mira qué acciones giraron hoy",
+      "Mira qué acciones acaban de girar",
       "Producto",
       "Mercados",
       "Explorar",
@@ -556,7 +556,7 @@
     var rows = LAND.top.filter(function (r) { return isBuy(r) === (side === "buy"); });
     if (!rows.length) { side = side === "buy" ? "sell" : "buy"; rows = LAND.top; }
     var r = rows.filter(function (x) { return x.t === at; })[0] || rows[0];
-    $("sigDate").textContent = LAND.as_of;
+    $("sigDate").textContent = r.sd;
     tabs("sigTabs", [["buy", esc(t("scr.buy")) + ' <i class="up">' + LAND.buy + "</i>"], ["sell", esc(t("scr.sell")) + ' <i class="down">' + LAND.sell + "</i>"]], side, function (k) { side = k; at = null; signals(); });
     $("sigList").innerHTML = rows.map(function (x) {
       return '<button type="button" data-t="' + esc(x.t) + '" aria-pressed="' + (x === r) + '">' + logo(x.t) + '<span><strong>' + esc(x.t) + "</strong><small>" + esc(x.n) + "</small></span>" +
@@ -725,12 +725,12 @@
   function falls() {
     var W = 300, H = 190, now = LAND.falls.now;
     var X = function (d) { return d / 120 * W; }, Y = function (v) { return 4 + Math.min(40, -v) / 40 * (H - 8); };
-    var path = function (v, step) { return v.map(function (y, k) { return (k ? "L" : "M") + X(k * step).toFixed(1) + "," + Y(y).toFixed(1); }).join(""); };
+    var path = function (v) { return v.map(function (q, k) { return (k ? "L" : "M") + X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1); }).join(""); };
     var s = '<svg class="pv-svg tall" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true">';
     [0, 10, 20, 30, 40].forEach(function (v) { s += '<line x1="0" x2="' + W + '" y1="' + Y(-v) + '" y2="' + Y(-v) + '"/>'; });
-    LAND.falls.past.forEach(function (p) { s += '<path class="old" d="' + path(p, 2) + '"/>'; });
-    s += '<path class="now" d="' + path(now, 1) + '"/></svg>';
-    $("pvResearch").innerHTML = '<div class="pv-h"><strong>S&amp;P 500</strong><b class="down">' + signed(now[now.length - 1], 1) + "%</b></div>" + s +
+    LAND.falls.past.forEach(function (p) { s += '<path class="old" d="' + path(p) + '"/>'; });
+    s += '<path class="now" d="' + path(now) + '"/></svg>';
+    $("pvResearch").innerHTML = '<div class="pv-h"><strong>S&amp;P 500</strong><b class="down">' + (now.length ? signed(now[now.length - 1][1], 1) + "%" : "") + "</b></div>" + s +
       '<div class="pv-x"><span>0</span><span>' + t("u.d").replace("{n}", 60) + "</span><span>" + t("u.d").replace("{n}", 120) + '</span></div>';
   }
 

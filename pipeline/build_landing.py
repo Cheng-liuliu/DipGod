@@ -5,10 +5,9 @@ by ticker, which api/ reads to send watchlist alerts.
 
 The workspace loads the full screener (about 2 MB). The landing page must open
 fast, so this script picks the rows and charts it shows and writes about 25 KB to
-site/data/landing.js. Rules and ranking match site/assets/app.js; verify.py
-recounts the signals.
+site/data/landing.js. verify.py recounts the signals.
 
-Usage: python3 pipeline/build_landing.py   (after build_screener, fetch_etf)
+Usage: python3 pipeline/build_landing.py   (after recent_signals)
 """
 import json
 import os
@@ -60,19 +59,26 @@ def history(s, as_of):
             "m": [[i - first, k] for k in ("buy", "sell") for i in hits[k] if i >= first]}
 
 
-def compute(as_of, buys, sells):
-    def picks(rows, n):
-        """Names people know first: index members, then the rest, each in signal order."""
+def compute(as_of):
+    """Few signals fall on any one day, so the page shows the month: newest first, among names people know."""
+    scr, extra, recent = load("screener"), load("extra_rows"), load("recent")["rows"]
+    pool = {s["t"]: s for s in extra["rows"]} | {s["t"]: s for s in scr["stocks"]}
+    month = {way: [t for t, r in recent.items() if r[1] == way and t in pool] for way in ("buy", "sell")}
+
+    def picks(way, n):
+        known = [t for t in month[way] if {"sp500", "ndx"} & set(pool[t].get("g") or [])]
+        known.sort(key=lambda t: -(pool[t].get("cap") or 0))
+        rest = sorted(set(month[way]) - set(known), key=lambda t: (recent[t][0], pool[t].get("cap") or 0), reverse=True)
         out = []
-        for s, k in sorted(rows, key=lambda r: not {"sp500", "ndx"} & set(r[0].get("g") or [])):
-            h = history(s, as_of)
+        for t in sorted(known[:40], key=lambda t: recent[t][0], reverse=True) + known[40:] + rest:
+            s, h = pool[t], history(pool[t], as_of)
             if h:
-                out.append({f: s.get(f) for f in ("t", "n", "px", "chg", "r1m", "spark")} | {"k": k} | h)
+                out.append({f: s.get(f) for f in ("t", "n", "px", "chg", "r1m", "spark")} | {"k": [recent[t][2]], "sd": recent[t][0]} | h)
             if len(out) == n:
                 break
         return out
 
-    top = picks(buys, 4) + picks(sells, 4)
+    top = picks("buy", 4) + picks("sell", 4)
     days = top[0]["d"] if top else []
     # stocks share one trading calendar; a row with its own dates (a halted day) keeps them
     for r in top:
@@ -80,14 +86,15 @@ def compute(as_of, buys, sells):
             del r["d"]
     filer = next(f for f in load("holdings")["filers"] if f["id"] == "berkshire")
     spx = load("panic")["markets"][0]
-    past = sorted(spx["past"], key=lambda p: p["peak"], reverse=True)[:8]
+    # only falls that were over within the 120 sessions drawn, so every line ends at its low
+    past = sorted((p for p in spx["past"] if p["days"] <= 120), key=lambda p: p["peak"], reverse=True)[:9]
     return {
-        "as_of": as_of, "buy": len(buys), "sell": len(sells),
+        "as_of": as_of, "buy": len(month["buy"]), "sell": len(month["sell"]),
         "days": days, "top": top,
         "filer": {"name": filer["name"], "quarter": filer["quarter"],
                   "top": [{"t": p["ticker"], "w": p["weight"]} for p in filer["top"] if p.get("ticker")][:7]},
-        "falls": {"now": [q[1] for q in spx["current"]["path"]],
-                  "past": [[q[1] for q in p["path"][:121:2]] for p in past]},
+        "falls": {"now": spx["current"]["path"] if spx["current"] else [],
+                  "past": [p["path"] for p in past]},
     }
 
 
@@ -95,7 +102,7 @@ def main():
     day = today()
     with open(os.path.join(SITE_DATA, "signals_today.json"), "w", encoding="utf-8") as f:
         json.dump(alerts(*day), f, ensure_ascii=False, separators=(",", ":"))
-    body = json.dumps(compute(*day), ensure_ascii=False, separators=(",", ":"))
+    body = json.dumps(compute(day[0]), ensure_ascii=False, separators=(",", ":"))
     for ext, text in (("json", body), ("js", f"window.DIPGOD_LANDING={body};\n")):
         with open(os.path.join(SITE_DATA, f"landing.{ext}"), "w", encoding="utf-8") as f:
             f.write(text)

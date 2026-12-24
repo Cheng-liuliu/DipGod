@@ -28,6 +28,7 @@ python3 pipeline/build_extra.py
 
 python3 pipeline/fetch_panic.py "$@"                      # ^GSPC/^IXIC/^DJI 长历史（回撤路径）
 python3 pipeline/build_panic.py
+python3 pipeline/build_history.py                       # 指数逐月 / 逐年收益 + 各类事件之后的走势
 
 python3 pipeline/fetch_reddit.py                        # Reddit 提及榜前 100（每日快照）
 python3 pipeline/validate_etf_source.py                 # 核验 ETF 口径 + 按规模筛出主流清单
@@ -35,6 +36,7 @@ python3 pipeline/fetch_etf.py                           # 主流 ETF / 热议独
 python3 pipeline/backfill_ohlc.py --limit 800           # OHLC 研究数据，每天补一批直至齐
 python3 pipeline/build_screener.py
 python3 pipeline/signal_log.py              # 买卖点写进价格文件；规则定稿后同时存档，只增不改
+python3 pipeline/recent_signals.py                      # 近一个月出过信号的标的（约 20 秒）
 python3 pipeline/build_holdings.py                      # 13F 持仓；要用上面的股票清单，不能提前
 python3 pipeline/patterns.py                            # 形态选股 + 每种形态的历史结果（约 15 秒）
 python3 pipeline/build_watchlist.py                     # 个股 / ETF / Reddit 合并去重

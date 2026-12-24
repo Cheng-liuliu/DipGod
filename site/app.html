@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DipGod</title>
-<meta name="description" content="Market cycle data: US macro, sectors, crypto, global indices, 13F holdings and historical base rates, from free public sources.">
+<meta name="description" content="Buy and sell signals, chart patterns, market score, sectors, crypto, global indices, big investors' holdings and market history.">
 <script>
 (function(){try{var p=localStorage.getItem("dipgod.theme")||"system";
 var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
@@ -194,12 +194,12 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   </div>
 
   <div class="view" id="view-screener" data-title="scr.title" hidden>
-    <div class="cells" id="scr-strip"></div>
     <section class="card-block">
       <div class="block-head">
         <div class="seg-tabs" id="scr-tabs"></div>
         <div class="scr-actions">
           <span class="muted" id="scr-asof"></span>
+          <div class="ranges" id="scr-window"></div>
         </div>
       </div>
       <div class="scr-toolbar">
@@ -225,9 +225,11 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <div class="view" id="view-patterns" data-title="nav.patterns" hidden>
     <section class="card-block">
       <div class="scr-toolbar">
-        <div class="seg-tabs" id="pat-sides"></div>
+        <div class="seg-tabs" id="pat-tabs"></div>
+        <div class="seg-tabs mini" id="pat-sides"></div>
         <div class="seg-tabs mini" id="pat-kinds"></div>
       </div>
+      <div class="panic-legend" id="pat-legend"></div>
       <div class="pat-grid" id="pat-grid"></div>
       <button class="btn btn-sm" id="pat-more" hidden></button>
     </section>
@@ -271,32 +273,12 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     </section>
   </div>
 
-  <div class="view" id="view-research" data-title="research.title" hidden>
-    <section class="card-block" id="panic-block">
-      <div class="block-head">
-        <h2 data-i18n="panic.title"></h2>
-        <div class="chips" id="panic-tabs"></div>
-      </div>
-      <div class="panic-stats" id="panic-stats"></div>
-      <div class="panic-chart" id="panic-chart"></div>
-      <div class="panic-legend" id="panic-legend"></div>
-    </section>
-    <section class="card-block">
-      <div class="block-head"><h2 data-i18n="research.dd"></h2></div>
-      <div class="table-wrap" id="dd-list"></div>
-      <button class="link-btn" id="dd-more" hidden></button>
-    </section>
-    <section class="card-block">
-      <div class="block-head">
-        <h2 data-i18n="research.base"></h2>
-        <select id="base-select" data-i18n-label="nav.indicators"></select>
-      </div>
-      <div class="table-wrap" id="base-table"></div>
-    </section>
-    <section class="card-block">
-      <div class="block-head"><h2 data-i18n="research.season"></h2></div>
-      <div id="season"></div>
-    </section>
+  <div class="view" id="view-research" data-title="nav.research" hidden>
+    <div class="res-bar">
+      <div class="seg-tabs" id="res-tabs"></div>
+      <div class="chips" id="res-markets"></div>
+    </div>
+    <div id="res-body"></div>
   </div>
 
 </main>
@@ -365,12 +347,13 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="data/global.js"></script>
 <script src="data/research.js"></script>
 <script src="data/panic.js"></script>
+<script src="data/history.js"></script>
 <script src="data/holdings.js"></script>
 <script src="data/crypto.js"></script>
 <script src="data/patterns.js"></script>
 <script src="data/screener.js"></script>
 <script src="data/extra_rows.js"></script>
-<script src="data/screener_evidence.js"></script>
+<script src="data/recent.js"></script>
 <script src="assets/i18n.js"></script>
 <script src="assets/i18n-more.js"></script>
 <script src="assets/i18n-data.js"></script>
@@ -381,9 +364,11 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="assets/i18n-crypto.js"></script>
 <script src="assets/i18n-ui.js"></script>
 <script src="assets/i18n-pages.js"></script>
+<script src="assets/i18n-research.js"></script>
 <script src="assets/i18n-account.js"></script>
 <script src="assets/zones.js"></script>
 <script src="assets/account.js"></script>
+<script src="assets/research.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
