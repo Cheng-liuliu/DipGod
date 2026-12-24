@@ -20,7 +20,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import (RAW, SITE_DATA, add_days, asof, compact, downsample, save_json,
                     sma, stdev)
-import filers
 from build import stats, tone  # reuse the same stat/tone logic
 from sector_funds import ALL_ETFS, INDUSTRIES, SECTORS
 from yahoo import fill_pending_close
@@ -84,11 +83,6 @@ def ytd(pts):
 def load_json(name, folder="extra"):
     p = os.path.join(RAW, folder, f"{name}.json")
     return json.load(open(p)) if os.path.exists(p) else None
-
-
-def load_site(name):
-    p = os.path.join(SITE_DATA, f"{name}.json")
-    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
 
 
 def load_list(name, folder="crypto"):
@@ -883,16 +877,10 @@ def main():
     dump("global", glob, "DIPGOD_GLOBAL")
     research = build_research()
     dump("research", research, "DIPGOD_RESEARCH")
-    # the first run on a fresh machine has no stock list yet; it comes later in update.sh
-    rows = (load_site("screener").get("stocks") or []) + (load_site("extra_rows").get("rows") or [])
-    hold, held = filers.build(rows, load_json("sector_map", "extra") or {})
-    dump("holdings", hold, "DIPGOD_HOLDINGS")
-    dump("holders", held, "DIPGOD_HOLDERS")
 
     print(f"crypto +{added}; sectors={len(sectors['sectors']) if sectors else 0}; "
           f"global={len(glob['markets']) if glob else 0}; "
-          f"drawdowns={len(research['drawdowns']) if research else 0}; "
-          f"filers={len(hold['filers']) if hold else 0}")
+          f"drawdowns={len(research['drawdowns']) if research else 0}")
 
 
 if __name__ == "__main__":
