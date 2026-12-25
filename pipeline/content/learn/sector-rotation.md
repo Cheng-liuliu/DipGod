@@ -1,77 +1,93 @@
 order: 8
-topic: Markets
-title: Sector rotation: how it works and whether it pays
-seo: Sector Rotation: How It Works, Does It Pay?
-desc: Sector rotation means moving money to the parts of the stock market likely to do best next. The 11 sectors, the business cycle theory and what studies found.
+topic: Sectors
+title: Sector rotation: which sectors do best, and when
+seo: Sector Rotation: Which Sectors Do Best and When
+desc: Which stock sectors do best when rates fall, inflation rises or a recession hits, how each of the 11 sectors did every year since 2017, and who is leading now.
 date: 2026-12-25
 updated: 2026-12-25
 features: sectors global
-related: inverted-yield-curve do-chart-patterns-work stock-market-correction
-ref: ms | A. Molchanov and J. Stangl (2023) | The myth of business cycle sector rotation | International Journal of Finance & Economics | https://doi.org/10.1002/ijfe.2882
-ref: jac | B. Jacobsen, J. Stangl and N. Visaltanachoti (2010) | Sector Rotation across the Business Cycle | SSRN | https://doi.org/10.2139/ssrn.1572910
-ref: mg | T. Moskowitz and M. Grinblatt (1999) | Do Industries Explain Momentum? | Journal of Finance 54(4) | https://ideas.repec.org/a/bla/jfinan/v54y1999i4p1249-1290.html
-ref: nber | National Bureau of Economic Research | US Business Cycle Expansions and Contractions | NBER | https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions
+related: inverted-yield-curve stock-market-correction chart-patterns
+ref: sc | StockCharts | Sector Rotation Analysis | ChartSchool | https://chartschool.stockcharts.com/table-of-contents/market-analysis/sector-rotation-analysis
 ref: spdr | State Street | Select Sector SPDR ETFs | State Street Investment Management | https://www.ssga.com/us/en/intermediary/capabilities/equities/sector-investing/select-sector-etfs
+ref: mg | T. Moskowitz and M. Grinblatt (1999) | Do Industries Explain Momentum? | Journal of Finance 54(4) | https://ideas.repec.org/a/bla/jfinan/v54y1999i4p1249-1290.html
+ref: jac | B. Jacobsen, J. Stangl and N. Visaltanachoti (2010) | Sector Rotation across the Business Cycle | SSRN | https://doi.org/10.2139/ssrn.1572910
 ---
-Sector rotation is moving money from one part of the stock market to another, to own the parts that will do best next. Everyone agrees that sectors take turns leading. Whether you can profit from it is much less certain. The best-known version, based on the business cycle, has not held up well in studies.
+Stock market sectors take turns. Technology leads for a while, then energy, then the dull but steady ones like utilities. Sector rotation means moving some of your money to where the strength is. This guide shows which sectors tend to lead in which conditions, and which ones are leading now.
 
-## The 11 sectors
-
-US stocks are usually sorted into 11 groups. Investors often split them by how much they depend on a strong economy:
-
-- **Sensitive to the economy:** technology, communication services, consumer discretionary, financials, industrials, materials, energy, real estate.
-- **Defensive:** consumer staples, health care, utilities. People buy food, medicine and electricity in good times and bad.
-
-Each has funds that follow it, such as the Select Sector SPDR family, with tickers like XLK for technology and XLU for utilities.[^spdr] We use those to compare them:
+## Which sectors are leading right now?
 
 {{sectors}}
 
-## The business cycle theory
+The list is updated after every close in [Sectors](feature:sectors), where you can also see the stocks behind each one.
 
-The textbook story goes like this. The economy moves through four stages, and each has its winners:
+## Which sectors do best, and when
 
-- **Early recovery:** rates are low, and consumer discretionary, financials and real estate lead.
-- **Expansion:** technology and industrials do well as companies invest.
-- **Late cycle:** energy and materials gain as inflation picks up.
-- **Recession:** staples, health care and utilities hold up best.
+| When | Often strong | *Often weak | Example |
+| The economy recovers | Technology, consumer discretionary | Staples, utilities | 2020: technology +44%, discretionary +30% |
+| Inflation and oil prices rise | Energy, materials | Technology, real estate | 2022: energy +64%, technology −28% |
+| The market falls or a recession nears | Staples, utilities, health care | Discretionary, technology | 2022: utilities +1%, S&P 500 −18% |
+| Interest rates fall | Utilities, financials, real estate | Depends on why rates fall | 2024: financials +31%, utilities +23% |
 
-It is a neat story, and there is logic in it. The question is whether it makes money.
+The logic is simple. People buy fewer cars and holidays when money is tight, but they still need food, medicine and electricity. Energy companies earn more when oil is expensive. Utilities and real estate carry a lot of debt, so lower rates help them.[^sc]
 
-## What the evidence says
+## Sector returns by year
 
-Researchers have tested exactly that. One study asked what would have happened if you had known every turning point of the economy in advance, which nobody does, and switched sectors by the book. From 1948 to 2007 it beat the market by at most 2.3% a year, before trading costs. With realistic timing the advantage quickly disappeared.[^jac]
+Total return of each sector fund, with dividends:
 
-A later paper, with one of the same authors, gives away the ending in its title: *The myth of business cycle sector rotation*. It found no systematic sector performance where popular belief expects it.[^ms]
+{{sector_years}}
 
-There is a practical problem as well. You only learn the stage of the cycle long after the fact. The NBER, which keeps the official record of US recessions, names the start and end dates months later.[^nber]
+Follow one line across and you see how fast things change. Energy was the worst sector in 2020 and the best in 2021 and 2022. Communication services was last in 2022 and close to the top in 2023 and first in 2024. Buying last year's winner without a second look is risky, and so is writing off last year's loser.
 
-## The version with better support
+## The 11 sectors and their ETFs
 
-Forget the cycle and look at prices. Industries that have done well over recent months have tended to keep doing well for a while.
+The easiest way to own a sector is a fund. The Select Sector SPDR funds are the best known:[^spdr]
 
-A well-known 1999 study found a strong momentum effect across industries, large enough to explain much of the momentum seen in single stocks.[^mg] In plain words: winning stocks often win because their whole industry is winning.
+| Sector | ETF | What is in it |
+| Technology | XLK | [Apple](stock:AAPL), [Microsoft](stock:MSFT), [NVIDIA](stock:NVDA) |
+| Communication services | XLC | [Meta](stock:META), [Alphabet](stock:GOOGL) |
+| Consumer discretionary | XLY | [Amazon](stock:AMZN), [Tesla](stock:TSLA) |
+| Financials | XLF | [JPMorgan](stock:JPM), Visa |
+| Industrials | XLI | [GE Aerospace](stock:GE), Caterpillar |
+| Materials | XLB | Chemicals, metals, packaging |
+| Energy | XLE | [Exxon Mobil](stock:XOM), Chevron |
+| Real estate | XLRE | Warehouses, cell towers, offices |
+| Consumer staples | XLP | [Walmart](stock:WMT), Costco, Coca-Cola |
+| Health care | XLV | [Eli Lilly](stock:LLY), Johnson & Johnson |
+| Utilities | XLU | Electricity, gas and water |
 
-It does not work all the time, and it can turn quickly after a panic. But it gives you something you can observe today, and does not require you to know where the economy is.
+## How to spot a rotation early
 
-These are the industries at the two ends right now:
+1. **Compare with the market, not with zero.** A sector that is up 2% while the S&P 500 is up 5% is losing ground.
+2. **Look for a change of order.** A sector near the bottom over a year but near the top over the past month may be turning.
+3. **Go one level deeper.** The move often starts in one industry. Technology can look flat while semiconductors run. These are the strongest and weakest industries over three months:
 
 {{industries}}
 
-## How to follow the rotation
+4. **Watch rates and oil.** The [10-year yield](indicator:dgs10) moves banks, utilities and real estate. Oil moves energy.
+5. **Watch the mood.** When [discretionary beats staples](indicator:xly_xlp), investors are confident. When it is the other way round, they are getting careful.
 
-- **Compare over several periods.** A sector that leads over a week but lags over a year may be turning. One that leads over all of them has a trend.
-- **Compare with the market, not with zero.** A sector that is up 2% while the S&P 500 is up 5% is falling behind.
-- **Go one level down.** Technology can hide a boom in [semiconductors](feature:sectors) and a slump in software.
-- **Watch interest rates.** Banks, utilities and real estate react strongly to them. The [10-year yield](indicator:dgs10) and the [yield curve](learn:inverted-yield-curve) are a good start.
-- **Compare risk appetite.** The ratio of [discretionary to staples](indicator:xly_xlp) rises when investors are confident and falls when they hide.
-- **Look abroad.** Sometimes the money leaves the country. [Global](feature:global) shows how other markets are doing.
+Industries that have been strong for several months have tended to stay strong for a while,[^mg] which is why a list sorted by three-month return is a good place to start.
 
-## Mistakes to avoid
+## How to use it without overdoing it
 
-**Switching too often.** Every trade costs money and may be taxed. An edge of one or two per cent a year does not survive monthly changes.
+Keep a broad fund as the core and use sectors for a small part of your money. Two or three changes a year are plenty. One study found that even switching sectors at the exact turning points of the economy added at most 2.3% a year before costs,[^jac] so frequent trading eats up the benefit quickly.
 
-**Buying last quarter's story.** By the time a sector is on every front page, much of the move is usually over.
+Once you have a sector you like, look for the stocks in it with a recent [buy signal](feature:screener) or a fresh [chart pattern](feature:patterns). If US sectors all look tired, check whether the money has gone [abroad](feature:global).
 
-**Betting everything on one idea.** Energy was the best sector in some years and the worst in others. Many investors keep a broad index fund at the core and give sectors a small part.
+## Common questions
 
-[Sectors](feature:sectors) ranks all {{sectors_n}} sectors and {{industries_n}} industries every trading day. For single stocks, look at the latest [signals](feature:screener).
+### Which sectors do well in a recession?
+
+Consumer staples, health care and utilities usually fall least. They sell things people keep buying.
+
+### Which sectors do well when interest rates are cut?
+
+Utilities, real estate and financials are the usual answer. If rates are cut because the economy is in trouble, financials can still fall. The [yield curve](learn:inverted-yield-curve) helps you tell which case it is.
+
+### Which sectors do well with high inflation?
+
+Energy and materials, because they sell what is getting more expensive.
+
+### How often do sectors rotate?
+
+There is no schedule. Some leaders last a few months. Technology was the best sector in five of the nine years from 2017 to 2025.

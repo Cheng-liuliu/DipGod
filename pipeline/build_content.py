@@ -4,8 +4,8 @@ The words live in pipeline/content: features.py holds one entry per workspace mo
 one file per article. Tables, charts and every figure in the text come from the day's data, so a
 page never quotes an old number. build_pages.py calls build() and adds the result to the sitemap.
 
-Article files start with a header of "key: value" lines, then Markdown (headings, lists, tables are
-blocks) with three additions:
+Article files start with a header of "key: value" lines, then Markdown (headings, lists, "| a | b |" tables,
+the last with the first row as its head) with three additions:
   [text](feature:screener) (learn:slug) (indicator:vix) (stock:AAPL) (app:screener)   internal links
   [^key]                a numbered link to one of the "ref:" lines of the header
   {{name}}              a figure from values(), or on its own line a block from BLOCKS
@@ -24,6 +24,7 @@ import statistics
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pxstore
 import site_shell as shell  # noqa: E402
 from content.features import COPY  # noqa: E402
 
@@ -275,8 +276,8 @@ def b_shapes():
     out = ""
     for k, (pts, ln) in SHAPES.items():
         d = " ".join(f"{x:.4g},{y:.4g}" for x, y in pts)
-        out += (f'<div class="{"up" if k in BULL else "down"}"><svg viewBox="0 0 120 70" aria-hidden="true"><line x1="{ln[0]}" y1="{ln[1]}" x2="{ln[2]}" y2="{ln[3]}"/>'
-                f'<polyline points="{d}"/></svg><b>{KINDS[k]}</b><small>{"Bullish" if k in BULL else "Bearish"}</small></div>')
+        out += (f'<a class="{"up" if k in BULL else "down"}" href="../learn/chart-patterns.html#{anchor(KINDS[k])}"><svg viewBox="0 0 120 70" aria-hidden="true"><line x1="{ln[0]}" y1="{ln[1]}" x2="{ln[2]}" y2="{ln[3]}"/>'
+                f'<polyline points="{d}"/></svg><b>{KINDS[k]}</b><small>{"Bullish" if k in BULL else "Bearish"}</small></a>')
     return f'<div class="ct-shapes">{out}</div>'
 
 
@@ -325,9 +326,9 @@ def b_indicators():
     return window("The numbers that move markets", f'{len(load("catalog")["indicators"])} indicators', table(["Indicator", "Now", "~5-year range", "*Date"], rows))
 
 
-def heat(v):
-    a = min(.62, abs(v or 0) / 14 * .54 + .07)
-    return f'<span class="ct-heat" style="background:rgba({"0,193,4" if (v or 0) >= 0 else "247,77,5"},{a:.2f})">{pct(v)}</span>'
+def heat(v, d=1, full=14):
+    a = min(.62, abs(v or 0) / full * .54 + .07)
+    return f'<span class="ct-heat" style="background:rgba({"0,193,4" if (v or 0) >= 0 else "247,77,5"},{a:.2f})">{pct(v, d)}</span>'
 
 
 def b_sectors():
@@ -492,6 +493,250 @@ def b_berkshire():
     return window("Berkshire Hathaway", f["quarter"], table(["Stock", "Value", "*Share", "Portfolio"], rows))
 
 
+CASES = os.path.join(ROOT, "pipeline", "content", "cases.json")       # written by freeze_cases.py
+RULES = {     # what confirms a pattern, the usual target and the usual stop
+    "cup": ("A close above the rim of the cup", "Depth of the cup, added to the rim", "Below the low of the handle"),
+    "ihs": ("A close above the neckline", "Head to neckline, added to the neckline", "Below the right shoulder"),
+    "dbot": ("A close above the high between the two lows", "Height of the W, added to the breakout", "Back below the middle of the W"),
+    "atri": ("A close above the flat top", "Widest part of the triangle, added to the top", "Below the last higher low"),
+    "flag": ("A close above the top of the flag", "Length of the pole, added to the breakout", "Below the low of the flag"),
+    "hs": ("A close below the neckline", "Head to neckline, taken off the neckline", "Above the right shoulder"),
+    "dtop": ("A close below the low between the two highs", "Height of the M, taken off the breakdown", "Back above the middle of the M"),
+    "dtri": ("A close below the flat bottom", "Widest part of the triangle, taken off the bottom", "Above the last lower high"),
+}
+
+
+def cases(name):
+    if "cases" not in CACHE:
+        with open(CASES, encoding="utf-8") as f:
+            CACHE["cases"] = json.load(f)
+    return CACHE["cases"][name]
+
+
+def b_pattern(k):
+    """The shape with its breakout, target and stop, next to the rules for trading it."""
+    pts, ln = SHAPES[k]
+    up, lvl, (x1, y1) = k in BULL, ln[3], pts[-2]
+    ys = [y for _, y in pts]
+    tall = pts[0][1] - pts[1][1] if k == "flag" else max(ys[:-1]) - lvl if up else lvl - min(ys)
+    s = -1 if up else 1                                   # up the page is a smaller y
+    goal, stop, xb = lvl + s * tall, lvl - s * tall / 2, 107
+    after = [(xb + 9, lvl + s * tall * .4), (xb + 19, lvl + s * tall * .22), (xb + 40, goal)]
+    top, bottom = min(ys + [goal]) - 12, max(ys + [stop]) + 12
+    poly = lambda p, c: f'<polyline class="{c}" points="{" ".join(f"{x:.4g},{y:.4g}" for x, y in p)}"/>'  # noqa: E731
+    lab = lambda y, t, c="": f'<text class="{c}" x="208" y="{y + 3:.4g}" text-anchor="end">{t}</text>'  # noqa: E731
+    act, goal_t, stop_t = RULES[k]
+    return (f'<div class="ct-pat {"up" if up else "down"}"><svg viewBox="0 {top:.4g} 210 {bottom - top:.4g}" role="img" aria-label="{KINDS[k]}: breakout, target and stop">'
+            f'<line x1="{ln[0]}" y1="{ln[1]}" x2="{xb + 44}" y2="{lvl}"/><line class="g" x1="{xb}" x2="166" y1="{goal:.4g}" y2="{goal:.4g}"/><line class="s" x1="{xb}" x2="166" y1="{stop:.4g}" y2="{stop:.4g}"/>'
+            f'{poly(pts[:-1] + [(xb, lvl)], "p")}{poly([(xb, lvl)] + after, "a")}<circle cx="{xb}" cy="{lvl}" r="3.2"/>'
+            f'{lab(goal, "Target", "g")}{lab(lvl, "Breakout" if up else "Breakdown")}{lab(stop, "Stop")}</svg>'
+            f'<dl><div><dt>{"Buy signal" if up else "Sell signal"}</dt><dd>{act}</dd></div><div><dt>Target</dt><dd>{goal_t}</dd></div><div><dt>Stop</dt><dd>{stop_t}</dd></div></dl></div>')
+
+
+def case_svg(r, up):
+    """A real breakout: the pattern, the price for 60 trading days after it, target and stop."""
+    W, H, p, v, cut = 260, 168, 6, r["c"], r["x"][-1]
+    lo, hi = min(v + [r["goal"], r["fail"]]), max(v + [r["goal"], r["fail"]])
+    X = lambda i: p + i / (len(v) - 1) * (W - 2 * p)  # noqa: E731
+    Y = lambda y: H - 16 - (y - lo) / (hi - lo) * (H - 32)  # noqa: E731
+    line = lambda pts: "M" + "L".join(f"{X(i):.1f},{Y(y):.1f}" for i, y in pts)  # noqa: E731
+    x0, side = X(cut), "up" if up else "down"
+    flat = lambda y, c, t, above: (f'<path class="{c}" d="M{x0:.1f},{Y(y):.1f}H{W - p}"/>'  # noqa: E731
+                                   f'<text class="{c}" x="{x0 + 6:.1f}" y="{Y(y) + (-5 if above else 13):.1f}">{t}</text>')
+    knots = list(zip(r["x"][:-1], [v[i] for i in r["x"][:-1]])) + [(cut, r["level"])]
+    return (f'<svg class="{side}" viewBox="0 0 {W} {H}" aria-hidden="true"><path class="l" d="M{X(r["x"][0]):.1f},{Y(r["level"]):.1f}H{x0:.1f}"/>'
+            f'<path class="c" d="{line(list(enumerate(v))[:cut + 1])}"/><path class="k" d="{line(knots)}"/><path class="a {tone(r["end"])}" d="{line(list(enumerate(v))[cut:])}"/>'
+            f'{flat(r["goal"], "g", "Target", up)}{flat(r["fail"], "s", "Stop", not up)}<circle cx="{x0:.1f}" cy="{Y(v[cut]):.1f}" r="3.2"/></svg>')
+
+
+def b_cases(k):
+    n, out, up = names(), "", k in BULL
+    for r in cases("patterns")[k]:
+        now, goal = r["c"][r["x"][-1]], r["goal"]
+        won, days = r["hit"]
+        text = f"Target {pct((goal / now - 1) * 100, 0)} hit in {days} days" if won == 1 else f"Stopped out after {days} days"
+        out += (f'<a class="ct-case" href="{stock_href(r["t"])}"><span class="ct-stock">{logo(r["t"])}<span><b>{r["t"]}</b><small>{esc(n.get(r["t"], ""))}</small></span></span>'
+                f'{case_svg(r, up)}<span class="ct-case-f"><span>{day(r["d"])}<br>{text}</span><span><b class="{tone(r["end"])}">{pct(r["end"], 0)}</b><small>60 days later</small></span></span></a>')
+    live = sum(r["k"] == k for r in load("patterns")["rows"])
+    name = KINDS[k][0].lower() + KINDS[k][1:]
+    label = f'See {live} {"stock" if live == 1 else "stocks"} breaking {"out of" if up else "down from"} {"an" if name[0] in "ai" else "a"} {name}' if live else f"See the latest {name} breakouts"
+    return f'<div class="ct-cases">{out}</div><p class="ct-go"><a class="btn arrow" href="../app.html#/patterns?k={k}">{label}</a></p>'
+
+
+def b_pattern_sheet():
+    o = load("patterns")["odds"]
+    rows = [[f'<a href="#{anchor(KINDS[k])}">{KINDS[k]}</a>', f'<span class="{"up" if k in BULL else "down"}">{"Up" if k in BULL else "Down"}</span>',
+             "Continuation" if k in ("cup", "atri", "flag", "dtri") else "Reversal", RULES[k][0], f'{o[k]["hit"]:.0f}%'] for k in KINDS]
+    return table(["Pattern", "Points", "*Type", "*Signal", "Hit target"], rows, "words")
+
+
+def spx():
+    """S&P 500 closes since 1927."""
+    if "spx" not in CACHE:
+        with open(os.path.join(ROOT, "data", "raw", "panic", "spx.csv"), encoding="utf-8") as f:
+            CACHE["spx"] = [(d, float(c)) for d, c in (x.strip().split(",")[:2] for x in list(f)[1:]) if c]
+    return CACHE["spx"]
+
+
+def past(key, since, gap=0):
+    """[date, 1, 3, 6 and 12 months later] of an event, newest first; events within gap days of the one before are left out."""
+    out = []
+    for r in sorted(next(x for x in load("history")["markets"][0]["events"] if x["k"] == key)["list"]):
+        if r[0] >= since and (not out or (dt.date.fromisoformat(r[0]) - dt.date.fromisoformat(out[-1][0])).days > gap):
+            out.append(r)
+    return out[::-1]
+
+
+def later(v):
+    return signed(v, 0) if v is not None else "–"
+
+
+NEWS = {"2025-04-03": "Tariffs", "2024-08-05": "Yen carry trade unwinds", "2022-09-26": "Rate hikes", "2022-06-13": "Inflation, rate hikes", "2022-04-26": "Inflation, war in Ukraine",
+        "2022-02-28": "War in Ukraine", "2022-01-25": "Rate hike fears", "2022-02-22": "War in Ukraine", "2021-12-01": "Omicron", "2021-01-27": "GameStop squeeze", "2020-10-26": "Covid second wave",
+        "2020-09-03": "Tech sell-off", "2020-02-27": "Covid", "2020-03-12": "Covid", "2018-12-21": "Rate hikes", "2018-11-23": "Rate hikes", "2018-02-05": "Volatility funds collapse",
+        "2018-02-08": "Volatility funds collapse", "2015-08-24": "China devalues the yuan", "2011-08-04": "US debt downgrade", "2010-05-06": "Flash crash, Greek debt", "2008-07-09": "Financial crisis",
+        "2007-11-26": "Financial crisis", "2000-04-14": "Dot-com crash", "2001-03-12": "Dot-com crash", "1998-08-14": "Russian debt crisis", "1997-10-27": "Asian crisis",
+        "1990-08-17": "Gulf War", "1987-10-15": "Black Monday", "1987-10-19": "Black Monday"}
+
+
+def when(d):
+    return day(d) + (f"<small>{NEWS[d]}</small>" if d in NEWS else "")
+
+
+def b_dips():
+    s, rows = falls() + ([load("panic")["markets"][0]["current"]] if load("panic")["markets"][0]["current"] else []), []
+    for r in past("off10", "1980"):
+        f = next((x for x in s if x["peak"] < r[0] <= x["low"]), None)
+        low = (f.get("trough") or f["depth"]) if f else None
+        rows.append([when(r[0]), f"−{abs(low):.0f}%" if low else "–", later(r[2]), later(r[4])])
+    return table(["S&P 500 first down 10%", "~Total fall", "3 months later", "12 months later"], rows, "dates")
+
+
+def b_bears():
+    return table(["S&P 500 first down 20%", "*3 months later", "6 months later", "12 months later"], [[when(r[0]), later(r[2]), later(r[3]), later(r[4])] for r in past("off20", "1929")], "dates")
+
+
+def b_spikes():
+    return table(["VIX first above 30", "*3 months later", "6 months later", "12 months later"], [[when(r[0]), later(r[2]), later(r[3]), later(r[4])] for r in past("vix30", "2010", 80)], "dates")
+
+
+def b_stock_falls():
+    n = names()
+    rows = [[stock(r["t"], n.get(r["t"], "")), day(r["d"]), f'<span class="down">{pct(r["low"], 0)}</span>' if r["low"] else "0%", later(r["m12"])] for r in cases("falls")]
+    return table(["Stock", "*First 30% below its high", "Fell further", "A year later"], rows)
+
+
+def b_inversions():
+    month = lambda d: f"{dt.date.fromisoformat(d + '-01' if len(d) == 7 else d):%b %Y}"  # noqa: E731
+    rows = []
+    for e in cases("inversions")[::-1]:
+        lead = f'{(int(e["rec"][:4]) - int(e["d"][:4])) * 12 + int(e["rec"][5:]) - int(e["d"][5:7])} months' if e["rec"] else "–"
+        rows.append([month(e["d"]), month(e["rec"]) if e["rec"] else "None so far", lead, later(e["m12"])])
+    return table(["First inverted", "Next recession", "*Gap", "S&P 500 a year later"], rows)
+
+
+def b_sector_years():
+    y, now, names_ = cases("sector_years"), {x["etf"]: x for x in load("sectors")["sectors"]}, {}
+    for t in y:
+        names_[t] = now[t]["name"] if t in now else "S&P 500"
+    years = sorted({k for r in y.values() for k in r})
+    rows = [[f"<b>{names_[t]}</b>" if t == "SPY" else esc(names_[t])] + [heat(r.get(k), 0, 45) if k in r else "–" for k in years] for t, r in y.items()]
+    return table(["Sector"] + [("+" if k < "2021" else "*" if k < "2023" else "") + k for k in years], rows, "heat years")
+
+
+def calm(v):
+    return "calm" if v < 15 else "normal" if v < 20 else "nervous" if v < 30 else "panic"
+
+
+def panics():
+    """Bitcoin after the index first fell to 10 or below; readings within 60 days count as one episode."""
+    if "panics" in CACHE:
+        return CACHE["panics"]
+    with open(os.path.join(ROOT, "data", "raw", "extra", "fng.json"), encoding="utf-8") as f:
+        fear = sorted((dt.datetime.fromtimestamp(int(x["timestamp"]), dt.timezone.utc).date(), int(x["value"])) for x in json.load(f)["data"])
+    with open(os.path.join(ROOT, "data", "raw", "yahoo", "BTC-USD.json"), encoding="utf-8") as f:
+        r = json.load(f)["chart"]["result"][0]
+    btc = {dt.datetime.fromtimestamp(t, dt.timezone.utc).date(): c for t, c in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]) if c}
+    out, last = [], None
+    for d, v in fear:
+        if v <= 10:
+            if d in btc and (not last or (d - last).days > 60):
+                fwd = [btc.get(d + dt.timedelta(n)) for n in (30, 90, 365)]
+                out.append([d.isoformat(), v, btc[d]] + [(x / btc[d] - 1) * 100 if x else None for x in fwd])
+            last = d
+    CACHE["panics"] = out[::-1]
+    return CACHE["panics"]
+
+
+def b_panics():
+    return table(["Index at 10 or below", "*Bitcoin", "*30 days later", "90 days later", "A year later"],
+                 [[day(d), f"${p:,.0f}", later(a), later(b), later(c)] for d, _, p, a, b, c in panics()])
+
+
+ACTS = {"new": "New", "add": "Added", "trim": "Trimmed", "exit": "Sold out"}
+
+
+def act(x):
+    return f'<em class="sig-tag {"up" if x["action"] in ("new", "add") else "down"}">{ACTS[x["action"]]}</em>'
+
+
+def b_berkshire_moves():
+    f = next(x for x in load("holdings")["filers"] if x["id"] == "berkshire")
+    rows = [[stock(x["ticker"], x["name"]) if x.get("ticker") else esc(x["name"]), act(x), f'<span class="{tone(x["dval"])}">{"+" if x["dval"] > 0 else "−"}{money(abs(x["dval"]) * 1e6)}</span>'] for x in f["changes"][:8]]
+    return window("Berkshire's latest moves", f'Q{f["quarter"][-1]} {f["quarter"][:4]}', table(["Stock", "Move", "~Value"], rows))
+
+
+def b_filer_moves():
+    """The biggest move of the best-known investors last quarter."""
+    want, by = ("berkshire", "pershing", "duquesne", "appaloosa", "ark", "soros", "bridgewater", "himalaya"), {f["id"]: f for f in load("holdings")["filers"]}
+    rows = []
+    for f in (by[i] for i in want if i in by):
+        x = next((c for c in f["changes"] if c.get("ticker")), None)
+        rows.append([f'<a class="ct-stock" href="../app.html#/holdings">{face(f)}<span><b>{esc(f["person"])}</b><small>{esc(f["name"])}</small></span></a>',
+                     money(f["value"]), f'<a href="{stock_href(f["top"][0]["ticker"])}">{f["top"][0]["ticker"]}</a>' if f["top"][0].get("ticker") else "–",
+                     f'<a href="{stock_href(x["ticker"])}">{x["ticker"]}</a> {act(x)}' if x else "–"])
+    return table(["Investor", "*Portfolio", "~Top stock", "Biggest move"], rows)
+
+
+def companies():
+    """Past clusters: three or more insiders of a company buying $50,000 or more each within 30 days, and its shares since."""
+    if "clusters" in CACHE:
+        return CACHE["clusters"]
+    cap, out = {s["t"]: s["cap"] or 0 for s in load("screener")["stocks"]}, []
+    last = dt.date.fromisoformat(load("screener")["as_of"])
+    old = (last - dt.timedelta(150)).isoformat()
+    for t in sorted((t for t in names() if t.isalpha() and len(t) < 5), key=lambda t: -cap[t]):
+        path = os.path.join(SITE, "data", "co", f"{t}.js")
+        if len(out) == 10 or not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            trades = json.loads(f.read().split("]=", 1)[1].rstrip(";\n ")).get("i", [])
+        buys = sorted((r for r in trades if r[4] > 0 and r[7] >= 50000 and r[1] <= old), key=lambda r: r[1])
+        for r in buys:
+            end_ = (dt.date.fromisoformat(r[1]) + dt.timedelta(30)).isoformat()
+            w = [x for x in buys if r[1] <= x[1] <= end_]
+            if len({x[2] for x in w}) >= 3:
+                seen = max(x[0] for x in w)
+                px = pxstore.read(os.path.join(SITE, "data", "px", f"{t}.js"))
+                then = next((x[1] for x in px if x[0] > seen), None)
+                if then:
+                    out.append((t, len({x[2] for x in w}), sum(x[7] for x in w), seen, (px[-1][1] / then - 1) * 100))
+                break
+    CACHE["clusters"] = out
+    return out
+
+
+def b_clusters_past():
+    n = names()
+    return table(["Stock", "Insiders", "*Bought", "*Filed by", "Since then"], [[stock(t, n[t]), str(k), money(v), day(d), later(r)] for t, k, v, d, r in companies()])
+
+
+def b_clusters():
+    n, m = names(), load("insiders")["win"]["m"]
+    top = sorted(((v[0], v[1], t) for t, v in m.items() if t in n and v[0] >= 2), reverse=True)[:8]
+    return window("Several insiders buying", "past month", table(["Stock", "Insiders", "Bought"], [[stock(t, n[t]), str(k), money(v)] for k, v, t in top]))
+
+
 BLOCKS = {      # name in the text -> what it draws
     "score": b_score, "signals": b_signals, "wins": b_wins, "patterns": b_patterns, "shapes": b_shapes, "odds": b_odds, "mail": b_mail,
     "indicators": b_indicators, "sectors": b_sectors, "industries": b_industries, "global": b_global, "fear": b_fear, "share": b_share,
@@ -499,7 +744,10 @@ BLOCKS = {      # name in the text -> what it draws
     "recent_falls": b_recent_falls, "drawdown": b_drawdown,
     "events_dip": lambda: events(("any", "off10", "off20", "drop3", "vix30")),
     "events_fall": lambda: events(("any", "off10", "off20")),
-    "falls_table": b_falls, "fall_types": b_fall_types, "berkshire": b_berkshire,
+    "falls_table": b_falls, "sheet": b_pattern_sheet, "dips": b_dips, "bears": b_bears, "spikes": b_spikes, "stock_falls": b_stock_falls, "inversions": b_inversions,
+    "sector_years": b_sector_years, "panics": b_panics, "berkshire_moves": b_berkshire_moves, "filer_moves": b_filer_moves,
+    "clusters": b_clusters, "clusters_past": b_clusters_past,
+    **{f"pattern_{k}": (lambda k=k: b_pattern(k)) for k in KINDS}, **{f"cases_{k}": (lambda k=k: b_cases(k)) for k in KINDS}, "fall_types": b_fall_types, "berkshire": b_berkshire,
     "vix_buckets": lambda: buckets("vix"), "curve_buckets": lambda: buckets("t10y2y", 2),
     "vix_chart": lambda: plot(daily("vix"), "VIX since 1990", dec=1, lo=0, zones=((30, 200, "hot"),)),
     "curve_chart": lambda: plot(daily("t10y2y"), "10-year minus 2-year Treasury yield", unit="%", dec=2, base=0, recessions=True,
@@ -549,6 +797,18 @@ def values():
         "fear_ext": f'{fg["extreme_fear"]:.0f}%', "greed_ext": f'{fg["extreme_greed"]:.0f}%', "fear_both": f'{fg["extreme_fear"] + fg["fear"]:.0f}%',
         "sectors_n": len(load("sectors")["sectors"]), "industries_n": len(load("sectors")["industries"]), "markets_n": len(load("global")["markets"]),
     }
+    depth = -cur["depth"] if cur else 0
+    v["fall_now"] = (f'{"No, not today" if depth < 10 else "Yes" if depth < 20 else "Yes, and it is a bear market"}. The S&P 500 is {v["now_below"]} below its peak of {v["now_peak"]}'
+                     + (f', after falling as much as {v["now_low"]}.' if cur["trough"] < cur["depth"] - .5 else ".")) if cur else "No. The S&P 500 is at or close to a record high."
+    curve_v = ind("t10y2y")["latest"]["value"]
+    v["curve_word"] = (f'{"Yes" if curve_v < 0 else "No"}. On {v["curve_day"]} the 10-year Treasury yielded {abs(curve_v):.2f} percentage points {"less" if curve_v < 0 else "more"} than the 2-year.')
+    v["vix_word"] = calm(ind("vix")["latest"]["value"])
+    for key, col in (("panic90", 4), ("panic365", 5)):
+        seen = [r[col] for r in panics() if r[col] is not None]
+        v[key], v[key + "_n"] = sum(x > 0 for x in seen), len(seen)
+    since = [r[4] for r in companies()]
+    v["cluster_up"], v["cluster_n"] = sum(x > 0 for x in since), len(since)
+    v["odds_low"], v["odds_high"] = (f'{f(x["hit"] for k, x in o["odds"].items() if k in KINDS):.0f}%' for f in (min, max))
     for k in ("any", "off10", "off20", "vix30"):
         v[f"{k}_n"], v[f"{k}_12m"], v[f"{k}_up"] = f'{e[k]["n"]:,}', pct(e[k]["fwd"]["12m"][0], 0).lstrip("+"), f'{e[k]["fwd"]["12m"][1]}%'
     return v
@@ -590,6 +850,12 @@ def markdown(text, vals=None, refs=(), block=None):
             out.append(f"<h3>{inline(part[4:], vals, refs)}</h3>")
         elif part.startswith("## "):
             out.append(f'<h2 id="{anchor(part[3:])}">{inline(part[3:], vals, refs)}</h2>')
+        elif part.startswith("| "):
+            rows = [[inline(c.strip(), vals, refs) for c in ln.strip().strip("|").split("|")] for ln in part.splitlines()]
+            out.append(f'<div class="ct-block">{table(rows[0], rows[1:], "words")}</div>')
+        elif re.match(r"\d+\. ", part):
+            first = int(part.split(".")[0])
+            out.append(("<ol>" if first == 1 else f'<ol start="{first}">') + "".join(f"<li>{inline(' '.join(x.split()), vals, refs)}</li>" for x in re.split(r"(?:^|\n)\d+\. ", part)[1:]) + "</ol>")
         elif part.startswith("- "):
             out.append("<ul>" + "".join(f"<li>{inline(x.strip(), vals, refs)}</li>" for x in re.split(r"(?:^|\n)- ", part)[1:]) + "</ul>")
         else:
@@ -727,7 +993,11 @@ def article_page(a, vals, arts):
 </article>
 <section class="lp-sec grey"><div class="lp-wrap"><h2>Keep going</h2>{article_cards([by[s] for s in a["related"]])}{feature_cards(a["features"])}</div></section>
 </main>"""
-    data = ld(crumbs(("Learn", "learn/index.html"), (a["title"], path)),
+    asked = re.split(r"(?m)^### ", a["body"].split("\n## Common questions\n", 1)[1])[1:] if "\n## Common questions\n" in a["body"] else []
+    plain = lambda s: html.unescape(re.sub(r"<sup>.*?</sup>|<[^>]+>", "", inline(" ".join(s.split()), vals, a["cited"])))  # noqa: E731
+    faq = [{"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": plain(q), "acceptedAnswer": {"@type": "Answer", "text": plain(t)}}
+                                               for q, t in (x.split("\n", 1) for x in asked)]}] if asked else []
+    data = ld(*faq, crumbs(("Learn", "learn/index.html"), (a["title"], path)),
               {"@type": "Article", "headline": a["title"], "description": a["desc"], "datePublished": a["date"], "dateModified": a["updated"],
                "mainEntityOfPage": f"{SITE_URL}/{path}", "image": f"{SITE_URL}/assets/share.png",
                "author": {"@type": "Organization", "name": "DipGod", "url": f"{SITE_URL}/about.html"},
@@ -740,7 +1010,7 @@ def article_page(a, vals, arts):
 def learn_index(arts):
     path = "learn/index.html"
     main = f"""<main id="main" lang="en">
-<section class="lp-hero ct-hero"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap"><h1>Learn how markets move</h1><p class="lp-sub">Clear answers to the questions investors ask, backed by a century of data.</p></div></section>
+<section class="lp-hero ct-hero"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap"><h1>Learn how markets move</h1><p class="lp-sub">Clear guides to the questions investors ask, with real stocks and real numbers.</p></div></section>
 <section class="ct-hub"><div class="lp-wrap">{article_cards(arts, "h2")}</div></section>
 </main>"""
     write(path, "Learn: how the stock market works", "Plain answers on buying the dip, the VIX, yield curves, corrections, 13F filings, insider buying, chart patterns and more.",

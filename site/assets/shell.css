@@ -108,6 +108,7 @@ h1, h2, h3, h4 { letter-spacing: -.012em; margin: 0; }
   cursor: pointer;
   transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
 }
+.btn[hidden] { display: none; }
 .btn:hover { background: var(--hover); text-decoration: none; }
 .btn[aria-expanded="true"]:not(.btn-ghost) { background: var(--active); }
 

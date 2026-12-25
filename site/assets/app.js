@@ -1122,6 +1122,7 @@
   }
 
   function fillRoute(r) {
+    if (r === "patterns" && pickPattern()) rendered[r] = false;
     if (!rendered[r]) {
       rendered[r] = true;
       if (r === "overview") { renderHero(); renderCompChart(); renderMovers(); renderTopSignals(); }
@@ -1588,6 +1589,14 @@
     $("#pat-stats").innerHTML = `<table class="data pin"><thead><tr><th>${esc(t("pat.kind"))}</th><th>${esc(t("pat.n"))}</th><th>${esc(t("pat.h.goal"))}</th><th>${esc(t("pat.h.fail"))}</th><th>${esc(t("pat.h.any"))}</th><th>${esc(t("pat.rose"))}</th><th>${esc(t("pat.beat"))}</th><th>${esc(t("pat.avg"))}</th></tr></thead><tbody>` +
       rows.map((r) => `<tr${r.k === "any" ? ' class="hit"' : ""}><td class="g-name">${esc(t("pat." + r.k))}</td><td>${r.n.toLocaleString("en-US")}</td>${["hit", "fail", "any"].map((f) => `<td>${r.o ? r.o[f].toFixed(0) + "%" : "–"}</td>`).join("")}<td>${r.win.toFixed(0)}%</td><td>${r.beat.toFixed(0)}%</td>` +
         `<td><span class="${clsOf(r.avg)}">${pctS(r.avg, 1)}</span> <small>${pctS(r.ci[0], 1)} … ${pctS(r.ci[1], 1)}</small></td></tr>`).join("") + "</tbody></table>";
+  }
+  /* #/patterns?k=cup opens the page on one kind, on its past breakouts when none is new */
+  function pickPattern() {
+    const m = /[?&]k=(\w+)/.exec(location.hash), k = m && m[1];
+    if (!PATTERNS || !PAT_UP.concat(PAT_DOWN).includes(k)) return false;
+    const has = (tab) => PATTERNS[tab].some((r) => r.k === k);
+    Object.assign(pat, { kind: k, side: "all", all: false, tab: has("rows") || !has("done") ? "rows" : "done" });
+    return true;
   }
   let SCR_BY = null;
 

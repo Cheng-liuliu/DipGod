@@ -190,7 +190,7 @@ def stock_page(s, dates, c, hits, bench, bench_i, regime, peers):
 <h2>Latest signals</h2>
 {table(["Date", "Signal", "Close", "Return after 20 sessions"], log_rows) if log_rows else "<p>None in the sample.</p>"}
 <p class="pg-cta"><a class="btn btn-primary btn-lg" href="../app.html#/screener?s={esc(t)}">Open the {esc(t)} chart</a></p>
-{more(("mine", "patterns", "insiders", "holdings"), ("does-buying-the-dip-work", "insider-buying-form-4"),
+{more(("mine", "patterns", "insiders", "holdings"), ("buy-the-dip", "insider-buying"),
       "".join(f'<li>{build_content.stock(p["t"], p["n"])}</li>' for p in peers), f"More {esc(s['s'])} stocks" if s["s"] else "More stocks")}"""
     page(path, f"{t} stock: buy and sell signals and past results", desc, body,
          [(SITE_NAME, ""), ("Stocks", "stocks/index.html"), (t, path)])
@@ -199,7 +199,7 @@ def stock_page(s, dates, c, hits, bench, bench_i, regime, peers):
 
 GUIDES = {"vol": "what-is-the-vix", "sentiment": "what-is-the-vix", "rates": "inverted-yield-curve", "growth": "inverted-yield-curve",
           "credit": "inverted-yield-curve", "trend": "stock-market-correction", "breadth": "stock-market-correction",
-          "inflation": "inverted-yield-curve", "liquidity": "does-buying-the-dip-work", "crypto": "crypto-fear-and-greed-index"}
+          "inflation": "inverted-yield-curve", "liquidity": "buy-the-dip", "crypto": "crypto-fear-and-greed-index"}
 
 
 def indicator_page(ind, copy, cat_name, base, near):

@@ -1,74 +1,81 @@
-order: 5
-topic: Following investors
-title: What is a 13F filing, and how do you read one?
-seo: What Is a 13F Filing? How to Read One
-desc: A 13F shows which US stocks big investors like Berkshire Hathaway own. Who has to file, when it comes out, what it leaves out and how to use it well.
+order: 6
+topic: Holdings
+title: 13F filings: see what Buffett's Berkshire and top funds are buying
+seo: 13F Filings: See What Buffett and Top Funds Buy
+desc: How to see what Buffett's Berkshire and big hedge funds own and just bought. When 13F filings come out, where to find them and how to use them for ideas.
 date: 2026-12-25
 updated: 2026-12-25
 features: holdings insiders
-related: insider-buying-form-4 sector-rotation does-buying-the-dip-work
+related: insider-buying buy-the-dip sector-rotation
 ref: inv | US Securities and Exchange Commission | Form 13F: Reports Filed by Institutional Investment Managers | Investor.gov | https://www.investor.gov/introduction-investing/investing-basics/glossary/form-13f-reports-filed-institutional-investment
 ref: faq | US Securities and Exchange Commission | Frequently Asked Questions About Form 13F | SEC | https://www.sec.gov/rules-regulations/staff-guidance/frequently-asked-questions-about-form-13f
 ref: data | US Securities and Exchange Commission | Form 13F Data Sets | SEC | https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets
-ref: momentum | N. Jegadeesh and S. Titman (1993) | Returns to Buying Winners and Selling Losers | Journal of Finance 48(1) | https://econpapers.repec.org/RePEc:bla:jfinan:v:48:y:1993:i:1:p:65-91
+ref: form4 | US Securities and Exchange Commission | Insider Transactions and Forms 3, 4, and 5 | Investor.gov | https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-69
 ---
-A 13F is a report that large investment managers send to the SEC after every quarter. It lists the US stocks they held on the last day of that quarter. Because the reports are public, anyone can see what Warren Buffett's company or a big hedge fund owns, for free.
+Four times a year, every large investor in the US has to show the public which stocks they own. The report is called a 13F. It is how newspapers know what Warren Buffett's company bought, and you can read it yourself for free.
 
-## Who has to file
+## What Warren Buffett's Berkshire just bought and sold
 
-Any institution that manages at least $100 million in certain US securities. That includes investment advisers, banks, insurance companies, brokers and pension funds.[^inv] Foreign institutions count too if they do enough business in the United States, which is why Norway's sovereign wealth fund appears next to American names.
+Buffett handed the job of chief executive to Greg Abel at the start of 2026 and stayed on as chairman. These are the biggest changes at Berkshire Hathaway in {{quarter}}, by value:
 
-## When it comes out
+{{berkshire_moves}}
 
-Within 45 days after the end of the quarter.[^inv] In practice that means mid February, mid May, mid August and mid November. Many managers wait until the last day so that others learn their positions as late as possible.
-
-So a filing is always old news. On the day it arrives it is about six weeks behind, and just before the next one it is four and a half months behind.
-
-## What is in it
-
-For every position the filing gives the name of the company, the class of share, the number of shares and the market value on the last day of the quarter.[^inv] What interests most readers is the change from the last report:
-
-- **New:** the stock was not there before.
-- **Added:** more shares than last time.
-- **Trimmed:** fewer shares.
-- **Sold out:** gone.
-
-Compare share counts, not dollar values. A position can grow in value only because the price went up, while the manager was selling.
-
-## A real example
-
-At the end of {{quarter}}, Berkshire Hathaway reported {{buffett_count}} stocks worth {{buffett_value}}. The largest was {{buffett_top}}, at {{buffett_weight}} of the total.
+And this is what it owns: {{buffett_count}} stocks worth {{buffett_value}}, with {{buffett_top}} alone making up {{buffett_weight}}.
 
 {{berkshire}}
 
-That is unusually concentrated. Many funds hold hundreds of stocks with no more than a few per cent in each. How much of the money sits in the top few names tells you how sure a manager is.
+## What other famous investors are doing
 
-## What a 13F leaves out
+{{filer_moves}}
 
-This is where most mistakes happen. The SEC's own guidance is clear that a 13F is only part of the picture.[^faq]
+[Holdings](feature:holdings) covers {{filers}} investors like these, from hedge funds to Norway's sovereign wealth fund, and shows what each one bought, added to, trimmed or sold.
 
-- **Short positions.** They are not reported, and they are not subtracted from the longs either. A fund that looks like a big believer in a stock may be hedged against it.
-- **Cash, most bonds and private companies.**
-- **Shares that trade only on foreign exchanges.** Berkshire's stakes in Japanese trading houses do not appear.
-- **What the options mean.** Call and put options can be on the list. A large put position is a bet against a stock, or insurance, and it is easy to misread as ownership.
-- **Why.** The filing does not say whether it was the star manager or a junior colleague who bought, or what they think of the stock now.
+## What they are buying together
 
-## Does copying the filings work?
-
-Be careful. You buy weeks later and at a different price. If a stock has done well because famous funds bought it, you may be paying for their gain. It can also help you by accident, because recent winners have tended to stay ahead for some months,[^momentum] and that has nothing to do with the manager's skill.
-
-Filings are better for ideas than for orders. They work best for investors who trade rarely. A fund that holds for five years tells you something useful even when the news is four months old. A fund that trades every day does not.
-
-## How to get more out of it
-
-- **Look for agreement.** One fund buying means little. Several good investors opening the same position is worth an hour of reading.
-- **Watch the size.** A new position worth 0.1% of a portfolio is a test. One worth 8% is a conviction.
-- **Follow the seller too.** When a long-time holder sells out, ask what changed.
-- **Put it next to what insiders do.** A company whose [own executives are buying](learn:insider-buying-form-4) while funds build a position is more interesting than either alone. [Insiders](feature:insiders) lists the latest purchases.
-- **Check the price.** See whether the stock has already run away since the quarter ended, and whether it has a recent [signal](feature:screener).
-
-These are the stocks most often bought and sold by the investors we follow in the latest quarter:
+One fund buying a stock is an opinion. Several of them buying the same stock in the same quarter is more interesting. These are the names with the most buyers and sellers among the investors we follow:
 
 {{flows}}
 
-You can read original filings in the SEC's database, and the SEC also offers them as [data sets](https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets).[^data] Or open [Holdings](feature:holdings), where {{filers}} portfolios are already compared with the previous quarter. Look up any stock there, or start with its chart, for example [Apple](stock:AAPL).
+## When do 13F filings come out?
+
+Funds have 45 days after the end of each quarter.[^inv] Most wait until the last few days.
+
+| Shows holdings on | Published by |
+| December 31 | Mid February |
+| March 31 | Mid May |
+| June 30 | Mid August |
+| September 30 | Mid November |
+
+## How to find ideas in a 13F
+
+1. **Start with new positions.** Buying a stock for the first time takes more conviction than adding a little to an old one.
+2. **Look at the size.** A new stock that is 5% of the portfolio is a real bet. One that is 0.1% is a trial.
+3. **Pick investors who hold for years.** A 13F is weeks old when you see it. That hardly matters with Berkshire. With a fund that trades every day, the position may be gone.
+4. **Compare the price.** Check where the stock was at the end of the quarter and where it is now. If it has already jumped 30%, you are late.
+5. **Look at the chart before you buy.** Open the stock and see whether it has a recent [buy signal](feature:screener), for example [Apple](stock:AAPL) or [Alphabet](stock:GOOGL).
+
+## What a 13F does not show
+
+- **Bets against a stock.** Short positions are not included, so a fund that looks bullish may be protected against a fall.[^faq]
+- **Everything outside US-listed stocks.** Cash, most bonds and foreign shares are missing. Berkshire's stakes in Japanese trading companies do not appear.
+- **The reason.** Several people pick stocks at a large firm, and the filing does not say who bought what or why.
+
+Also be careful with options in the list. A big put position is a bet that the price will fall, but it is often reported in the news as if the fund owned the stock.
+
+## Common questions
+
+### Who has to file a 13F?
+
+Investment managers with at least $100 million in certain US securities. That includes hedge funds, banks, insurers and pension funds.[^inv]
+
+### Where can I see 13F filings for free?
+
+In the SEC's EDGAR database, where you search for the fund's name and open its latest 13F-HR. The SEC also publishes them as data files.[^data] [Holdings](feature:holdings) shows the same reports with logos, changes and totals already worked out.
+
+### Can I copy Warren Buffett's portfolio?
+
+You can, and some people do with his largest holdings. You will always be up to 45 days late, and Berkshire's size means it can only buy very large companies.
+
+### Is there anything faster than a 13F?
+
+Yes. Company executives must report trades in their own stock within two business days.[^form4] See [insider buying](learn:insider-buying).

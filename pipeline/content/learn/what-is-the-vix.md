@@ -1,74 +1,89 @@
-order: 2
+order: 3
 topic: Indicators
-title: What is the VIX? The market's fear gauge explained
-seo: What Is the VIX? The Fear Gauge Explained
-desc: The VIX shows how much investors expect the S&P 500 to swing over the next 30 days. What the levels mean, how it is calculated and what followed past spikes.
+title: What is the VIX, and what is a high or low level?
+seo: What Is the VIX? High, Low and Normal Levels
+desc: What the VIX tells you, which levels are low, normal and high, what to do at each one, and how the S&P 500 did after every spike above 30 since 2010.
 date: 2026-12-25
 updated: 2026-12-25
 features: indicators overview
-related: does-buying-the-dip-work stock-market-correction crypto-fear-and-greed-index
+related: buy-the-dip stock-market-correction crypto-fear-and-greed-index
 holds: vix_top_12m > vix_low_12m
 ref: method | Cboe Global Indices | Volatility Index Methodology: Cboe Volatility Index | Cboe | https://cdn.cboe.com/resources/indices/Volatility_Index_Methodology_Cboe_Volatility_Index.pdf
 ref: math | Cboe Global Indices | Volatility Index Mathematics Methodology | Cboe | https://cdn.cboe.com/resources/indices/Cboe_Volatility_Index_Mathematics_Methodology.pdf
 ref: faq | Cboe Global Markets | VIX Index FAQs | Cboe | https://www.cboe.com/tradable-products/vix/faqs/
 ref: fred | Federal Reserve Bank of St. Louis | CBOE Volatility Index: VIX (VIXCLS) | FRED | https://fred.stlouisfed.org/series/VIXCLS
-ref: bw | M. Baker and J. Wurgler (2007) | Investor Sentiment in the Stock Market | Journal of Economic Perspectives 21(2) | https://ideas.repec.org/a/aea/jecper/v21y2007i2p129-152.html
 ---
-The VIX is a number that shows how much investors expect the US stock market to move over the next 30 days. It rises when people are nervous and falls when they are calm, which is why it is often called the fear gauge. On {{vix_day}} it closed at {{vix_now}}.
+The VIX shows how much investors expect the US stock market to swing over the next 30 days. When people are scared it shoots up, so it is known as the fear gauge. On {{vix_day}} it closed at **{{vix_now}}**, which is {{vix_word}} territory.
 
-## What the number means
+## What is a high, low and normal VIX?
 
-Cboe, the exchange that runs the index, designed it to measure the market's expectation of 30-day volatility, taken from the prices of S&P 500 options.[^method] It is quoted as a yearly percentage.
+Since 1990 the middle value has been {{vix_mid}}. This is how most investors read it:
 
-To turn it into something you can picture, divide it by about 3.5, which is the square root of the 12 months in a year. A VIX of 20 means options are priced for a move of roughly 6% up or down in the next month. That covers the usual case, about two months in three, and not the worst one.
+| VIX | Mood | What it usually means for you |
+| Below 15 | Calm | Prices drift up slowly. Good for holding, not for bargains. |
+| 15 to 20 | Normal | Nothing special. Carry on. |
+| 20 to 30 | Nervous | Bigger swings both ways. Buy in smaller steps. |
+| Above 30 | Fear | Sell-off under way. Painful now, often a good time to buy for the long run. |
+| Above 40 | Panic | Rare. Seen in 2008, 2020 and a few other shocks. |
 
-Two things it does not tell you. It says nothing about direction, only size. And it is what people expect, not what will happen.
-
-## VIX levels at a glance
-
-The VIX has been published in its current form with prices going back to 1990.
-
-- **Below 15:** calm. Investors expect small moves.
-- **15 to 20:** normal. The middle value since 1990 is {{vix_mid}}.
-- **20 to 30:** nervous. Something is worrying the market.
-- **Above 30:** fear. Only about {{vix_30_share}} of days closed here.
-- **Above 50:** panic. This has happened in just a few episodes, including 2008 and March 2020.
+It has closed above 30 on only {{vix_30_share}} of all days. The highest close was {{vix_max}} on {{vix_max_day}}, at the start of the Covid crash. The lowest was {{vix_min}} on {{vix_min_day}}.[^fred]
 
 {{vix_chart}}
 
-The highest close was {{vix_max}}, on {{vix_max_day}}, in the first weeks of the pandemic. The lowest was {{vix_min}}, on {{vix_min_day}}. The [VIX page](indicator:vix) has today's value, and anyone can download the full daily history from the St. Louis Fed.[^fred]
+## Is a high VIX a buy or a sell signal?
 
-## How it is calculated
+By the time the VIX is above 30, stocks have already dropped. Selling then has usually been a mistake. Here is what the S&P 500 did after each jump above 30 since 2010:
 
-Options are a form of insurance. When investors want protection against a fall, they pay more for it, and option prices rise. The VIX works backwards from those prices.
+{{spikes}}
 
-The calculation uses the prices of a wide range of S&P 500 options, both those that pay when the market falls and those that pay when it rises, for two groups of expiry dates on either side of 30 days. It blends the two into one 30-day figure, takes the square root and multiplies by 100.[^math]
+Most of them were followed by a gain a year later. The exceptions sit together in late 2021 and early 2022, when interest rates were about to rise fast and the VIX kept coming back above 30 all year.
 
-You cannot buy the index itself. Cboe lists futures and options on it, and those can trade at a different level from the VIX you see on the news.[^faq]
+So a spike is a reason to get your shopping list out, not to put in everything on day one. [How to buy the dip](learn:buy-the-dip) goes through the steps.
 
-## Why it jumps when stocks fall
+## Is a low VIX a warning?
 
-Markets tend to fall faster than they rise, so a drop makes investors expect bigger moves. Since 1990 the VIX and the S&P 500 have moved in opposite directions on {{vix_opposite}} of trading days.
+Not really. A calm market can stay calm for years, as it did in 2017. After the lowest readings the S&P 500 still gained {{vix_low_12m}} in the typical year. After the highest it gained {{vix_top_12m}}.
 
-The other fifth or so matters too. When stocks and the VIX rise together, someone is paying for protection during a rally.
+What a low VIX does tell you is that protection is cheap and that few people expect trouble. If you have been taking more risk than you are comfortable with, that is a good moment to cut back.
 
-## What followed high and low readings
+## What the number means in plain terms
 
-Is a high VIX a reason to buy? We sorted every day since 1990 into ten equal groups by the level of the VIX, then looked at the S&P 500 afterwards.
+The VIX is a yearly percentage. To turn it into something you can picture, divide it by 16. That gives the size of a normal daily move.
 
-{{vix_buckets}}
+- VIX at 16: the market expects days of about 1% up or down
+- VIX at 32: about 2% a day
+- VIX at 80: about 5% a day
 
-The best results came from the most frightening days. After the highest tenth of readings, above {{vix_top}}, the middle gain a year later was {{vix_top_12m}}. After the lowest tenth, below {{vix_low}}, it was {{vix_low_12m}}, which is still good. In other words, a low VIX was not a warning.
+It says how far prices may move, not in which direction. In practice it nearly always jumps when stocks fall: the two moved in opposite directions on {{vix_opposite}} of days since 1990.
 
-Those top readings come from a handful of crises, so the days in that group are not independent of each other. And the index often had further to fall first: in 2008 the VIX passed 30 months before the market reached its low. This fits a broader finding in academic work, that swings in sentiment have clear effects on prices.[^bw]
+## Where the number comes from
+
+The VIX is calculated from the prices of S&P 500 options.[^method] Options work like insurance. When investors get worried they pay more to protect their shares, and the VIX goes up.[^math]
+
+You cannot buy the VIX itself, only futures, options and funds based on it.[^faq] Those funds lose value over time in calm markets, so they are built for trades of a few days, not for holding.
 
 ## How to use the VIX
 
-- **As context for a trade.** A 3% drop in a stock means less when the VIX is at 35 than when it is at 13.
-- **To size positions.** When the market swings twice as much, half the position gives you the same risk.
-- **As a reason to look, not a reason to buy.** A spike says that many prices have fallen quickly. Then the work starts. Our guide to [buying the dip](learn:does-buying-the-dip-work) shows how the first purchase often comes too early.
-- **Next to other gauges.** Fear in options is one thing. The [yield curve](learn:inverted-yield-curve), credit and market breadth tell you whether the worry has reached the economy. All of them are in [Indicators](feature:indicators), and the [market score](feature:overview) puts them together.
+1. **Check the level.** Under 20, carry on as planned. Over 30, look for bargains.
+2. **Check the direction.** Falling back from a peak is a better sign than still climbing. The worst is often over once it drops back below 30 and stays there.
+3. **Check it against something else.** One number can mislead. The [market score](feature:overview) puts the VIX together with trend, the economy and other signs of fear in a single number from 0 to 100. It is now at {{score}}.
 
-## Related measures
+You can follow the [VIX](indicator:vix) next to {{indicators}} other gauges in [Indicators](feature:indicators), and see which stocks have a new [buy signal](feature:screener) when fear is high.
 
-[VIX9D](indicator:vix9d) looks nine days ahead, and [VVIX](indicator:vvix) measures how much the VIX itself is expected to move. Comparing the VIX with its three-month version shows whether the stress is about right now: [the ratio](indicator:vix_term) usually sits below 1 and rises above it in a panic. For bonds there is the [MOVE index](indicator:move), and crypto has its own [fear and greed index](learn:crypto-fear-and-greed-index).
+## Common questions
+
+### What is a good VIX level to buy stocks?
+
+Past closes above 30 were followed by a typical gain of {{vix30_12m}} in the S&P 500 over the next year, and the market was higher {{vix30_up}} of the time. That is better than an average day, at {{any_12m}} and {{any_up}}.
+
+### What does a VIX of 20 mean?
+
+Investors expect normal days of about 1.25% up or down. It is roughly the line between a normal and a nervous market.
+
+### Why does the VIX go up when stocks go down?
+
+Because more people want protection at the same time, and that makes options more expensive.
+
+### Is there a fear gauge for crypto?
+
+Yes. The [Crypto Fear and Greed Index](learn:crypto-fear-and-greed-index) does a similar job for Bitcoin on a scale from 0 to 100.

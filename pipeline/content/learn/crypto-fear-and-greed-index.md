@@ -1,72 +1,86 @@
 order: 9
 topic: Crypto
-title: The Crypto Fear and Greed Index: how to read it
-seo: Crypto Fear and Greed Index: How to Read It
-desc: The Crypto Fear and Greed Index turns the mood in crypto into a number from 0 to 100. What goes into it, what the levels mean and what it cannot tell you.
+title: Crypto Fear and Greed Index: is extreme fear a time to buy?
+seo: Crypto Fear and Greed Index: Buy Extreme Fear?
+desc: What the Crypto Fear and Greed Index says today, what each level means, and what Bitcoin did 30 days, 90 days and a year after every past bout of extreme fear.
 date: 2026-12-25
 updated: 2026-12-25
 features: crypto indicators
-related: what-is-the-vix does-buying-the-dip-work do-chart-patterns-work
+related: what-is-the-vix buy-the-dip stock-market-correction
 ref: alt | Alternative.me | Crypto Fear & Greed Index | Alternative.me | https://alternative.me/crypto/fear-and-greed-index/
 ref: cmc | CoinMarketCap | CMC Crypto Fear and Greed Index | CoinMarketCap | https://coinmarketcap.com/charts/fear-and-greed-index/
 ref: cftc | US Commodity Futures Trading Commission | Understand the Risks of Virtual Currency Trading | CFTC | https://www.cftc.gov/LearnAndProtect/AdvisoriesAndArticles/understand_risks_of_virtual_currency.html
-ref: bw | M. Baker and J. Wurgler (2007) | Investor Sentiment in the Stock Market | Journal of Economic Perspectives 21(2) | https://ideas.repec.org/a/aea/jecper/v21y2007i2p129-152.html
 ref: sec | US Securities and Exchange Commission | Crypto Assets | Investor.gov | https://www.investor.gov/additional-resources/spotlight/crypto-assets
 ---
-The Crypto Fear and Greed Index is a number from 0 to 100 that sums up the mood in the crypto market. 0 is extreme fear and 100 is extreme greed. On {{fear_day}} it stood at {{fear_now}}, which counts as {{fear_word}}.
+The Crypto Fear and Greed Index sums up the mood around Bitcoin in one number, from 0 (extreme fear) to 100 (extreme greed). On {{fear_day}} it stood at **{{fear_now}}**: {{fear_word}}. Many people use it to buy when others panic. Here is how that has worked out.
 
 ## What the levels mean
 
-- **0 to 24:** extreme fear
-- **25 to 44:** fear
-- **45 to 54:** neutral
-- **55 to 74:** greed
-- **75 to 100:** extreme greed
+| Index | Mood | How people use it |
+| 0 to 24 | Extreme fear | Look for a chance to buy, in small steps |
+| 25 to 44 | Fear | Common. No signal on its own |
+| 45 to 54 | Neutral | Nothing to do |
+| 55 to 74 | Greed | Hold, but stop adding more |
+| 75 to 100 | Extreme greed | Think about taking some profit |
 
-The idea behind it is simple. Alternative.me, which publishes the original, puts it this way: extreme fear can mean that investors are too worried, and a market that has become too greedy may be due for a correction.[^alt]
+The people behind the index describe it the same way: extreme fear can be a sign that investors are too worried, and a very greedy market may be due for a fall.[^alt]
 
 {{fear_chart}}
 
-## What goes into it
+## What Bitcoin did after extreme fear
 
-The original index has been published since February 2018. It is about Bitcoin and combines these parts:[^alt]
+A reading of 25 is nothing unusual. A reading of 10 or below is. This is every time the index fell that low, and what Bitcoin did next:
 
-- **Volatility, 25%.** Current swings and losses compared with the past 30 and 90 days.
-- **Momentum and volume, 25%.** Is Bitcoin rising on unusually heavy trading?
-- **Social media, 15%.** How many posts there are and how fast people react.
-- **Bitcoin's share of the market, 10%.** A rising share is read as fear, because money moves out of riskier coins.
-- **Search trends, 10%.** What people look up about Bitcoin.
-- **Surveys, 15%.** Currently paused.
+{{panics}}
 
-CoinMarketCap has its own index with the same name and scale but a different recipe. It uses the price moves of the largest coins and the volatility that options traders expect, among other things.[^cmc] The two can differ on the same day, so stick to one when you compare over time.
+After 90 days Bitcoin was higher in {{panic90}} of {{panic90_n}} cases. After a year, in {{panic365}} of {{panic365_n}}. So deep fear has often been followed by a rebound, but not always by a lasting one.
 
-## Fear is more common
+The two kinds of cases look different in hindsight. In March 2020 and November 2018 the fear came near the end of a long fall, and buyers did very well. In early 2018 and early 2022 it came near the start, and Bitcoin kept sinking.
 
-Since 2018 the index has spent {{fear_both}} of days in fear or extreme fear. Extreme greed was the rarest state, with {{greed_ext}} of days.
+## How to use the index
+
+1. **Do not buy everything on the first scary day.** Split the amount and spread it over weeks. The index can stay in extreme fear for a long time. It has been there on {{fear_ext}} of all days since 2018.
+2. **Ask how far Bitcoin has already fallen.** Extreme fear after a 70% drop is a different thing from extreme fear after a 25% drop.
+3. **Look for buyers coming back.** The index does not see what holders do. [Bitcoin leaving exchanges](indicator:btc_ex_netflow) means people are moving coins into storage. A growing [supply of stablecoins](indicator:stable_supply) means there is cash waiting to buy.
+4. **Use greed too.** Few people sell when things go well. If the index is above 75 and you are far in profit, taking some off the table is rarely a bad idea.
+
+[Crypto](feature:crypto) puts the index, the Bitcoin price and these figures on one page.
+
+## Why it is usually fearful
+
+Since 2018 the index has been in fear or extreme fear on {{fear_both}} of days. Extreme greed is rarest, at {{greed_ext}}.
 
 {{share}}
 
-So a reading of 30 is not special. The low numbers deserve attention when they are very low, or when they last.
+## What goes into the number
 
-## Does extreme fear mean buy?
+- **Volatility (25%):** how wildly Bitcoin swings compared with the past 30 and 90 days
+- **Momentum and volume (25%):** whether it is rising on heavy trading
+- **Social media (15%):** how much people post and react
+- **Surveys (15%):** paused for now
+- **Bitcoin's share of the crypto market (10%):** when it grows, money is leaving riskier coins
+- **Search trends (10%):** what people look up about Bitcoin[^alt]
 
-Sometimes it did. In March 2020 and at the end of 2022 the index was deep in fear near the low of the price. But it can stay there. {{fear_ext}} of all days since 2018 were in extreme fear, and in both 2018 and 2022 Bitcoin went on falling for months after the first such reading.
+CoinMarketCap publishes an index with the same name but a different recipe,[^cmc] so the two can show different numbers on the same day. Pick one and stay with it.
 
-The problem is built in. Half of the index comes from volatility and momentum, which are themselves based on the price. When Bitcoin drops, the index drops. It tells you that the price has fallen and that people are upset about it. It does not know whether the fall is over.
+## Know the risk
 
-The same goes for greed. In a strong rise the index can sit above 75 for weeks while the price keeps going up. Selling on the first day of extreme greed has often been too early.
+Bitcoin has fallen by more than 70% several times. The US futures regulator warns that many crypto markets are barely supervised and that prices can be manipulated.[^cftc] Different coins carry very different risks.[^sec] Only put in what you could lose without trouble.
 
-This does not make sentiment useless. Research on the stock market shows that waves of sentiment can be measured and do affect prices.[^bw] It works better for telling you how risky a moment is than for picking the day.
+## Common questions
 
-## How to use it
+### Is extreme fear a good time to buy Bitcoin?
 
-- **As a check on yourself.** If you want to buy and the index says 85, ask whether you are following the crowd. If you want to sell and it says 10, ask the same.
-- **For the pace of your buying.** Some people buy a fixed amount every month and a bit more when fear is extreme. That way nothing depends on one day.
-- **With something that is not based on price.** The [supply of stablecoins](indicator:stable_supply), [Bitcoin leaving exchanges](indicator:btc_ex_netflow) and [funding rates](indicator:btc_funding) add information the index does not have.
-- **Next to the stock market.** Bitcoin often falls when stocks do. The [VIX](learn:what-is-the-vix) shows the mood there.
+It has often been good for a rebound within three months. For a longer hold it depended on whether the big fall was already behind it.
 
-## Know the risks
+### How often is the index updated?
 
-Crypto moves more than almost anything else you can buy. The US futures regulator points out that many of the markets where it trades are not supervised, that prices can be manipulated and that hacking is a real danger.[^cftc] The SEC notes that crypto assets differ a lot from each other, and so do their risks.[^sec] No index changes that. Only put in what you could afford to lose.
+Once a day.
 
-[Crypto](feature:crypto) shows the index next to the Bitcoin price, with its full history and the on-chain figures mentioned above.
+### Does it work for Ethereum and other coins?
+
+It is built on Bitcoin data. Other coins usually follow Bitcoin, but with larger swings.
+
+### Is there one for the stock market?
+
+The closest thing is the [VIX](learn:what-is-the-vix). Our [market score](feature:overview) combines it with trend, the economy and other signs of mood for US stocks.

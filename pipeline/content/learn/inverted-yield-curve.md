@@ -1,64 +1,83 @@
-order: 3
+order: 5
 topic: Economy
-title: Inverted yield curve: what it means for stocks and the economy
-seo: Inverted Yield Curve: What It Means for Stocks
-desc: An inverted yield curve has come before nearly every US recession since the 1950s. Why it happens, how long the delay is and how stocks did in the meantime.
+title: Is the yield curve inverted? What it means for your stocks
+seo: Is the Yield Curve Inverted? What It Means Now
+desc: What an inverted yield curve is, whether it is inverted today, how long after each past inversion a recession came, and what the S&P 500 did in the meantime.
 date: 2026-12-25
 updated: 2026-12-25
 features: indicators research
-related: stock-market-correction what-is-the-vix sector-rotation
+related: stock-market-correction sector-rotation what-is-the-vix
 ref: ny | Federal Reserve Bank of New York | The Yield Curve as a Leading Indicator: Frequently Asked Questions | New York Fed | https://www.newyorkfed.org/medialibrary/media/research/capital_markets/ycfaq.pdf
 ref: sf1 | M. Bauer and T. Mertens (2018) | Economic Forecasts with the Yield Curve | FRBSF Economic Letter 2018-07 | https://www.frbsf.org/research-and-insights/publications/economic-letter/2018/03/economic-forecasts-with-yield-curve/
 ref: sf2 | M. Bauer and T. Mertens (2018) | Information in the Yield Curve about Future Recessions | FRBSF Economic Letter 2018-20 | https://www.frbsf.org/research-and-insights/publications/economic-letter/2018/08/information-in-yield-curve-about-future-recessions/
 ref: nber | National Bureau of Economic Research | US Business Cycle Expansions and Contractions | NBER | https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions
 ref: fred | Federal Reserve Bank of St. Louis | 10-Year Treasury Minus 2-Year Treasury (T10Y2Y) | FRED | https://fred.stlouisfed.org/series/T10Y2Y
 ---
-Normally you earn more for lending money for ten years than for two. When it is the other way round, the yield curve is inverted. That is rare, and it has a strong record of coming before recessions. It is a poor tool for timing the stock market, though, and the most recent case broke the pattern.
+The yield curve is inverted when the US government pays more interest on a short loan than on a long one. It is one of the best-known warnings of a recession. It has also sent plenty of investors out of the stock market a year too early.
 
-## What the yield curve is
+## Is the yield curve inverted today?
 
-The yield curve shows the interest rate on US government debt from a few months to 30 years. Two gaps get most of the attention:
-
-- **10-year minus 2-year.** The one in the news. It stood at {{curve_now}} on {{curve_day}}. See the [full history](indicator:t10y2y).
-- **10-year minus 3-month.** The one most economists use. San Francisco Fed researchers compared several versions and found it the most useful for predicting recessions.[^sf2] Here is [its chart](indicator:t10y3m).
-
-When a gap falls below zero, the curve is inverted.
+{{curve_word}} You can follow it every day on the [10-year minus 2-year page](indicator:t10y2y).
 
 {{curve_chart}}
 
-## Why it inverts
+Below zero, the curve is inverted.
 
-Short-term rates follow the central bank. When the Fed raises rates to fight inflation, the 3-month and 2-year yields go up with it. The 10-year yield depends more on where investors think growth, inflation and rates will be years from now.
+## What an inverted yield curve means
 
-If they expect the economy to slow and the Fed to cut, they are happy to lock in today's long-term rate, and that holds it down. So an inversion usually comes from short rates rising fast while long rates barely move. An inverted curve also squeezes banks, which borrow for short periods and lend for long ones, and that can make loans harder to get.[^sf1]
+Think of two savings accounts. One locks your money up for ten years, the other for two. Normally the ten-year account pays more, because you are waiting longer.
 
-## Its record on recessions
+When the two-year pays more, investors expect interest rates to come down. And rates usually come down when the economy gets into trouble. That is why an inversion is read as a warning.
 
-The San Francisco Fed looked at data from 1955 to early 2018. A simple rule, expecting a recession within two years of an inversion, caught all nine recessions with only one false alarm, in the mid-1960s. The delay ranged from 6 to 24 months.[^sf1] The New York Fed comes to a similar view of the period since 1950.[^ny]
+It can also help to cause the trouble. Banks borrow short and lend long, so they earn less on new loans when the curve is flat or inverted.[^sf1]
 
-Then came the exception. The 10-year yield dropped below the 2-year in July 2022 and stayed there, with few breaks, until September 2024. It was the longest inversion since at least 1976.[^fred] The NBER, which dates US recessions, has not recorded one since the short slump of early 2020.[^nber]
+## Every inversion since 1978, and what came next
 
-One miss does not cancel nine hits. But it is a reminder that nine recessions are a small sample, and that the authors themselves warn against reading cause and effect into the link.[^sf2]
+{{inversions}}
 
-## What stocks did
+The pattern is clear, and so is its weak point. A recession followed most inversions, but the wait ranged from half a year to almost three years. The latest one, from 2022 to 2024, was the longest since these figures began in 1976,[^fred] and no recession has been declared since.[^nber]
 
-This is where many people go wrong. An inversion tells you about the economy one or two years out. The stock market has often kept rising in the meantime.
+Looking back to 1955, San Francisco Fed researchers counted nine recessions, each after an inversion, and one false alarm.[^sf1]
 
-We sorted every day since 1976 into ten equal groups by the gap between 10-year and 2-year yields and looked at what the S&P 500 did next.
+## Should you sell stocks when the curve inverts?
 
-{{curve_buckets}}
+History says no. Look at the last column. In five of the seven cases the S&P 500 was higher a year later, sometimes by a lot. Anyone who sold in August 2019 or December 2005 missed a year of gains.
 
-After the most inverted days, the middle gain a year later was {{curve_low_12m}}. Selling because the curve inverted would have meant missing that. The weakest groups in the table are ones where the curve was fairly steep.
+What an inversion does tell you is that the easy part of the cycle may be over. It is a good time to check that you are not relying on borrowed money, and that cash you need soon is not in stocks.
 
-## Watch the way back up
+## When to pay more attention
 
-A curve often returns to normal because the Fed starts cutting short-term rates, and the Fed often cuts because the economy is weakening. Each of the last four recessions began after the line had climbed back above zero, not while it was at its lowest.
+**When the curve turns back up.** In the last four recessions the line had already climbed back above zero before the downturn began. That happens because the Fed cuts short-term rates once the economy weakens.
 
-A curve that steepens because long-term rates rise is a different story. That can simply mean investors expect more growth or more inflation. So look at which end is moving. The [2-year](indicator:dgs2) and [10-year](indicator:dgs10) yields are both in [Indicators](feature:indicators).
+**When other warnings join in.** These react faster than the curve:
 
-## How to use it
+- [Jobless claims](indicator:icsa): rise when layoffs begin
+- [The Sahm rule](indicator:sahm): turns on when unemployment climbs by half a point
+- [Credit spreads](indicator:hy_oas): widen when lenders get nervous
+- [Recession probability](indicator:recession_prob): one number that sums up the risk
 
-- **Treat it as a weather report for the next year or two**, not a signal for this month.
-- **Check it against current data.** [Jobless claims](indicator:icsa), the [Sahm rule](indicator:sahm) and [credit spreads](indicator:hy_oas) show whether a slowdown has started.
-- **Do not trade on it alone.** Between the first inversion and the market's peak there have been long and profitable gaps. Our look at [corrections and bear markets](learn:stock-market-correction) shows how different past falls were.
-- **Expect sectors to react differently.** Banks earn less when the curve is flat. [Sector rotation](learn:sector-rotation) covers what is known about that.
+If the curve is the only one flashing, there is usually time. If three of them are, take it seriously. All of them are in [Indicators](feature:indicators).
+
+## Which stocks do well around an inversion?
+
+Late in the cycle, investors tend to move from banks and shops to companies that sell what people need anyway: food, medicine, electricity. The [sector rotation](learn:sector-rotation) guide shows which sectors led in which years.
+
+To see how the market behaved in earlier downturns, open [Research](feature:research) and compare them side by side.
+
+## Common questions
+
+### Which yield curve should I watch, 10-2 or 10-3 month?
+
+The 10-year minus 2-year is the one in the news. Researchers at the San Francisco Fed found the [10-year minus 3-month](indicator:t10y3m) best for predicting recessions.[^sf2] They usually tell the same story.
+
+### How long after an inversion does a recession start?
+
+Between 6 and 24 months in most cases since 1955.[^sf1]
+
+### Does an inverted yield curve always mean a recession?
+
+No. It did not in the mid-1960s, and the 2022 inversion has not been followed by one either. The New York Fed treats it as a probability, not a certainty.[^ny]
+
+### What does a steep yield curve mean?
+
+Long-term rates are well above short-term ones. That is typical early in a recovery, when the Fed keeps short rates low.
