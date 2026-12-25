@@ -1065,7 +1065,7 @@
       });
     });
   }
-  const ROUTES = ["overview", "screener", "patterns", "mine", "indicators", "sectors", "global", "crypto", "holdings", "insiders", "research"];
+  const ROUTES = ["overview", "screener", "patterns", "mine", "indicators", "sectors", "global", "crypto", "holdings", "insiders", "research", "settings"];
   const rendered = {};
   let filerShown = null;
 

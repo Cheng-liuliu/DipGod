@@ -1,10 +1,9 @@
-/* Language, theme and copy for the pages outside the workspace: landing, FAQ, About, 404. */
+/* Copy, menu and moving parts of the pages outside the workspace. Language and theme are chosen in the
+   workspace settings; these pages follow them. */
 (function () {
   "use strict";
   var LANG_KEY = "dipgod.lang", THEME_KEY = "dipgod.theme";
   var PACK = window.DIPGOD_SITE;
-  var LOCALES = [["en", "English"], ["ja", "日本語"], ["ko", "한국어"], ["de", "Deutsch"], ["fr", "Français"], ["nl", "Nederlands"], ["es", "Español"], ["zh-TW", "繁體中文"]]
-    .map(function (l) { return { code: l[0], label: l[1] }; });
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (v) { return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
   var lang = "en", onPaint = null, app = new URL("../app.html", document.currentScript.src).href;
@@ -21,8 +20,7 @@
     },
     start: function (fn) {
       onPaint = fn;
-      wireMenu("lpLangBtn", "lpLangMenu", buildLangMenu);
-      wireMenu("lpThemeBtn", "lpThemeMenu", buildThemeMenu);
+      menu();
       applyTheme(themePref());
       if (window.matchMedia) {
         try {
@@ -43,56 +41,49 @@
     if (h) document.title = h.textContent + (h.textContent.indexOf("DipGod") < 0 ? " | DipGod" : "");
     document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
     document.querySelectorAll("[data-wins]").forEach(tape);
-    buildLangMenu();
-    buildThemeMenu();
     if (onPaint) onPaint();
   }
 
-  function applyLang(code) {
-    lang = PACK[code] ? code : "en";
-    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
-    paint();
-  }
-
-  function closeAll() {
-    document.querySelectorAll(".pop.open").forEach(function (p) { p.classList.remove("open"); });
-    document.querySelectorAll("[aria-expanded='true']").forEach(function (b) {
-      b.setAttribute("aria-expanded", "false");
+  /* Features opens a full-width panel under the bar: on hover with a short delay before it closes, on
+     click and by keyboard. On phones the same panel is a full-screen menu behind the menu button. */
+  function menu() {
+    var bar = document.querySelector(".lp-nav"), btn = $("navFeat"), burger = $("navBurger"), acc = $("navAcc");
+    if (!bar || !btn) return;
+    var phone = matchMedia("(max-width: 940px)"), timer = 0, opened = 0;
+    var scrim = document.createElement("div");
+    scrim.className = "nav-scrim";
+    bar.after(scrim);
+    function set(on) {
+      clearTimeout(timer);
+      if (on && !bar.classList.contains("open")) opened = Date.now();
+      bar.classList.toggle("open", on);
+      btn.setAttribute("aria-expanded", String(on));
+      burger.setAttribute("aria-expanded", String(on));
+      document.body.style.overflow = on && phone.matches ? "hidden" : "";
+      // on the homepage a strip runs above the bar: the menu starts where the bar is now
+      if (on) bar.style.setProperty("--nav-top", Math.round(bar.getBoundingClientRect().top + bar.firstElementChild.offsetHeight) + "px");
+    }
+    var hover = function (el, type, fn) {
+      el.addEventListener(type, function (e) { if (e.pointerType === "mouse" && !phone.matches) fn(); });
+    };
+    var later = function () { clearTimeout(timer); timer = setTimeout(function () { set(false); }, 140); };
+    hover(btn, "pointerenter", function () { set(true); });
+    hover($("navPanel"), "pointerenter", function () { clearTimeout(timer); });
+    hover(bar, "pointerleave", later);
+    bar.querySelectorAll(".lp-links a, .lp-brand, .lp-nav-right").forEach(function (a) { hover(a, "pointerenter", later); });
+    // the click that follows a hover must not close what the hover has just opened
+    btn.addEventListener("click", function () { set(!bar.classList.contains("open") || Date.now() - opened < 500); });
+    burger.addEventListener("click", function () { set(!bar.classList.contains("open")); });
+    acc.addEventListener("click", function () { acc.setAttribute("aria-expanded", String(acc.getAttribute("aria-expanded") !== "true")); });
+    scrim.addEventListener("click", function () { set(false); });
+    $("navPanel").addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+    bar.addEventListener("focusout", function (e) { if (e.relatedTarget && !bar.contains(e.relatedTarget)) set(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !bar.classList.contains("open")) return;
+      set(false);
+      (phone.matches ? burger : btn).focus();
     });
-  }
-
-  function wireMenu(btnId, menuId, build) {
-    var btn = $(btnId), menu = $(menuId);
-    if (!btn || !menu) return;
-    btn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var open = menu.classList.contains("open");
-      closeAll();
-      if (!open) {
-        build();
-        menu.classList.add("open");
-        btn.setAttribute("aria-expanded", "true");
-      }
-    });
-    menu.addEventListener("click", function (e) { e.stopPropagation(); });
-  }
-
-  document.addEventListener("click", closeAll);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(); });
-
-  function tick() { return '<svg class="i i-14 tick"><use href="#i-check"></use></svg>'; }
-
-  function buildLangMenu() {
-    var menu = $("lpLangMenu");
-    if (!menu) return;
-    menu.innerHTML = LOCALES.map(function (l) {
-      return '<button class="pop-item" role="menuitemradio" aria-checked="' +
-        (l.code === lang) + '" data-code="' + l.code + '">' +
-        "<span>" + esc(l.label) + "</span>" + tick() + "</button>";
-    }).join("");
-    menu.querySelectorAll("[data-code]").forEach(function (b) {
-      b.addEventListener("click", function () { applyLang(b.dataset.code); closeAll(); });
-    });
+    phone.addEventListener("change", function () { set(false); });
   }
 
   function themePref() {
@@ -102,33 +93,7 @@
     if (pref === "light" || pref === "dark") return pref;
     return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
-  function applyTheme(pref) {
-    document.documentElement.dataset.theme = resolved(pref);
-    try { localStorage.setItem(THEME_KEY, pref); } catch (e) {}
-    var btn = $("lpThemeBtn");
-    if (btn) {
-      var ico = pref === "light" ? "sun" : pref === "dark" ? "moon" : "monitor";
-      btn.innerHTML = '<svg class="i"><use href="#i-' + ico + '"></use></svg>';
-    }
-  }
-  function buildThemeMenu() {
-    var menu = $("lpThemeMenu");
-    if (!menu) return;
-    var cur = themePref();
-    var opts = [["system", Site.t("theme.system"), "monitor"], ["light", Site.t("theme.light"), "sun"], ["dark", Site.t("theme.dark"), "moon"]];
-    menu.innerHTML = opts.map(function (o) {
-      return '<button class="pop-item" role="menuitemradio" aria-checked="' + (o[0] === cur) +
-        '" data-theme-pref="' + o[0] + '"><svg class="i i-14"><use href="#i-' + o[2] +
-        '"></use></svg><span>' + o[1] + "</span>" + tick() + "</button>";
-    }).join("");
-    menu.querySelectorAll("[data-theme-pref]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        applyTheme(b.dataset.themePref);
-        buildThemeMenu();
-        closeAll();
-      });
-    });
-  }
+  function applyTheme(pref) { document.documentElement.dataset.theme = resolved(pref); }
 
   /* the running line of past signals: ticker and the move from the signal to the next opposite one.
      The row is there twice, so the loop has no seam; the copy is hidden from readers and the keyboard. */

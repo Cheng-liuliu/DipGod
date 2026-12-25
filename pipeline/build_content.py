@@ -1,0 +1,815 @@
+"""Feature landing pages and Learn articles.
+
+The words live in pipeline/content: features.py holds one entry per workspace module, learn/*.md
+one file per article. Tables, charts and every figure in the text come from the day's data, so a
+page never quotes an old number. build_pages.py calls build() and adds the result to the sitemap.
+
+Article files start with a header of "key: value" lines, then Markdown (headings, lists, tables are
+blocks) with three additions:
+  [text](feature:screener) (learn:slug) (indicator:vix) (stock:AAPL) (app:screener)   internal links
+  [^key]                a numbered link to one of the "ref:" lines of the header
+  {{name}}              a figure from values(), or on its own line a block from BLOCKS
+
+Usage: python3 pipeline/build_content.py       lint() needs no data and runs on every pull request
+"""
+import datetime as dt
+import glob
+import html
+import json
+import math
+import os
+import re
+import shutil
+import statistics
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import site_shell as shell  # noqa: E402
+from content.features import COPY  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = os.path.join(ROOT, "site")
+SITE_URL = (os.environ.get("SITE_URL") or "https://dipgod.com").rstrip("/")
+LEARN = os.path.join(ROOT, "pipeline", "content", "learn")
+esc = html.escape
+CACHE = {}
+
+
+def load(name):
+    if name not in CACHE:
+        with open(os.path.join(SITE, "data", f"{name}.json"), encoding="utf-8") as f:
+            CACHE[name] = json.load(f)
+    return CACHE[name]
+
+
+def daily(i):
+    """The VIX and the yield curve for every trading day; the site's own files keep one point a month
+    before the last five years, which hides spikes."""
+    if i not in CACHE:
+        path = {"vix": "cboe/VIX.csv", "t10y2y": "fred/T10Y2Y.csv"}[i]
+        with open(os.path.join(ROOT, "data", "raw", path), encoding="utf-8") as f:
+            rows = [r.strip().split(",") for r in f][1:]
+        CACHE[i] = [["-".join((r[0][6:], r[0][:2], r[0][3:5])) if "/" in r[0] else r[0], float(r[-1])] for r in rows if r[-1] not in ("", ".")]
+    return CACHE[i]
+
+
+# ------------------------------------------------------------------ small pieces
+def pct(v, d=1):
+    if v is None:
+        return "—"
+    v = round(v, d)
+    return (f"{v:+.{d}f}%" if v else f"{0:.{d}f}%").replace("-", "−")
+
+
+def tone(v):
+    return "up" if (v or 0) > 0 else "down" if (v or 0) < 0 else ""
+
+
+def signed(v, d=1):
+    return f'<span class="{tone(v)}">{pct(v, d)}</span>'
+
+
+def money(v):
+    for size, unit in ((1e12, "T"), (1e9, "B"), (1e6, "M")):
+        if abs(v) >= size:
+            return f"${v / size:,.1f}{unit}"
+    return f"${v:,.0f}"
+
+
+def day(d):
+    x = dt.date.fromisoformat(d)
+    return f"{x:%b} {x.day}, {x.year}"
+
+
+PAGES = set()       # tickers that get a page of their own; build_pages.py fills it before it writes any
+
+
+def stock_href(t):
+    return f"../stocks/{t}.html" if t in PAGES or os.path.exists(os.path.join(SITE, "stocks", f"{t}.html")) else f"../app.html#/overview?s={t}"
+
+
+def logo(t):
+    if os.path.exists(os.path.join(SITE, "assets", "logos", f"{t}.webp")):
+        return f'<img class="ct-logo" src="../assets/logos/{t}.webp" alt="" width="28" height="28" loading="lazy">'
+    return f'<i class="ct-logo">{esc(t[:1])}</i>'
+
+
+def stock(t, name=""):
+    return (f'<a class="ct-stock" href="{stock_href(t)}">{logo(t)}<span><b>{esc(t)}</b>'
+            + (f"<small>{esc(name)}</small>" if name else "") + "</span></a>")
+
+
+def table(head, rows, cls=""):
+    """The first column is the row's name; the rest are figures. A mark before a
+    column's name hides it on small screens: + tablets and phones, * phones, ~ the narrowest phones."""
+    hide = [{"+": " class=opt-m", "*": " class=opt", "~": " class=opt-s"}.get(h[:1], "") for h in head]
+    th = "".join(f'<th scope="col"{x}>{h.lstrip("+*~")}</th>' for h, x in zip(head, hide))
+    body = "".join("<tr>" + "".join(
+        f'<th scope="row">{c}</th>' if not k else f'<td{hide[k]}>{c}</td>'
+        for k, c in enumerate(r)) + "</tr>" for r in rows)
+    return f'<div class="ct-table {cls}"><table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+def window(title, side, body):
+    return f'<div class="ct-win"><div class="ct-h"><strong>{title}</strong><span>{side}</span></div>{body}</div>'
+
+
+def spark(pts):
+    v = [p[1] if isinstance(p, list) else p for p in pts]
+    lo, hi = min(v), max(v)
+    d = " ".join(f"{k / (len(v) - 1) * 90:.1f},{26.5 - (y - lo) / ((hi - lo) or 1) * 25:.1f}" for k, y in enumerate(v))
+    side = "up" if v[-1] >= v[0] else "down"
+    return (f'<svg class="sp {side}" viewBox="0 0 90 28" preserveAspectRatio="none" aria-hidden="true">'
+            f'<polygon class="ar" points="0,28 {d} 90,28"/><polyline class="sl" points="{d}"/></svg>')
+
+
+def bar(v, top, both=False, cls=""):
+    """A length in per cent of top; both=True draws from the middle."""
+    w = min(1, abs(v) / (top or 1)) * (50 if both else 100)
+    left = 0 if not both else 50 - (w if v < 0 else 0)
+    return f'<i class="ct-bar{" both" if both else ""}"><u class="{cls or tone(v)}" style="left:{left:.1f}%;width:{w:.1f}%"></u></i>'
+
+
+def ticks(lo, hi, n=4):
+    raw = (hi - lo) / n
+    mag = 10 ** math.floor(math.log10(raw))
+    step = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw)
+    out, v = [], math.ceil(lo / step - 1e-9) * step
+    while v <= hi + 1e-9:
+        out.append(round(v, 6))
+        v += step
+    return out
+
+
+NBER = [("1980-01", "1980-07"), ("1981-07", "1982-11"), ("1990-07", "1991-03"), ("2001-03", "2001-11"),
+        ("2007-12", "2009-06"), ("2020-02", "2020-04")]
+
+
+def plot(pts, name, unit="", dec=1, zones=(), recessions=False, base=None, lo=None, hi=None, caption=""):
+    """A line over time. zones: (from, to, class) bands in which the line changes colour. Axis labels are
+    HTML, so they keep their size when the drawing is stretched to the width of the page."""
+    if len(pts) > 1400:                       # the low and the high of each step keep every spike
+        k, thin = math.ceil(len(pts) / 600), []
+        for i in range(0, len(pts), k):
+            part = pts[i:i + k]
+            thin += sorted({tuple(min(part, key=lambda p: p[1])), tuple(max(part, key=lambda p: p[1]))})
+        pts = thin + ([pts[-1]] if thin[-1][0] != pts[-1][0] else [])
+    xs = [dt.date.fromisoformat(p[0]).toordinal() for p in pts]
+    ys = [p[1] for p in pts]
+    lo = min(ys) if lo is None else lo
+    hi = max(ys) if hi is None else hi
+    pad = (hi - lo) * .05
+    lo, hi = (lo if lo == 0 else lo - pad), (hi if hi == 0 else hi + pad)
+
+    def X(x):
+        return (x - xs[0]) / (xs[-1] - xs[0]) * 1000
+
+    def Y(y):
+        return (hi - y) / (hi - lo) * 300
+    line = "M" + "L".join(f"{X(x):.1f},{Y(y):.1f}" for x, y in zip(xs, ys))
+    under = over = ""
+    if recessions:
+        for a, b in NBER:
+            x0, x1 = X(dt.date.fromisoformat(a + "-01").toordinal()), X(dt.date.fromisoformat(b + "-28").toordinal())
+            if x0 >= 0:
+                under += f'<rect class="rec" x="{x0:.1f}" y="0" width="{max(2, x1 - x0):.1f}" height="300"/>'
+    uid = re.sub(r"\W", "", name.lower())
+    for k, (a, b, cls) in enumerate(zones):
+        top, bot = Y(min(hi, b)), Y(max(lo, a))
+        under += f'<rect class="z {cls}" x="0" y="{top:.1f}" width="1000" height="{bot - top:.1f}"/>'
+        over += (f'<clipPath id="{uid}{k}"><rect x="0" y="{top:.1f}" width="1000" height="{bot - top:.1f}"/></clipPath>'
+                 f'<path class="ln {cls}" clip-path="url(#{uid}{k})" d="{line}"/>')
+    if base is not None:
+        y = Y(base)
+        under += (f'<path class="area" d="{line}L1000,{y:.1f}L0,{y:.1f}Z"/>' if not zones else "") + f'<line class="base" x1="0" x2="1000" y1="{y:.1f}" y2="{y:.1f}"/>'
+    grid = labels = ""
+    for v in ticks(lo, hi):
+        grid += f'<line x1="0" x2="1000" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>'
+        labels += f'<span style="top:{Y(v) / 3:.1f}%">{v:g}{unit}</span>'
+    first, last = dt.date.fromordinal(xs[0]).year, dt.date.fromordinal(xs[-1]).year
+    step = max(1, math.ceil((last - first) / 6))
+    if step > 2:
+        step = next(s for s in (5, 10, 20) if s >= step)
+    years = ""
+    for y in range(first + 1, last + 1):
+        x = X(dt.date(y, 1, 1).toordinal()) / 10
+        if y % step == 0 and 3 < x < 97:
+            years += f'<span style="left:{x:.1f}%">{y}</span>'
+    data = json.dumps([[x - xs[0] for x in xs], [round(y, dec + 1) for y in ys]], separators=(",", ":"))
+    return (f'<figure class="ct-plot" data-from="{pts[0][0]}" data-unit="{unit}" data-dec="{dec}" data-lo="{lo:.4f}" data-hi="{hi:.4f}">'
+            f'<div class="ct-in"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="{esc(name)}">'
+            f'<g class="grid">{grid}</g>{under}<path class="ln" d="{line}"/>{over}</svg><b class="wm">DipGod.com</b><div class="ct-y">{labels}</div></div>'
+            f'<div class="ct-x">{years}</div><script type="application/json">{data}</script>'
+            + (f"<figcaption>{caption}</figcaption>" if caption else "") + "</figure>")
+
+
+# ------------------------------------------------------------------ blocks from the day's data
+PARTS = {"trend": "Trend", "vol": "Volatility", "sentiment": "Sentiment", "macro": "Economy", "liquidity": "Liquidity"}
+KINDS = {"cup": "Cup with handle", "ihs": "Inverse head and shoulders", "dbot": "Double bottom", "atri": "Ascending triangle",
+         "flag": "Bull flag", "hs": "Head and shoulders", "dtop": "Double top", "dtri": "Descending triangle"}
+BULL = ("cup", "ihs", "dbot", "atri", "flag")
+ROLES = {"ceo": "CEO", "cfo": "CFO", "coo": "COO", "pres": "President", "chair": "Chair", "officer": "Officer",
+         "director": "Director", "owner": "10% owner"}
+
+
+def names():
+    if "names" not in CACHE:
+        CACHE["names"] = {s["t"]: s["n"] for s in load("screener")["stocks"]}
+    return CACHE["names"]
+
+
+def zone(v):
+    return "hot" if v >= 80 else "warm" if v >= 60 else "mid" if v > 40 else "cool" if v > 20 else "cold"
+
+
+def b_score():
+    c = load("catalog")["composite"]
+    rows = "".join(f'<div><span>{PARTS[k]}</span>{bar(p["score"], 100, cls="ink")}<b>{p["score"]:.0f}</b></div>' for k, p in c["subs"].items())
+    h = c["history"]
+    past = "".join(f"<li><span>{t}</span><b>{h[k][1]:.0f}</b></li>" for k, t in (("w1", "Week ago"), ("m1", "Month ago"), ("y1", "Year ago")))
+    s = c["score"]
+    return window("Market score", day(c["as_of"]),
+                  f'<div class="ct-score"><div><b class="big">{s:.0f}<small>/ 100</small></b><div class="ct-scale"><i style="left:{s:.1f}%"></i></div>'
+                  f'<div class="ct-ends"><span>Very weak</span><span>Overheated</span></div><ul>{past}</ul></div><div class="ct-parts">{rows}</div></div>'
+                  + plot([p for p in c["series"] if p[0] >= "2006"], "Market score since 2006", dec=0, lo=0, hi=100,
+                         zones=((0, 20, "cold"), (80, 100, "hot"))))
+
+
+def b_signals():
+    r, n = load("recent"), names()
+    cap = {s["t"]: s["cap"] or 0 for s in load("screener")["stocks"]}
+    top = sorted((t for t in r["rows"] if t in n), key=lambda t: -cap[t])[:10]
+    rows = [[stock(t, n[t]), f'<em class="sig-tag {"up" if r["rows"][t][1] == "buy" else "down"}">{r["rows"][t][1].capitalize()}</em>',
+             day(r["rows"][t][0]), f'{r["rows"][t][3]:,.2f}'] for t in sorted(top, key=lambda t: r["rows"][t][0], reverse=True)]
+    return window("Latest signals", f'{len(r["rows"])} in the past month', table(["Stock", "Signal", "~Date", "*Price"], rows))
+
+
+def b_wins():
+    tiles = "".join(
+        f'<a class="win {tone(r[2])}" href="{stock_href(r[0])}" title="{r[3]} → {r[4]}"><div><span>{logo(r[0])}<strong>{esc(r[0])}</strong></span>'
+        f'<b>{"+" if r[2] > 0 else "−"}{abs(r[2])}%</b><small>after {r[1]} signal</small></div></a>' for r in load("wins")[:12])
+    return f'<div class="lp-wins">{tiles}</div>'
+
+
+def b_patterns():
+    p, n = load("patterns"), names()
+    cap = {s["t"]: s["cap"] or 0 for s in load("screener")["stocks"]}
+    rows = [[stock(r["t"], n.get(r["t"], "")), KINDS[r["k"]], f'<span class="ct-sp">{spark(r["c"])}</span>', day(r["d"]), f'{r["goal"]:,.2f}', f'{r["fail"]:,.2f}']
+            for r in sorted(p["rows"], key=lambda r: -cap.get(r["t"], 0))[:8]]
+    return window("New breakouts", f'{len(p["rows"])} stocks', table(["Stock", "*Pattern", "*Chart", "+Breakout", "Target", "Fails at"], rows))
+
+
+SHAPES = {  # points of the price line in a 120 by 70 box, then the line it breaks through
+    "cup": ([(2, 24)] + [(48 - 36 * math.cos(math.pi * k / 14), 14 + 40 * math.sin(math.pi * k / 14)) for k in range(15)] + [(92, 25), (98, 23), (116, 4)], (12, 14, 104, 14)),
+    "ihs": ([(2, 12), (18, 42), (32, 22), (54, 62), (74, 22), (90, 42), (102, 22), (116, 6)], (28, 22, 106, 22)),
+    "dbot": ([(2, 8), (28, 58), (54, 26), (82, 58), (102, 26), (116, 6)], (48, 26, 108, 26)),
+    "atri": ([(2, 62), (22, 20), (38, 50), (56, 20), (70, 38), (84, 20), (92, 28), (100, 20), (116, 4)], (16, 20, 106, 20)),
+    "flag": ([(2, 66), (40, 14), (50, 26), (60, 18), (70, 30), (80, 22), (90, 32), (98, 20), (116, 2)], (40, 13, 102, 22)),
+    "hs": ([(2, 58), (18, 28), (32, 48), (54, 8), (74, 48), (90, 28), (102, 48), (116, 64)], (28, 48, 106, 48)),
+    "dtop": ([(2, 62), (28, 12), (54, 44), (82, 12), (102, 44), (116, 64)], (48, 44, 108, 44)),
+    "dtri": ([(2, 8), (22, 50), (38, 20), (56, 50), (70, 32), (84, 50), (92, 42), (100, 50), (116, 66)], (16, 50, 106, 50)),
+}
+
+
+def b_shapes():
+    out = ""
+    for k, (pts, ln) in SHAPES.items():
+        d = " ".join(f"{x:.4g},{y:.4g}" for x, y in pts)
+        out += (f'<div class="{"up" if k in BULL else "down"}"><svg viewBox="0 0 120 70" aria-hidden="true"><line x1="{ln[0]}" y1="{ln[1]}" x2="{ln[2]}" y2="{ln[3]}"/>'
+                f'<polyline points="{d}"/></svg><b>{KINDS[k]}</b><small>{"Bullish" if k in BULL else "Bearish"}</small></div>')
+    return f'<div class="ct-shapes">{out}</div>'
+
+
+def b_odds():
+    o = load("patterns")["odds"]
+    rows = [[KINDS[k], f'{o[k]["n"]:,}', f'{o[k]["hit"]:.0f}%', f'{o[k]["any"]:.0f}%', f'{o[k]["fail"]:.0f}%'] for k in KINDS]
+    return table(["Pattern", "Past cases", "Target first", "Random day", "Failed first"], rows)
+
+
+def b_mail():
+    rows = "".join(f'<div class="ml-r">{logo(r["t"])}<span><strong>{r["t"]}</strong><small>{esc(r["n"])}</small></span>'
+                   f'<em class="{"up" if r["k"][0] == "low" else "down"}">{"Buy" if r["k"][0] == "low" else "Sell"}</em></div>' for r in load("landing")["mail"])
+    return (f'<div class="lp-mail ct-mail"><div class="ml-letter"><div class="ml-h">{shell.MARK}<strong>New signals today</strong></div>{rows}</div>'
+            '<svg class="ml-env" viewBox="0 0 400 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L200 96L400 0V170H0Z"/>'
+            '<path class="fold" d="M0 170L162 78M400 170L238 78"/></svg></div>')
+
+
+GAUGES = [("vix", "VIX"), ("t10y2y", "10-year minus 2-year yield"), ("dgs10", "10-year Treasury yield"), ("fedfunds", "Fed funds rate"),
+          ("cpi_yoy", "Inflation (CPI)"), ("unrate", "Unemployment rate"), ("breadth_200", "Stocks above their 200-day average"),
+          ("recession_prob", "Recession probability"), ("walcl", "Fed balance sheet"), ("umcsent", "Consumer sentiment")]
+
+
+def ind(i):
+    if "ind" not in CACHE:
+        CACHE["ind"] = {x["id"]: x for x in load("catalog")["indicators"]}
+    return CACHE["ind"].get(i)
+
+
+UNIT = {"%": "%", "十亿美元": "B", "万亿美元": "T", "倍": "×"}
+
+
+def reading(i):
+    x = ind(i)
+    v = f'{x["latest"]["value"]:,.{x["dec"]}f}{UNIT.get(x["unit"], "")}'
+    return ("$" + v if x["unit"].endswith("亿美元") else v).replace("-", "−")
+
+
+def b_indicators():
+    rows = []
+    for i, name in GAUGES:
+        x = ind(i)
+        if x and x["latest"].get("pct_5y") is not None:
+            p = x["latest"]["pct_5y"]
+            rows.append([f'<a href="../indicators/{i}.html">{name}</a>', reading(i), f'<span class="ct-rank"><i style="left:{p:.0f}%"></i></span>',
+                         day(x["latest"]["date"]) if x["freq"] in "日周" else f'{dt.date.fromisoformat(x["latest"]["date"]):%b %Y}'])
+    return window("The numbers that move markets", f'{len(load("catalog")["indicators"])} indicators', table(["Indicator", "Now", "~5-year range", "*Date"], rows))
+
+
+def heat(v):
+    a = min(.62, abs(v or 0) / 14 * .54 + .07)
+    return f'<span class="ct-heat" style="background:rgba({"0,193,4" if (v or 0) >= 0 else "247,77,5"},{a:.2f})">{pct(v)}</span>'
+
+
+def b_sectors():
+    s = load("sectors")
+    rows = [[f'{esc(x["name"])} <small>{x["etf"]}</small>'] + [heat(x["ret"][k]) for k in ("w", "m", "m3", "y1")]
+            for x in sorted(s["sectors"], key=lambda x: -(x["ret"]["m"] or 0))]
+    return window("Sector performance", day(s["as_of"]), table(["Sector", "~1 week", "1 month", "*3 months", "1 year"], rows, "heat"))
+
+
+def b_industries():
+    s = sorted(load("sectors")["industries"], key=lambda x: -(x["ret"]["m3"] or 0))
+    top = max(abs(x["ret"]["m3"] or 0) for x in s)
+
+    def side(rows):
+        return "".join(f'<div><span>{esc(x["name"])}</span>{bar(x["ret"]["m3"], top)}<b class="{tone(x["ret"]["m3"])}">{pct(x["ret"]["m3"])}</b></div>' for x in rows)
+    return (f'<div class="ct-two"><div class="ct-win"><div class="ct-h"><strong>Leading</strong><span>3 months</span></div><div class="ct-parts">{side(s[:8])}</div></div>'
+            f'<div class="ct-win"><div class="ct-h"><strong>Lagging</strong><span>3 months</span></div><div class="ct-parts">{side(s[::-1][:8])}</div></div></div>')
+
+
+def b_global():
+    g = load("global")
+    rows = [[f'{esc(m["name"])} <small>{esc(m["index"])}</small>', f'<span class="ct-sp">{spark(m["spark"])}</span>', signed(m["ret"]["m"]), signed(m["ret"]["ytd"]), signed(m["ret"]["y1"])]
+            for m in sorted(g["markets"], key=lambda m: -(m["ret"]["ytd"] or 0))]
+    return window("Major stock markets", day(g["as_of"]), table(["Market", "*1 year", "~1 month", "This year", "12 months"], rows))
+
+
+FEAR = {"extreme_fear": "Extreme fear", "fear": "Fear", "neutral": "Neutral", "greed": "Greed", "extreme_greed": "Extreme greed"}
+
+
+def b_share():
+    r = load("crypto")["regimes"]
+    parts = "".join(f'<i class="{x["key"]}" style="flex:{x["pct"]}"></i>' for x in r)
+    keys = "".join(f'<li><i class="{x["key"]}"></i>{FEAR[x["key"]]}<b>{x["pct"]:.0f}%</b></li>' for x in r)
+    return f'<div class="ct-share"><div>{parts}</div><ul>{keys}</ul></div>'
+
+
+def fear_word(v):
+    return next(FEAR[x["key"]] for x in load("crypto")["regimes"] if x["lo"] <= v <= x["hi"])
+
+
+def b_fear():
+    c = load("crypto")
+    v = c["latest"]["value"]
+    return window("Crypto fear and greed", day(c["latest"]["date"]),
+                  f'<div class="ct-now"><b class="big">{v}</b><strong>{fear_word(v)}</strong></div>'
+                  + plot(c["fng_series"], "Crypto Fear and Greed Index", dec=0, lo=0, hi=100, zones=((0, 25, "cold"), (75, 100, "hot"))))
+
+
+def face(f):
+    return (f'<img class="ct-logo" src="../assets/filers/{f["id"]}.webp" alt="" width="28" height="28" loading="lazy">' if f["img"]
+            else f'<i class="ct-logo">{esc(f["name"][0])}</i>')
+
+
+def b_holdings():
+    h = load("holdings")
+    want = ("Warren Buffett", "Cathie Wood", "Bill Ackman", "Ray Dalio", "George Soros", "Stanley Druckenmiller", "David Tepper", "Li Lu")
+    rows = []
+    for f in sorted((f for f in h["filers"] if f["person"] in want), key=lambda f: want.index(f["person"])):
+        top = " ".join(f'<a href="{stock_href(x["ticker"])}">{x["ticker"]}</a>' for x in f["top"][:3] if x.get("ticker"))
+        rows.append([f'<a class="ct-stock" href="../app.html#/holdings">{face(f)}<span><b>{esc(f["person"])}</b><small>{esc(f["name"])}</small></span></a>',
+                     money(f["value"]), str(f["count"]), top])
+    return window("Famous portfolios", f'{len(h["filers"])} investors', table(["Investor", "Value", "Stocks", "*Top three"], rows))
+
+
+def b_flows():
+    h = load("holdings")
+
+    def side(title, rows):
+        return (f'<div class="ct-win"><div class="ct-h"><strong>{title}</strong><span>Investors</span></div>'
+                + table(["Stock", "Investors"], [[stock(r["t"], r["n"]), str(len(r["by"]) + r["other"])] for r in rows[:6]], "bare") + "</div>")
+    return f'<div class="ct-two">{side("Most bought", h["bought"])}{side("Most sold", h["sold"])}</div>'
+
+
+def b_insiders():
+    d, n = load("insiders"), names()
+    rows = [[stock(r[1], n.get(r[1], "")), f'{esc(r[2].title() if r[2].isupper() else r[2])} <small>{ROLES.get(r[3], r[3])}</small>', f"<b>{money(r[4])}</b>", day(r[0])]
+            for r in d["big"][:8]]
+    return window("Largest purchases", "past month", table(["Stock", "*Buyer", "Value", "~Date"], rows))
+
+
+def b_buysell():
+    m = load("insiders")["months"][-24:]
+    top = max(max(x[1], x[2]) for x in m)
+    cols = "".join(f'<div title="{x[0]}: {x[1]} buying, {x[2]} selling"><i class="up" style="height:{x[1] / top * 100:.1f}%"></i><i class="down" style="height:{x[2] / top * 100:.1f}%"></i></div>' for x in m)
+    years = "".join(f'<span style="left:{k / len(m) * 100:.1f}%">{x[0][:4]}</span>' for k, x in enumerate(m) if x[0].endswith("-01"))
+    return ('<figure class="ct-cols"><div class="ct-key"><span><i class="up"></i>Companies with insiders buying</span><span><i class="down"></i>Companies with insiders selling</span></div>'
+            f'<div class="ct-bars">{cols}</div><div class="ct-x">{years}</div></figure>')
+
+
+def drawdown():
+    m = load("history")["markets"][0]["m"]
+    y, mo, peak, out = 1927, 12, 0, []
+    for v in m:
+        peak = max(peak, v)
+        out.append([f"{y}-{mo:02d}-28", (v / peak - 1) * 100])
+        y, mo = (y, mo + 1) if mo < 12 else (y + 1, 1)
+    return out
+
+
+def b_drawdown():
+    return plot(drawdown(), "S&P 500 below its last peak", unit="%", dec=0, hi=0, base=0)
+
+
+def falls():
+    return load("panic")["markets"][0]["past"]
+
+
+def b_falls():
+    rows = [[f'{day(p["peak"])}', f'{day(p["low"])}', f'<span class="down">{pct(p["depth"])}</span>', f'{p["days"]:,}', f'{p["rec"]:,}' if p["rec"] else "—"]
+            for p in sorted(falls(), key=lambda p: p["depth"])[:10]]
+    return table(["Peak", "*Low", "Fall", "*Trading days to the low", "Days back to the peak"], rows)
+
+
+def b_falls_win():
+    return window("S&P 500 below its last peak", "since 1928", b_drawdown())
+
+
+def b_recent_falls():
+    rows = [[f'{day(p["peak"])}', f'{day(p["low"])}', f'<span class="down">{pct(p["depth"])}</span>', f'{p["days"]:,}', f'{p["rec"]:,}' if p["rec"] else "—"]
+            for p in falls()[::-1][:8]]
+    return table(["Peak", "*Low", "Fall", "*Trading days to the low", "Days back to the peak"], rows)
+
+
+EVENTS = {"any": "Any day", "drop3": "Day down 3% or more", "off10": "First close 10% below the peak", "off20": "First close 20% below the peak",
+          "vix30": "VIX closes above 30", "death": "50-day average falls below the 200-day"}
+
+
+def events(keys):
+    e = {x["k"]: x for x in load("history")["markets"][0]["events"]}
+    return table(["After", "Times", "*3 months", "12 months", "Higher a year later"],
+                 [[EVENTS[k], f'{e[k]["n"]:,}', signed(e[k]["fwd"]["3m"][0]), signed(e[k]["fwd"]["12m"][0]), f'{e[k]["fwd"]["12m"][1]}%'] for k in keys])
+
+
+def buckets(i, dec=1):
+    b = next(x for x in load("research")["base"] if x["id"] == i)
+    now, rows = ind(i)["latest"]["value"], []
+    for x in b["buckets"]:
+        lo, hi = x["lo"], x["hi"]
+        f = f"{{:.{dec}f}}"
+        name = f"Below {f.format(hi)}" if lo is None else f"Above {f.format(lo)}" if hi is None else f"{f.format(lo)} to {f.format(hi)}"
+        here = (lo is None or now >= lo) and (hi is None or now < hi)
+        rows.append([name.replace("-", "−") + (' <em class="sig-tag">now</em>' if here else ""), signed(x["fwd"]["3m"]["med"]), signed(x["fwd"]["12m"]["med"]), f'{x["fwd"]["12m"]["win"]:.0f}%'])
+    return table(["Reading", "3 months later", "12 months later", "Higher a year later"], rows)
+
+
+def b_fall_types():
+    p = falls()
+    small, big = [x for x in p if x["depth"] > -20], [x for x in p if x["depth"] <= -20]
+    mid = lambda g, k: statistics.median(x[k] for x in g)  # noqa: E731
+    return table(["", "Fell 10% to 20%", "Fell 20% or more"], [
+        ["Times since 1928", str(len(small)), str(len(big))],
+        ["Typical fall"] + [f'<span class="down">{pct(mid(g, "depth"), 0)}</span>' for g in (small, big)],
+        ["Trading days to the low"] + [f'{mid(g, "days"):.0f}' for g in (small, big)],
+        ["Days back to the peak"] + [f'{mid(g, "rec"):.0f}' for g in (small, big)],
+        ["Longest way back"] + [f'{max(x["rec"] for x in g):,}' for g in (small, big)]])
+
+
+def b_berkshire():
+    f = next(x for x in load("holdings")["filers"] if x["id"] == "berkshire")
+    top = f["top"][0]["weight"]
+    rows = [[stock(x["ticker"], x["name"]) if x.get("ticker") else esc(x["name"]), money(x["value"]), bar(x["weight"], top, cls="ink"), f'{x["weight"]:.1f}%'] for x in f["top"][:8]]
+    return window("Berkshire Hathaway", f["quarter"], table(["Stock", "Value", "*Share", "Portfolio"], rows))
+
+
+BLOCKS = {      # name in the text -> what it draws
+    "score": b_score, "signals": b_signals, "wins": b_wins, "patterns": b_patterns, "shapes": b_shapes, "odds": b_odds, "mail": b_mail,
+    "indicators": b_indicators, "sectors": b_sectors, "industries": b_industries, "global": b_global, "fear": b_fear, "share": b_share,
+    "holdings": b_holdings, "flows": b_flows, "insiders": b_insiders, "buysell": b_buysell, "falls_win": b_falls_win, "falls": b_falls,
+    "recent_falls": b_recent_falls, "drawdown": b_drawdown,
+    "events_dip": lambda: events(("any", "off10", "off20", "drop3", "vix30")),
+    "events_fall": lambda: events(("any", "off10", "off20")),
+    "falls_table": b_falls, "fall_types": b_fall_types, "berkshire": b_berkshire,
+    "vix_buckets": lambda: buckets("vix"), "curve_buckets": lambda: buckets("t10y2y", 2),
+    "vix_chart": lambda: plot(daily("vix"), "VIX since 1990", dec=1, lo=0, zones=((30, 200, "hot"),)),
+    "curve_chart": lambda: plot(daily("t10y2y"), "10-year minus 2-year Treasury yield", unit="%", dec=2, base=0, recessions=True,
+                                zones=((-9, 0, "hot"),), caption="Shaded: US recessions dated by the NBER."),
+    "fear_chart": lambda: plot(load("crypto")["fng_series"], "Crypto Fear and Greed Index", dec=0, lo=0, hi=100, zones=((0, 25, "cold"), (75, 100, "hot"))),
+}
+
+
+def opposite():
+    """Share of days on which the VIX and the S&P 500 moved in opposite directions."""
+    with open(os.path.join(ROOT, "data", "raw", "cboe", "SPX.csv"), encoding="utf-8") as f:
+        spx = {"-".join((r[0][6:], r[0][:2], r[0][3:5])): float(r[-1]) for r in (x.strip().split(",") for x in list(f)[1:]) if r[-1]}
+    d = [(v, spx[k]) for k, v in daily("vix") if k in spx]
+    moves = [((b[0] - a[0]), (b[1] - a[1])) for a, b in zip(d, d[1:]) if a[0] != b[0] and a[1] != b[1]]
+    return sum((x > 0) != (y > 0) for x, y in moves) / len(moves) * 100
+
+
+def values():
+    """Figures an article or a page may use in its text."""
+    p, e = load("panic")["markets"][0], {x["k"]: x for x in load("history")["markets"][0]["events"]}
+    vix = next(x for x in load("research")["base"] if x["id"] == "vix")["buckets"]
+    curve = next(x for x in load("research")["base"] if x["id"] == "t10y2y")["buckets"]
+    m, h, o, c = load("insiders")["months"], load("holdings"), load("patterns"), load("crypto")
+    cur, st, last = p["current"], load("site_stats"), m[-2]
+    fg = {x["key"]: x["pct"] for x in c["regimes"]}
+    buff = next(f for f in h["filers"] if f["id"] == "berkshire")
+    vd = daily("vix")
+    high, low = max(vd, key=lambda x: x[1]), min(vd, key=lambda x: x[1])
+    v = {
+        "stocks": f'{st["instruments"]:,}', "equities": f'{st["equities"]:,}', "indicators": st["indicators"], "filers": len(h["filers"]),
+        "signals_month": len(load("recent")["rows"]), "score": f'{load("catalog")["composite"]["score"]:.0f}',
+        "falls": p["stats"]["n"], "falls20": p["stats"]["worst20"], "fall_mid": f'{-p["stats"]["medDepth"]:.0f}%', "fall_days": p["stats"]["medDays"],
+        "fall_worst": f'{-min(x["depth"] for x in p["past"]):.0f}%',
+        "now_below": f'{-cur["depth"]:.1f}%' if cur else "0%", "now_peak": day(cur["peak"]) if cur else "", "now_low": f'{-cur["trough"]:.1f}%' if cur else "0%",
+        "vix_now": reading("vix"), "vix_day": day(ind("vix")["latest"]["date"]), "vix_top": f'{vix[-1]["lo"]:.0f}', "vix_low": f'{vix[0]["hi"]:.0f}',
+        "vix_top_12m": pct(vix[-1]["fwd"]["12m"]["med"], 0).lstrip("+"), "vix_low_12m": pct(vix[0]["fwd"]["12m"]["med"], 0).lstrip("+"),
+        "vix_max": f"{high[1]:.2f}", "vix_max_day": day(high[0]), "vix_min": f"{low[1]:.2f}", "vix_min_day": day(low[0]),
+        "vix_mid": f"{statistics.median(x[1] for x in vd):.1f}", "vix_30_share": f"{sum(x[1] > 30 for x in vd) / len(vd) * 100:.0f}%", "vix_opposite": f"{opposite():.0f}%",
+        "curve_now": reading("t10y2y"), "curve_day": day(ind("t10y2y")["latest"]["date"]),
+        "curve_low_12m": pct(curve[0]["fwd"]["12m"]["med"], 0).lstrip("+"),
+        "ins_month": f"{dt.date.fromisoformat(last[0] + '-01'):%B %Y}", "ins_buy": last[1], "ins_sell": last[2],
+        "ins_flips": sum(x[1] > x[2] for x in m), "ins_ratio": f"{sum(x[2] for x in m) / sum(x[1] for x in m):.0f}",
+        "quarter": f'Q{h["quarter"][-1]} {h["quarter"][:4]}', "buffett_value": money(buff["value"]), "buffett_count": buff["count"],
+        "buffett_top": buff["top"][0]["name"], "buffett_weight": f'{buff["top"][0]["weight"]:.0f}%',
+        "pat_cases": f'{sum(x["n"] for x in o["odds"].values()):,}', "pat_now": len(o["rows"]),
+        "fear_now": c["latest"]["value"], "fear_word": fear_word(c["latest"]["value"]).lower(), "fear_day": day(c["latest"]["date"]),
+        "fear_ext": f'{fg["extreme_fear"]:.0f}%', "greed_ext": f'{fg["extreme_greed"]:.0f}%', "fear_both": f'{fg["extreme_fear"] + fg["fear"]:.0f}%',
+        "sectors_n": len(load("sectors")["sectors"]), "industries_n": len(load("sectors")["industries"]), "markets_n": len(load("global")["markets"]),
+    }
+    for k in ("any", "off10", "off20", "vix30"):
+        v[f"{k}_n"], v[f"{k}_12m"], v[f"{k}_up"] = f'{e[k]["n"]:,}', pct(e[k]["fwd"]["12m"][0], 0).lstrip("+"), f'{e[k]["fwd"]["12m"][1]}%'
+    return v
+
+
+# ------------------------------------------------------------------ text to HTML
+APP = {r for r, _, _, _ in shell.FEATURES}
+
+
+def target(ref):
+    """An internal reference as a link from a page one folder down."""
+    kind, _, name = ref.partition(":")
+    return {"feature": lambda: f"../features/{shell.SLUG[name]}.html", "learn": lambda: f"../learn/{name}.html",
+            "indicator": lambda: f"../indicators/{name}.html", "stock": lambda: stock_href(name),
+            "app": lambda: f"../app.html#/{name}", "page": lambda: f"../{name}"}[kind]()
+
+
+def inline(s, vals, refs):
+    s = esc(s, quote=False)
+    s = re.sub(r"\{\{(\w+)\}\}", lambda m: esc(str(vals[m[1]])), s)
+    s = re.sub(r"\[\^(\w+)\]", lambda m: f'<sup><a href="#ref-{refs.index(m[1]) + 1}" aria-label="Source {refs.index(m[1]) + 1}">{refs.index(m[1]) + 1}</a></sup>', s)
+    s = re.sub(r"\[([^\]]+)\]\((\w+:[^)]+)\)", lambda m: f'<a href="{m[2] if m[2].startswith("http") else target(m[2])}">{m[1]}</a>', s)
+    s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
+    return re.sub(r"\*(.+?)\*", r"<em>\1</em>", s)
+
+
+def anchor(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def markdown(text, vals=None, refs=(), block=None):
+    out = []
+    for part in re.split(r"\n\s*\n", text.strip()):
+        part = part.strip()
+        solo = re.fullmatch(r"\{\{(\w+)\}\}", part)
+        if solo and solo[1] in BLOCKS:
+            out.append(f'<div class="ct-block">{(block or (lambda b: BLOCKS[b]()))(solo[1])}</div>')
+        elif part.startswith("### "):
+            out.append(f"<h3>{inline(part[4:], vals, refs)}</h3>")
+        elif part.startswith("## "):
+            out.append(f'<h2 id="{anchor(part[3:])}">{inline(part[3:], vals, refs)}</h2>')
+        elif part.startswith("- "):
+            out.append("<ul>" + "".join(f"<li>{inline(x.strip(), vals, refs)}</li>" for x in re.split(r"(?:^|\n)- ", part)[1:]) + "</ul>")
+        else:
+            out.append(f"<p>{inline(' '.join(part.split()), vals, refs)}</p>")
+    return "\n".join(out)
+
+
+def article(path):
+    """A Learn file as a dict: header fields, refs in the order they are first cited, body."""
+    with open(path, encoding="utf-8") as f:
+        head, body = f.read().split("\n---\n", 1)
+    a = {"slug": os.path.basename(path)[:-3], "body": body, "refs": {}, "holds": []}
+    for ln in head.strip().splitlines():
+        k, _, v = ln.partition(": ")
+        if k == "ref":
+            key, who, title, where, url = (x.strip() for x in v.split(" | "))
+            a["refs"][key] = (who, title, where, url)
+        elif k == "holds":
+            a["holds"].append(v)
+        else:
+            a[k] = v
+    a["features"], a["related"] = a["features"].split(), a["related"].split()
+    a["cited"] = list(dict.fromkeys(re.findall(r"\[\^(\w+)\]", body)))
+    return a
+
+
+def articles():
+    if "articles" not in CACHE:
+        CACHE["articles"] = sorted((article(p) for p in glob.glob(os.path.join(LEARN, "*.md"))), key=lambda a: int(a["order"]))
+    return CACHE["articles"]
+
+
+# ------------------------------------------------------------------ pages
+def ld(*items):
+    return "".join('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", **i}, ensure_ascii=False).replace("<", "\\u003c") + "</script>\n" for i in items)
+
+
+def crumbs(*items):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": k + 1, "name": n, "item": f"{SITE_URL}/{p}"} for k, (n, p) in enumerate((("DipGod", ""), *items))]}
+
+
+def write(path, title, desc, main, data, kind="website"):
+    out = os.path.join(SITE, path)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    doc = shell.document(path, title, desc, main, css=("content",), ld=data, kind=kind)
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(doc.replace('<script>Site.start();</script>', '<script src="../assets/content.js"></script>\n<script>Site.start();</script>'))
+
+
+def trail(*items):
+    return '<nav class="ct-trail" aria-label="Breadcrumb">' + " / ".join(f'<a href="{h}">{esc(t)}</a>' for t, h in items) + "</nav>"
+
+
+def feature_cards(routes):
+    ico = {r: i for r, _, i, _ in shell.FEATURES}
+    return '<div class="ct-feats">' + "".join(
+        f'<a href="../features/{shell.SLUG[r]}.html">{shell.icon(ico[r])}<b data-l="n.{r}">{shell.W["n." + r]}</b><small data-l="d.{r}">{shell.W["d." + r]}</small></a>' for r in routes) + "</div>"
+
+
+def minutes(a):
+    return max(2, round(len(re.sub(r"\{\{\w+\}\}|\(\w+:[^)]*\)", "", a["body"]).split()) / 220))
+
+
+def article_cards(arts, h="h3"):
+    return '<div class="ct-arts">' + "".join(
+        f'<a href="../learn/{a["slug"]}.html"><small>{esc(a["topic"])}</small><{h}>{esc(a["title"])}</{h}><p>{esc(a["desc"])}</p></a>' for a in arts) + "</div>"
+
+
+def end(route, words):
+    return (f'<section class="lp-end"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap"><h2>{esc(words)}</h2>'
+            f'<a class="btn btn-lg" href="../app.html#/{route}">Open DipGod</a></div></section>')
+
+
+def feature_page(route, slug, vals, arts):
+    c = COPY[route]
+    path = f"features/{slug}.html"
+    txt = lambda s: inline(s, vals, [])  # noqa: E731
+    points = "".join(f"<div><h3>{txt(h)}</h3><p>{txt(p)}</p></div>" for h, p in c["points"])
+    more = "".join(f'<section class="lp-sec{" grey" if k % 2 else ""}"><div class="lp-wrap"><h2>{txt(h)}</h2>'
+                   + (f'<p class="lp-sub">{txt(p)}</p>' if p else "") + f"{BLOCKS[b]()}</div></section>" for k, (h, p, b) in enumerate(c.get("more", ()), 1))
+    faq = "".join(f'<details{" open" if not k else ""}><summary><span>{txt(q)}</span>{shell.icon("chevron-down")}</summary><p>{txt(a)}</p></details>' for k, (q, a) in enumerate(c["faq"]))
+    read = [a for a in arts if route in a["features"]][:3]
+    others = [r for g in shell.GROUPS for r, _, _, gg in shell.FEATURES if gg == g and r in c["next"]]
+    odd = len(c.get("more", ())) % 2
+    main = f"""<main id="main" lang="en">
+<section class="lp-hero ct-hero"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap">
+<h1>{txt(c["h1"])}</h1>
+<p class="lp-sub">{txt(c["sub"])}</p>
+<div class="lp-cta"><a class="btn btn-primary btn-lg" href="../app.html#/{route}">{esc(c["cta"])}</a></div>
+</div></section>
+<section class="lp-stage ct-stage"><div class="lp-wrap">{BLOCKS[c["block"]]()}
+<div class="ct-points">{points}</div></div></section>
+{more}
+<section class="lp-sec{"" if odd else " grey"}" id="faq"><div class="lp-wrap"><h2>Common questions</h2><div class="lp-faq">{faq}</div></div></section>
+<section class="lp-sec{" grey" if odd else ""}"><div class="lp-wrap"><h2>Keep going</h2>{article_cards(read)}{feature_cards(others)}</div></section>
+{end(route, c["end"])}
+</main>"""
+    plain = lambda s: re.sub(r"<[^>]+>", "", txt(s))  # noqa: E731
+    data = ld(crumbs(("Features", "features/index.html"), (shell.W["n." + route], path)),
+              {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": html.unescape(plain(q)), "acceptedAnswer": {"@type": "Answer", "text": html.unescape(plain(a))}} for q, a in c["faq"]]})
+    write(path, c["title"], c["desc"], main, data)
+    return path
+
+
+def features_index():
+    parts = "".join(f'<h2 data-l="n.g.{g}">{shell.W["n.g." + g]}</h2>' + feature_cards([r for r, _, _, gg in shell.FEATURES if gg == g]) for g in shell.GROUPS)
+    main = f"""<main id="main">
+<section class="lp-hero ct-hero"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap"><h1 data-l="n.h">{shell.W["n.h"]}</h1><p class="lp-sub" data-l="n.p">{shell.W["n.p"]}</p></div></section>
+<section class="ct-hub"><div class="lp-wrap">{parts}</div></section>
+</main>"""
+    path = "features/index.html"
+    write(path, "Features: signals, charts and market data", "Buy and sell signals, chart patterns, market indicators, 13F holdings, insider trades and more. See everything DipGod can do, free.",
+          main, ld(crumbs(("Features", path))))
+    return path
+
+
+def article_page(a, vals, arts):
+    path = f'learn/{a["slug"]}.html'
+    refs = "".join(f'<li id="ref-{k + 1}">{esc(who)}. <a href="{esc(url)}" rel="noopener" target="_blank">{esc(title)}</a>. {esc(where)}.</li>'
+                   for k, (who, title, where, url) in enumerate(a["refs"][r] for r in a["cited"]))
+    toc = "".join(f'<li><a href="#{anchor(h)}">{inline(h, vals, a["cited"])}</a></li>' for h in re.findall(r"(?m)^## (.+)$", a["body"]))
+    lead, rest = a["body"].strip().split("\n\n", 1)
+    by = {x["slug"]: x for x in arts}
+    d = dt.date.fromisoformat(a["updated"])
+    main = f"""<main id="main" lang="en">
+<article class="ct-article">
+{trail(("Learn", "index.html"), (a["topic"], "index.html"))}
+<h1>{esc(a["title"])}</h1>
+<p class="ct-by"><a href="../about.html">DipGod</a> · <time datetime="{a["updated"]}">{d:%B} {d.day}, {d.year}</time> · {minutes(a)} min read</p>
+<div class="ct-body">{markdown(lead, vals, a["cited"])}
+<nav class="ct-toc" aria-label="Contents"><ul>{toc}</ul></nav>
+{markdown(rest, vals, a["cited"])}
+<h2 id="sources">Sources</h2><ol class="ct-refs">{refs}</ol></div>
+</article>
+<section class="lp-sec grey"><div class="lp-wrap"><h2>Keep going</h2>{article_cards([by[s] for s in a["related"]])}{feature_cards(a["features"])}</div></section>
+</main>"""
+    data = ld(crumbs(("Learn", "learn/index.html"), (a["title"], path)),
+              {"@type": "Article", "headline": a["title"], "description": a["desc"], "datePublished": a["date"], "dateModified": a["updated"],
+               "mainEntityOfPage": f"{SITE_URL}/{path}", "image": f"{SITE_URL}/assets/share.png",
+               "author": {"@type": "Organization", "name": "DipGod", "url": f"{SITE_URL}/about.html"},
+               "publisher": {"@type": "Organization", "name": "DipGod", "url": SITE_URL, "logo": {"@type": "ImageObject", "url": f"{SITE_URL}/assets/touch-icon.png"}},
+               "citation": [a["refs"][r][3] for r in a["cited"]]})
+    write(path, a["seo"], a["desc"], main, data, "article")
+    return path, a["updated"]
+
+
+def learn_index(arts):
+    path = "learn/index.html"
+    main = f"""<main id="main" lang="en">
+<section class="lp-hero ct-hero"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap"><h1>Learn how markets move</h1><p class="lp-sub">Clear answers to the questions investors ask, backed by a century of data.</p></div></section>
+<section class="ct-hub"><div class="lp-wrap">{article_cards(arts, "h2")}</div></section>
+</main>"""
+    write(path, "Learn: how the stock market works", "Plain answers on buying the dip, the VIX, yield curves, corrections, 13F filings, insider buying, chart patterns and more.",
+          main, ld(crumbs(("Learn", path))))
+    return path, max(a["updated"] for a in arts)
+
+
+def holds(rule, raw):
+    """Whether a comparison the text relies on ("off10_12m > any_12m") is still true in today's data."""
+    a, op, b = rule.split()
+    num = lambda k: float(re.sub(r"[^\d.−-]", "", str(raw[k])).replace("−", "-")) if k in raw else float(k)  # noqa: E731
+    return num(a) > num(b) if op == ">" else num(a) < num(b)
+
+
+def build():
+    """Write every page. Returns [(path, last change)] for the sitemap."""
+    for d in ("features", "learn"):
+        shutil.rmtree(os.path.join(SITE, d), ignore_errors=True)
+    vals, arts, today = values(), articles(), load("screener")["as_of"]
+    urls = [(features_index(), today)] + [(feature_page(r, s, vals, arts), today) for r, s, _, _ in shell.FEATURES]
+    urls += [learn_index(arts)] + [article_page(a, vals, arts) for a in arts]
+    for a in arts:
+        for rule in a["holds"]:
+            if not holds(rule, vals):
+                print(f"  WARNING learn/{a['slug']}: the text says {rule}, the data no longer does")
+    print(f"content: {len(shell.FEATURES)} feature pages, {len(arts)} articles")
+    return urls
+
+
+def lint():
+    """Problems in the copy that need no data to find."""
+    bad, arts = [], articles()
+    slugs = {a["slug"] for a in arts}
+    routes = {r for r, _, _, _ in shell.FEATURES}
+
+    def meta(where, title, desc):
+        if not 25 <= len(title) <= 55:
+            bad.append(f"{where}: title has {len(title)} characters (25 to 55)")
+        if not 90 <= len(desc) <= 160:
+            bad.append(f"{where}: description has {len(desc)} characters (90 to 160)")
+
+    def links(where, text):
+        for kind, name in re.findall(r"\]\((\w+):([^)]+)\)", text):
+            if (kind == "feature" and name not in routes) or (kind == "learn" and name not in slugs) or kind not in ("feature", "learn", "indicator", "stock", "app", "page", "https"):
+                bad.append(f"{where}: link to {kind}:{name}")
+    if set(COPY) != routes:
+        bad.append(f"features.py and site_shell.FEATURES differ: {sorted(set(COPY) ^ routes)}")
+    for r, c in COPY.items():
+        meta(r, c["title"], c["desc"])
+        links(r, json.dumps(c))
+        if not any(r in a["features"] for a in arts):
+            bad.append(f"{r}: no Learn article belongs to it")
+        bad += [f"{r}: next → {x}" for x in c["next"] if x not in routes or x == r]
+    for a in arts:
+        meta(a["slug"], a["seo"], a["desc"])
+        links(a["slug"], a["body"])
+        body = re.findall(r"\]\((\w+):", a["body"])
+        if len(a["cited"]) < 4:
+            bad.append(f"{a['slug']}: {len(a['cited'])} sources")
+        if sum(k in ("feature", "learn", "indicator", "stock", "app") for k in body) < 5:
+            bad.append(f"{a['slug']}: fewer than five internal links")
+        bad += [f"{a['slug']}: source {k} {why}" for k, why in
+                [(k, "is not listed") for k in a["cited"] if k not in a["refs"]] + [(k, "is never cited") for k in a["refs"] if k not in a["cited"]]]
+        bad += [f"{a['slug']}: related → {x}" for x in a["related"] if x not in slugs or x == a["slug"]]
+        bad += [f"{a['slug']}: unknown feature {x}" for x in a["features"] if x not in routes]
+    return bad
+
+
+if __name__ == "__main__":
+    for x in lint():
+        print("  lint:", x)
+    build()

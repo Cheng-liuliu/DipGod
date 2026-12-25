@@ -16,9 +16,13 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from html import unescape
 
+import build_content
+import site_shell
+from content.features import COPY
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
-BUILT = ("data/", "stocks/", "indicators/")      # made by update.sh, not in git
+BUILT = ("data/", "stocks/", "indicators/", "features/", "learn/")   # made by update.sh, not in git
 SAME_EVERYWHERE = {"scr.col.chg"}                # "1D": the English text serves every language
 
 I18N_JS = """
@@ -139,7 +143,6 @@ def help_pages(ok, bad):
     if r.returncode:
         return bad("帮助页文案", f"文案文件无法加载：{r.stderr.strip()[:200]}")
     pack, wrong, used = json.loads(r.stdout), [], set()
-    langs = set(re.findall(r'\["([\w-]+)", "', read("assets", "site.js")))
     for name in ("faq.html", "about.html", "404.html", "privacy.html", "terms.html", "index.html"):
         for key, text in re.findall(r'data-l="([\w.-]+)"[^>]*>([^<]*)<', read(name)):
             used.add(key)
@@ -147,12 +150,31 @@ def help_pages(ok, bad):
                 wrong.append(f"{name} {key}")
             elif key not in pack["en"] and name != "index.html":
                 wrong.append(f"{name} 用到未定义的 {key}")
-    idle = sorted(set(pack["en"]) - used - {"theme.system", "theme.light", "theme.dark", "w.buy", "w.sell"})
+    idle = sorted(set(pack["en"]) - used - {"w.buy", "w.sell"})
     empty = [f"{c} {k}" for c, v in pack.items() for k, x in v.items() if not x.strip()]
-    if wrong or idle or empty or langs != set(pack) or len(pack) != 8:
-        bad("帮助页文案", f"与文案不一致 {wrong[:4]}，没用到 {idle[:4]}，空白 {empty[:4]}，语言 {sorted(langs ^ set(pack))}")
+    if wrong or idle or empty or len(pack) != 8:
+        bad("帮助页文案", f"与文案不一致 {wrong[:4]}，没用到 {idle[:4]}，空白 {empty[:4]}，语言 {sorted(pack)}")
     else:
         ok("帮助页文案", f"{len(pack['en'])} 条 × {len(pack)} 种语言齐全，网页里的英文与文案一致")
+
+
+def shared_shell(ok, bad):
+    """One header and footer on every page, and a landing page for every sidebar module."""
+    stale = site_shell.sync(write=False)
+    routes = set(re.findall(r'data-route="([\w-]+)"', read("app.html"))) - {"settings"}
+    odd = sorted(routes ^ set(site_shell.SLUG)) + sorted(set(site_shell.SLUG) ^ set(COPY))
+    if stale or odd:
+        bad("导航与功能页", f"页头页脚过期 {stale}（运行 python3 pipeline/site_shell.py），侧栏与功能页不对应 {odd}")
+    else:
+        ok("导航与功能页", f"{len(site_shell.PAGES)} 个页面的页头页脚一致，{len(routes)} 个侧栏模块都有功能页")
+
+
+def content(ok, bad):
+    wrong = build_content.lint()
+    if wrong:
+        bad("功能页与文章", "; ".join(wrong[:6]))
+    else:
+        ok("功能页与文章", f"{len(COPY)} 个功能页、{len(build_content.articles())} 篇文章的标题、描述、站内链接和参考来源齐全")
 
 
 def wording(ok, bad):
@@ -173,7 +195,7 @@ def wording(ok, bad):
 
 
 def run(ok, bad):
-    for check in (syntax, pages, time_axis, translations, help_pages, wording):
+    for check in (syntax, pages, time_axis, translations, help_pages, shared_shell, content, wording):
         try:
             check(ok, bad)
         except Exception as e:  # noqa: BLE001  one broken check must not hide the others

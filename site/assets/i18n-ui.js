@@ -345,4 +345,8 @@ Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es 
     STAT.forEach(function (k, i) { dict[k] = vals[i]; });
     put(loc, dict);
   });
+  /* the settings page */
+  [["en", "Settings", "Language", "Appearance"], ["zh-TW", "設定", "語言", "外觀"], ["ja", "設定", "言語", "外観"], ["ko", "설정", "언어", "화면 모드"],
+   ["de", "Einstellungen", "Sprache", "Darstellung"], ["fr", "Réglages", "Langue", "Apparence"], ["nl", "Instellingen", "Taal", "Weergave"],
+   ["es", "Ajustes", "Idioma", "Apariencia"]].forEach(function (r) { put(r[0], { "nav.settings": r[1], "set.lang": r[2], "set.theme": r[3] }); });
 })();

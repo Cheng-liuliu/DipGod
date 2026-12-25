@@ -71,6 +71,9 @@ pipeline/
   recent_signals.py  每只标的近 21 个交易日内最近一次买卖信号 -> data/recent.json
   fetch_logos.py     下载公司图标与机构头像（手动运行，结果进 git）
   build_landing.py   落地页用的小数据包：历史走势与买卖点、持仓、跌幅（约 20 KB），以及跑马灯的历史信号成绩 wins.js（约 1 KB）
+  site_shell.py      公开页面共用的页头与页脚、功能清单 FEATURES；直接运行会更新 6 个手写页面
+  content/           功能落地页文案 features.py 与文章 learn/*.md
+  build_content.py   功能落地页 site/features/ 与文章 site/learn/，由 build_pages.py 调用
   build_pages.py     个股 / 指标静态页、sitemap.xml、robots.txt（供搜索引擎收录）
   stamp_assets.py    发布时给脚本和样式的地址加内容版本号（只改 _site），避免新页面用到缓存里的旧脚本
   prune.py           清理过期 13F 与冗余缓存
@@ -81,7 +84,9 @@ site/
   app.html           工作台（侧栏 + 顶栏 + 10 个模块 + 页脚）
   privacy.html terms.html   隐私政策与服务条款（Google 登录要求提供）
   assets/shell.css   设计令牌、侧栏、顶栏、控件规范、响应式
-  assets/shell.js    抽屉、语言/主题菜单
+  assets/shell.js    抽屉、设置页（语言 / 显示模式）
+  assets/site.js     公开页面共用：Features 菜单、语言与主题的应用、回到顶部
+  assets/content.css content.js   功能落地页与文章的样式、图表悬停
   assets/landing.css 落地页样式
   assets/landing.js  落地页文案（8 种语言）、图表、各模块预览
   assets/zones.js    指标的过高 / 过低区间：阈值、名称、着色（落地页与工作台共用）
@@ -95,7 +100,7 @@ site/
   assets/logos/      公司与 ETF 图标，每张不到 1 KB，按需加载；缺图时显示首字母
   assets/filers/     机构图标与投资人头像，头像出处见 credits.html
   assets/pages.css   静态个股 / 指标页样式
-  stocks/ indicators/ sitemap.xml robots.txt   由 build_pages.py 生成，不进 git
+  features/ learn/ stocks/ indicators/ sitemap.xml robots.txt   由 build_pages.py 生成，不进 git
   data/sectors.json     11 个板块 + 49 个行业：各周期收益与相对标普；日线在 data/sector_px/
   data/global.json      12 个市场 + 3 个汇率
   data/research.json    条件基准率、回撤登记、季节性
@@ -133,13 +138,13 @@ data/raw/            原始数据缓存（可删除后重下）
 | 页面 | 文件 | 内容 |
 |---|---|---|
 | **落地页** | `site/index.html` | 导航、标题与入口、信号窗口（买入/卖出列表 + 所选股票一年走势与买卖点 + 6 个市场）、规模数字、综合指数、可切换的指标区间图、自选股与提醒邮件、6 张模块卡、页脚；全部用当天真实数据 |
-| **工作台** | `site/app.html` | 左侧栏 10 个模块 + 顶栏（搜索/语言/主题）+ 内容区；移动端改为抽屉式侧栏与底部标签栏 |
+| **工作台** | `site/app.html` | 左侧栏 10 个模块 + 顶栏（搜索）+ 内容区；移动端改为抽屉式侧栏与底部标签栏 |
 
 设计系统：
 - `assets/shell.css` — 令牌（字阶、间距、圆角、控件尺寸 `--ctl-h`）、按钮/下拉/输入、侧栏、顶栏、响应式
 - `assets/landing.css` — 落地页布局
 - `assets/icons.js` — Phosphor 实心图标 sprite（MIT 许可），用 `<svg class="i"><use href="#i-xxx"/></svg>` 引用
-- `assets/shell.js` — 抽屉、语言/主题菜单
+- `assets/shell.js` — 抽屉、设置页（语言 / 显示模式）
 - `assets/landing.js` — 落地页文案（8 种语言，与工作台共用语言设置）、`plot()` 画图表、`previews()` 画各模块预览；信号、持仓、跌幅来自 `data/landing.js`，避免首页加载 2 MB 的信号数据；`results()` 画成绩网格，`watch()` 画按市值排的 logo 墙
 
 **视觉规则**（2026-12-24 起以 Tradytics 的界面为参考，只借鉴布局与交互，不用它的标志、字体和图形）：
@@ -194,6 +199,16 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
 
 工作台用 hash 路由，搜索引擎看不到 `#` 之后的内容。`build_pages.py` 因此为每个指标、每只标普 500 / 纳指 100 成分股
 各生成一个英文静态页，加两个目录页，并写出 `sitemap.xml`（约 630 个网址）和 `robots.txt`。信号规则与 `app.js` 相同。
+
+**功能落地页**（`site/features/`）：工作台侧栏的每个模块一页，承担搜索收录，按钮再进工作台。新增模块时：
+1. `site_shell.py` 的 `FEATURES` 加一行，`i18n-site.js` 加 `n.*` / `d.*` 两个键（8 种语言）；
+2. `content/features.py` 加文案，需要示意图时在 `build_content.py` 的 `BLOCKS` 加一块；
+3. 运行 `python3 pipeline/site_shell.py`，菜单、页脚、功能总页和站点地图会一起更新。侧栏有模块而没有落地页时 `verify_code.py` 报错。
+
+**文章**（`site/learn/`）：`content/learn/*.md`，一篇一个文件，开头写标题、描述、相关功能与文章、参考来源。至少 4 个参考来源、
+5 个站内链接，数字尽量用 `{…}` 从当天数据取；写死的结论用 `holds` 声明，数据不再支持时构建会提示。
+
+**Pricing** 已在 `site_shell.py` 的 `LINKS` 预留，页面做好后把最后一项改为 `True` 即显示。
 
 - 域名：默认 `https://dipgod.com`。首次绑定要在仓库 Settings → Pages → Custom domain 填 `dipgod.com`，再到域名商处把 DNS 指向 GitHub Pages；
   用 Actions 发布时，仓库里的 `CNAME` 文件不起作用。要换别的地址，在 Settings → Variables 设 `SITE_URL`（本地用环境变量），canonical 与站点地图会一起换。

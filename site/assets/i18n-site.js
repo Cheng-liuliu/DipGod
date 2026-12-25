@@ -1,8 +1,7 @@
 /* Copy shared by the landing page, FAQ, About and 404: one line per key, in every language. */
 (function () {
-  var KEYS = ("s.signin s.open s.signals s.home s.faq s.about s.contact mine.privacy mine.terms footer.disc theme.system theme.light theme.dark a11y.skip " +
-    "mod.insiders mod.patterns mod.fin " +
-    "faq.short faq.all q1 a1 q2 a2 q3 a3 q4 a4 q5 a5 f.about f.rights w.buy w.sell").split(" ");
+  var KEYS = ("s.signin s.open s.signals s.home s.faq s.about s.contact mine.privacy mine.terms footer.disc a11y.skip mod.insiders mod.patterns mod.fin faq.short faq.all q1 a1 q2 a2 q3 a3 q4 a4 q5 a5 f.about f.rights w.buy w.sell " +
+    "n.features n.learn n.all n.h n.p n.g.main n.g.market n.g.ref n.overview n.screener n.patterns n.mine n.indicators n.sectors n.global n.crypto n.holdings n.insiders n.research d.overview d.screener d.patterns d.mine d.indicators d.sectors d.global d.crypto d.holdings d.insiders d.research f.stocks f.ind").split(" ");
   var L = {
     en: `Sign in
 Open DipGod
@@ -14,9 +13,6 @@ Contact
 Privacy
 Terms
 For research and learning only. Not investment advice.
-System
-Light
-Dark
 Skip to content
 Know when the boss is buying.
 Breakouts, fresh off the chart.
@@ -36,7 +32,39 @@ DipGod is free, and you can use it without an account. Sign in with Google to ke
 Buy and sell signals for thousands of stocks and ETFs, new every trading day.
 All rights reserved.
 after buy signal
-after sell signal`,
+after sell signal
+Features
+Learn
+All features
+Everything for your next trade
+Signals, charts and market data that work together. Free.
+Essentials
+Market
+Reference
+Overview
+Signals
+Chart patterns
+My stocks
+Indicators
+Sectors
+Global
+Crypto
+Holdings
+Insiders
+Research
+The whole market in one score
+Good times to buy and sell
+Breakouts with a price target
+Your watchlist, with email alerts
+Rates, inflation, jobs and volatility
+Where the money is moving
+Major indices and currencies
+Fear, greed and Bitcoin
+What the biggest investors own
+What company bosses buy and sell
+Every market crash since 1928
+All stocks
+All indicators`,
     "zh-TW": `登入
 開啟 DipGod
 查看最新訊號
@@ -47,9 +75,6 @@ after sell signal`,
 隱私權政策
 服務條款
 僅供研究與學習，不構成投資建議。
-跟隨系統
-淺色
-深色
 跳到主要內容
 老闆在買自家股票，你第一時間知道。
 剛突破的股票，搶先看到。
@@ -69,7 +94,39 @@ DipGod 免費，不註冊也能用。用 Google 登入後，自選股會在所�
 數千檔股票和 ETF 的買賣訊號，每個交易日更新。
 版權所有。
 買入訊號後
-賣出訊號後`,
+賣出訊號後
+功能
+學堂
+所有功能
+下一筆交易需要的，都在這裡
+訊號、圖表和市場數據互相配合，免費使用。
+核心功能
+市場
+資料
+概覽
+訊號
+型態選股
+我的股票
+指標
+板塊
+全球
+加密
+持倉
+內部人
+研究
+一個分數看懂整個市場
+相對較好的買點和賣點
+剛突破的股票，附目標價
+自選清單與郵件提醒
+利率、通膨、就業與波動率
+資金正流向哪裡
+主要指數與匯率
+恐懼、貪婪與比特幣
+頂級投資人持有什麼
+公司高層買賣了什麼
+1928 年以來的每次大跌
+所有股票
+所有指標`,
     ja: `ログイン
 DipGod を開く
 最新のシグナルを見る
@@ -80,9 +137,6 @@ DipGod について
 プライバシー
 利用規約
 調査・学習用です。投資助言ではありません。
-システム
-ライト
-ダーク
 本文へ移動
 経営陣の買いを見逃さない。
 ブレイクしたばかりの銘柄を。
@@ -102,7 +156,39 @@ DipGod は無料で、アカウントなしでも使えます。Google でログ
 数千の株式と ETF の売買シグナルを、取引日ごとに更新。
 無断転載を禁じます。
 買いシグナル後
-売りシグナル後`,
+売りシグナル後
+機能
+学ぶ
+すべての機能
+次の取引に必要なものを、ひとつに
+シグナル、チャート、市場データが連動。無料です。
+基本
+市場
+資料
+概要
+シグナル
+チャートパターン
+マイ銘柄
+指標
+セクター
+世界
+暗号資産
+保有銘柄
+インサイダー
+リサーチ
+市場全体をひとつのスコアで
+買い時と売り時
+目標価格つきのブレイクアウト
+ウォッチリストとメール通知
+金利、物価、雇用、変動率
+資金の向かう先
+主要指数と為替
+恐怖、強欲、ビットコイン
+大口投資家の保有銘柄
+経営陣の自社株売買
+1928年以降のすべての暴落
+すべての銘柄
+すべての指標`,
     ko: `로그인
 DipGod 열기
 최신 신호 보기
@@ -113,9 +199,6 @@ DipGod 소개
 개인정보 처리방침
 이용약관
 연구와 학습용이며 투자 조언이 아닙니다.
-시스템
-라이트
-다크
 본문으로 이동
 경영진이 살 때를 놓치지 마세요.
 방금 돌파한 종목을 가장 먼저.
@@ -135,7 +218,39 @@ DipGod은 무료이며 계정 없이도 쓸 수 있습니다. Google로 로그�
 수천 개 주식과 ETF의 매수·매도 신호를 거래일마다 새로 제공합니다.
 모든 권리 보유.
 매수 신호 후
-매도 신호 후`,
+매도 신호 후
+기능
+배우기
+모든 기능
+다음 거래에 필요한 모든 것
+신호, 차트, 시장 데이터가 함께 움직입니다. 무료입니다.
+핵심
+시장
+자료
+개요
+신호
+차트 패턴
+내 종목
+지표
+섹터
+글로벌
+암호화폐
+보유 종목
+내부자
+리서치
+시장 전체를 점수 하나로
+사고팔기 좋은 시점
+목표가가 있는 돌파 종목
+관심 종목과 이메일 알림
+금리, 물가, 고용, 변동성
+돈이 움직이는 곳
+주요 지수와 환율
+공포, 탐욕, 비트코인
+큰손들이 보유한 종목
+경영진의 자사주 매매
+1928년 이후 모든 폭락
+모든 종목
+모든 지표`,
     de: `Anmelden
 DipGod öffnen
 Aktuelle Signale ansehen
@@ -146,9 +261,6 @@ Kontakt
 Datenschutz
 Nutzungsbedingungen
 Nur für Forschung und Lehre. Keine Anlageberatung.
-System
-Hell
-Dunkel
 Zum Inhalt
 Wisse, wann der Chef kauft.
 Ausbrüche, frisch vom Chart.
@@ -168,7 +280,39 @@ DipGod ist kostenlos und funktioniert ohne Konto. Wenn du dich mit Google anmeld
 Kauf- und Verkaufssignale für Tausende Aktien und ETFs, neu an jedem Handelstag.
 Alle Rechte vorbehalten.
 nach Kaufsignal
-nach Verkaufssignal`,
+nach Verkaufssignal
+Funktionen
+Wissen
+Alle Funktionen
+Alles für deinen nächsten Trade
+Signale, Charts und Marktdaten, die zusammenspielen. Kostenlos.
+Das Wichtigste
+Markt
+Hintergrund
+Überblick
+Signale
+Chartmuster
+Meine Aktien
+Indikatoren
+Sektoren
+Global
+Krypto
+Bestände
+Insider
+Research
+Der ganze Markt in einer Zahl
+Gute Zeitpunkte zum Kaufen und Verkaufen
+Ausbrüche mit Kursziel
+Deine Watchlist mit E-Mail-Alarm
+Zinsen, Inflation, Jobs und Volatilität
+Wohin das Geld fließt
+Wichtige Indizes und Währungen
+Angst, Gier und Bitcoin
+Was die größten Investoren halten
+Was Firmenchefs kaufen und verkaufen
+Jeder Börsencrash seit 1928
+Alle Aktien
+Alle Indikatoren`,
     fr: `Se connecter
 Ouvrir DipGod
 Voir les derniers signaux
@@ -179,9 +323,6 @@ Contact
 Confidentialité
 Conditions
 À but de recherche et d'apprentissage. Pas un conseil en investissement.
-Système
-Clair
-Sombre
 Aller au contenu
 Sachez quand le patron achète.
 Les cassures, à peine sorties du graphique.
@@ -201,7 +342,39 @@ DipGod est gratuit et s'utilise sans compte. Connectez-vous avec Google pour ret
 Des signaux d'achat et de vente pour des milliers d'actions et d'ETF, chaque jour de bourse.
 Tous droits réservés.
 après signal d'achat
-après signal de vente`,
+après signal de vente
+Fonctionnalités
+Apprendre
+Toutes les fonctionnalités
+Tout pour votre prochain trade
+Signaux, graphiques et données de marché réunis. Gratuit.
+L'essentiel
+Marché
+Références
+Vue d'ensemble
+Signaux
+Figures chartistes
+Mes actions
+Indicateurs
+Secteurs
+Monde
+Crypto
+Portefeuilles
+Initiés
+Recherche
+Tout le marché en un score
+Les bons moments pour acheter et vendre
+Des cassures avec objectif de cours
+Votre liste, avec alertes e-mail
+Taux, inflation, emploi et volatilité
+Là où va l'argent
+Grands indices et devises
+Peur, avidité et Bitcoin
+Ce que détiennent les grands investisseurs
+Ce que les dirigeants achètent et vendent
+Chaque krach depuis 1928
+Toutes les actions
+Tous les indicateurs`,
     nl: `Inloggen
 Open DipGod
 Bekijk de nieuwste signalen
@@ -212,9 +385,6 @@ Contact
 Privacy
 Voorwaarden
 Alleen voor onderzoek en leren. Geen beleggingsadvies.
-Systeem
-Licht
-Donker
 Naar de inhoud
 Weet wanneer de baas koopt.
 Uitbraken, vers van de grafiek.
@@ -234,7 +404,39 @@ DipGod is gratis en werkt zonder account. Log in met Google om je volglijst op e
 Koop- en verkoopsignalen voor duizenden aandelen en ETF's, elke handelsdag nieuw.
 Alle rechten voorbehouden.
 na koopsignaal
-na verkoopsignaal`,
+na verkoopsignaal
+Functies
+Leren
+Alle functies
+Alles voor je volgende trade
+Signalen, grafieken en marktdata die samenwerken. Gratis.
+Het belangrijkste
+Markt
+Achtergrond
+Overzicht
+Signalen
+Grafiekpatronen
+Mijn aandelen
+Indicatoren
+Sectoren
+Wereld
+Crypto
+Posities
+Insiders
+Onderzoek
+De hele markt in één score
+Goede momenten om te kopen en verkopen
+Uitbraken met een koersdoel
+Je watchlist, met e-mailalerts
+Rente, inflatie, banen en volatiliteit
+Waar het geld naartoe gaat
+Grote indices en valuta
+Angst, hebzucht en Bitcoin
+Wat de grootste beleggers bezitten
+Wat bestuurders kopen en verkopen
+Elke beurskrach sinds 1928
+Alle aandelen
+Alle indicatoren`,
     es: `Iniciar sesión
 Abrir DipGod
 Ver las últimas señales
@@ -245,9 +447,6 @@ Contacto
 Privacidad
 Términos
 Solo para investigación y aprendizaje. No es asesoramiento de inversión.
-Sistema
-Claro
-Oscuro
 Ir al contenido
 Entérate cuando compra el jefe.
 Rupturas recién salidas del gráfico.
@@ -267,7 +466,39 @@ DipGod es gratis y puedes usarlo sin cuenta. Inicia sesión con Google para tene
 Señales de compra y venta para miles de acciones y ETF, nuevas cada día de bolsa.
 Todos los derechos reservados.
 tras señal de compra
-tras señal de venta`
+tras señal de venta
+Funciones
+Aprender
+Todas las funciones
+Todo para tu próxima operación
+Señales, gráficos y datos de mercado que trabajan juntos. Gratis.
+Lo esencial
+Mercado
+Referencia
+Resumen
+Señales
+Patrones gráficos
+Mis acciones
+Indicadores
+Sectores
+Global
+Cripto
+Carteras
+Directivos
+Análisis
+Todo el mercado en una cifra
+Buenos momentos para comprar y vender
+Rupturas con precio objetivo
+Tu lista, con alertas por correo
+Tipos, inflación, empleo y volatilidad
+Hacia dónde va el dinero
+Principales índices y divisas
+Miedo, codicia y Bitcoin
+Qué tienen los grandes inversores
+Qué compran y venden los directivos
+Todos los desplomes desde 1928
+Todas las acciones
+Todos los indicadores`
   };
   window.DIPGOD_SITE = window.DIPGOD_SITE || {};
   window.DIPGOD_SITE_ADD = function (keys, packs) {
