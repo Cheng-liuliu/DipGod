@@ -32,7 +32,7 @@
     }
     if (!hits.length) return;
     marks.set(node, hits.map((h) => {
-      const range = new Range(), s = signals[h.t], layer = layers[s ? "dipgod-" + s.side : "dipgod"];
+      const range = new Range(), s = signals[h.t], layer = layers[s && s.hot ? "dipgod-" + s.side : "dipgod"];
       range.setStart(node, h.start);
       range.setEnd(node, h.end);
       layer.add(range);
@@ -57,6 +57,7 @@
     const todo = [...queue];
     queue.clear();
     todo.forEach((n) => { if (n.isConnected) scan(n); });
+    tell();
   }
   function watch() {
     new MutationObserver((list) => {
@@ -110,10 +111,8 @@
     if (!host.isConnected) document.documentElement.append(host);
     host.toggleAttribute("dark", isDark());
     host.style.display = "block";
-    put(C.note(t, name, "Loading…"));
-    let box;
-    try { box = C.card(await C.ask({ type: "stock", t: t }), name); }
-    catch (e) { box = C.note(t, name, "Could not load this stock. Please try again later."); }
+    put(C.wait(t, name));
+    const box = await C.load(t, name, signals[t]);
     if (shown === hit.m) put(box);
   }
   function close() {
@@ -146,21 +145,31 @@
     return { page: page, tickers: Object.keys(n).sort((a, b) => n[b] - n[a]) };
   }
 
-  const ready = C.ask({ type: "list" }).then((d) => {
-    names = d.names;
-    signals = d.signals;
-    scan(document.body);
-    watch();
-    document.addEventListener("mousemove", onMove, { passive: true });
-    document.addEventListener("scroll", (e) => { if (shown && e.target !== host) close(); }, { passive: true, capture: true });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && shown) close(); });
-  });
-  let failed = false;
-  ready.catch(() => { failed = true; globalThis.DipGodPage = false; });      // offline: the popup can start it again
+  /* open side panels hear about it when the stocks on the page change */
+  const panels = new Map();              // port -> the stocks it was last told
+  function tell() {
+    if (!panels.size) return;
+    const now = found(), key = now.page + "|" + now.tickers.slice().sort().join();
+    panels.forEach((was, port) => { if (was !== key) { panels.set(port, key); port.postMessage(now); } });
+  }
 
-  chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-    if (msg.type !== "found" || failed) return false;
-    ready.then(() => reply({ data: found() }), () => reply({ error: "offline" }));
-    return true;
+  let ready = null;
+  function start() {
+    return ready = ready || C.ask({ type: "list" }).then((d) => {
+      names = d.names;
+      signals = d.signals;
+      scan(document.body);
+      watch();
+      document.addEventListener("mousemove", onMove, { passive: true });
+      document.addEventListener("scroll", (e) => { if (shown && e.target !== host) close(); }, { passive: true, capture: true });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && shown) close(); });
+    }).catch(() => { ready = null; });       // offline: opening the panel tries again
+  }
+  start();
+
+  chrome.runtime.onConnect.addListener((port) => {
+    panels.set(port, null);
+    port.onDisconnect.addListener(() => panels.delete(port));
+    start().then(() => { if (names) tell(); else port.disconnect(); });
   });
 })();

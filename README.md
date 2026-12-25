@@ -117,6 +117,7 @@ site/
   data/holdings.json    78 家机构与名人的 13F 持仓与季度变动；data/holders.json 按股票反查持有人
   data/patterns.json    当前出现的形态、60 个交易日前的形态与实际后续、每只股票的目标位与失效位、各形态先到目标的比例（附随机日对照）
   data/recent.json      信号页列表的唯一数据来源
+  data/last_signals.json 每只股票最近一次信号（不限时间）与之后的涨跌，只给 Chrome 插件用
   data/signals_today.json  当天全部买卖信号（按代码），后端发邮件提醒时读取
   data/crypto.json      恐惧 & 贪婪指数：仪表盘、五档分布、BTC 叠加序列
   data/screener.json    2872 只可筛个股的指标（含个股自身历史分位）、指数归属与迷你走势，1.6 MB
@@ -128,8 +129,8 @@ site/
   data/px/             个股 + 主流 ETF 日线，**唯一一份**（构建与前端共用，见「价格存储」）
   data/              构建产物（catalog + 序列，JSON 与 JS 双份）
 api/                 后端（Cloudflare Worker + D1），见「后端」一节
-extension/           Chrome 插件：标出网页里的股票代码，悬停或点图标看最近的买卖信号；只读网站的公开数据，不随网站发布
-  detect.js          识别规则（$、交易所、公司名、常见词排除），content.js 标记与悬停卡片，popup.js 图标弹窗，background.js 取数据
+extension/           Chrome 插件：标出网页里的股票代码，悬停看卡片，点图标打开侧边栏（本页股票、搜索）；只读网站的公开数据，不随网站发布
+  detect.js          识别规则（$、交易所、公司名、常见词排除），content.js 标记与悬停卡片，panel.js 侧边栏，background.js 取数据
                      本地试用：chrome://extensions → 开发者模式 → 加载已解压的扩展程序 → 选 extension/；测试：node --test extension/test/*.test.js
 research/
   signals/           买卖信号的调研方案与评估（不存放实现代码，见该目录 README）

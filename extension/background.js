@@ -10,13 +10,21 @@ async function get(path) {
   return r;
 }
 
-/* every stock's name, and the latest signal of those that had one in the past month */
+/* every stock's name and latest signal: null when it never had one, "hot" when
+   it is from the past month. Until the site has published last_signals.json only
+   the past month is known; the panel then asks for the other stocks one by one. */
 async function list() {
-  const [all, recent] = await Promise.all(["watchlist.json", "recent.json"].map((f) => get(f).then((r) => r.json())));
+  const json = (f) => get(f).then((r) => r.json());
+  const [all, last] = await Promise.all([json("watchlist.json"),
+    json("last_signals.json").catch(() => json("recent.json").then((r) => {
+      const rows = {};
+      Object.entries(r.rows).forEach(([t, x]) => { rows[t] = [x[0], x[1], x[3]]; });
+      return { from: r.days[0], rows: rows };
+    }))]);
   const names = {};
   all.items.forEach((x) => { names[x[0]] = x[1]; });
   const signals = {};
-  Object.entries(recent.rows).forEach(([t, r]) => { signals[t] = { day: r[0], side: r[1], px: r[3] }; });
+  Object.entries(last.rows).forEach(([t, r]) => { signals[t] = r && { day: r[0], side: r[1], px: r[2], since: r[3], hot: r[0] >= last.from }; });
   return { names: names, signals: signals };
 }
 
@@ -24,6 +32,13 @@ async function stock(t) {
   const text = await (await get("px/" + encodeURIComponent(t) + ".js")).text();
   return DipGodStock.summary(t, DipGodStock.parse(text));
 }
+
+/* opening it here, not through the panel's own click setting, is what gives
+   access to the page the icon was clicked on */
+chrome.action.onClicked.addListener((tab) => {
+  chrome.sidePanel.open({ windowId: tab.windowId });
+  chrome.runtime.sendMessage({ type: "clicked", windowId: tab.windowId }).catch(() => {});      // already open: read the page again
+});
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   const job = msg.type === "list" ? list() : msg.type === "stock" ? stock(msg.t) : null;

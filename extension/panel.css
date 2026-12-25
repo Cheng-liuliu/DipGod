@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { display: flex; flex-direction: column; height: 100vh; min-width: 280px; margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+header, footer { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+header { border-bottom: 1px solid var(--line); }
+footer { border-top: 1px solid var(--line); }
+footer .open { flex: 1; margin: 0; }
+header svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#back { display: grid; place-items: center; width: 34px; height: 34px; margin-left: -6px; padding: 0; border: 0; border-radius: 3px; background: none; color: inherit; cursor: pointer; }
+#back svg { width: 20px; height: 20px; }
+#find { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); }
+#find:focus-within { border-color: var(--ink); }
+#q { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; }
+#q::placeholder { color: var(--muted); }
+main { flex: 1; overflow-y: auto; }
+main > .card { padding: 14px 12px; }
+h2 { margin: 0; padding: 14px 12px 6px; font-size: 13px; font-weight: 600; }
+.msg { margin: 0; padding: 14px 12px; color: var(--muted); }
+.row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 7px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+#back:hover, .row:hover { background: var(--hover); }
+.row .logo { width: 28px; height: 28px; }
+.row .id, .row .last { display: grid; line-height: 1.4; }
+.row .last { justify-items: end; }
+.row .last > span:last-child { color: var(--muted); font-size: 12px; }
+.row .last > span:last-child .up { color: var(--bull-text); }
+.row .last > span:last-child .down { color: var(--bear-text); }
+.row .old b { color: var(--muted); font-weight: 500; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+#q:focus-visible { outline: 0; }
