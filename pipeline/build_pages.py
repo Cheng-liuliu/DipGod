@@ -29,6 +29,7 @@ import pxstore  # noqa: E402
 import signal_log  # noqa: E402
 import signal_rules as sr  # noqa: E402
 import build_content  # noqa: E402
+import build_tools  # noqa: E402
 import site_shell  # noqa: E402
 from common import ROOT, SITE_DATA  # noqa: E402
 
@@ -143,11 +144,11 @@ def logo(t):
     return f'<img class="pg-logo" src="../{p}" alt="" width="32" height="32">' if os.path.exists(os.path.join(SITE, p)) else ""
 
 
-def more(features, articles, links="", title=""):
+def more(features, articles, links="", title="", tools=()):
     """Where to go next: other names on the same kind of page, the modules that go deeper, the article."""
     arts = [a for a in build_content.articles() if a["slug"] in articles]
     near = f"<h2>{title}</h2><ul class=\"pg-near\">{links}</ul>" if links else ""
-    return f"{near}<h2>Keep going</h2>{build_content.feature_cards(features)}{build_content.article_cards(arts)}"
+    return f"{near}<h2>Keep going</h2>{build_content.tool_cards(tools)}{build_content.feature_cards(features)}{build_content.article_cards(arts)}"
 
 
 def stock_page(s, dates, c, hits, bench, bench_i, regime, peers):
@@ -191,7 +192,7 @@ def stock_page(s, dates, c, hits, bench, bench_i, regime, peers):
 {table(["Date", "Signal", "Close", "Return after 20 sessions"], log_rows) if log_rows else "<p>None in the sample.</p>"}
 <p class="pg-cta"><a class="btn btn-primary btn-lg" href="../app.html#/screener?s={esc(t)}">Open the {esc(t)} chart</a></p>
 {more(("mine", "patterns", "insiders", "holdings"), ("buy-the-dip", "insider-buying"),
-      "".join(f'<li>{build_content.stock(p["t"], p["n"])}</li>' for p in peers), f"More {esc(s['s'])} stocks" if s["s"] else "More stocks")}"""
+      "".join(f'<li>{build_content.stock(p["t"], p["n"])}</li>' for p in peers), f"More {esc(s['s'])} stocks" if s["s"] else "More stocks", ("oversold",))}"""
     page(path, f"{t} stock: buy and sell signals and past results", desc, body,
          [(SITE_NAME, ""), ("Stocks", "stocks/index.html"), (t, path)])
     return path, dates[-1]
@@ -307,7 +308,7 @@ def main():
          [(SITE_NAME, ""), ("Stocks", "stocks/index.html")])
 
     day = scr["as_of"]
-    urls = [("", day), ("app.html", day), ("faq.html", HELP_DAY), ("about.html", HELP_DAY), ("stocks/index.html", day), ("indicators/index.html", day)] + build_content.build() + urls
+    urls = [("", day), ("app.html", day), ("faq.html", HELP_DAY), ("about.html", HELP_DAY), ("stocks/index.html", day), ("indicators/index.html", day)] + build_content.build() + build_tools.build() + urls
     xml = "".join(f"<url><loc>{esc(SITE_URL)}/{esc(p)}</loc><lastmod>{d}</lastmod></url>\n" for p, d in urls)
     with open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n'

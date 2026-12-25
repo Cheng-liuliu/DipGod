@@ -1,6 +1,6 @@
 /* Feature pages and Learn articles: read a value off a chart by pointing at it. */
 (function () {
-  document.querySelectorAll(".ct-plot").forEach(function (fig) {
+  function hover(fig) {
     var d = JSON.parse(fig.querySelector("script").textContent), xs = d[0], ys = d[1], box = fig.querySelector(".ct-in");
     var o = fig.dataset, lo = +o.lo, hi = +o.hi, from = new Date(o.from + "T12:00:00"), end = xs[xs.length - 1];
     var tip = document.createElement("div");
@@ -23,5 +23,7 @@
     box.addEventListener("pointermove", show);
     box.addEventListener("pointerdown", show);
     box.addEventListener("pointerleave", function () { tip.hidden = true; });
-  });
+  }
+  document.querySelectorAll(".ct-plot").forEach(hover);
+  window.ctHover = hover;
 })();

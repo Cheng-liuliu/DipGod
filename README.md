@@ -75,6 +75,7 @@ pipeline/
   content/           功能落地页文案 features.py 与文章 learn/*.md
   build_content.py   功能落地页 site/features/ 与文章 site/learn/，由 build_pages.py 调用
   freeze_cases.py    文章里的历史案例（形态、深跌、倒挂、板块年度涨跌）写进 content/cases.json，改了案例清单后手动跑一次
+  build_tools.py     免费工具页 site/tools/（超卖股票、标普回撤、牛熊市），由 build_pages.py 调用
   build_pages.py     个股 / 指标静态页、sitemap.xml、robots.txt（供搜索引擎收录）
   stamp_assets.py    发布时给脚本和样式的地址加内容版本号（只改 _site），避免新页面用到缓存里的旧脚本
   prune.py           清理过期 13F 与冗余缓存
@@ -101,7 +102,7 @@ site/
   assets/logos/      公司与 ETF 图标，每张不到 1 KB，按需加载；缺图时显示首字母
   assets/filers/     机构图标与投资人头像，头像出处见 credits.html
   assets/pages.css   静态个股 / 指标页样式
-  features/ learn/ stocks/ indicators/ sitemap.xml robots.txt   由 build_pages.py 生成，不进 git
+  features/ learn/ tools/ stocks/ indicators/ sitemap.xml robots.txt   由 build_pages.py 生成，不进 git
   data/sectors.json     11 个板块 + 49 个行业：各周期收益与相对标普；日线在 data/sector_px/
   data/global.json      12 个市场 + 3 个汇率
   data/research.json    条件基准率、回撤登记、季节性

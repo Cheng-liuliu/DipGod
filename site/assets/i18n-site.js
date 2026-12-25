@@ -1,7 +1,7 @@
 /* Copy shared by the landing page, FAQ, About and 404: one line per key, in every language. */
 (function () {
   var KEYS = ("s.signin s.open s.signals s.home s.faq s.about s.contact mine.privacy mine.terms footer.disc a11y.skip mod.insiders mod.patterns mod.fin faq.short faq.all q1 a1 q2 a2 q3 a3 q4 a4 q5 a5 f.about f.rights w.buy w.sell " +
-    "n.features n.learn n.all n.h n.p n.g.main n.g.market n.g.ref n.overview n.screener n.patterns n.mine n.indicators n.sectors n.global n.crypto n.holdings n.insiders n.research d.overview d.screener d.patterns d.mine d.indicators d.sectors d.global d.crypto d.holdings d.insiders d.research f.stocks f.ind").split(" ");
+    "n.features n.tools n.learn n.all n.h n.p n.g.main n.g.market n.g.ref n.overview n.screener n.patterns n.mine n.indicators n.sectors n.global n.crypto n.holdings n.insiders n.research d.overview d.screener d.patterns d.mine d.indicators d.sectors d.global d.crypto d.holdings d.insiders d.research f.stocks f.ind").split(" ");
   var L = {
     en: `Sign in
 Open DipGod
@@ -34,6 +34,7 @@ All rights reserved.
 after buy signal
 after sell signal
 Features
+Tools
 Learn
 All features
 Everything for your next trade
@@ -96,6 +97,7 @@ DipGod 免費，不註冊也能用。用 Google 登入後，自選股會在所�
 買入訊號後
 賣出訊號後
 功能
+工具
 學堂
 所有功能
 下一筆交易需要的，都在這裡
@@ -158,6 +160,7 @@ DipGod は無料で、アカウントなしでも使えます。Google でログ
 買いシグナル後
 売りシグナル後
 機能
+ツール
 学ぶ
 すべての機能
 次の取引に必要なものを、ひとつに
@@ -220,6 +223,7 @@ DipGod은 무료이며 계정 없이도 쓸 수 있습니다. Google로 로그�
 매수 신호 후
 매도 신호 후
 기능
+도구
 배우기
 모든 기능
 다음 거래에 필요한 모든 것
@@ -282,6 +286,7 @@ Alle Rechte vorbehalten.
 nach Kaufsignal
 nach Verkaufssignal
 Funktionen
+Tools
 Wissen
 Alle Funktionen
 Alles für deinen nächsten Trade
@@ -344,6 +349,7 @@ Tous droits réservés.
 après signal d'achat
 après signal de vente
 Fonctionnalités
+Outils
 Apprendre
 Toutes les fonctionnalités
 Tout pour votre prochain trade
@@ -406,6 +412,7 @@ Alle rechten voorbehouden.
 na koopsignaal
 na verkoopsignaal
 Functies
+Tools
 Leren
 Alle functies
 Alles voor je volgende trade
@@ -468,6 +475,7 @@ Todos los derechos reservados.
 tras señal de compra
 tras señal de venta
 Funciones
+Herramientas
 Aprender
 Todas las funciones
 Todo para tu próxima operación
