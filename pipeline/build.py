@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import readings  # noqa: E402
 import web_data  # noqa: E402
 from common import (RAW, SITE_DATA, add_days, asof, compact, csv_series, downsample,
                     rolling_stat, save_json, sma, stdev)
@@ -265,6 +266,7 @@ def main():
     print(f"built {len(inds)} indicators")
 
     catalog, series_out = [], {}
+    spx = next(i["series"] for i in inds if i["id"] == "spx")
     missing = []
     for ind in inds:
         pts = ind["series"]
@@ -283,7 +285,8 @@ def main():
             "range": [pts[0][0], pts[-1][0]],
         })
         series_out[ind["id"]] = {"id": ind["id"], "unit": ind["unit"], "dec": ind["dec"],
-                                 "points": compact(pts, 5)}
+                                 "points": compact(pts, 5),
+                                 **readings.study(ind["id"], pts, ind["chg"], ind["lag"], spx, readings.STOCKS)}
 
     comp = ind_mod.composite(inds)
     if comp:

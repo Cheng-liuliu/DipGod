@@ -25,7 +25,7 @@
 
   /* ------------------------------------------------------------------ copy */
   /* {i} indicators, {n} instruments and {h} institutions are filled from the data */
-  var KEYS = ("hero.h hero.sub cta.signals st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h cta.all res.h wt.h em.new top").split(" ");
+  var KEYS = ("hero.h hero.sub cta.signals st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h end.h cta.all res.h wt.h em.new top").split(" ");
   var COPY = {
     "en": [
       "Know when to buy and when to sell",
@@ -39,13 +39,7 @@
       "One email a day at most, only when there is a new signal",
       "Your holdings next to the latest signals",
       "Start a watchlist",
-      "Everything around the trade",
-      "Follow the money as it moves.",
-      "The whole world on one screen.",
-      "See what {h} of the biggest investors own.",
-      "Fear, greed and everything in between.",
-      "Every crash has a precedent.",
-      "The pulse of the economy.",
+      "More stock and market data",
       "Don’t miss the next turn",
       "All signals",
       "Some of our calls",
@@ -65,13 +59,7 @@
       "每天最多一封，有新訊號才寄",
       "持股旁邊直接看到最新訊號",
       "建立自選股",
-      "交易需要的，都在這裡",
-      "資金流向哪裡，一看就懂。",
-      "全世界的市場，盡在一個畫面。",
-      "看看 {h} 家頂級投資機構買了什麼。",
-      "恐懼、貪婪，以及兩者之間。",
-      "每一次崩跌，都有前例可循。",
-      "掌握經濟的脈動。",
+      "更多個股與市場數據",
       "別錯過下一次轉折",
       "全部訊號",
       "我們抓到的一些買賣點",
@@ -91,13 +79,7 @@
       "メールは 1 日最大 1 通、新しいシグナルがある日だけ",
       "保有銘柄の横に最新のシグナル",
       "ウォッチリストを作る",
-      "取引に必要な情報をひとつに",
-      "お金の流れを追いかける。",
-      "世界の市場を一画面で。",
-      "一流投資家 {h} 社の中身をのぞく。",
-      "恐怖と強欲、そのすべて。",
-      "どの暴落にも、前例がある。",
-      "経済の鼓動をつかむ。",
+      "株と市場のデータをもっと",
       "次の転換点を逃さない",
       "すべてのシグナル",
       "これまでのシグナルの一例",
@@ -117,13 +99,7 @@
       "하루 최대 한 통, 새 신호가 있을 때만",
       "보유 종목 옆에 최신 신호 표시",
       "관심 목록 만들기",
-      "거래에 필요한 모든 것",
-      "돈이 움직이는 곳을 따라가세요.",
-      "전 세계 시장을 한 화면에.",
-      "최고의 투자 기관 {h}곳이 가진 종목.",
-      "공포와 탐욕, 그 사이의 모든 것.",
-      "모든 폭락에는 전례가 있습니다.",
-      "경제의 맥박을 읽으세요.",
+      "더 많은 주식·시장 데이터",
       "다음 전환점을 놓치지 마세요",
       "모든 신호",
       "우리가 포착한 신호들",
@@ -143,13 +119,7 @@
       "Höchstens eine E-Mail am Tag, nur bei neuen Signalen",
       "Deine Bestände neben den neuesten Signalen",
       "Watchlist anlegen",
-      "Alles rund um den Trade",
-      "Folge dem Geld.",
-      "Die ganze Welt auf einem Bildschirm.",
-      "Sieh, was {h} der größten Investoren besitzen.",
-      "Angst, Gier und alles dazwischen.",
-      "Jeder Crash hat ein Vorbild.",
-      "Der Puls der Wirtschaft.",
+      "Weitere Aktien- und Marktdaten",
       "Verpasse die nächste Wende nicht",
       "Alle Signale",
       "Einige unserer Signale",
@@ -169,13 +139,7 @@
       "Un e-mail par jour au plus, seulement en cas de nouveau signal",
       "Vos positions à côté des derniers signaux",
       "Créer ma liste",
-      "Tout ce qui entoure le trade",
-      "Suivez l'argent à la trace.",
-      "Le monde entier sur un seul écran.",
-      "Découvrez ce que détiennent {h} des plus grands investisseurs.",
-      "La peur, l'avidité et tout ce qui les sépare.",
-      "Chaque krach a un précédent.",
-      "Le pouls de l'économie.",
+      "Plus de données sur les actions et les marchés",
       "Ne manquez pas le prochain retournement",
       "Tous les signaux",
       "Quelques-uns de nos signaux",
@@ -195,13 +159,7 @@
       "Hooguit één e-mail per dag, alleen bij een nieuw signaal",
       "Je posities naast de nieuwste signalen",
       "Maak een watchlist",
-      "Alles rond de trade",
-      "Volg het geld.",
-      "De hele wereld op één scherm.",
-      "Zie wat {h} van de grootste beleggers bezitten.",
-      "Angst, hebzucht en alles ertussen.",
-      "Elke crash heeft een voorganger.",
-      "De hartslag van de economie.",
+      "Meer aandelen- en marktdata",
       "Mis de volgende omslag niet",
       "Alle signalen",
       "Enkele van onze signalen",
@@ -221,13 +179,7 @@
       "Un correo al día como máximo, solo si hay señal nueva",
       "Tus posiciones junto a las últimas señales",
       "Crear mi lista",
-      "Todo lo que rodea a la operación",
-      "Sigue el rastro del dinero.",
-      "El mundo entero en una pantalla.",
-      "Mira qué tienen {h} de los mayores inversores.",
-      "Miedo, codicia y todo lo que hay en medio.",
-      "Toda caída tiene un precedente.",
-      "El pulso de la economía.",
+      "Más datos de acciones y mercados",
       "No te pierdas el próximo giro",
       "Todas las señales",
       "Algunas de nuestras señales",
@@ -267,6 +219,7 @@
   function paint() {
     lang = Site.lang();
     applyStats();
+    headline();
     signals();
     $("toTop").setAttribute("aria-label", t("top"));
     $("toTop").title = t("top");
@@ -274,6 +227,13 @@
     watch();
     mail();
     previews();
+  }
+
+  /* the headline's buy and sell in their colours; the first match is the word on its own in every language */
+  var SIDES = { en: ["buy", "sell"], "zh-TW": ["買點", "賣點"], ja: ["買い時", "売り時"], ko: ["사고", "팔지"], de: ["kaufen", "verkaufen"], fr: ["acheter", "vendre"], nl: ["koopt", "verkoopt"], es: ["comprar", "vender"] };
+  function headline() {
+    var w = SIDES[lang] || SIDES.en, h = document.querySelector("h1[data-l]");
+    h.innerHTML = esc(h.textContent).replace(w[0], '<span class="up">' + w[0] + "</span>").replace(w[1], '<span class="down">' + w[1] + "</span>");
   }
 
   /* a company's logo over the first letter, which stays when there is no image */
@@ -430,7 +390,7 @@
     $("pvMail").innerHTML = '<div class="ml-letter"><div class="ml-h"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/><path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg><strong>' + esc(t("em.new")) + "</strong></div>" +
       rows.map(function (r) {
         return '<div class="ml-r">' + logo(r.t) + "<span><strong>" + esc(r.t) + "</strong><small>" + esc(r.n) + '</small></span><em class="' + (r.k[0] === "low" ? "up" : "down") + '">' + esc(t("scr.sig." + r.k[0])) + "</em></div>";
-      }).join("") + '</div><svg class="ml-env" viewBox="0 0 400 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L200 96L400 0V170H0Z"/><path class="fold" d="M0 170L162 78M400 170L238 78"/></svg>';
+      }).join("") + '<b class="ml-n">' + rows.length + '</b></div><svg class="ml-env" viewBox="0 0 400 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L200 96L400 0V170H0Z"/><path class="fold" d="M0 170L162 78M400 170L238 78"/></svg>';
   }
 
   /* ------------------------------------------------------------------ previews */

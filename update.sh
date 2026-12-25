@@ -48,7 +48,7 @@ python3 pipeline/backtest_signals.py        # 信号证据（约 4-5 分钟）
 python3 pipeline/backtest_trades.py         # 组合回测（400 只抽样，约 40 秒）
 python3 pipeline/build_site_stats.py        # 落地页头部数字（标的数/观测数等），取代写死的 HTML
 python3 pipeline/build_landing.py          # 落地页卡片用的小数据包（约 25 KB）
-python3 pipeline/build_pages.py            # 个股 / 指标静态页 + sitemap.xml + robots.txt（域名用 SITE_URL 指定）
+python3 pipeline/build_pages.py            # 指标页 / 功能页 / 文章 / 工具页 + sitemap.xml + robots.txt（域名用 SITE_URL 指定）
 python3 pipeline/prune.py                   # 只保留最近 8 季 13F + 清理冗余缓存
 python3 pipeline/verify.py
 echo "完成：site/data 已更新，可运行 python3 serve.py 预览"

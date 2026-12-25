@@ -114,9 +114,10 @@
 
   /* ---------------------------------------------------------------- a stock's sheet */
   let per = "a", sheet = null;
-  function onSheet(s) {
+  function onSheet(s, done) {
     sheet = s.t;
     load(s.t, (d) => {
+      done();
       if (sheet !== s.t || !d || !$("stk-fin")) return;
       paintFin(d);
       paintTrades(d, false);

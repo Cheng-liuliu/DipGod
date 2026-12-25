@@ -142,7 +142,7 @@
 .lp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
 .lp-card { display: flex; flex-direction: column; min-width: 0; padding: 26px 24px 24px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); transition: border-color .15s ease-out; }
 .lp-card:hover { border-color: var(--ink); text-decoration: none; }
-.lp-card h3 { font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
+.lp-card h3 { padding-inline-end: 28px; font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
 .lp-card > p { min-height: 44px; margin: 6px 0 20px; color: var(--muted); font-size: 14px; line-height: 1.55; text-wrap: pretty; }
 .lp-more { margin: 32px 0 0; text-align: center; }
 
@@ -328,6 +328,8 @@
 /* past signals, four by three; three by four on a phone */
 .lp-wins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 48px; border: 1px solid var(--line); background: var(--line); }
 .win { min-width: 0; padding: 22px 24px 20px; background: var(--bg); color: var(--ink); }
+.win.win::after { top: 28px; inset-inline-end: 22px; }
+.lp-card.lp-card::after { top: 32px; }
 .win:hover { background: var(--hover); text-decoration: none; }
 .win:focus-visible { outline-offset: -2px; }
 .win > div > span { display: flex; align-items: center; gap: 10px; }
@@ -357,6 +359,7 @@
 .lp-mail { position: relative; max-width: 440px; margin: 0 auto; padding: 0 26px; }
 .lp-mail::before { content: ""; position: absolute; inset: 150px 0 0; border-radius: 10px; background: var(--border-strong); }
 .ml-letter { position: relative; padding: 24px 24px 132px; border-radius: 10px 10px 0 0; background: var(--bg); box-shadow: 0 0 0 1px var(--line), 0 24px 60px -30px rgba(0, 0, 0, .45); }
+.ml-n { position: absolute; top: -17px; inset-inline-end: -17px; display: grid; place-items: center; min-width: 38px; height: 38px; padding: 0 10px; border: 3px solid var(--panel); border-radius: 19px; background: #e5202b; color: #fff; font-size: 18px; font-weight: 700; line-height: 1; }
 .ml-h { display: flex; align-items: center; gap: 12px; padding-bottom: 18px; }
 .ml-h .mark { width: 32px; height: 32px; }
 .ml-h strong { font-size: 21px; font-weight: 650; letter-spacing: -.02em; }
@@ -369,6 +372,7 @@
 @media (max-width: 760px) {
   .lp-wins { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .win { padding: 14px 10px 12px 12px; }
+  .win.win::after { top: 18px; inset-inline-end: 8px; width: 12px; height: 12px; }
   .win > div > span { gap: 7px; }
   .win .logo { width: 22px; height: 22px; }
   .win strong { font-size: 14px; }
@@ -389,3 +393,6 @@
 .lp-top.on { opacity: 1; visibility: visible; transform: none; }
 .lp-top:hover { background: var(--hover); }
 @media (max-width: 760px) { .lp-top { right: 16px; bottom: 50px; } }
+
+h1 .up { color: var(--bull-fill); }
+h1 .down { color: var(--bear-fill); }

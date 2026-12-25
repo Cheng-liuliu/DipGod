@@ -121,6 +121,11 @@ def main():
         sectors = json.load(open(os.path.join(RAW, "extra", "sector_map.json"),
                                  encoding="utf-8"))
 
+    industries = tgt.get("industries") if os.path.exists(tgt_path) else None
+    if not industries:         # lists cached before 2026-12-25 have none
+        seed = json.load(open(os.path.join(ROOT, "pipeline", "seed", "industries.json"), encoding="utf-8"))
+        industries = {t: seed["names"][i] for t, i in seed["of"].items()}
+
     bench = pxstore.read(os.path.join(PX, "_BENCH.js"))
     if not bench:
         print("benchmark missing (site/data/px/_BENCH.js)")
@@ -188,6 +193,7 @@ def main():
             "t": tk,
             "n": tidy_name(names.get(tk, tk)),
             "s": sectors.get(tk, ""),
+            "ind": industries.get(tk, ""),
             "g": membership.get(tk, []),
             "cap": round(caps.get(tk, 0) / 1e9, 1),
             "px": round(adj[i], 2),

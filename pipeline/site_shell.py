@@ -31,9 +31,16 @@ FEATURES = [
 GROUPS = ("main", "market", "ref")
 SLUG = {r: s for r, s, _, _ in FEATURES}
 
+# Free tools: key, page name, icon, workspace modules and Learn articles that go deeper
+TOOLS = [
+    ("oversold", "oversold-stocks", "gauge", ("screener", "mine"), ("buy-the-dip", "chart-patterns")),
+    ("drawdown", "sp500-drawdown", "chart-down", ("research", "global"), ("stock-market-correction", "buy-the-dip")),
+    ("bullbear", "bull-or-bear-market", "up-down", ("overview", "indicators"), ("stock-market-correction", "what-is-the-vix")),
+]
+
 # Top-level links after Features. Pricing waits for the paid plan: write pricing.html, add
 # n.pricing to i18n-site.js, then set its last field to True.
-LINKS = [("n.learn", "Learn", "learn/index.html", True), ("n.pricing", "Pricing", "pricing.html", False)]
+LINKS = [("n.tools", "Tools", "tools/index.html", True), ("n.learn", "Learn", "learn/index.html", True), ("n.pricing", "Pricing", "pricing.html", False)]
 
 MARK = ('<svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/>'
         '<path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg>')
@@ -104,9 +111,9 @@ def footer(root=""):
     cols = "".join(
         f'<nav><h3 data-l="n.g.{g}">{W["n.g." + g]}</h3>' + "".join(
             link(f"{root}features/{slug}.html", f"n.{r}") for r, slug, _, group in FEATURES if group == g)
-        + (link(root + "stocks/index.html", "f.stocks") + link(root + "indicators/index.html", "f.ind") if g == "ref" else "") + "</nav>\n"
+        + (link(root + "indicators/index.html", "f.ind") if g == "ref" else "") + "</nav>\n"
         for g in GROUPS)
-    company = "".join([link(root + "learn/index.html", "n.learn"), link(root + "about.html", "s.about"), link(root + "faq.html", "s.faq"),
+    company = "".join([link(root + "tools/index.html", "n.tools"), link(root + "learn/index.html", "n.learn"), link(root + "about.html", "s.about"), link(root + "faq.html", "s.faq"),
                        link("mailto:contact@dipgod.com", "s.contact"), link(root + "privacy.html", "mine.privacy"),
                        link(root + "terms.html", "mine.terms")])
     return f"""<footer class="lp-foot">

@@ -100,7 +100,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .icon-btn.sm { width: 24px; height: 24px; }
 .icon-btn.sm svg { width: 12px; height: 12px; }
 
-#compare, #base-select, #scr-limit, .filer-sort select, .calc select {
+#base-select, #scr-limit, .filer-sort select, .calc select {
   appearance: none; -webkit-appearance: none; max-width: 100%; height: 32px; padding: 0 28px 0 10px;
   border: 1px solid var(--line); border-radius: 3px; color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
   background: var(--panel) linear-gradient(45deg, transparent 50%, var(--muted) 50%) no-repeat calc(100% - 14px) 14px / 5px 5px;
@@ -108,7 +108,6 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   background-position: calc(100% - 15px) 14px, calc(100% - 10px) 14px;
   background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
 }
-#compare { max-width: 300px; }
 
 /* ---------------------------------------------------------------- sections and strips */
 .view > .card-block, .view > .two-col, :is(#holdings-body, #insiders-body) > * {
@@ -306,10 +305,10 @@ h2.who small { color: var(--muted); font-size: 13px; font-weight: 400; }
 #holdings-body td.g-name { max-width: 0; width: 100%; }
 .faces { display: inline-flex; margin-inline-end: 10px; vertical-align: middle; }
 .faces .ava { margin-inline-start: -6px; box-shadow: 0 0 0 2px var(--bg); }
-#holdings-body .table-wrap, #stk-held .table-wrap { margin-inline: calc(var(--pad) * -1); }
-:is(#holdings-body, #stk-held) :is(th, td):first-child { padding-inline-start: var(--pad); }
-:is(#holdings-body, #stk-held) :is(th, td):last-child { padding-inline-end: var(--pad); }
-#stk-held, #stk-trades .table-wrap { margin-top: 20px; }
+#holdings-body .table-wrap, :is(#stk-held, #stk-peers) .table-wrap { margin-inline: calc(var(--pad) * -1); }
+:is(#holdings-body, :is(#stk-held, #stk-peers)) :is(th, td):first-child { padding-inline-start: var(--pad); }
+:is(#holdings-body, :is(#stk-held, #stk-peers)) :is(th, td):last-child { padding-inline-end: var(--pad); }
+:is(#stk-held, #stk-peers), #stk-trades .table-wrap { margin-top: 20px; }
 #stk-trades td { white-space: nowrap; }
 #sheetTitle { display: flex; align-items: center; gap: 10px; }
 .seg-tabs button small { margin-inline-start: 6px; color: var(--muted); font-size: 11px; font-weight: 400; }
@@ -421,9 +420,32 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .tip i { display: inline-block; width: 10px; height: 3px; margin-inline-end: 6px; border-radius: 2px; vertical-align: 3px; }
 #fng-regimes h3 { margin-bottom: 6px; font-size: 13px; font-weight: 600; }
 #chart-rsi { margin-top: 0; }
-.compare-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+.compare-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 32px; margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.compare-bar .cmp-add { flex: 0 1 320px; }
+.compare-bar .cmp-chip { color: var(--ink); }
+.compare-bar .cmp-chip i { background: #8b5cf6; }
+.compare-bar .cmp-hits { width: 100%; max-height: 300px; overflow-y: auto; }
+.compare-bar .cmp-hits small { display: block; padding: 10px 10px 4px; font-size: 12px; }
+.compare-bar .mine-hit { align-items: center; min-height: 36px; font-size: 13px; }
+.compare-bar .mine-hit b { flex: none; }
+.compare-bar .mine-hit[aria-selected="true"] { background: var(--hover); }
 .stats { margin: 20px calc(var(--pad) * -1) 24px; border-block: 1px solid var(--line); }
 .stats > :first-child { padding-inline-start: var(--pad); }
+/* the blocks under a panel's chart run edge to edge like the rest of it */
+:is(#ind-after, #ind-runs, #ind-near, #stk-versus):not(:empty) { margin-top: 28px; }
+:is(#ind-after, #ind-runs, #ind-near, #stk-versus) .table-wrap { margin-inline: calc(var(--pad) * -1); }
+:is(#ind-after, #ind-runs, #ind-near, #stk-versus) :is(th, td):first-child { padding-inline-start: var(--pad); }
+:is(#ind-after, #ind-runs, #ind-near, #stk-versus) :is(th, td):last-child { padding-inline-end: var(--pad); }
+:is(#ind-after, #ind-runs) td:first-child small { margin-inline-start: 8px; padding: 1px 6px; border-radius: 3px; background: var(--ink); color: var(--bg); font-size: 11px; }
+#ind-after td small { color: var(--muted); }
+#ind-after td b { font-weight: 600; }
+@media (max-width: 760px) { #ind-after td small { display: block; } :is(#ind-after, #ind-runs) td:first-child small { display: block; width: fit-content; margin: 2px 0 0; }
+  #ind-runs td.day { white-space: normal; } #ind-runs .block-head { gap: 10px; }
+  #ind-near :is(th:last-child, .spark-cell) { display: none; } #ind-near td.g-name { white-space: normal; overflow-wrap: anywhere; min-width: 96px; } #ind-near :is(th, td):nth-child(3) { padding-inline-end: var(--pad); } }
+#ind-after tr.any td { color: var(--muted); }
+#stk-key .stats { margin-bottom: 0; }
+#stk-key + #stk-trades .stats { margin-top: 0; border-top: 0; }
+#stk-key .pbar { margin: 8px 0 3px; }
 .stat-k { font-size: 12px; color: var(--muted); }
 .stat-v { font-size: 15px; font-weight: 600; }
 .sheet.full { width: 100%; }
@@ -538,7 +560,7 @@ td.scr-name { display: table-cell; }
   .scr-actions { width: 100%; justify-content: space-between; }
   /* sector, triggers and the 1Y line give way to name, signal, price and move */
   table.scr :is(th, td) { padding-inline: 5px; }
-  :is(.scr-main, #stk-trades, #insiders-body, #stk-ins, #cmp-fin) .c-m, #insiders-body .c-w { display: none; }
+  :is(.scr-main, #stk-trades, #insiders-body, #stk-ins, #stk-peers, #cmp-fin) .c-m, #insiders-body .c-w { display: none; }
   .sig-d { display: block; margin-top: 2px; }
   #stk-trades table.scr :is(th, td) { padding: 4px 6px; font-size: 12px; }
   #subs { grid-template-columns: minmax(0, 1fr); }
@@ -623,7 +645,7 @@ svg { direction: ltr; }
 @media (max-width: 760px) { .star { width: 36px; height: 40px; margin-inline-start: -11px; } }
 
 /* ---------------------------------------------------------------- insiders and company figures */
-:is(#insiders-body, #stk-ins) td.g-name { width: 100%; max-width: 0; }
+:is(#insiders-body, #stk-ins) td.g-name, #stk-peers td:first-child { width: 100%; max-width: 0; }
 #stk-ins td:nth-child(2) { white-space: nowrap; }
 #stk-ins .who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #stk-ins .who > .muted { flex-shrink: 3; }

@@ -234,6 +234,7 @@ def main():
         "tickers": tickers,
         "names": {t: by_sym[t]["n"] for t in tickers},
         "sectors": {t: by_sym[t]["sec"] for t in tickers if by_sym[t]["sec"]},
+        "industries": {t: by_sym[t]["ind"] for t in tickers if by_sym[t]["ind"]},
         "caps": {t: by_sym[t]["cap"] for t in tickers},
     }
     save_json(os.path.join(RAW, "universe_target.json"), out)

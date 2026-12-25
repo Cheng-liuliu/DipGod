@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore
 import site_shell as shell  # noqa: E402
 from content.features import COPY  # noqa: E402
+from content.tools import COPY as TOOL_COPY  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
@@ -82,11 +83,8 @@ def day(d):
     return f"{x:%b} {x.day}, {x.year}"
 
 
-PAGES = set()       # tickers that get a page of their own; build_pages.py fills it before it writes any
-
-
 def stock_href(t):
-    return f"../stocks/{t}.html" if t in PAGES or os.path.exists(os.path.join(SITE, "stocks", f"{t}.html")) else f"../app.html#/overview?s={t}"
+    return f"../app.html#/overview?s={t}"
 
 
 def logo(t):
@@ -95,8 +93,8 @@ def logo(t):
     return f'<i class="ct-logo">{esc(t[:1])}</i>'
 
 
-def stock(t, name=""):
-    return (f'<a class="ct-stock" href="{stock_href(t)}">{logo(t)}<span><b>{esc(t)}</b>'
+def stock(t, name="", href=None):
+    return (f'<a class="ct-stock" href="{href or stock_href(t)}">{logo(t)}<span><b>{esc(t)}</b>'
             + (f"<small>{esc(name)}</small>" if name else "") + "</span></a>")
 
 
@@ -290,7 +288,7 @@ def b_odds():
 def b_mail():
     rows = "".join(f'<div class="ml-r">{logo(r["t"])}<span><strong>{r["t"]}</strong><small>{esc(r["n"])}</small></span>'
                    f'<em class="{"up" if r["k"][0] == "low" else "down"}">{"Buy" if r["k"][0] == "low" else "Sell"}</em></div>' for r in load("landing")["mail"])
-    return (f'<div class="lp-mail ct-mail"><div class="ml-letter"><div class="ml-h">{shell.MARK}<strong>New signals today</strong></div>{rows}</div>'
+    return (f'<div class="lp-mail ct-mail"><div class="ml-letter"><div class="ml-h">{shell.MARK}<strong>New signals today</strong></div>{rows}<b class="ml-n">{rows.count("ml-r")}</b></div>'
             '<svg class="ml-env" viewBox="0 0 400 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L200 96L400 0V170H0Z"/>'
             '<path class="fold" d="M0 170L162 78M400 170L238 78"/></svg></div>')
 
@@ -822,6 +820,7 @@ def target(ref):
     """An internal reference as a link from a page one folder down."""
     kind, _, name = ref.partition(":")
     return {"feature": lambda: f"../features/{shell.SLUG[name]}.html", "learn": lambda: f"../learn/{name}.html",
+            "tool": lambda: f"../tools/{next(t[1] for t in shell.TOOLS if t[0] == name)}.html",
             "indicator": lambda: f"../indicators/{name}.html", "stock": lambda: stock_href(name),
             "app": lambda: f"../app.html#/{name}", "page": lambda: f"../{name}"}[kind]()
 
@@ -898,12 +897,13 @@ def crumbs(*items):
         {"@type": "ListItem", "position": k + 1, "name": n, "item": f"{SITE_URL}/{p}"} for k, (n, p) in enumerate((("DipGod", ""), *items))]}
 
 
-def write(path, title, desc, main, data, kind="website"):
+def write(path, title, desc, main, data, kind="website", script=""):
     out = os.path.join(SITE, path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     doc = shell.document(path, title, desc, main, css=("content",), ld=data, kind=kind)
     with open(out, "w", encoding="utf-8") as f:
-        f.write(doc.replace('<script>Site.start();</script>', '<script src="../assets/content.js"></script>\n<script>Site.start();</script>'))
+        f.write(doc.replace('<script>Site.start();</script>', '<script src="../assets/content.js"></script>\n'
+                            + (f'<script src="../assets/{script}.js"></script>\n' if script else "") + '<script>Site.start();</script>'))
 
 
 def trail(*items):
@@ -914,6 +914,11 @@ def feature_cards(routes):
     ico = {r: i for r, _, i, _ in shell.FEATURES}
     return '<div class="ct-feats">' + "".join(
         f'<a href="../features/{shell.SLUG[r]}.html">{shell.icon(ico[r])}<b data-l="n.{r}">{shell.W["n." + r]}</b><small data-l="d.{r}">{shell.W["d." + r]}</small></a>' for r in routes) + "</div>"
+
+
+def tool_cards(keys):
+    return '<div class="ct-feats">' + "".join(
+        f'<a href="../tools/{slug}.html">{shell.icon(ico)}<b>{esc(TOOL_COPY[k]["name"])}</b><small>{esc(TOOL_COPY[k]["card"])}</small></a>' for k, slug, ico, _, _ in shell.TOOLS if k in keys) + "</div>"
 
 
 def minutes(a):
@@ -951,7 +956,7 @@ def feature_page(route, slug, vals, arts):
 <div class="ct-points">{points}</div></div></section>
 {more}
 <section class="lp-sec{"" if odd else " grey"}" id="faq"><div class="lp-wrap"><h2>Common questions</h2><div class="lp-faq">{faq}</div></div></section>
-<section class="lp-sec{" grey" if odd else ""}"><div class="lp-wrap"><h2>Keep going</h2>{article_cards(read)}{feature_cards(others)}</div></section>
+<section class="lp-sec{" grey" if odd else ""}"><div class="lp-wrap"><h2>Keep going</h2>{article_cards(read)}{tool_cards([t[0] for t in shell.TOOLS if route in t[3]])}{feature_cards(others)}</div></section>
 {end(route, c["end"])}
 </main>"""
     plain = lambda s: re.sub(r"<[^>]+>", "", txt(s))  # noqa: E731
@@ -991,7 +996,7 @@ def article_page(a, vals, arts):
 {markdown(rest, vals, a["cited"])}
 <h2 id="sources">Sources</h2><ol class="ct-refs">{refs}</ol></div>
 </article>
-<section class="lp-sec grey"><div class="lp-wrap"><h2>Keep going</h2>{article_cards([by[s] for s in a["related"]])}{feature_cards(a["features"])}</div></section>
+<section class="lp-sec grey"><div class="lp-wrap"><h2>Keep going</h2>{tool_cards([t[0] for t in shell.TOOLS if a["slug"] in t[4]])}{article_cards([by[s] for s in a["related"]])}{feature_cards(a["features"])}</div></section>
 </main>"""
     asked = re.split(r"(?m)^### ", a["body"].split("\n## Common questions\n", 1)[1])[1:] if "\n## Common questions\n" in a["body"] else []
     plain = lambda s: html.unescape(re.sub(r"<sup>.*?</sup>|<[^>]+>", "", inline(" ".join(s.split()), vals, a["cited"])))  # noqa: E731
@@ -1054,8 +1059,15 @@ def lint():
 
     def links(where, text):
         for kind, name in re.findall(r"\]\((\w+):([^)]+)\)", text):
-            if (kind == "feature" and name not in routes) or (kind == "learn" and name not in slugs) or kind not in ("feature", "learn", "indicator", "stock", "app", "page", "https"):
+            if (kind == "feature" and name not in routes) or (kind == "learn" and name not in slugs) or (kind == "tool" and name not in TOOL_COPY) or kind not in ("feature", "learn", "tool", "indicator", "stock", "app", "page", "https"):
                 bad.append(f"{where}: link to {kind}:{name}")
+    if set(TOOL_COPY) != {t[0] for t in shell.TOOLS}:
+        bad.append("tools.py and site_shell.TOOLS differ")
+    for k, c in TOOL_COPY.items():
+        meta(k, c["title"], "x" * 100)         # the description carries today's figures; build_tools checks it
+        links(k, json.dumps(c))
+    for k, _, _, feats, reads in shell.TOOLS:
+        bad += [f"{k}: unknown {x}" for x in feats + reads if x not in routes | slugs]
     if set(COPY) != routes:
         bad.append(f"features.py and site_shell.FEATURES differ: {sorted(set(COPY) ^ routes)}")
     for r, c in COPY.items():

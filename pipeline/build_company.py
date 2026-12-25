@@ -4,7 +4,8 @@ insiders.json  {"as_of", "win": {"w"|"m"|"q"|"y": {ticker: [buyers, bought, sell
                 "big": [[filed, ticker, name, role, value, price]],          the month's largest purchases
                 "months": [[YYYY-MM, companies with buyers, companies with sellers]]}
 co/{T}.js      {"cur", "a": [[end, revenue, profit, free cash flow]], "q": [[end, revenue, profit]],
-                "i": [[filed, traded, name, role, 1 buy | -1 sale, shares, price, value, planned]]}
+                "i": [[filed, traded, name, role, 1 buy | -1 sale, shares, price, value, planned]],
+                "x": 1 for a preferred share or a note}
 
 Usage: python3 pipeline/build_company.py   (after build_screener, fetch_insiders, fetch_financials)
 """
@@ -22,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fetch_financials as ff  # noqa: E402
 import fetch_insiders as fi  # noqa: E402
 import pxstore  # noqa: E402
-from common import SITE_DATA, load_json, save_json, seed_path, tidy_name  # noqa: E402
+from common import RAW, SITE_DATA, load_json, save_json, seed_path, tidy_name  # noqa: E402
 
 CO = os.path.join(SITE_DATA, "co")
 WINDOWS = {"w": 7, "m": 30, "q": 91, "y": 365}
@@ -159,6 +160,16 @@ def company(ciks, fr):
     return {"cur": cur, "a": [[r[1], r[2], r[3], fcf(r)] for r in a[-10:]], "q": [[r[1], r[2], r[3]] for r in q[-12:]]}
 
 
+# "Depositary Shares" of a foreign company are its stock; those of an American one are its preferred
+NOT_COMMON = re.compile(r"(?<!American )(?<!Global )deposit[ao]ry shares|debenture|subordinated|\bnotes?\b|\bzones\b", re.I)
+
+
+def not_common():
+    """Tickers of preferred shares and debt: their price says nothing about what the company is worth."""
+    rows = ((load_json(os.path.join(RAW, "nasdaq_screener.json"), {}).get("data") or {}).get("rows")) or []
+    return {(r.get("symbol") or "").strip().upper().replace(".", "-").replace("/", "-") for r in rows if NOT_COMMON.search(r.get("name") or "")}
+
+
 def main():
     scr = load_json(os.path.join(SITE_DATA, "screener.json"), {})
     stocks, as_of, cik = scr["stocks"], scr["as_of"], fi.ciks()
@@ -167,7 +178,7 @@ def main():
     os.makedirs(CO, exist_ok=True)
     win, big, done, with_fin, with_ins = {k: {} for k in WINDOWS}, [], set(), 0, 0
     day0 = dt.date.fromisoformat(as_of)
-    kept = set()
+    kept, other = set(), not_common()
     for s in sorted(stocks, key=lambda s: -(s.get("cap") or 0)):
         t, c = s["t"], cik.get(s["t"])
         if not c:
@@ -180,6 +191,8 @@ def main():
                     for r in sorted(rows, key=lambda r: (r[1], r[2]), reverse=True) if r[8] >= MIN_VALUE][:60]
         if not (out["a"] or out["q"] or out["i"]):
             continue
+        if t in other:
+            out["x"] = 1
         with_fin += bool(out["a"] or out["q"])
         with_ins += bool(out["i"])
         kept.add(t)

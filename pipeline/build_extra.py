@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import readings  # noqa: E402
 import web_data  # noqa: E402
 from common import (RAW, SITE_DATA, add_days, asof, compact, downsample, save_json,
                     sma, stdev)
@@ -829,11 +830,14 @@ def main():
     ids = {i["id"] for i in cat["indicators"]}
 
     items = build_crypto()
+    chg = {r["id"]: r["chg"] for r in crypto_records(items)}
+    btc = next(((i[13] if len(i) > 13 else i[2]) for i in items if i[0] == "btc"), None)
     for item in items:
         sid = item[0]
         pts = item[13] if len(item) > 13 else item[2]
         if pts:
-            obj = {"id": sid, "unit": item[3], "dec": item[4], "points": compact(pts, 5)}
+            obj = {"id": sid, "unit": item[3], "dec": item[4], "points": compact(pts, 5),
+                   **(readings.study(sid, pts, chg[sid], 0, btc, readings.BITCOIN) if btc and sid in chg else {})}
             save_json(os.path.join(SITE_DATA, "series", f"{sid}.json"), obj)
             with open(os.path.join(SITE_DATA, "series", f"{sid}.js"), "w", encoding="utf-8") as f:
                 f.write('window.DIPGOD_SERIES=window.DIPGOD_SERIES||{};'

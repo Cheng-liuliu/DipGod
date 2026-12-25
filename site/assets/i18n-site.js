@@ -1,7 +1,7 @@
 /* Copy shared by the landing page, FAQ, About and 404: one line per key, in every language. */
 (function () {
-  var KEYS = ("s.signin s.open s.signals s.home s.faq s.about s.contact mine.privacy mine.terms footer.disc a11y.skip mod.insiders mod.patterns mod.fin faq.short faq.all q1 a1 q2 a2 q3 a3 q4 a4 q5 a5 f.about f.rights w.buy w.sell " +
-    "n.features n.learn n.all n.h n.p n.g.main n.g.market n.g.ref n.overview n.screener n.patterns n.mine n.indicators n.sectors n.global n.crypto n.holdings n.insiders n.research d.overview d.screener d.patterns d.mine d.indicators d.sectors d.global d.crypto d.holdings d.insiders d.research f.stocks f.ind").split(" ");
+  var KEYS = ("s.signin s.open s.signals s.home s.faq s.about s.contact mine.privacy mine.terms footer.disc a11y.skip mod.fin faq.short faq.all q1 a1 q2 a2 q3 a3 q4 a4 q5 a5 f.about f.rights w.buy w.sell " +
+    "n.features n.tools n.learn n.all n.h n.p n.g.main n.g.market n.g.ref n.overview n.screener n.patterns n.mine n.indicators n.sectors n.global n.crypto n.holdings n.insiders n.research d.overview d.screener d.patterns d.mine d.indicators d.sectors d.global d.crypto d.holdings d.insiders d.research f.ind").split(" ");
   var L = {
     en: `Sign in
 Open DipGod
@@ -14,9 +14,7 @@ Privacy
 Terms
 For research and learning only. Not investment advice.
 Skip to content
-Know when the boss is buying.
-Breakouts, fresh off the chart.
-The numbers behind the price.
+Revenue, profit and cash flow
 Common questions
 All questions
 What are your signals?
@@ -34,10 +32,11 @@ All rights reserved.
 after buy signal
 after sell signal
 Features
+Tools
 Learn
 All features
-Everything for your next trade
-Signals, charts and market data that work together. Free.
+Stock signals and market data
+Updated every trading day. Free.
 Essentials
 Market
 Reference
@@ -63,7 +62,6 @@ Fear, greed and Bitcoin
 What the biggest investors own
 What company bosses buy and sell
 Every market crash since 1928
-All stocks
 All indicators`,
     "zh-TW": `登入
 開啟 DipGod
@@ -76,9 +74,7 @@ All indicators`,
 服務條款
 僅供研究與學習，不構成投資建議。
 跳到主要內容
-老闆在買自家股票，你第一時間知道。
-剛突破的股票，搶先看到。
-股價背後的真實數字。
+營收、獲利與現金流
 常見問題
 查看全部問題
 你們的訊號是什麼？
@@ -96,10 +92,11 @@ DipGod 免費，不註冊也能用。用 Google 登入後，自選股會在所�
 買入訊號後
 賣出訊號後
 功能
+工具
 學堂
 所有功能
-下一筆交易需要的，都在這裡
-訊號、圖表和市場數據互相配合，免費使用。
+股票買賣訊號與市場數據
+每個交易日更新，完全免費。
 核心功能
 市場
 資料
@@ -125,7 +122,6 @@ DipGod 免費，不註冊也能用。用 Google 登入後，自選股會在所�
 頂級投資人持有什麼
 公司高層買賣了什麼
 1928 年以來的每次大跌
-所有股票
 所有指標`,
     ja: `ログイン
 DipGod を開く
@@ -138,9 +134,7 @@ DipGod について
 利用規約
 調査・学習用です。投資助言ではありません。
 本文へ移動
-経営陣の買いを見逃さない。
-ブレイクしたばかりの銘柄を。
-株価の裏にある数字。
+売上、利益、キャッシュフロー
 よくある質問
 すべての質問を見る
 シグナルとは何ですか？
@@ -158,10 +152,11 @@ DipGod は無料で、アカウントなしでも使えます。Google でログ
 買いシグナル後
 売りシグナル後
 機能
+ツール
 学ぶ
 すべての機能
-次の取引に必要なものを、ひとつに
-シグナル、チャート、市場データが連動。無料です。
+株の売買シグナルと市場データ
+取引日ごとに更新。無料。
 基本
 市場
 資料
@@ -187,7 +182,6 @@ DipGod は無料で、アカウントなしでも使えます。Google でログ
 大口投資家の保有銘柄
 経営陣の自社株売買
 1928年以降のすべての暴落
-すべての銘柄
 すべての指標`,
     ko: `로그인
 DipGod 열기
@@ -200,9 +194,7 @@ DipGod 소개
 이용약관
 연구와 학습용이며 투자 조언이 아닙니다.
 본문으로 이동
-경영진이 살 때를 놓치지 마세요.
-방금 돌파한 종목을 가장 먼저.
-주가 뒤에 숨은 숫자.
+매출, 이익, 현금흐름
 자주 묻는 질문
 모든 질문 보기
 신호란 무엇인가요?
@@ -220,10 +212,11 @@ DipGod은 무료이며 계정 없이도 쓸 수 있습니다. Google로 로그�
 매수 신호 후
 매도 신호 후
 기능
+도구
 배우기
 모든 기능
-다음 거래에 필요한 모든 것
-신호, 차트, 시장 데이터가 함께 움직입니다. 무료입니다.
+주식 매매 신호와 시장 데이터
+거래일마다 업데이트. 무료.
 핵심
 시장
 자료
@@ -249,7 +242,6 @@ DipGod은 무료이며 계정 없이도 쓸 수 있습니다. Google로 로그�
 큰손들이 보유한 종목
 경영진의 자사주 매매
 1928년 이후 모든 폭락
-모든 종목
 모든 지표`,
     de: `Anmelden
 DipGod öffnen
@@ -262,9 +254,7 @@ Datenschutz
 Nutzungsbedingungen
 Nur für Forschung und Lehre. Keine Anlageberatung.
 Zum Inhalt
-Wisse, wann der Chef kauft.
-Ausbrüche, frisch vom Chart.
-Die Zahlen hinter dem Kurs.
+Umsatz, Gewinn und Cashflow
 Häufige Fragen
 Alle Fragen
 Was sind eure Signale?
@@ -282,10 +272,11 @@ Alle Rechte vorbehalten.
 nach Kaufsignal
 nach Verkaufssignal
 Funktionen
+Tools
 Wissen
 Alle Funktionen
-Alles für deinen nächsten Trade
-Signale, Charts und Marktdaten, die zusammenspielen. Kostenlos.
+Aktiensignale und Marktdaten
+An jedem Handelstag aktualisiert. Kostenlos.
 Das Wichtigste
 Markt
 Hintergrund
@@ -311,7 +302,6 @@ Angst, Gier und Bitcoin
 Was die größten Investoren halten
 Was Firmenchefs kaufen und verkaufen
 Jeder Börsencrash seit 1928
-Alle Aktien
 Alle Indikatoren`,
     fr: `Se connecter
 Ouvrir DipGod
@@ -324,9 +314,7 @@ Confidentialité
 Conditions
 À but de recherche et d'apprentissage. Pas un conseil en investissement.
 Aller au contenu
-Sachez quand le patron achète.
-Les cassures, à peine sorties du graphique.
-Les chiffres derrière le cours.
+Chiffre d'affaires, bénéfice et trésorerie
 Questions fréquentes
 Toutes les questions
 Que sont vos signaux ?
@@ -344,10 +332,11 @@ Tous droits réservés.
 après signal d'achat
 après signal de vente
 Fonctionnalités
+Outils
 Apprendre
 Toutes les fonctionnalités
-Tout pour votre prochain trade
-Signaux, graphiques et données de marché réunis. Gratuit.
+Signaux boursiers et données de marché
+Mis à jour chaque jour de bourse. Gratuit.
 L'essentiel
 Marché
 Références
@@ -373,7 +362,6 @@ Peur, avidité et Bitcoin
 Ce que détiennent les grands investisseurs
 Ce que les dirigeants achètent et vendent
 Chaque krach depuis 1928
-Toutes les actions
 Tous les indicateurs`,
     nl: `Inloggen
 Open DipGod
@@ -386,9 +374,7 @@ Privacy
 Voorwaarden
 Alleen voor onderzoek en leren. Geen beleggingsadvies.
 Naar de inhoud
-Weet wanneer de baas koopt.
-Uitbraken, vers van de grafiek.
-De cijfers achter de koers.
+Omzet, winst en kasstroom
 Veelgestelde vragen
 Alle vragen
 Wat zijn jullie signalen?
@@ -406,10 +392,11 @@ Alle rechten voorbehouden.
 na koopsignaal
 na verkoopsignaal
 Functies
+Tools
 Leren
 Alle functies
-Alles voor je volgende trade
-Signalen, grafieken en marktdata die samenwerken. Gratis.
+Aandelensignalen en marktdata
+Elke handelsdag bijgewerkt. Gratis.
 Het belangrijkste
 Markt
 Achtergrond
@@ -435,7 +422,6 @@ Angst, hebzucht en Bitcoin
 Wat de grootste beleggers bezitten
 Wat bestuurders kopen en verkopen
 Elke beurskrach sinds 1928
-Alle aandelen
 Alle indicatoren`,
     es: `Iniciar sesión
 Abrir DipGod
@@ -448,9 +434,7 @@ Privacidad
 Términos
 Solo para investigación y aprendizaje. No es asesoramiento de inversión.
 Ir al contenido
-Entérate cuando compra el jefe.
-Rupturas recién salidas del gráfico.
-Los números detrás del precio.
+Ingresos, beneficio y flujo de caja
 Preguntas frecuentes
 Todas las preguntas
 ¿Qué son vuestras señales?
@@ -468,10 +452,11 @@ Todos los derechos reservados.
 tras señal de compra
 tras señal de venta
 Funciones
+Herramientas
 Aprender
 Todas las funciones
-Todo para tu próxima operación
-Señales, gráficos y datos de mercado que trabajan juntos. Gratis.
+Señales de acciones y datos del mercado
+Actualizado cada día de bolsa. Gratis.
 Lo esencial
 Mercado
 Referencia
@@ -497,7 +482,6 @@ Miedo, codicia y Bitcoin
 Qué tienen los grandes inversores
 Qué compran y venden los directivos
 Todos los desplomes desde 1928
-Todas las acciones
 Todos los indicadores`
   };
   window.DIPGOD_SITE = window.DIPGOD_SITE || {};

@@ -837,23 +837,42 @@ console.log(JSON.stringify({nameCounts,longMissing,avgLen,deepMissing,total:ids.
         root = locs[0].rstrip("/") if locs else ""
         rel = [u[len(root) + 1:] for u in locs]
         lost = [p for p in rel if p and not os.path.exists(os.path.join(SITE, p))]
-        on_disk = {os.path.relpath(p, SITE) for d in ("stocks", "indicators", "features", "learn")
+        on_disk = {os.path.relpath(p, SITE) for d in ("stocks", "indicators", "features", "learn", "tools")
                    for p in glob.glob(os.path.join(SITE, d, "*.html"))}
         orphan = on_disk - set(rel)
         n_ind = sum(p.startswith("indicators/") for p in rel) - 1
-        n_stk = sum(p.startswith("stocks/") for p in rel) - 1
         if lost or orphan or len(set(locs)) != len(locs):
             bad("站点地图", f"缺文件 {lost[:3]}，未收录 {sorted(orphan)[:3]}，重复 {len(locs) - len(set(locs))}")
-        elif n_ind != len(inds) or n_stk < 450:
-            bad("站点地图", f"{n_ind}/{len(inds)} 个指标页，{n_stk} 个个股页（应 ≥ 450）")
+        elif n_ind != len(inds):
+            bad("站点地图", f"{n_ind}/{len(inds)} 个指标页")
         else:
-            ok("站点地图", f"{len(locs)} 个网址 = {n_ind} 个指标 + {n_stk} 只个股 + {len(locs) - n_ind - n_stk} 个功能页、文章和入口，与文件一一对应")
+            ok("站点地图", f"{len(locs)} 个网址 = {n_ind} 个指标 + {len(locs) - n_ind} 个功能页、文章和入口，与文件一一对应")
         wrong = [p for p in on_disk
                  if f'<link rel="canonical" href="{root}/{p}">' not in open(os.path.join(SITE, p), encoding="utf-8").read()]
         if wrong:
             bad("规范网址", f"{len(wrong)} 页 canonical 与站点地图不一致，例如 {wrong[0]}")
         else:
             ok("规范网址", f"{len(on_disk)} 页 canonical 与站点地图一致")
+
+    # ---------------------------------------------------------- free tools
+    import build_tools as bt
+    scr_rows, wrong = json.load(open(os.path.join(SITE, "data", "screener.json"), encoding="utf-8"))["stocks"], []
+    for k, m in zip(("spx", "ndx", "dji"), json.load(open(os.path.join(SITE, "data", "panic.json"), encoding="utf-8"))["markets"]):
+        if len(bt.falls(k, 10)) != len(m["past"]) + bool(m["current"]):
+            wrong.append(f"{k} 跌幅次数与 panic.json 不一致")
+    page = open(os.path.join(SITE, "tools", "oversold-stocks.html"), encoding="utf-8").read()
+    for side, n in (("low", sum((s["rsi"] or 50) < 30 for s in scr_rows)), ("high", sum((s["rsi"] or 50) > 70 for s in scr_rows))):
+        got = len(re.findall(rf'data-g="stock[^"]*" data-side="{side}"', page))
+        if got != n:
+            wrong.append(f"超卖页 {side} {got} 只，应为 {n}")
+    names = json.loads(open(os.path.join(SITE, "data", "tool_names.js"), encoding="utf-8").read().split("=", 1)[1].rstrip(";"))
+    lost = [t for t, _ in names if not os.path.exists(os.path.join(SITE, "data", "px", f"{t}.js"))]
+    if lost:
+        wrong.append(f"{len(lost)} 只可查询但缺价格，例如 {lost[:3]}")
+    if wrong:
+        bad("免费工具", "；".join(wrong))
+    else:
+        ok("免费工具", f"超卖和超买名单与选股数据一致，{len(names)} 只可查询，指数跌幅次数与 Research 一致")
 
     # ---------------------------------------------------------- report
     print("=" * 72)
