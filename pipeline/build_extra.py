@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import web_data  # noqa: E402
 from common import (RAW, SITE_DATA, add_days, asof, compact, downsample, save_json,
                     sma, stdev)
 from build import stats, tone  # reuse the same stat/tone logic
@@ -854,15 +855,15 @@ def main():
     cat["counts"]["indicators"] = len(cat["indicators"])
 
     save_json(catalog_path, cat)
-    with open(os.path.join(SITE_DATA, "catalog.js"), "w", encoding="utf-8") as f:
-        f.write("window.DIPGOD_CATALOG=")
-        json.dump(cat, f, ensure_ascii=False, separators=(",", ":"))
-        f.write(";")
+    web_data.write("catalog")
 
     def dump(name, obj, key):
         if not obj:
             return
         save_json(os.path.join(SITE_DATA, f"{name}.json"), obj)
+        if name in web_data.NAMES:
+            web_data.write(name)
+            return
         with open(os.path.join(SITE_DATA, f"{name}.js"), "w", encoding="utf-8") as f:
             f.write(f"window.{key}=")
             json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))

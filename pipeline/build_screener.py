@@ -20,6 +20,7 @@ import statistics
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import web_data  # noqa: E402
 import pxstore  # noqa: E402
 import signal_log  # noqa: E402
 
@@ -240,10 +241,7 @@ def main():
     os.makedirs(SITE_DATA, exist_ok=True)
     with open(os.path.join(SITE_DATA, "screener.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-    with open(os.path.join(SITE_DATA, "screener.js"), "w", encoding="utf-8") as f:
-        f.write("window.DIPGOD_SCREENER=")
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-        f.write(";")
+    web_data.write("screener")
 
     med = sorted(s["hist"] for s in stocks)[len(stocks) // 2] if stocks else 0
     mb = os.path.getsize(os.path.join(SITE_DATA, "screener.json")) / 1024 / 1024

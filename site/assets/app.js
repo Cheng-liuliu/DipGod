@@ -71,9 +71,11 @@
   const logo = (tk, big) => pic(tk ? "assets/logos/" + encodeURIComponent(tk) + ".webp" : "", (tk || "·").charAt(0), "logo" + (big ? " big" : ""));
   const avatar = (f, cls) => pic(f.img ? "assets/filers/" + f.id + ".webp" : "",
     f.name.split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join(""), "ava" + (cls ? " " + cls : ""));
+  // one address per build, so files of two builds never mix
+  const VERSION = "?v=" + String((window.DIPGOD_CATALOG || {}).generated_at || "").replace(/\D/g, "");
   const lazyLoad = (src, cb) => {
     const sc = document.createElement("script");
-    sc.src = src;
+    sc.src = src + VERSION;
     sc.onload = () => cb(true);
     sc.onerror = () => cb(false);
     document.head.appendChild(sc);
@@ -252,8 +254,8 @@
   function sparkline(pts, ind) {
     if (!pts || pts.length < 2) return "";
     const W = 240, H = 40, p = 3;
-    // accepts [[date, value]] pairs or a bare value array
-    const vals = pts.map((d) => (Array.isArray(d) ? d[1] : d));
+    // values, or one character a point (pipeline/web_data.py)
+    const vals = Array.from(pts, (d) => (typeof d === "string" ? parseInt(d, 36) : d));
     let lo = Math.min(...vals), hi = Math.max(...vals);
     if (hi === lo) { hi += 1; lo -= 1; }
     const x = (i) => p + (i * (W - 2 * p)) / (pts.length - 1);
@@ -1037,8 +1039,32 @@
   /* ---------------------------------------------------------------- modules */
   const SECTORS = window.DIPGOD_SECTORS || null;
   const GLOBAL = window.DIPGOD_GLOBAL || null;
-  const HOLDINGS = window.DIPGOD_HOLDINGS || null;
-  const PATTERNS = window.DIPGOD_PATTERNS || null;
+  /* what only some pages draw loads with the first of them */
+  let HOLDINGS = null, PATTERNS = null, CRYPTO = null;
+  const FILES = {
+    holdings: () => { HOLDINGS = window.DIPGOD_HOLDINGS; },
+    patterns: () => { PATTERNS = window.DIPGOD_PATTERNS; PATTERNS.rows.forEach((r) => (patsBy[r.t] = patsBy[r.t] || []).push(r)); },
+    crypto: () => { CRYPTO = window.DIPGOD_CRYPTO; },
+    holders: () => {}, panic: () => {}, history: () => {}, research: () => {}
+  };
+  const PAGE_FILES = { patterns: ["patterns"], crypto: ["crypto"], holdings: ["holdings"], research: ["panic", "history", "research"] };
+  const fileState = {};      // name -> true once loaded, or the callbacks waiting for it
+  /* cb(true) once every file is there, at once when they already are; cb(false) if one failed */
+  function need(names, cb) {
+    let left = names.filter((n) => fileState[n] !== true).length, good = true;
+    if (!left) { cb(true); return; }
+    const one = (ok) => { good = good && ok; if (!--left) cb(good); };
+    names.forEach((n) => {
+      if (fileState[n] === true) return;
+      if (fileState[n]) { fileState[n].push(one); return; }
+      const wait = fileState[n] = [one];
+      lazyLoad("data/" + n + ".js", (ok) => {
+        if (ok) FILES[n]();
+        fileState[n] = ok || null;
+        wait.forEach((f) => f(ok));
+      });
+    });
+  }
   const ROUTES = ["overview", "screener", "patterns", "mine", "indicators", "sectors", "global", "crypto", "holdings", "insiders", "research"];
   const rendered = {};
   let filerShown = null;
@@ -1089,6 +1115,13 @@
         bar.scrollLeft += x.left < y.left ? x.left - y.left - 12 : x.right > y.right ? x.right - y.right + 12 : 0;
       }
     });
+    document.title = t("nav." + r) + " · DipGod";
+    $("#pageTitle").textContent = t($("#view-" + r).dataset.title);
+    if (moved) { window.scrollTo(0, 0); document.querySelector(".shell-main").scrollTop = 0; }
+    need(PAGE_FILES[r] || [], (ok) => { if (ok && curRoute === r) fillRoute(r); });
+  }
+
+  function fillRoute(r) {
     if (!rendered[r]) {
       rendered[r] = true;
       if (r === "overview") { renderHero(); renderCompChart(); renderMovers(); renderTopSignals(); }
@@ -1104,9 +1137,6 @@
     }
     if (r === "holdings") renderHoldings();
     if (r === "research") window.DIPGOD_TOOLS.sync();
-    document.title = t("nav." + r) + " · DipGod";
-    $("#pageTitle").textContent = t($("#view-" + r).dataset.title);
-    if (moved) { window.scrollTo(0, 0); document.querySelector(".shell-main").scrollTop = 0; }
   }
 
   /* ---------------------------------------------------------------- overview extras */
@@ -1132,8 +1162,8 @@
     const all = SCR.stocks, n = all.length;
     const count = (f) => all.filter(f).length;
     const share = (k) => k / n * 100;
-    const up = count((s) => s.chg > 0), down = count((s) => s.chg < 0), above = count((s) => s.d200 > 0);
-    const high = count((s) => s.dd52 != null && s.dd52 >= -5), low = count((s) => s.rsi != null && s.rsi < 30);
+    const up = count((s) => s.chg > 0), down = count((s) => s.chg < 0), above = SCR.breadth.above;
+    const high = SCR.breadth.high, low = SCR.breadth.low;
     const num = (k) => k.toLocaleString("en-US"), pc = (k) => share(k).toFixed(0) + "%";
     $("#breadth").innerHTML =
       statCell(t("ov.up"), num(up), pc(up), share(up), "var(--bull-fill)") + statCell(t("ov.down"), num(down), pc(down), share(down), "var(--bear-fill)") +
@@ -1493,7 +1523,6 @@
   /* ---------------------------------------------------------------- chart patterns */
   const PAT_UP = ["cup", "ihs", "dbot", "atri", "flag"], PAT_DOWN = ["hs", "dtop", "dtri"];
   const patsBy = {};
-  if (PATTERNS) PATTERNS.rows.forEach((r) => (patsBy[r.t] = patsBy[r.t] || []).push(r));
   const patternsOf = (tk) => patsBy[tk] || [];
   const patBadge = (p) => `<span class="sig-tag ${PAT_UP.includes(p.k) ? "up" : "down"}">${esc(t("pat." + p.k))}</span>`;
   const pat = { tab: "rows", side: "all", kind: "", all: false }, PAT_DAYS = 60;
@@ -1743,7 +1772,12 @@
         drawMarketChart(m, dec);
       });
     });
-    drawMarketChart(m, dec);
+    if (m.series) { drawMarketChart(m, dec); return; }
+    $("#chart").innerHTML = '<div class="chart-empty">' + t("modal.loading") + "</div>";
+    lazyLoad("data/global/" + m.id + ".js", () => {
+      m.series = (window.DIPGOD_GLOBAL_SERIES || {})[m.id];
+      if (state.market === m) drawMarketChart(m, dec);
+    });
   }
 
   /* ---------------------------------------------------------------- sector treemap */
@@ -1810,7 +1844,6 @@
   }
 
   /* ---------------------------------------------------------------- fear & greed */
-  const CRYPTO = window.DIPGOD_CRYPTO || null;
   const FNG_RANGES = [["1Y", 365], ["3Y", 1095], ["5Y", 1825], ["10Y", 3650], ["MAX", 0]];
   const FNG_BANDS = [[0, 25, "var(--z0)", "extreme_fear"], [25, 45, "var(--z1)", "fear"], [45, 55, "var(--z2)", "neutral"],
                      [55, 75, "var(--z3)", "greed"], [75, 100, "var(--z4)", "extreme_greed"]];
@@ -2020,8 +2053,7 @@
   /* the 1Y line is coloured by its own direction, not by today's move */
   function sparkTone(v) {
     if (!v || v.length < 2) return 0;
-    const at = (d) => (Array.isArray(d) ? d[1] : d);
-    return at(v[v.length - 1]) >= at(v[0]) ? 1 : -1;
+    return v[v.length - 1] >= v[0] ? 1 : -1;
   }
 
   function grpBadges(s) {
@@ -2140,7 +2172,7 @@
 
   function buildCtx(px, bench) {
     const bmap = {};
-    (bench || []).forEach((x) => { bmap[x[0]] = x[1]; });
+    if (bench) bench.d.forEach((d, i) => { bmap[d] = bench.c[i]; });
     return { d: px.d, c: px.c, n: px.c.length, bmap: bmap, s: px.s || [[], []] };
   }
 
@@ -2211,7 +2243,7 @@
         }).join("") + "</tbody></table></div>";
       box.querySelectorAll("[data-filer]").forEach((tr) => tr.addEventListener("click", () => { hideSheet(); sheetPushed = false; openFiler(tr.dataset.filer); }));
     };
-    if (window.DIPGOD_HOLDERS) draw(); else lazyLoad("data/holders.js", draw);
+    need(["holders", "holdings"], draw);
   }
 
   /* what following this stock's signals would have done, trade by trade */
@@ -2247,7 +2279,7 @@
         '<div class="sheet-val">' + nf(s.px, 2) + "<small>USD</small></div>" + window.DIPGOD_ACCOUNT.star(s.t) +
         '<div class="sheet-chg">' + chg.map((c) => '<span class="' + clsOf(c[1]) + '"><em>' + c[0] + "</em>" + pctS(c[1], c[2]) + "</span>").join("") + "</div>" +
         '<div id="stk-score">' + (sig ? sigBadge(sig.kind) + ' <span class="sig-none">' + shortDay(sig.d) + "</span>" : '<span class="sig-none">' + esc(t("sig.none")) + "</span>") +
-          patternsOf(s.t).map((p) => " " + patBadge(p)).join("") + "</div>" +
+          '<span id="stk-pats"></span></div>' +
         '<div class="ranges" id="stk-ranges"></div>' +
       "</div>" +
       '<div class="chart-box" id="chart"></div><div id="stk-trades"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div>';
@@ -2266,14 +2298,20 @@
     window.DIPGOD_COMPANY.onSheet(s);
 
     $("#chart").innerHTML = '<div class="chart-empty">' + t("modal.loading") + "</div>";
-    loadPx(s.t, (px) => {
-      if (state.stock !== s) return;
-      if (!px) { paintStockChart(s, null, null); return; }
-      state.stockCtx = buildCtx(px, SCR.bench);
+    const got = {};
+    const draw = (k, v) => {
+      got[k] = v;
+      if (state.stock !== s || !("px" in got && "bench" in got && "pats" in got)) return;
+      $("#stk-pats").innerHTML = patternsOf(s.t).map((p) => " " + patBadge(p)).join("");
+      if (!got.px) { paintStockChart(s, null, null); return; }
+      state.stockCtx = buildCtx(got.px, got.bench);
       state.stockSig = stockSignals(state.stockCtx);
       paintStockChart(s, state.stockCtx, state.stockSig);
       renderStockTrades(state.stockCtx, state.stockSig);
-    });
+    };
+    loadPx(s.t, (px) => draw("px", px));
+    loadPx("_BENCH", (px) => draw("bench", px));
+    need(["patterns"], () => draw("pats", true));
   }
 
   /* ---------------------------------------------------------------- theme */
@@ -2355,6 +2393,7 @@
     $("#cmd").hidden = false;
     $("#search").value = "";
     paintSearch();
+    need(["holdings"], () => { if ($("#search").value.trim()) paintSearch(); });
     $("#search").focus();
   }
   function closeSearch(go) {

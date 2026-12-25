@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import web_data  # noqa: E402
 from common import (RAW, SITE_DATA, add_days, asof, compact, csv_series, downsample,
                     rolling_stat, save_json, sma, stdev)
 import indicators as ind_mod
@@ -309,10 +310,7 @@ def main():
 
     # JS wrappers so the site also works when opened directly from disk (file://)
     save_json(os.path.join(SITE_DATA, "catalog.json"), cat_obj)
-    with open(os.path.join(SITE_DATA, "catalog.js"), "w", encoding="utf-8") as f:
-        f.write("window.DIPGOD_CATALOG=")
-        json.dump(cat_obj, f, ensure_ascii=False, separators=(",", ":"))
-        f.write(";")
+    web_data.write("catalog")
     for sid, obj in series_out.items():
         with open(os.path.join(SITE_DATA, "series", f"{sid}.js"), "w", encoding="utf-8") as f:
             f.write(f'window.DIPGOD_SERIES=window.DIPGOD_SERIES||{{}};'

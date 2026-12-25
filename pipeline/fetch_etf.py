@@ -35,6 +35,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import web_data  # noqa: E402
 import pxstore  # noqa: E402
 import yahoo  # noqa: E402
 import signal_log  # noqa: E402
@@ -297,8 +298,7 @@ def main():
         etext = json.dumps(extra, ensure_ascii=False, separators=(",", ":"))
         with open(os.path.join(SITE_DATA, "extra_rows.json"), "w", encoding="utf-8") as f:
             f.write(etext)
-        with open(os.path.join(SITE_DATA, "extra_rows.js"), "w", encoding="utf-8") as f:
-            f.write("window.DIPGOD_EXTRA=" + etext + ";")
+        web_data.write("extra_rows")
 
     write_extra()
     print(f"etf: {len(rows_out)} screener rows ({extra['etf_count']} ETF + "
