@@ -465,6 +465,9 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         bad("形态选股", "缺少 patterns.json 或历史结果")
     elif pt["as_of"] != mod("screener")["as_of"]:
         bad("形态选股", f"日期 {pt['as_of']} 与信号 {mod('screener')['as_of']} 不一致")
+    elif len(pt.get("odds", {})) < 8 or any((r["goal"] > r["fail"]) != (r["k"] in ("cup", "ihs", "dbot", "atri", "flag"))
+                                            for r in pt["rows"] + pt["done"] if "goal" in r):
+        bad("形态选股", "目标位方向与形态不符，或缺少历史比例")
     else:
         ok("形态选股", f"{pt['stocks']} 只股票，当前 {len(pt['rows'])} 个形态")
 
