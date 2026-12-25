@@ -8,6 +8,7 @@ Usage: python3 pipeline/verify.py
 from __future__ import annotations
 
 import glob
+import gzip
 import json
 import math
 import os
@@ -908,12 +909,26 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             else:
                 ok("回撤文案", "8 种语言 × 20 条")
         html = open(os.path.join(SITE, "app.html"), encoding="utf-8").read()
-        miss = [s for s in ('id="res-body"', "assets/research.js", 'data/panic.js', 'data/history.js',
-                            "assets/i18n-panic.js") if s not in html]
+        miss = [s for s in ('id="res-body"', "assets/research.js", "assets/i18n-panic.js") if s not in html]
         if miss:
             bad("回撤挂载点", f"app.html 缺少 {miss}")
         else:
             ok("回撤挂载点", "区块、图表容器、数据与文案均已挂载")
+
+    # ---------------------------------------------------------- weight of the first load
+    # 新数据应当随页面或个股再加载；要放进首次加载，先在这里抬高上限并说明理由
+    for page, limit in (("app.html", 520), ("index.html", 290)):
+        with open(os.path.join(SITE, page), encoding="utf-8") as f:
+            files = re.findall(r'(?:src|href)="([^"#?:]+\.(?:js|css))', f.read())
+        size = {}
+        for name in files:
+            with open(os.path.join(SITE, name), "rb") as f:
+                size[name] = len(gzip.compress(f.read(), 6)) / 1024
+        top = "、".join(f"{n} {size[n]:.0f}" for n in sorted(size, key=size.get, reverse=True)[:3])
+        (ok if sum(size.values()) <= limit else bad)(
+            "首次加载", f"{page} {sum(size.values()):.0f} KB / 上限 {limit} KB（压缩后），最大：{top}")
+    heavy = sum(os.path.getsize(os.path.join(d, n)) for d, _, ns in os.walk(SITE) for n in ns) / 1e6
+    (ok if heavy <= 400 else bad)("站点体积", f"{heavy:.0f} MB / 上限 400 MB（GitHub Pages 为 1 GB）")
 
     # ---------------------------------------------------------- old project name
     old = re.compile("signalyst|signalregime", re.I)

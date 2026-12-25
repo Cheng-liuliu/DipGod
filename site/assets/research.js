@@ -3,10 +3,11 @@
    Draws with the helpers app.js hands over as window.DIPGOD_APP. */
 (function () {
   "use strict";
-  const PANIC = window.DIPGOD_PANIC, HIST = window.DIPGOD_HISTORY, BASE = (window.DIPGOD_RESEARCH || {}).base || [], ZN = window.DIPGOD_ZONES;
+  let PANIC = null, HIST = null, BASE = [], MARKETS = [];      // app.js loads the files with the page
+  const ZN = window.DIPGOD_ZONES;
   const A = () => window.DIPGOD_APP, $ = (id) => document.getElementById(id);
   const t = (k, v) => A().t(k, v), esc = (s) => A().esc(s), pctS = (v, d) => A().pctS(v, d), cls = (v) => A().clsOf(v);
-  const VIEWS = ["falls", "years", "hold", "events", "levels", "season", "compare"], MARKETS = HIST ? HIST.markets : [];
+  const VIEWS = ["falls", "years", "hold", "events", "levels", "season", "compare"];
   const KEY = "dipgod.compare";
   const S = { v: "falls", m: "spx", fallRange: "MAX", all: {}, event: "drop3", base: 0, amount: 10000, add: 0, from: 0, to: 0, list: null, range: "3Y" };
   const market = () => MARKETS.find((x) => x.k === S.m) || MARKETS[0];
@@ -402,7 +403,9 @@
     if ((v && v !== S.v) || (m && m !== S.m) || (c != null && S.list && c !== S.list.join())) render();
   }
   function render() {
+    PANIC = window.DIPGOD_PANIC; HIST = window.DIPGOD_HISTORY; BASE = (window.DIPGOD_RESEARCH || {}).base || [];
     if (!HIST || !PANIC) return;
+    MARKETS = HIST.markets;
     if (VIEWS.includes(get("v"))) S.v = get("v");
     if (MARKETS.some((m) => m.k === get("m"))) S.m = get("m");
     if (get("c") != null) S.list = get("c").split(",").filter((x, i, a) => known(x) && a.indexOf(x) === i).slice(0, 4);

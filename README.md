@@ -63,6 +63,7 @@ pipeline/
   filers.py          13F 机构名单与解析：按 CUSIP 对应代码、识别拆股、合并更换过申报主体的机构
   fetch_insiders.py  高管与董事的公开市场买卖（SEC Form 4）；季度文件 + 之后每天的申报，全新环境用 pipeline/seed/insiders.json.gz 起步
   fetch_financials.py  营收 / 净利 / 经营现金流 / 资本开支（SEC XBRL），境外公司按申报货币逐家读取
+  web_data.py        浏览器用的精简副本：screener / extra_rows / sectors / global / catalog 的 .js 只含页面要画的字段；完整数据在同名 .json
   build_company.py   data/insiders.json 与 data/co/{代码}.js，要在 build_screener.py 之后跑
   build_holdings.py  data/holdings.json 与 holders.json，要在 build_screener.py 之后跑
   sector_funds.py    板块与行业 ETF 名单（11 个板块 + 49 个行业 / 主题）
