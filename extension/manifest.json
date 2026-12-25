@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "DipGod: Buy and Sell Signals for Stocks",
   "short_name": "DipGod",
-  "version": "0.2.0",
-  "description": "See the latest buy or sell signal of any US stock mentioned on the page you are reading.",
+  "version": "0.3.0",
+  "description": "See the latest buy or sell signals of the US stocks on the page you are reading.",
   "homepage_url": "https://dipgod.com/",
   "minimum_chrome_version": "116",
   "icons": {

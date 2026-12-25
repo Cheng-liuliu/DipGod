@@ -82,7 +82,9 @@
 
   async function load(t, name, known) {
     try { return card(await ask({ type: "stock", t: t }), name, known); }
-    catch (e) { return note(t, name, "Could not load this stock. Please try again later."); }
+    catch (e) {      // an update of the extension cuts off the pages that were open
+      return note(t, name, chrome.runtime?.id ? "Could not load this stock. Please try again later." : "DipGod was updated. Please refresh this page.");
+    }
   }
 
   async function ask(msg) {

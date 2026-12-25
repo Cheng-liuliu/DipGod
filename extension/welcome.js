@@ -9,7 +9,7 @@
     const on = (await chrome.action.getUserSettings()).isOnToolbar;
     $("hint").hidden = on;
     $("pin").classList.toggle("done", on);
-    const text = on ? "Pinned. You're all set." : "Not pinned yet", el = $("pin").lastElementChild;
+    const text = on ? "Pinned" : "Not pinned yet", el = $("pin").lastElementChild;
     if (el.textContent !== text) el.textContent = text;
   }
   pin();

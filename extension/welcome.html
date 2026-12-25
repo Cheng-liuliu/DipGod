@@ -11,20 +11,18 @@
 <body>
 <aside id="hint" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg>
-  <span><b>Pin DipGod</b>Click the puzzle piece up here</span>
+  <b>Click here to pin</b>
 </aside>
 
 <main>
   <header>
     <img src="icons/128.png" alt="" width="44" height="44">
-    <h1>Never miss a signal on the stocks you read about</h1>
+    <h1>Start in 3 steps</h1>
   </header>
 
   <section>
     <div class="text">
-      <span class="n">1</span>
-      <h2>Pin DipGod to your toolbar</h2>
-      <p>Click the puzzle piece at the top right of Chrome, then the pin next to DipGod.</p>
+      <h2><span class="n">1</span>Pin DipGod</h2>
       <p id="pin" class="state" role="status"><i class="dot"></i><span>Not pinned yet</span></p>
     </div>
     <div class="art" aria-hidden="true">
@@ -42,37 +40,23 @@
 
   <section>
     <div class="text">
-      <span class="n">2</span>
-      <h2>Watch the number on the icon</h2>
-      <p>It counts the stocks on the page you are reading that had a buy or sell signal in the past month.</p>
+      <h2><span class="n">2</span>Click a badge</h2>
+      <ul class="key">
+        <li><i class="bdg buy"></i>Buy signal</li>
+        <li><i class="bdg sell"></i>Sell signal</li>
+        <li><i class="bdg none"></i>No recent signal</li>
+      </ul>
+    </div>
+    <div class="art"><span class="try">Try it</span><div class="post"><span class="face"></span><p id="demo">Loading…</p></div></div>
+  </section>
+
+  <section>
+    <div class="text">
+      <h2><span class="n">3</span>Click the icon to see every stock on the page</h2>
+      <button id="open">Open side panel</button>
     </div>
     <div class="art" aria-hidden="true">
       <div class="bar"><span class="url"></span><span class="badge"><img src="icons/48.png" alt="" width="26" height="26"><b>3</b></span><span class="face"></span></div>
-    </div>
-  </section>
-
-  <section>
-    <div class="text">
-      <span class="n">3</span>
-      <h2>Click the badge beside a ticker</h2>
-      <p>Or just point at the ticker. Try it here with today's data.</p>
-      <ul class="key">
-        <li><i class="bdg buy"></i> buy signal in the past month</li>
-        <li><i class="bdg sell"></i> sell signal in the past month</li>
-        <li><i class="bdg none"></i> no signal in the past month</li>
-      </ul>
-    </div>
-    <div class="art"><div class="post"><span class="face"></span><p id="demo">Loading…</p></div></div>
-  </section>
-
-  <section>
-    <div class="text">
-      <span class="n">4</span>
-      <h2>Click the icon for the full list</h2>
-      <p>See every stock on the page in the side panel, or search any other.</p>
-      <button id="open">Open the side panel</button>
-    </div>
-    <div class="art" aria-hidden="true">
       <div class="window">
         <div class="lines"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="side" id="side" data-dipgod="off"></div>
@@ -80,20 +64,8 @@
     </div>
   </section>
 
-  <section class="sites">
-    <h2>Works by itself on 30+ sites</h2>
-    <dl>
-      <dt>Social</dt><dd>X, Reddit, StockTwits, Threads, Bluesky, Substack, YouTube</dd>
-      <dt>Markets and news</dt><dd>Yahoo Finance, Google Finance, TradingView, Seeking Alpha, Finviz, CNBC, Bloomberg, MarketWatch, WSJ, Barron's, Investing.com, Nasdaq, Morningstar and more</dd>
-      <dt>Your broker</dt><dd>Click the DipGod icon to see signals for the stocks on the page. Nothing is read until you do.</dd>
-    </dl>
-  </section>
-
   <section id="access">
-    <div class="text">
-      <h2>Want it on every site?</h2>
-      <p>Turn it on once and tickers are marked wherever you read. Major brokers and banks still wait for your click.</p>
-    </div>
+    <h2>Use DipGod on all sites</h2>
     <div class="act"><p class="state" role="status"><i class="dot"></i><span></span></p><button></button></div>
   </section>
 </main>

@@ -245,6 +245,7 @@ svg { width: 72%; height: 72%; fill: #fff; stroke: #fff; stroke-width: 1; stroke
   let count = 0, later = 0;
   const soon = () => { later = later || setTimeout(() => { later = 0; tell(); }, 750); };
   function tell() {
+    if (!chrome.runtime?.id) return;     // cut off by an update, see load() in card.js
     const now = found(), key = now.page + "|" + now.tickers.slice().sort().join();
     const n = now.tickers.filter((t) => signals[t] && signals[t].hot).length;
     if (n !== count) { count = n; chrome.runtime.sendMessage({ type: "count", n: n }).catch(() => {}); }
