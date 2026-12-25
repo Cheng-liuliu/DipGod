@@ -31,37 +31,43 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
 <header class="lp-nav">
   <div class="lp-wrap lp-nav-in">
-    <a class="lp-brand" href="index.html">
-      <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <path d="M0 0h40v40H0z" fill="var(--ink)"/>
-        <path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/>
-        <path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/>
-      </svg>
-      <b>DipGod</b>
-    </a>
-    <nav class="lp-links">
-      <a href="#signals" data-l="nav.screener">Signals</a>
-      <a href="#results" data-l="nav.results">Results</a>
-      <a href="#alerts" data-l="nav.alerts">Alerts</a>
-      <a href="#tools" data-l="nav.tools">Tools</a>
-      <a href="#faq" data-l="s.faq">FAQ</a>
+    <a class="lp-brand" href="index.html"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/><path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg><b>DipGod</b></a>
+    <nav class="lp-links" aria-label="Main">
+      <button type="button" id="navFeat" aria-expanded="false" aria-controls="navPanel"><span data-l="n.features">Features</span><svg class="i"><use href="#i-chevron-down"></use></svg></button>
+      <a href="learn/index.html" data-l="n.learn">Learn</a>
     </nav>
     <div class="lp-nav-right">
-      <div class="menu-wrap">
-        <button class="btn btn-icon btn-ghost" id="lpLangBtn" aria-label="Language" aria-haspopup="true" aria-expanded="false">
-          <svg class="i"><use href="#i-languages"></use></svg>
-        </button>
-        <div class="pop" id="lpLangMenu" role="menu"></div>
-      </div>
-      <div class="menu-wrap">
-        <button class="btn btn-icon btn-ghost" id="lpThemeBtn" aria-label="Theme" aria-haspopup="true" aria-expanded="false">
-          <svg class="i"><use href="#i-sun"></use></svg>
-        </button>
-        <div class="pop" id="lpThemeMenu" role="menu"></div>
-      </div>
-      <a class="btn btn-ghost lp-signin" href="app.html#/mine" data-l="s.signin">Sign in</a>
-      <a class="btn btn-primary lp-open" href="app.html" data-l="cta.open">Open DipGod</a>
+      <a href="app.html#/mine" class="btn btn-ghost lp-signin" data-l="s.signin">Sign in</a>
+      <a href="app.html" class="btn btn-primary lp-open" data-l="s.open">Open DipGod</a>
+      <button type="button" class="btn btn-icon btn-ghost lp-burger" id="navBurger" aria-label="Menu" aria-expanded="false" aria-controls="navPanel"><svg class="i"><use href="#i-menu"></use></svg><svg class="i"><use href="#i-x"></use></svg></button>
     </div>
+  </div>
+  <div class="nav-panel" id="navPanel">
+    <div class="lp-wrap nav-in">
+      <div class="nav-intro"><h2 data-l="n.h">Everything for your next trade</h2><p data-l="n.p">Signals, charts and market data that work together. Free.</p><a href="features/index.html" class="btn btn-primary" data-l="n.all">All features</a></div>
+      <button type="button" class="nav-row" id="navAcc" aria-expanded="true" aria-controls="navCols"><span data-l="n.features">Features</span><svg class="i"><use href="#i-chevron-down"></use></svg></button>
+      <div class="nav-cols" id="navCols">
+<div><h3 data-l="n.g.main">Essentials</h3>
+<a href="features/stock-market-sentiment.html"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span><b data-l="n.overview">Overview</b><small data-l="d.overview">The whole market in one score</small></span></a>
+<a href="features/buy-sell-signals.html"><svg class="i"><use href="#i-target"></use></svg><span><b data-l="n.screener">Signals</b><small data-l="d.screener">Good times to buy and sell</small></span></a>
+<a href="features/chart-patterns.html"><svg class="i"><use href="#i-chart-line"></use></svg><span><b data-l="n.patterns">Chart patterns</b><small data-l="d.patterns">Breakouts with a price target</small></span></a>
+<a href="features/stock-alerts.html"><svg class="i"><use href="#i-star"></use></svg><span><b data-l="n.mine">My stocks</b><small data-l="d.mine">Your watchlist, with email alerts</small></span></a>
+</div>
+<div><h3 data-l="n.g.market">Market</h3>
+<a href="features/market-indicators.html"><svg class="i"><use href="#i-activity"></use></svg><span><b data-l="n.indicators">Indicators</b><small data-l="d.indicators">Rates, inflation, jobs and volatility</small></span></a>
+<a href="features/sector-rotation.html"><svg class="i"><use href="#i-grid-3x3"></use></svg><span><b data-l="n.sectors">Sectors</b><small data-l="d.sectors">Where the money is moving</small></span></a>
+<a href="features/global-markets.html"><svg class="i"><use href="#i-globe"></use></svg><span><b data-l="n.global">Global</b><small data-l="d.global">Major indices and currencies</small></span></a>
+<a href="features/crypto-fear-greed-index.html"><svg class="i"><use href="#i-bitcoin"></use></svg><span><b data-l="n.crypto">Crypto</b><small data-l="d.crypto">Fear, greed and Bitcoin</small></span></a>
+</div>
+<div><h3 data-l="n.g.ref">Reference</h3>
+<a href="features/13f-holdings.html"><svg class="i"><use href="#i-briefcase"></use></svg><span><b data-l="n.holdings">Holdings</b><small data-l="d.holdings">What the biggest investors own</small></span></a>
+<a href="features/insider-trading.html"><svg class="i"><use href="#i-users"></use></svg><span><b data-l="n.insiders">Insiders</b><small data-l="d.insiders">What company bosses buy and sell</small></span></a>
+<a href="features/stock-market-crashes.html"><svg class="i"><use href="#i-book-open"></use></svg><span><b data-l="n.research">Research</b><small data-l="d.research">Every market crash since 1928</small></span></a>
+</div>
+</div>
+      <div class="nav-rows"><a href="learn/index.html" data-l="n.learn">Learn</a></div>
+    </div>
+    <div class="nav-end"><a href="app.html#/mine" class="btn btn-lg" data-l="s.signin">Sign in</a><a href="app.html" class="btn btn-primary btn-lg" data-l="s.open">Open DipGod</a></div>
   </div>
 </header>
 
@@ -133,11 +139,11 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <div class="lp-wrap">
     <h2 data-l="mod.h">Everything around the trade</h2>
     <div class="lp-cards">
-      <a class="lp-card" href="app.html#/patterns">
+      <a class="lp-card" href="features/chart-patterns.html">
         <h3 data-l="nav.patterns">Chart patterns</h3><p data-l="mod.patterns">Breakouts, fresh off the chart.</p>
         <div class="pv" id="pvPatterns"></div>
       </a>
-      <a class="lp-card" href="app.html#/insiders">
+      <a class="lp-card" href="features/insider-trading.html">
         <h3 data-l="nav.insiders">Insiders</h3><p data-l="mod.insiders">Know when the boss is buying.</p>
         <div class="pv" id="pvInsiders"></div>
       </a>
@@ -145,31 +151,32 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <h3 data-l="fin.title">Financials</h3><p data-l="mod.fin">The numbers behind the price.</p>
         <div class="pv" id="pvFin"></div>
       </a>
-      <a class="lp-card" href="app.html#/sectors">
+      <a class="lp-card" href="features/sector-rotation.html">
         <h3 data-l="nav.sectors">Sectors</h3><p data-l="mod.sectors">Follow the money as it moves.</p>
         <div class="pv" id="pvSectors"></div>
       </a>
-      <a class="lp-card" href="app.html#/global">
+      <a class="lp-card" href="features/global-markets.html">
         <h3 data-l="nav.global">Global</h3><p data-l="mod.global">The whole world on one screen.</p>
         <div class="pv" id="pvGlobal"></div>
       </a>
-      <a class="lp-card" href="app.html#/holdings">
+      <a class="lp-card" href="features/13f-holdings.html">
         <h3 data-l="nav.holdings">Holdings</h3><p data-l="mod.holdings">See what of the biggest investors own.</p>
         <div class="pv" id="pvHoldings"></div>
       </a>
-      <a class="lp-card" href="app.html#/crypto">
+      <a class="lp-card" href="features/crypto-fear-greed-index.html">
         <h3 data-l="nav.crypto">Crypto</h3><p data-l="mod.crypto">Fear, greed and everything in between.</p>
         <div class="pv" id="pvCrypto"></div>
       </a>
-      <a class="lp-card" href="app.html#/research">
+      <a class="lp-card" href="features/stock-market-crashes.html">
         <h3 data-l="nav.research">Research</h3><p data-l="mod.research">Every crash has a precedent.</p>
         <div class="pv" id="pvResearch"></div>
       </a>
-      <a class="lp-card" href="app.html#/indicators">
+      <a class="lp-card" href="features/market-indicators.html">
         <h3 data-l="nav.indicators">Indicators</h3><p data-l="mod.indicators">The pulse of the economy.</p>
         <div class="pv" id="pvIndicators"></div>
       </a>
     </div>
+    <p class="lp-more"><a class="btn btn-lg" href="features/index.html" data-l="n.all">All features</a></p>
   </div>
 </section>
 
@@ -201,25 +208,10 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <div class="lp-wrap">
     <div class="lp-cols">
       <div class="lp-about"><a class="lp-brand" href="index.html"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/><path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg><b>DipGod</b></a><p data-l="f.about">Buy and sell signals for thousands of stocks and ETFs, new every trading day.</p></div>
-      <nav><h3 data-l="f.product">Product</h3>
-        <a href="app.html#/screener" data-l="nav.screener">Signals</a>
-        <a href="app.html#/mine" data-l="nav.alerts">Alerts</a>
-        <a href="app.html#/overview" data-l="nav.overview">Overview</a>
-        <a href="app.html#/research" data-l="nav.research">Research</a></nav>
-      <nav><h3 data-l="f.markets">Markets</h3>
-        <a href="app.html#/sectors" data-l="nav.sectors">Sectors</a>
-        <a href="app.html#/global" data-l="nav.global">Global</a>
-        <a href="app.html#/crypto" data-l="nav.crypto">Crypto</a>
-        <a href="app.html#/holdings" data-l="nav.holdings">Holdings</a></nav>
-      <nav><h3 data-l="f.browse">Browse</h3>
-        <a href="stocks/index.html" data-l="search.stocks">Stocks and ETFs</a>
-        <a href="indicators/index.html" data-l="nav.indicators">Indicators</a></nav>
-      <nav><h3 data-l="f.company">Company</h3>
-        <a href="about.html" data-l="s.about">About</a>
-        <a href="faq.html" data-l="s.faq">FAQ</a>
-        <a href="mailto:contact@dipgod.com" data-l="s.contact">Contact</a>
-        <a href="privacy.html" data-l="mine.privacy">Privacy</a>
-        <a href="terms.html" data-l="mine.terms">Terms</a></nav>
+      <nav><h3 data-l="n.g.main">Essentials</h3><a href="features/stock-market-sentiment.html" data-l="n.overview">Overview</a><a href="features/buy-sell-signals.html" data-l="n.screener">Signals</a><a href="features/chart-patterns.html" data-l="n.patterns">Chart patterns</a><a href="features/stock-alerts.html" data-l="n.mine">My stocks</a></nav>
+<nav><h3 data-l="n.g.market">Market</h3><a href="features/market-indicators.html" data-l="n.indicators">Indicators</a><a href="features/sector-rotation.html" data-l="n.sectors">Sectors</a><a href="features/global-markets.html" data-l="n.global">Global</a><a href="features/crypto-fear-greed-index.html" data-l="n.crypto">Crypto</a></nav>
+<nav><h3 data-l="n.g.ref">Reference</h3><a href="features/13f-holdings.html" data-l="n.holdings">Holdings</a><a href="features/insider-trading.html" data-l="n.insiders">Insiders</a><a href="features/stock-market-crashes.html" data-l="n.research">Research</a><a href="stocks/index.html" data-l="f.stocks">All stocks</a><a href="indicators/index.html" data-l="f.ind">All indicators</a></nav>
+<nav><h3>DipGod</h3><a href="learn/index.html" data-l="n.learn">Learn</a><a href="about.html" data-l="s.about">About</a><a href="faq.html" data-l="s.faq">FAQ</a><a href="mailto:contact@dipgod.com" data-l="s.contact">Contact</a><a href="privacy.html" data-l="mine.privacy">Privacy</a><a href="terms.html" data-l="mine.terms">Terms</a></nav>
     </div>
     <div class="lp-legalese"><p>© <span data-year>2026</span> DipGod. <span data-l="f.rights">All rights reserved.</span></p><p data-l="footer.disc">For research and learning only. Not investment advice.</p></div>
   </div>

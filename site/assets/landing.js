@@ -25,15 +25,12 @@
 
   /* ------------------------------------------------------------------ copy */
   /* {i} indicators, {n} instruments and {h} institutions are filled from the data */
-  var KEYS = ("hero.h hero.sub cta.signals cta.open nav.tools nav.alerts st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h f.product f.markets f.browse f.company cta.all nav.results res.h wt.h em.new top").split(" ");
+  var KEYS = ("hero.h hero.sub cta.signals st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h cta.all res.h wt.h em.new top").split(" ");
   var COPY = {
     "en": [
       "Know when to buy and when to sell",
       "DipGod watches thousands of stocks and ETFs every trading day and marks good times to buy and sell right on the chart. Free.",
       "See the latest signals",
-      "Open DipGod",
-      "Tools",
-      "Alerts",
       "Institutions tracked",
       "Market history since",
       "Follow your stocks. Get one email when they signal.",
@@ -50,12 +47,7 @@
       "Every crash has a precedent.",
       "The pulse of the economy.",
       "Don’t miss the next turn",
-      "Product",
-      "Markets",
-      "Browse",
-      "Company",
       "All signals",
-      "Results",
       "Some of our calls",
       "Every trading day we scan {n} stocks and ETFs across the market",
       "New signals",
@@ -65,9 +57,6 @@
       "買點賣點，一眼看清",
       "DipGod 每個交易日追蹤數千檔股票和 ETF，直接在走勢圖上標出較好的買點和賣點，完全免費。",
       "查看最新訊號",
-      "開啟 DipGod",
-      "工具",
-      "提醒",
       "追蹤機構",
       "市場歷史始於",
       "關注你的股票，有訊號就收到郵件",
@@ -84,12 +73,7 @@
       "每一次崩跌，都有前例可循。",
       "掌握經濟的脈動。",
       "別錯過下一次轉折",
-      "產品",
-      "市場",
-      "瀏覽",
-      "公司",
       "全部訊號",
-      "戰績",
       "我們抓到的一些買賣點",
       "每個交易日，我們掃描市場上 {n} 檔股票和 ETF",
       "新訊號",
@@ -99,9 +83,6 @@
       "買い時も売り時も、ひと目でわかる",
       "数千の株式と ETF を取引日ごとに追い、買いどきと売りどきをチャートに表示します。無料で使えます。",
       "最新のシグナルを見る",
-      "DipGod を開く",
-      "ツール",
-      "通知",
       "追跡中の機関投資家",
       "市場データの起点",
       "気になる銘柄にシグナルが出たらメールで通知",
@@ -118,12 +99,7 @@
       "どの暴落にも、前例がある。",
       "経済の鼓動をつかむ。",
       "次の転換点を逃さない",
-      "製品",
-      "市場",
-      "一覧",
-      "会社情報",
       "すべてのシグナル",
-      "実績",
       "これまでのシグナルの一例",
       "取引日ごとに、市場の {n} 銘柄をスキャン",
       "新しいシグナル",
@@ -133,9 +109,6 @@
       "언제 사고 언제 팔지, 한눈에",
       "DipGod은 거래일마다 수천 개의 주식과 ETF를 살펴 사기 좋은 때와 팔기 좋은 때를 차트에 표시합니다. 무료입니다.",
       "최신 신호 보기",
-      "DipGod 열기",
-      "도구",
-      "알림",
       "추적 기관",
       "시장 기록의 시작",
       "관심 종목에 신호가 뜨면 이메일로 받으세요",
@@ -152,12 +125,7 @@
       "모든 폭락에는 전례가 있습니다.",
       "경제의 맥박을 읽으세요.",
       "다음 전환점을 놓치지 마세요",
-      "제품",
-      "시장",
-      "둘러보기",
-      "회사",
       "모든 신호",
-      "성과",
       "우리가 포착한 신호들",
       "거래일마다 시장의 주식과 ETF {n}개를 스캔합니다",
       "새 신호",
@@ -167,9 +135,6 @@
       "Wissen, wann kaufen und wann verkaufen",
       "DipGod beobachtet an jedem Handelstag Tausende Aktien und ETFs und zeigt dir gute Kauf- und Verkaufszeitpunkte direkt im Chart. Kostenlos.",
       "Aktuelle Signale ansehen",
-      "DipGod öffnen",
-      "Werkzeuge",
-      "Hinweise",
       "Institutionen im Blick",
       "Marktgeschichte seit",
       "Folge deinen Aktien. Eine E-Mail, wenn es ein Signal gibt.",
@@ -186,12 +151,7 @@
       "Jeder Crash hat ein Vorbild.",
       "Der Puls der Wirtschaft.",
       "Verpasse die nächste Wende nicht",
-      "Produkt",
-      "Märkte",
-      "Stöbern",
-      "Unternehmen",
       "Alle Signale",
-      "Bilanz",
       "Einige unserer Signale",
       "An jedem Handelstag scannen wir {n} Aktien und ETFs am Markt",
       "Neue Signale",
@@ -201,9 +161,6 @@
       "Savoir quand acheter et quand vendre",
       "DipGod suit des milliers d'actions et d'ETF chaque jour de bourse et marque sur le graphique les bons moments pour acheter et vendre. Gratuit.",
       "Voir les derniers signaux",
-      "Ouvrir DipGod",
-      "Outils",
-      "Alertes",
       "Institutions suivies",
       "Historique du marché depuis",
       "Suivez vos actions. Un e-mail dès qu'un signal apparaît.",
@@ -220,12 +177,7 @@
       "Chaque krach a un précédent.",
       "Le pouls de l'économie.",
       "Ne manquez pas le prochain retournement",
-      "Produit",
-      "Marchés",
-      "Parcourir",
-      "Société",
       "Tous les signaux",
-      "Résultats",
       "Quelques-uns de nos signaux",
       "Chaque jour de bourse, nous scannons {n} actions et ETF du marché",
       "Nouveaux signaux",
@@ -235,9 +187,6 @@
       "Weet wanneer je koopt en wanneer je verkoopt",
       "DipGod volgt elke handelsdag duizenden aandelen en ETF's en zet goede koop- en verkoopmomenten direct in de grafiek. Gratis.",
       "Bekijk de nieuwste signalen",
-      "Open DipGod",
-      "Hulpmiddelen",
-      "Meldingen",
       "Instellingen gevolgd",
       "Marktgeschiedenis sinds",
       "Volg je aandelen. Eén e-mail zodra er een signaal is.",
@@ -254,12 +203,7 @@
       "Elke crash heeft een voorganger.",
       "De hartslag van de economie.",
       "Mis de volgende omslag niet",
-      "Product",
-      "Markten",
-      "Bladeren",
-      "Bedrijf",
       "Alle signalen",
-      "Resultaten",
       "Enkele van onze signalen",
       "Elke handelsdag scannen we {n} aandelen en ETF's op de markt",
       "Nieuwe signalen",
@@ -269,9 +213,6 @@
       "Sepa cuándo comprar y cuándo vender",
       "DipGod sigue miles de acciones y ETF cada día de bolsa y marca en el gráfico los buenos momentos para comprar y vender. Gratis.",
       "Ver las últimas señales",
-      "Abrir DipGod",
-      "Herramientas",
-      "Alertas",
       "Instituciones seguidas",
       "Historia del mercado desde",
       "Sigue tus acciones. Un correo cuando haya señal.",
@@ -288,12 +229,7 @@
       "Toda caída tiene un precedente.",
       "El pulso de la economía.",
       "No te pierdas el próximo giro",
-      "Producto",
-      "Mercados",
-      "Explorar",
-      "Empresa",
       "Todas las señales",
-      "Resultados",
       "Algunas de nuestras señales",
       "Cada día de bolsa escaneamos {n} acciones y ETF del mercado",
       "Nuevas señales",
@@ -461,11 +397,26 @@
   function seen(el, fn) { new IntersectionObserver(function (e) { fn(e[e.length - 1].isIntersecting); }).observe(el); }
 
   /* ------------------------------------------------------------------ watch */
-  /* a wall of the largest companies that runs off every edge; a scan passes over it */
+  /* a wall of company logos that runs off every edge, the largest in the middle; a scan passes over it */
   function watch() {
-    var box = $("wtWall");
+    var box = $("wtWall"), drawn = 0;
+    function draw() {
+      var css = getComputedStyle(box), cols = +css.getPropertyValue("--cols"), rows = +css.getPropertyValue("--rows");
+      if (cols === drawn) return;
+      drawn = cols;
+      var cells = [];
+      for (var k = 0; k < cols * rows; k++) {
+        // equal steps out from the centre: the wall is wider than high, so a column counts for less than a row
+        var x = (k % cols - (cols - 1) / 2) / (cols / 2), y = (Math.floor(k / cols) - (rows - 1) / 2) / (rows / 2);
+        cells.push([x * x + y * y, k]);
+      }
+      var put = [];
+      cells.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (c, n) { put[c[1]] = (LAND.wall || [])[n]; });
+      box.innerHTML = put.map(function (t, k) { return '<span style="--c:' + k % cols + '">' + (t ? logo(t) : "") + "</span>"; }).join("");
+    }
     if (box.firstChild) return;
-    box.innerHTML = (LAND.wall || []).map(function (x, k) { return '<span style="--k:' + k + '">' + logo(x) + "</span>"; }).join("");
+    draw();
+    addEventListener("resize", draw);
     seen(box, function (on) { box.classList.toggle("on", on); });
   }
 

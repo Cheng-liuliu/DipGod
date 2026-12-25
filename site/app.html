@@ -56,7 +56,8 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <a href="#/research" data-route="research"><svg class="i"><use href="#i-book-open"></use></svg><span data-i18n="nav.research">研究</span></a>
     </nav>
     <div class="sb-foot">
-      <a href="index.html"><svg class="i i-14"><use href="#i-arrow-left"></use></svg><span data-i18n="nav.home">Home</span></a>
+      <a href="#/settings" data-route="settings"><svg class="i"><use href="#i-gear"></use></svg><span data-i18n="nav.settings">Settings</span></a>
+      <a href="index.html"><svg class="i"><use href="#i-arrow-left"></use></svg><span data-i18n="nav.home">Home</span></a>
     </div>
   </aside>
 
@@ -75,27 +76,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
           </button>
 
           <a class="btn btn-sm" id="acctBtn" href="#/mine" hidden></a>
-          <div class="menu-wrap">
-            <button class="btn btn-icon btn-ghost" id="langBtn" aria-label="Language"
-                    aria-haspopup="true" aria-expanded="false">
-              <svg class="i"><use href="#i-languages"></use></svg>
-            </button>
-            <div class="pop" id="langMenu" role="menu"></div>
-            <select id="lang" hidden aria-hidden="true"></select>
-          </div>
-
-          <div class="menu-wrap">
-            <button class="btn btn-icon btn-ghost" id="themeBtn" aria-label="Theme"
-                    aria-haspopup="true" aria-expanded="false">
-              <svg class="i"><use href="#i-sun"></use></svg>
-            </button>
-            <div class="pop" id="themeMenu" role="menu"></div>
-            <select id="theme" hidden aria-hidden="true">
-              <option value="system">System</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-            </select>
-          </div>
         </div>
       </div>
     </header>
@@ -292,6 +272,23 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     <div id="res-body"></div>
   </div>
 
+  <div class="view" id="view-settings" data-title="nav.settings" hidden>
+    <section class="set-row">
+      <h2 data-i18n="set.lang">Language</h2>
+      <div class="set-opts" id="setLang" role="radiogroup" data-i18n-label="set.lang"></div>
+      <select id="lang" hidden aria-hidden="true"></select>
+    </section>
+    <section class="set-row">
+      <h2 data-i18n="set.theme">Appearance</h2>
+      <div class="set-opts" id="setTheme" role="radiogroup" data-i18n-label="set.theme"></div>
+      <select id="theme" hidden aria-hidden="true">
+        <option value="system">System</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </section>
+  </div>
+
 </main>
 
 <footer class="site-foot">
@@ -349,6 +346,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <a href="#/holdings" data-route="holdings"><svg class="i"><use href="#i-briefcase"></use></svg><span data-i18n="nav.holdings">持仓</span></a>
   <a href="#/insiders" data-route="insiders"><svg class="i"><use href="#i-users"></use></svg><span data-i18n="nav.insiders">Insiders</span></a>
   <a href="#/research" data-route="research"><svg class="i"><use href="#i-book-open"></use></svg><span data-i18n="nav.research">研究</span></a>
+  <a href="#/settings" data-route="settings"><svg class="i"><use href="#i-gear"></use></svg><span data-i18n="nav.settings">Settings</span></a>
 </nav>
 
 <script src="assets/icons.js"></script>

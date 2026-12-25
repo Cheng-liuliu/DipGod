@@ -28,6 +28,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
 import signal_log  # noqa: E402
 import signal_rules as sr  # noqa: E402
+import build_content  # noqa: E402
+import site_shell  # noqa: E402
 from common import ROOT, SITE_DATA  # noqa: E402
 
 SITE = os.path.join(ROOT, "site")
@@ -91,40 +93,13 @@ def cls(v):
 
 def page(path, title, desc, body, crumbs):
     """crumbs: [(label, path or None)]; path is relative to the site root."""
-    url = f"{SITE_URL}/{path}"
     ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": f"{SITE_URL}/{p}"}
         for i, (n, p) in enumerate(crumbs)]}
     trail = " / ".join(f'<a href="../{p or "index.html"}">{esc(n)}</a>' for n, p in crumbs[:-1])
-    doc = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)} | {esc(SITE_NAME)}</title>
-<meta name="description" content="{esc(desc)}">
-<link rel="canonical" href="{esc(url)}">
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="{esc(SITE_NAME)}">
-<meta property="og:title" content="{esc(title)}">
-<meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{esc(url)}">
-<script>(function(){{try{{var p=localStorage.getItem("dipgod.theme")||"system";document.documentElement.dataset.theme=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}}catch(e){{}}}})();</script>
-<link rel="stylesheet" href="../assets/styles.css">
-<link rel="stylesheet" href="../assets/pages.css">
-<script type="application/ld+json">{json.dumps(ld).replace("<", chr(92) + "u003c")}</script>
-</head>
-<body class="pg">
-<header><a class="pg-brand" href="../index.html">{esc(SITE_NAME)}</a>
-<nav><a href="../stocks/index.html">Stocks</a> <a href="../indicators/index.html">Indicators</a> <a href="../app.html">Open DipGod</a></nav></header>
-<main>
-<p class="pg-trail">{trail}</p>
-{body}
-</main>
-<footer>For research and learning only. Not investment advice.</footer>
-</body>
-</html>
-"""
+    data = f'<script type="application/ld+json">{json.dumps(ld).replace("<", chr(92) + "u003c")}</script>\n'
+    main = f'<main id="main" class="pg" lang="en">\n<p class="pg-trail">{trail}</p>\n{body}\n</main>'
+    doc = site_shell.document(path, title, desc, main, css=("content", "pages"), ld=data)
     out = os.path.join(SITE, path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
@@ -168,7 +143,14 @@ def logo(t):
     return f'<img class="pg-logo" src="../{p}" alt="" width="32" height="32">' if os.path.exists(os.path.join(SITE, p)) else ""
 
 
-def stock_page(s, dates, c, hits, bench, bench_i, regime):
+def more(features, articles, links="", title=""):
+    """Where to go next: other names on the same kind of page, the modules that go deeper, the article."""
+    arts = [a for a in build_content.articles() if a["slug"] in articles]
+    near = f"<h2>{title}</h2><ul class=\"pg-near\">{links}</ul>" if links else ""
+    return f"{near}<h2>Keep going</h2>{build_content.feature_cards(features)}{build_content.article_cards(arts)}"
+
+
+def stock_page(s, dates, c, hits, bench, bench_i, regime, peers):
     t, name = s["t"], s["n"]
     recent = [(dates[hits[k][-1]], k) for k in ("buy", "sell") if hits[k]]
     last = max(recent) if recent else None
@@ -207,13 +189,20 @@ def stock_page(s, dates, c, hits, bench, bench_i, regime):
 {results}
 <h2>Latest signals</h2>
 {table(["Date", "Signal", "Close", "Return after 20 sessions"], log_rows) if log_rows else "<p>None in the sample.</p>"}
-<p><a href="../app.html#/screener?s={esc(t)}">Open the {esc(t)} chart</a></p>"""
+<p class="pg-cta"><a class="btn btn-primary btn-lg" href="../app.html#/screener?s={esc(t)}">Open the {esc(t)} chart</a></p>
+{more(("mine", "patterns", "insiders", "holdings"), ("buy-the-dip", "insider-buying"),
+      "".join(f'<li>{build_content.stock(p["t"], p["n"])}</li>' for p in peers), f"More {esc(s['s'])} stocks" if s["s"] else "More stocks")}"""
     page(path, f"{t} stock: buy and sell signals and past results", desc, body,
          [(SITE_NAME, ""), ("Stocks", "stocks/index.html"), (t, path)])
     return path, dates[-1]
 
 
-def indicator_page(ind, copy, cat_name, base):
+GUIDES = {"vol": "what-is-the-vix", "sentiment": "what-is-the-vix", "rates": "inverted-yield-curve", "growth": "inverted-yield-curve",
+          "credit": "inverted-yield-curve", "trend": "stock-market-correction", "breadth": "stock-market-correction",
+          "inflation": "inverted-yield-curve", "liquidity": "buy-the-dip", "crypto": "crypto-fear-and-greed-index"}
+
+
+def indicator_page(ind, copy, cat_name, base, near):
     i, name = ind["id"], copy["names"][ind["id"]]
     lt, unit = ind["latest"], UNITS[ind["unit"]]
     val = f"{lt['value']:,.{ind['dec']}f}{unit}"
@@ -244,7 +233,9 @@ def indicator_page(ind, copy, cat_name, base):
         ("1-year change", delta(lt.get('chg_1y'))), ("5-year percentile", rank),
         ("History", f"{ind['range'][0]} to {ind['range'][1]}"), ("Updated", FREQ[ind["freq"]]), ("Category", esc(cat_name))])}
 {study}
-<p><a href="../app.html#/indicators?i={esc(i)}">Open the full chart</a></p>"""
+<p class="pg-cta"><a class="btn btn-primary btn-lg" href="../app.html#/indicators?i={esc(i)}">Open the full chart</a></p>
+{more(("crypto" if ind["cat"] == "crypto" else "indicators", "overview", "research"), (GUIDES[ind["cat"]],),
+      "".join(f'<li><a href="{n["id"]}.html">{esc(copy["names"][n["id"]])}</a></li>' for n in near), f"More in {esc(cat_name)}")}"""
     desc = f"{name}: {val} on {lt['date']}. {copy['long'][i]['d']}"
     page(path, f"{name}: current level and history", desc[:297] + ("…" if len(desc) > 297 else ""), body,
          [(SITE_NAME, ""), ("Indicators", "indicators/index.html"), (name, path)])
@@ -261,7 +252,8 @@ def main():
     base = {b["id"]: b for b in research["base"]}
     cats = copy["cats"]
     for ind in cat["indicators"]:
-        urls.append(indicator_page(ind, copy, cats[ind["cat"]], base.get(ind["id"])))
+        near = [x for x in cat["indicators"] if x["cat"] == ind["cat"] and x is not ind][:12]
+        urls.append(indicator_page(ind, copy, cats[ind["cat"]], base.get(ind["id"]), near))
     groups = ""
     for c in cat["categories"]:
         items = "".join(f'<li><a href="{i["id"]}.html">{esc(copy["names"][i["id"]])}</a></li>'
@@ -277,7 +269,8 @@ def main():
     bench_i = {b[0]: i for i, b in enumerate(bench)}
     score = cat["composite"]["score"]
     regime = (f'<a href="../app.html#/overview">Composite {score:.0f} / 100</a>')
-    done, skipped = [], []
+    done, skipped, todo = [], [], []
+    by_sector = {}
     for s in sorted(scr["stocks"], key=lambda x: x["t"]):
         if not PAGE_GROUPS & set(s["g"]):
             continue
@@ -290,8 +283,16 @@ def main():
             continue
         dates, c = [r[0] for r in rows], [r[1] for r in rows]
         hits = signal_log.signals(s["t"], dates, c)
-        urls.append(stock_page(s, dates, c, hits, bench, bench_i, regime))
+        todo.append((s, dates, c, hits))
+        by_sector.setdefault(s["s"], []).append(s)
         done.append((s, dates, hits))
+    build_content.PAGES.update(s["t"] for s, *_ in todo)
+    for s, dates, c, hits in todo:
+        # the companies nearest in size, so that every page is linked from a few others
+        ranked = sorted(by_sector[s["s"]], key=lambda x: -(x["cap"] or 0))
+        k = next(i for i, x in enumerate(ranked) if x is s)
+        lo = max(0, min(k - 4, len(ranked) - 9))
+        urls.append(stock_page(s, dates, c, hits, bench, bench_i, regime, [x for x in ranked[lo:lo + 9] if x is not s]))
     sectors = {}
     for s, dates, hits in done:
         sectors.setdefault(s["s"] or "Other", []).append(s)
@@ -306,7 +307,7 @@ def main():
          [(SITE_NAME, ""), ("Stocks", "stocks/index.html")])
 
     day = scr["as_of"]
-    urls = [("", day), ("app.html", day), ("faq.html", HELP_DAY), ("about.html", HELP_DAY), ("stocks/index.html", day), ("indicators/index.html", day)] + urls
+    urls = [("", day), ("app.html", day), ("faq.html", HELP_DAY), ("about.html", HELP_DAY), ("stocks/index.html", day), ("indicators/index.html", day)] + build_content.build() + urls
     xml = "".join(f"<url><loc>{esc(SITE_URL)}/{esc(p)}</loc><lastmod>{d}</lastmod></url>\n" for p, d in urls)
     with open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n'

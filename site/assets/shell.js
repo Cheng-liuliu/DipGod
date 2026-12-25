@@ -1,6 +1,6 @@
-/* Workspace shell: drawer, language/theme menus.
+/* Workspace shell: drawer, folding sidebar, settings page.
    Language and theme stay driven by the native <select> elements that app.js
-   owns — the menus only mirror and dispatch, so there is one source of truth. */
+   owns; the settings only mirror and dispatch, so there is one source of truth. */
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var LANG_KEY = "dipgod.lang";
@@ -64,80 +64,43 @@
   document.addEventListener("click", closeAll);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(); });
 
-  function tick() { return '<svg class="i i-14 tick"><use href="#i-check"></use></svg>'; }
-
-  function wire(btnId, menuId, build) {
-    var btn = $(btnId), menu = $(menuId);
-    if (!btn || !menu) return;
-    btn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var isOpen = menu.classList.contains("open");
-      closeAll();
-      if (!isOpen) {
-        build();
-        menu.classList.add("open");
-        btn.setAttribute("aria-expanded", "true");
-      }
+  /* settings: the buttons show and change the two hidden selects that app.js owns */
+  function options(boxId, selId, icons) {
+    var box = $(boxId), sel = $(selId);
+    if (!box || !sel) return;
+    function draw() {
+      var had = box.contains(document.activeElement);
+      box.innerHTML = Array.prototype.map.call(sel.options, function (o) {
+        var name = icons && window.DIPGOD_T ? window.DIPGOD_T("theme." + o.value) : o.textContent, on = o.value === sel.value;
+        return '<button type="button" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-v="' + o.value + '"' + (icons ? "" : ' lang="' + o.value + '"') + ">" +
+          (icons ? '<svg class="i"><use href="#i-' + icons[o.value] + '"></use></svg>' : "") + "<span>" + name + '</span><svg class="i tick"><use href="#i-check"></use></svg></button>';
+      }).join("");
+      if (had) box.querySelector('[aria-checked="true"]').focus();
+    }
+    function pick(b) {
+      sel.value = b.dataset.v;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      draw();
+    }
+    box.addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (b) pick(b); });
+    box.addEventListener("keydown", function (e) {
+      var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      var all = Array.prototype.slice.call(box.children), at = all.indexOf(document.activeElement);
+      all[(at + step + all.length) % all.length].focus();
+      pick(document.activeElement);
     });
-    menu.addEventListener("click", function (e) { e.stopPropagation(); });
-  }
-
-  /* language: mirror the native select app.js fills */
-  function buildLang() {
-    var menu = $("langMenu"), sel = $("lang");
-    if (!menu || !sel) return;
-    menu.innerHTML = Array.prototype.map.call(sel.options, function (o) {
-      return '<button class="pop-item" role="menuitemradio" aria-checked="' +
-        (o.value === sel.value) + '" data-v="' + o.value + '">' +
-        "<span>" + o.textContent + "</span>" + tick() + "</button>";
-    }).join("");
-    menu.querySelectorAll("[data-v]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        sel.value = b.dataset.v;
-        sel.dispatchEvent(new Event("change", { bubbles: true }));
-        closeAll();
-      });
-    });
-  }
-
-  var THEME_ICON = { system: "monitor", light: "sun", dark: "moon" };
-  var tr = function (k, en) { return window.DIPGOD_T ? window.DIPGOD_T(k) : en; };
-
-  function paintThemeBtn() {
-    var btn = $("themeBtn");
-    if (!btn) return;
-    var pref = "system";
-    try { pref = localStorage.getItem(THEME_KEY) || "system"; } catch (e) {}
-    var name = THEME_ICON[pref] || "monitor";
-    btn.innerHTML = '<svg class="i"><use href="#i-' + name + '"></use></svg>';
-  }
-
-  function buildTheme() {
-    var menu = $("themeMenu"), sel = $("theme");
-    if (!menu || !sel) return;
-    var cur = "system";
-    try { cur = localStorage.getItem(THEME_KEY) || "system"; } catch (e) {}
-    menu.innerHTML = ["system", "light", "dark"].map(function (v) {
-      return '<button class="pop-item" role="menuitemradio" aria-checked="' + (v === cur) +
-        '" data-v="' + v + '"><svg class="i i-14"><use href="#i-' + THEME_ICON[v] +
-        '"></use></svg><span>' + tr("theme." + v, v) + "</span>" + tick() + "</button>";
-    }).join("");
-    menu.querySelectorAll("[data-v]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        sel.value = b.dataset.v;
-        sel.dispatchEvent(new Event("change", { bubbles: true }));
-        paintThemeBtn();
-        closeAll();
-      });
-    });
+    draw();
+    // names of the themes follow the language
+    if (icons) $("lang").addEventListener("change", function () { setTimeout(draw); });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
     setupDrawer();
     setupCollapse();
-    wire("langBtn", "langMenu", buildLang);
-    wire("themeBtn", "themeMenu", buildTheme);
-    paintThemeBtn();
+    options("setLang", "lang");
+    options("setTheme", "theme", { system: "monitor", light: "sun", dark: "moon" });
     // keep the theme icon honest when the system preference flips
     if (window.matchMedia) {
       try {

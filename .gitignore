@@ -3,6 +3,8 @@ data/
 site/data/
 site/stocks/
 site/indicators/
+site/features/
+site/learn/
 site/sitemap.xml
 site/robots.txt
 _archive/

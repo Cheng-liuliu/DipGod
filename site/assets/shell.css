@@ -108,6 +108,7 @@ h1, h2, h3, h4 { letter-spacing: -.012em; margin: 0; }
   cursor: pointer;
   transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
 }
+.btn[hidden] { display: none; }
 .btn:hover { background: var(--hover); text-decoration: none; }
 .btn[aria-expanded="true"]:not(.btn-ghost) { background: var(--active); }
 
@@ -208,7 +209,7 @@ body:not(.lp):not(.pg) { background: var(--frame); }
   transition: background var(--t-fast), color var(--t-fast);
 }
 .sb-nav a:hover, .sb-foot a:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--ink); text-decoration: none; }
-.sb-nav a.active { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+:is(.sb-nav, .sb-foot) a.active { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
 
 .shell-main {
   flex: 1;
@@ -371,3 +372,18 @@ html[data-theme="dark"] :is(.cmd-q, .cmd-list) { border: 1px solid var(--line); 
 }
 .arrow { display: inline-flex; align-items: center; gap: 4px; }
 .btn-primary:hover::after, .lp .btn-lg:hover::after, .arrow:hover::after { transform: translateX(3px); }
+
+/* ------------------------------------------------------------------ settings */
+.set-row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px 32px; padding: 28px 0; }
+.set-row + .set-row { border-top: 1px solid var(--line); }
+.set-row h2 { margin: 0; font-size: 16px; font-weight: 650; line-height: 40px; }
+.set-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; max-width: 720px; }
+.set-opts button { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink-2); font: inherit; font-weight: 500; cursor: pointer; }
+.set-opts button:hover { border-color: var(--border-strong); color: var(--ink); }
+.set-opts [aria-checked="true"] { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.set-opts .tick { margin-inline-start: auto; opacity: 0; }
+.set-opts [aria-checked="true"] .tick { opacity: 1; }
+@media (max-width: 760px) {
+  .set-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .set-opts { grid-template-columns: 1fr 1fr; }
+}
