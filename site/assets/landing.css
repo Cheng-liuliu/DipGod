@@ -345,3 +345,8 @@
   .win small { font-size: 11px; overflow-wrap: anywhere; }
 }
 [data-theme="dark"] .ml-env path:not(.fold) { fill: #2a2a2e; }
+
+.lp-top { position: fixed; inset: auto 24px 58px auto; z-index: 90; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--bg); color: var(--ink); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .45); cursor: pointer; opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s ease-out, transform .2s ease-out, visibility .2s; }
+.lp-top.on { opacity: 1; visibility: visible; transform: none; }
+.lp-top:hover { background: var(--hover); }
+@media (max-width: 760px) { .lp-top { right: 16px; bottom: 50px; } }

@@ -25,7 +25,7 @@
 
   /* ------------------------------------------------------------------ copy */
   /* {i} indicators, {n} instruments and {h} institutions are filled from the data */
-  var KEYS = ("hero.h hero.sub cta.signals cta.open nav.tools nav.alerts st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h f.product f.markets f.browse f.company cta.all nav.results res.h wt.h em.new").split(" ");
+  var KEYS = ("hero.h hero.sub cta.signals cta.open nav.tools nav.alerts st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h f.product f.markets f.browse f.company cta.all nav.results res.h wt.h em.new top").split(" ");
   var COPY = {
     "en": [
       "Know when to buy and when to sell",
@@ -58,7 +58,8 @@
       "Results",
       "Some of our calls",
       "Every trading day we scan {n} stocks and ETFs across the market",
-      "New signals"
+      "New signals",
+      "Back to top"
     ],
     "zh-TW": [
       "買點賣點，一眼看清",
@@ -91,7 +92,8 @@
       "戰績",
       "我們抓到的一些買賣點",
       "每個交易日，我們掃描市場上 {n} 檔股票和 ETF",
-      "新訊號"
+      "新訊號",
+      "回到頂部"
     ],
     "ja": [
       "買い時も売り時も、ひと目でわかる",
@@ -124,7 +126,8 @@
       "実績",
       "これまでのシグナルの一例",
       "取引日ごとに、市場の {n} 銘柄をスキャン",
-      "新しいシグナル"
+      "新しいシグナル",
+      "トップへ戻る"
     ],
     "ko": [
       "언제 사고 언제 팔지, 한눈에",
@@ -157,7 +160,8 @@
       "성과",
       "우리가 포착한 신호들",
       "거래일마다 시장의 주식과 ETF {n}개를 스캔합니다",
-      "새 신호"
+      "새 신호",
+      "맨 위로"
     ],
     "de": [
       "Wissen, wann kaufen und wann verkaufen",
@@ -190,7 +194,8 @@
       "Bilanz",
       "Einige unserer Signale",
       "An jedem Handelstag scannen wir {n} Aktien und ETFs am Markt",
-      "Neue Signale"
+      "Neue Signale",
+      "Nach oben"
     ],
     "fr": [
       "Savoir quand acheter et quand vendre",
@@ -223,7 +228,8 @@
       "Résultats",
       "Quelques-uns de nos signaux",
       "Chaque jour de bourse, nous scannons {n} actions et ETF du marché",
-      "Nouveaux signaux"
+      "Nouveaux signaux",
+      "Haut de page"
     ],
     "nl": [
       "Weet wanneer je koopt en wanneer je verkoopt",
@@ -256,7 +262,8 @@
       "Resultaten",
       "Enkele van onze signalen",
       "Elke handelsdag scannen we {n} aandelen en ETF's op de markt",
-      "Nieuwe signalen"
+      "Nieuwe signalen",
+      "Naar boven"
     ],
     "es": [
       "Sepa cuándo comprar y cuándo vender",
@@ -289,7 +296,8 @@
       "Resultados",
       "Algunas de nuestras señales",
       "Cada día de bolsa escaneamos {n} acciones y ETF del mercado",
-      "Nuevas señales"
+      "Nuevas señales",
+      "Volver arriba"
     ]
   };
 
@@ -321,6 +329,8 @@
     lang = Site.lang();
     applyStats();
     signals();
+    $("toTop").setAttribute("aria-label", t("top"));
+    $("toTop").title = t("top");
     results();
     watch();
     mail();
@@ -602,6 +612,12 @@
 
   /* ------------------------------------------------------------------ boot */
   Site.start(paint);
+  /* the way back up appears once the first screen is out of view */
+  new IntersectionObserver(function (e) { $("toTop").classList.toggle("on", !e[e.length - 1].isIntersecting); }).observe(document.querySelector(".lp-hero"));
+  $("toTop").addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+    document.querySelector(".lp-brand").focus({ preventScroll: true });
+  });
   var rz = 0;
   window.addEventListener("resize", function () {
     clearTimeout(rz);
