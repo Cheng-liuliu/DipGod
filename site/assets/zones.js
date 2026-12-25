@@ -23,16 +23,16 @@
   /* no agreed level: the top and bottom tenth of the series' own history */
   var OWN = ("rv20 vvix vix9d vix1d vol_premium hy_oas ig_oas bbb_oas hy_ig cc_delinq ad_net nh_nl umcsent " +
     "cot_es_net cot_nq_net cot_vix_net cot_zn_net").split(" ");
-  var KEYS = "stress calm hot cold weak rich cheap rec inv bearm long short tight high low recession".split(" ");
+  var KEYS = "stress calm hot cold weak rich cheap rec inv bearm long short tight high low".split(" ");
   var NAMES = {
-    en: "Stress|Calm|Overbought|Oversold|Weak|Expensive|Cheap|Recession risk|Inverted|Bear market|Crowded long|Crowded short|Tight|High|Low|Recession",
-    "zh-TW": "緊張|平靜|超買|超賣|偏弱|偏貴|便宜|衰退風險|倒掛|熊市|多頭擁擠|空頭擁擠|偏緊|偏高|偏低|經濟衰退",
-    ja: "緊張|平穏|買われすぎ|売られすぎ|弱い|割高|割安|景気後退リスク|逆イールド|弱気相場|買い過密|売り過密|引き締まり|高い|低い|景気後退",
-    ko: "긴장|안정|과매수|과매도|약세|고평가|저평가|침체 위험|역전|약세장|매수 쏠림|매도 쏠림|긴축|높음|낮음|경기 침체",
-    de: "Stress|Ruhig|Überkauft|Überverkauft|Schwach|Teuer|Günstig|Rezessionsrisiko|Invertiert|Bärenmarkt|Viele Käufer|Viele Verkäufer|Straff|Hoch|Niedrig|Rezession",
-    fr: "Tension|Calme|Suracheté|Survendu|Faible|Cher|Bon marché|Risque de récession|Inversée|Marché baissier|Excès d'acheteurs|Excès de vendeurs|Tendu|Élevé|Bas|Récession",
-    nl: "Stress|Rustig|Overbought|Oversold|Zwak|Duur|Goedkoop|Recessierisico|Omgekeerd|Bearmarkt|Veel longs|Veel shorts|Krap|Hoog|Laag|Recessie",
-    es: "Tensión|Calma|Sobrecompra|Sobreventa|Débil|Caro|Barato|Riesgo de recesión|Invertida|Mercado bajista|Exceso de largos|Exceso de cortos|Restrictivo|Alto|Bajo|Recesión"
+    en: "Stress|Calm|Overbought|Oversold|Weak|Expensive|Cheap|Recession risk|Inverted|Bear market|Crowded long|Crowded short|Tight|High|Low",
+    "zh-TW": "緊張|平靜|超買|超賣|偏弱|偏貴|便宜|衰退風險|倒掛|熊市|多頭擁擠|空頭擁擠|偏緊|偏高|偏低",
+    ja: "緊張|平穏|買われすぎ|売られすぎ|弱い|割高|割安|景気後退リスク|逆イールド|弱気相場|買い過密|売り過密|引き締まり|高い|低い",
+    ko: "긴장|안정|과매수|과매도|약세|고평가|저평가|침체 위험|역전|약세장|매수 쏠림|매도 쏠림|긴축|높음|낮음",
+    de: "Stress|Ruhig|Überkauft|Überverkauft|Schwach|Teuer|Günstig|Rezessionsrisiko|Invertiert|Bärenmarkt|Viele Käufer|Viele Verkäufer|Straff|Hoch|Niedrig",
+    fr: "Tension|Calme|Suracheté|Survendu|Faible|Cher|Bon marché|Risque de récession|Inversée|Marché baissier|Excès d'acheteurs|Excès de vendeurs|Tendu|Élevé|Bas",
+    nl: "Stress|Rustig|Overbought|Oversold|Zwak|Duur|Goedkoop|Recessierisico|Omgekeerd|Bearmarkt|Veel longs|Veel shorts|Krap|Hoog|Laag",
+    es: "Tensión|Calma|Sobrecompra|Sobreventa|Débil|Caro|Barato|Riesgo de recesión|Invertida|Mercado bajista|Exceso de largos|Exceso de cortos|Restrictivo|Alto|Bajo"
   };
   // the composite and the crypto gauge use the names their dials use
   function name(key, loc) {
