@@ -16,7 +16,7 @@
 DipGod shows you the latest buy or sell signal of the stocks you are reading about, right on the page.
 
 ON THE PAGE
-Tickers are underlined as you read: green for a buy signal in the past month, orange for a sell signal. Point at one to see its price, its latest signal, how far it has moved since, and a one-year chart with every signal marked.
+Tickers get a small badge as you read: green for a buy signal in the past month, orange for a sell signal. Click it, or point at the ticker, to see its price, its latest signal, how far it has moved since, and a one-year chart with every signal marked.
 
 ON THE ICON
 A number tells you how many stocks on the page had a recent signal. Pin DipGod to your toolbar so you see it.
@@ -70,7 +70,7 @@ The side panel lists the stocks found on the current page with their latest sign
 **Host permission**（包括网站名单和可选的所有网站权限）
 
 ```
-The listed social, market and news sites are where people read about stocks. The extension finds tickers in the page text there, underlines them and shows a card on hover. Page text is processed locally and never transmitted. Access to all sites is optional, off by default, and requested only when the user presses "Turn on for all sites"; major brokers and banks are excluded from it and are read only after a click on the icon.
+The listed social, market and news sites are where people read about stocks. The extension finds tickers in the page text there, marks them and shows a card on hover or click. Page text is processed locally and never transmitted. Access to all sites is optional, off by default, and requested only when the user presses "Turn on for all sites"; major brokers and banks are excluded from it and are read only after a click on the icon.
 ```
 
 **Remote code**：选 **No, I am not using remote code**。插件从 dipgod.com 下载的是数据：`.json` 文件，以及扩展名为 `.js` 的价格文件，后者用 `JSON.parse` 读取，不会执行。若审核问起，回复：
@@ -93,7 +93,7 @@ The extension runs only packaged code. Files under https://dipgod.com/data/px/ h
 
 ```
 No account is needed.
-1. Open https://finance.yahoo.com/quote/NVDA/ . Tickers are underlined; point at one to see the card.
+1. Open https://finance.yahoo.com/quote/NVDA/ . Tickers are underlined and have a small badge; click a badge or point at a ticker to see the card.
 2. Click the DipGod icon. The side panel lists the stocks on the page and has a search box.
 3. Open any other page that mentions a stock, for example https://en.wikipedia.org/wiki/Nvidia , and click the icon to read that page.
 4. The settings icon in the side panel opens the settings page with the optional "all sites" switch.
