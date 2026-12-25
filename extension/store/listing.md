@@ -98,3 +98,7 @@ No account is needed.
 3. Open any other page that mentions a stock, for example https://en.wikipedia.org/wiki/Nvidia , and click the icon to read that page.
 4. The settings icon in the side panel opens the settings page with the optional "all sites" switch.
 ```
+
+## Microsoft Edge
+
+在 Partner Center（https://partner.microsoft.com/dashboard/microsoftedge ）提交，用同一个 zip，文案、截图和隐私说明与上面相同。
