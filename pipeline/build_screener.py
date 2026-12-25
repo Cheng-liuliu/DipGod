@@ -20,6 +20,7 @@ import statistics
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_universe  # noqa: E402
 import web_data  # noqa: E402
 import pxstore  # noqa: E402
 import signal_log  # noqa: E402
@@ -113,7 +114,7 @@ def main():
         membership = tgt.get("membership") or {}
         names = tgt.get("names") or {}
         sectors = tgt.get("sectors") or {}
-        caps = tgt.get("caps") or {}
+        caps = build_universe.caps_now(tgt)
     else:  # fallback to the old S&P 500 list
         uni = json.load(open(os.path.join(RAW, "universe.json"), encoding="utf-8"))
         tickers = uni.get("tickers") or []

@@ -8,10 +8,9 @@ public screener list: ranks 1-1000 stand in for the Russell 1000, ranks
 When Nasdaq cannot be reached (it does not answer cloud data centres, so the
 scheduled GitHub run never reaches it) the last saved target is kept; on a
 fresh machine the copy committed at pipeline/seed/universe_target.json is used.
-Market caps in a kept copy are rolled forward with each stock's price change
-(cap_px keeps the close each cap was last measured at),
-so the cap column and the Russell ranks do not freeze; membership itself only
-changes on a run that reaches Nasdaq.
+Market caps belong to the close of cap_day; caps_now() moves them to the latest
+close, so the cap column does not freeze. Membership only changes on a run that
+reaches Nasdaq.
 
 Outputs:
   data/raw/universe_meta.json    full screener list (symbol, name, cap, sector)
@@ -27,8 +26,6 @@ import os
 import re
 import sys
 
-import shutil
-
 import pxstore
 from common import RAW, SITE_DATA, http_get, is_fresh, nasdaq_reachable, save_json, seed_path
 
@@ -42,6 +39,11 @@ SKIP_NAME = re.compile(
     r"\b(warrants?|units?|rights?|preferred|depositary|notes?|bonds?|funds?|etfs?)\b"
     r"|\btrust\b.*\b(fund|shares|series)\b"
     r"|\bacquisition corp", re.I)
+
+
+# preferred shares and notes, whose price is not the price of the company. A foreign company's
+# "Depositary Shares" are its stock; an American one's are its preferred
+NOT_COMMON = re.compile(r"(?<!American )(?<!Global )deposit[ao]ry shares|debenture|subordinated|\bnotes?\b|\bzones\b", re.I)
 
 
 def num(s):
@@ -92,7 +94,7 @@ def load_screener():
         name = name.rstrip(",.").strip()
         if SKIP_NAME.search(name):
             continue
-        out.append({"t": sym, "n": name, "cap": num(r.get("marketCap")),
+        out.append({"t": sym, "n": name, "cap": num(r.get("marketCap")), "other": bool(NOT_COMMON.search(r.get("name") or "")),
                     "sec": (r.get("sector") or "").strip(),
                     "ind": (r.get("industry") or "").strip(),
                     "ctry": (r.get("country") or "").strip(),
@@ -144,37 +146,40 @@ def close_on_or_before(rows, day):
 
 
 def keep_saved(reason):
-    """Nasdaq is out of reach: reuse the last target, caps rolled forward by price."""
+    """Nasdaq is out of reach: reuse the last target. build_screener brings the caps up to date."""
     try:
         tgt = json.load(open(TARGET, encoding="utf-8"))
     except (OSError, ValueError):
         tgt = {}
+    seed = json.load(open(seed_path("universe_target.json"), encoding="utf-8"))
     if len(tgt.get("tickers") or []) < 2000:
-        shutil.copyfile(seed_path("universe_target.json"), TARGET)
-        tgt = json.load(open(TARGET, encoding="utf-8"))
+        tgt = seed
         reason += "; restored from pipeline/seed"
-    # cap_px[t] = the close each cap was last measured at; a ticker without one
-    # (no price file yet) is measured from the close on the list's own date
-    base = tgt.get("as_of")
-    caps = tgt.get("caps") or {}
-    cap_px = tgt.get("cap_px") or {}
-    moved = 0
-    for t, cap in list(caps.items()):
-        rows = pxstore.read(os.path.join(PX, f"{t}.js"))
-        if not rows or not cap:
-            continue
-        then = cap_px.get(t) or close_on_or_before(rows, base)
-        now = rows[-1][1]
-        if then and now != then:
-            caps[t] = cap * now / then
-            moved += 1
-        if then:
-            cap_px[t] = now
-    tgt["caps"], tgt["cap_px"] = caps, cap_px
-    tgt.pop("caps_as_of", None)
+    elif not tgt.get("cap_day"):      # lists saved before 2026-12-25 rolled their caps from the wrong day
+        tgt.update({k: seed[k] for k in ("caps", "cap_day", "not_common")})
+        tgt.pop("cap_px", None)
     save_json(TARGET, tgt)
-    print(f"universe: {reason}; keeping {tgt['count']} tickers from {base} "
-          f"(caps rolled forward by price for {moved})")
+    print(f"universe: {reason}; keeping {tgt['count']} tickers from {tgt['as_of']}, caps of {tgt['cap_day']}")
+
+
+def cap_day(rows):
+    """The session Nasdaq's prices, and so its caps, belong to: the one most large companies closed at."""
+    hits = {}
+    for r in rows[:60]:
+        for d, c, _ in pxstore.read(os.path.join(PX, f"{r['t']}.js"))[-60:]:
+            hits[d] = hits.get(d, 0) + (abs(c / r["px"] - 1) < 1e-3 if r["px"] else 0)
+    day = max(hits, key=lambda d: (hits[d], d), default=None)
+    return day if day and hits[day] >= 20 else datetime.date.today().isoformat()
+
+
+def caps_now(tgt):
+    """{ticker: cap at its latest close}. Both closes come from one file, so a split since then cancels out."""
+    out = {}
+    for t, cap in (tgt.get("caps") or {}).items():
+        rows = pxstore.read(os.path.join(PX, f"{t}.js"))
+        then = close_on_or_before(rows, tgt["cap_day"]) if rows else None
+        out[t] = cap * rows[-1][1] / then if then else cap
+    return out
 
 
 def main():
@@ -236,6 +241,8 @@ def main():
         "sectors": {t: by_sym[t]["sec"] for t in tickers if by_sym[t]["sec"]},
         "industries": {t: by_sym[t]["ind"] for t in tickers if by_sym[t]["ind"]},
         "caps": {t: by_sym[t]["cap"] for t in tickers},
+        "cap_day": cap_day(rows),
+        "not_common": sorted(t for t in tickers if by_sym[t]["other"]),
     }
     save_json(os.path.join(RAW, "universe_target.json"), out)
 

@@ -160,16 +160,6 @@ def company(ciks, fr):
     return {"cur": cur, "a": [[r[1], r[2], r[3], fcf(r)] for r in a[-10:]], "q": [[r[1], r[2], r[3]] for r in q[-12:]]}
 
 
-# "Depositary Shares" of a foreign company are its stock; those of an American one are its preferred
-NOT_COMMON = re.compile(r"(?<!American )(?<!Global )deposit[ao]ry shares|debenture|subordinated|\bnotes?\b|\bzones\b", re.I)
-
-
-def not_common():
-    """Tickers of preferred shares and debt: their price says nothing about what the company is worth."""
-    rows = ((load_json(os.path.join(RAW, "nasdaq_screener.json"), {}).get("data") or {}).get("rows")) or []
-    return {(r.get("symbol") or "").strip().upper().replace(".", "-").replace("/", "-") for r in rows if NOT_COMMON.search(r.get("name") or "")}
-
-
 def main():
     scr = load_json(os.path.join(SITE_DATA, "screener.json"), {})
     stocks, as_of, cik = scr["stocks"], scr["as_of"], fi.ciks()
@@ -178,7 +168,7 @@ def main():
     os.makedirs(CO, exist_ok=True)
     win, big, done, with_fin, with_ins = {k: {} for k in WINDOWS}, [], set(), 0, 0
     day0 = dt.date.fromisoformat(as_of)
-    kept, other = set(), not_common()
+    kept, other = set(), set(load_json(os.path.join(RAW, "universe_target.json"), {}).get("not_common") or [])
     for s in sorted(stocks, key=lambda s: -(s.get("cap") or 0)):
         t, c = s["t"], cik.get(s["t"])
         if not c:
