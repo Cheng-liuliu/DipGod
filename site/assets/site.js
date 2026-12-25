@@ -130,15 +130,15 @@
     });
   }
 
-  /* the running line of past signals: ticker, side and the move up to the next opposite signal.
+  /* the running line of past signals: ticker and the move from the signal to the next opposite one.
      The row is there twice, so the loop has no seam; the copy is hidden from readers and the keyboard. */
   function tape(el) {
     var rows = window.DIPGOD_WINS || [];
     if (!rows.length) { el.hidden = true; return; }
     var row = function (copy) {
       return '<div' + (copy ? ' aria-hidden="true"' : "") + ">" + rows.map(function (r) {
-        return '<a href="' + app + "#/overview?s=" + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"' + (copy ? ' tabindex="-1"' : "") + "><b>" + esc(r[0]) + "</b><span>" + esc(Site.t("w." + r[1])) +
-          '</span><i class="' + (r[2] > 0 ? "up" : "down") + '">' + (r[2] > 0 ? "+" : "−") + Math.abs(r[2]) + "%</i></a>";
+        return '<a href="' + app + "#/overview?s=" + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"' + (copy ? ' tabindex="-1"' : "") + "><b>" + esc(r[0]) + '</b><i class="' + (r[2] > 0 ? "up" : "down") + '">' + (r[2] > 0 ? "+" : "−") + Math.abs(r[2]) + "%</i><span>" +
+          esc(Site.t("w." + r[1])) + "</span></a>";
       }).join("") + "</div>";
     };
     el.innerHTML = row(false) + row(true);

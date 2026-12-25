@@ -25,24 +25,17 @@
 
   /* ------------------------------------------------------------------ copy */
   /* {i} indicators, {n} instruments and {h} institutions are filled from the data */
-  var KEYS = ("hero.h hero.sub cta.signals cta.open nav.market nav.tools nav.alerts st.hold st.day mk.h mk.sub mk.cta zn.h zn.sub zn.cta al.h al.sub al.1 al.2 al.3 al.cta em.subject em.intro mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h f.product f.markets f.browse f.company cta.all").split(" ");
+  var KEYS = ("hero.h hero.sub cta.signals cta.open nav.tools nav.alerts st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta em.subject em.intro mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h f.product f.markets f.browse f.company cta.all nav.results res.h wt.h wt.sub wt.cta em.inbox em.me em.open em.reply em.fwd em.unsub").split(" ");
   var COPY = {
     "en": [
       "Know when to buy and when to sell",
       "DipGod watches thousands of stocks and ETFs every trading day and marks good times to buy and sell right on the chart. Free.",
       "See the latest signals",
       "Open DipGod",
-      "Market",
       "Tools",
       "Alerts",
       "Institutions tracked",
       "Market history since",
-      "Know what kind of market you are buying into",
-      "Half a century of market mood in one number.",
-      "Open the market overview",
-      "Extremes light up",
-      "Panic and euphoria, impossible to miss.",
-      "Browse all {i} indicators",
       "Follow your stocks. Get one email when they signal.",
       "You live your life. We watch the market.",
       "Your list on every device",
@@ -63,24 +56,28 @@
       "Markets",
       "Browse",
       "Company",
-      "All signals"
+      "All signals",
+      "Results",
+      "Our best calls",
+      "We watch {n}. You look at {k}.",
+      "Only the stocks and ETFs that gave a signal this past week.",
+      "See which ones",
+      "Inbox",
+      "to me",
+      "Open your watchlist",
+      "Reply",
+      "Forward",
+      "Unsubscribe"
     ],
     "zh-TW": [
       "買點賣點，一眼看清",
       "DipGod 每個交易日追蹤數千檔股票和 ETF，直接在走勢圖上標出較好的買點和賣點，完全免費。",
       "查看最新訊號",
       "開啟 DipGod",
-      "市場",
       "工具",
       "提醒",
       "追蹤機構",
       "市場歷史始於",
-      "買之前，先看清市場",
-      "半世紀的市場情緒，濃縮成一個數字。",
-      "查看市場總覽",
-      "極端時刻，自動亮起",
-      "恐慌與狂熱，一眼就看見。",
-      "瀏覽全部 {i} 個指標",
       "關注你的股票，有訊號就收到郵件",
       "你過你的生活，市場交給我們盯。",
       "自選股在所有裝置同步",
@@ -101,24 +98,28 @@
       "市場",
       "瀏覽",
       "公司",
-      "全部訊號"
+      "全部訊號",
+      "戰績",
+      "抓得最準的幾次",
+      "我們盯 {n} 檔，你只看 {k} 檔",
+      "只留下最近一週出現訊號的股票和 ETF。",
+      "看看是哪些",
+      "收件匣",
+      "寄給我",
+      "打開自選股",
+      "回覆",
+      "轉寄",
+      "取消訂閱"
     ],
     "ja": [
       "買い時も売り時も、ひと目でわかる",
       "数千の株式と ETF を取引日ごとに追い、買いどきと売りどきをチャートに表示します。無料で使えます。",
       "最新のシグナルを見る",
       "DipGod を開く",
-      "市場",
       "ツール",
       "通知",
       "追跡中の機関投資家",
       "市場データの起点",
-      "買う前に、相場の状態を知る",
-      "半世紀の相場心理を、ひとつの数字に。",
-      "市場の概要を開く",
-      "行きすぎた瞬間が光る",
-      "パニックも熱狂も、見逃さない。",
-      "全 {i} 指標を見る",
       "気になる銘柄にシグナルが出たらメールで通知",
       "相場は私たちが見ています。あなたは自分の時間を。",
       "リストはすべての端末で同期",
@@ -139,24 +140,28 @@
       "市場",
       "一覧",
       "会社情報",
-      "すべてのシグナル"
+      "すべてのシグナル",
+      "実績",
+      "とくに的中したシグナル",
+      "{n} 銘柄は私たちが。あなたは {k} 銘柄だけ",
+      "この 1 週間にシグナルが出た株式と ETF だけを。",
+      "銘柄を見る",
+      "受信トレイ",
+      "自分宛て",
+      "ウォッチリストを開く",
+      "返信",
+      "転送",
+      "配信停止"
     ],
     "ko": [
       "언제 사고 언제 팔지, 한눈에",
       "DipGod은 거래일마다 수천 개의 주식과 ETF를 살펴 사기 좋은 때와 팔기 좋은 때를 차트에 표시합니다. 무료입니다.",
       "최신 신호 보기",
       "DipGod 열기",
-      "시장",
       "도구",
       "알림",
       "추적 기관",
       "시장 기록의 시작",
-      "사기 전에 시장부터 확인하세요",
-      "반세기의 시장 심리를 숫자 하나로.",
-      "시장 개요 열기",
-      "극단의 순간, 불이 켜집니다",
-      "공포도 환희도 놓치지 않습니다.",
-      "지표 {i}개 모두 보기",
       "관심 종목에 신호가 뜨면 이메일로 받으세요",
       "시장은 저희가 지켜볼게요. 일상을 즐기세요.",
       "모든 기기에서 목록 동기화",
@@ -177,24 +182,28 @@
       "시장",
       "둘러보기",
       "회사",
-      "모든 신호"
+      "모든 신호",
+      "성과",
+      "가장 잘 맞힌 신호들",
+      "{n}개는 저희가, {k}개만 보세요",
+      "최근 1주일 동안 신호가 나온 주식과 ETF만.",
+      "어떤 종목인지 보기",
+      "받은편지함",
+      "나에게",
+      "관심 종목 열기",
+      "답장",
+      "전달",
+      "수신 거부"
     ],
     "de": [
       "Wissen, wann kaufen und wann verkaufen",
       "DipGod beobachtet an jedem Handelstag Tausende Aktien und ETFs und zeigt dir gute Kauf- und Verkaufszeitpunkte direkt im Chart. Kostenlos.",
       "Aktuelle Signale ansehen",
       "DipGod öffnen",
-      "Markt",
       "Werkzeuge",
       "Hinweise",
       "Institutionen im Blick",
       "Marktgeschichte seit",
-      "Wisse, in welchen Markt du kaufst",
-      "Ein halbes Jahrhundert Marktstimmung in einer Zahl.",
-      "Marktüberblick öffnen",
-      "Extreme leuchten auf",
-      "Panik und Euphorie, nicht zu übersehen.",
-      "Alle {i} Indikatoren ansehen",
       "Folge deinen Aktien. Eine E-Mail, wenn es ein Signal gibt.",
       "Du lebst dein Leben. Wir beobachten den Markt.",
       "Deine Liste auf jedem Gerät",
@@ -215,24 +224,28 @@
       "Märkte",
       "Stöbern",
       "Unternehmen",
-      "Alle Signale"
+      "Alle Signale",
+      "Bilanz",
+      "Unsere besten Treffer",
+      "Wir beobachten {n}. Du siehst dir {k} an.",
+      "Nur Aktien und ETFs, die in der letzten Woche ein Signal hatten.",
+      "Welche das sind",
+      "Posteingang",
+      "an mich",
+      "Watchlist öffnen",
+      "Antworten",
+      "Weiterleiten",
+      "Abmelden"
     ],
     "fr": [
       "Savoir quand acheter et quand vendre",
       "DipGod suit des milliers d'actions et d'ETF chaque jour de bourse et marque sur le graphique les bons moments pour acheter et vendre. Gratuit.",
       "Voir les derniers signaux",
       "Ouvrir DipGod",
-      "Marché",
       "Outils",
       "Alertes",
       "Institutions suivies",
       "Historique du marché depuis",
-      "Sachez dans quel marché vous achetez",
-      "Un demi-siècle d'humeur du marché en un seul chiffre.",
-      "Ouvrir la vue du marché",
-      "Les extrêmes s'allument",
-      "Panique et euphorie, impossibles à manquer.",
-      "Parcourir les {i} indicateurs",
       "Suivez vos actions. Un e-mail dès qu'un signal apparaît.",
       "Vivez votre vie. Nous surveillons le marché.",
       "Votre liste sur tous vos appareils",
@@ -253,24 +266,28 @@
       "Marchés",
       "Parcourir",
       "Société",
-      "Tous les signaux"
+      "Tous les signaux",
+      "Résultats",
+      "Nos plus beaux coups",
+      "Nous en suivons {n}. Vous en regardez {k}.",
+      "Seulement les actions et ETF ayant donné un signal ces sept derniers jours.",
+      "Voir lesquels",
+      "Boîte de réception",
+      "à moi",
+      "Ouvrir votre liste",
+      "Répondre",
+      "Transférer",
+      "Se désabonner"
     ],
     "nl": [
       "Weet wanneer je koopt en wanneer je verkoopt",
       "DipGod volgt elke handelsdag duizenden aandelen en ETF's en zet goede koop- en verkoopmomenten direct in de grafiek. Gratis.",
       "Bekijk de nieuwste signalen",
       "Open DipGod",
-      "Markt",
       "Hulpmiddelen",
       "Meldingen",
       "Instellingen gevolgd",
       "Marktgeschiedenis sinds",
-      "Weet in wat voor markt je koopt",
-      "Een halve eeuw marktsentiment in één getal.",
-      "Open het marktoverzicht",
-      "Extremen lichten op",
-      "Paniek en euforie, niet te missen.",
-      "Bekijk alle {i} indicatoren",
       "Volg je aandelen. Eén e-mail zodra er een signaal is.",
       "Jij leeft je leven. Wij letten op de markt.",
       "Je lijst op elk apparaat",
@@ -291,24 +308,28 @@
       "Markten",
       "Bladeren",
       "Bedrijf",
-      "Alle signalen"
+      "Alle signalen",
+      "Resultaten",
+      "Onze beste signalen",
+      "Wij volgen er {n}. Jij bekijkt er {k}.",
+      "Alleen aandelen en ETF's met een signaal in de afgelopen week.",
+      "Bekijk welke",
+      "Postvak IN",
+      "aan mij",
+      "Volglijst openen",
+      "Beantwoorden",
+      "Doorsturen",
+      "Afmelden"
     ],
     "es": [
       "Sepa cuándo comprar y cuándo vender",
       "DipGod sigue miles de acciones y ETF cada día de bolsa y marca en el gráfico los buenos momentos para comprar y vender. Gratis.",
       "Ver las últimas señales",
       "Abrir DipGod",
-      "Mercado",
       "Herramientas",
       "Alertas",
       "Instituciones seguidas",
       "Historia del mercado desde",
-      "Conoce el mercado en el que compras",
-      "Medio siglo de ánimo del mercado en un número.",
-      "Abrir el resumen del mercado",
-      "Los extremos se iluminan",
-      "Pánico y euforia, imposibles de pasar por alto.",
-      "Ver los {i} indicadores",
       "Sigue tus acciones. Un correo cuando haya señal.",
       "Tú vive tu vida. Nosotros vigilamos el mercado.",
       "Tu lista en todos tus dispositivos",
@@ -329,7 +350,18 @@
       "Mercados",
       "Explorar",
       "Empresa",
-      "Todas las señales"
+      "Todas las señales",
+      "Resultados",
+      "Nuestros mejores aciertos",
+      "Vigilamos {n}. Tú miras {k}.",
+      "Solo las acciones y ETF que dieron señal en la última semana.",
+      "Ver cuáles",
+      "Recibidos",
+      "para mí",
+      "Abrir tu lista",
+      "Responder",
+      "Reenviar",
+      "Cancelar suscripción"
     ]
   };
 
@@ -342,7 +374,7 @@
 
   function fill(str) {
     var num = function (v) { return v == null ? "—" : Number(v).toLocaleString("en-US"); };
-    return str.replace(/\{i\}/g, num(STATS.indicators)).replace(/\{n\}/g, num(STATS.instruments)).replace(/\{h\}/g, num(STATS.holders));
+    return str.replace(/\{i\}/g, num(STATS.indicators)).replace(/\{n\}/g, num(STATS.instruments)).replace(/\{h\}/g, num(STATS.holders)).replace(/\{k\}/g, num((LAND.week || {}).k));
   }
 
   function indName(i) {
@@ -361,8 +393,8 @@
     lang = Site.lang();
     applyStats();
     signals();
-    market();
-    zones();
+    results();
+    watch();
     mail();
     previews();
   }
@@ -435,16 +467,9 @@
   }
   var tall = function (a, b) { return window.matchMedia("(max-width: 760px)").matches ? b : a; };
   var money = function (v) { return v.toLocaleString("en-US", v >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  function tabs(id, rows, now, pick) {
-    $(id).innerHTML = rows.map(function (r) { return '<button type="button" data-k="' + r[0] + '" aria-pressed="' + (r[0] === now) + '">' + r[1] + "</button>"; }).join("");
-    $(id).querySelectorAll("button").forEach(function (b) { b.onclick = function () { pick(b.dataset.k); }; });
-  }
 
   /* ------------------------------------------------------------------ signals */
   var at = null;
-  var kindTags = function (r) {
-    return r.k.map(function (k) { return '<em class="sig-tag ' + (k === "low" ? "up" : "down") + '">' + esc(t("scr.sig." + k)) + "</em>"; }).join("");
-  };
   /* past stretches with every signal that fell in them; the figure is the move between two signals */
   function signals() {
     var rows = LAND.examples || [], r = rows.filter(function (x) { return x.t === at; })[0] || rows[0];
@@ -460,53 +485,116 @@
     plot("sigChart", { name: r.t, d: days, v: r.c, marks: r.m, h: tall(400, 240), fmt: money });
   }
 
-  /* ------------------------------------------------------------------ market */
-  /* the file keeps daily points for recent years and monthly ones before that;
-     one resolution throughout, or the recent years look falsely volatile */
-  function monthly(pts) {
-    return pts.filter(function (p, k) { return !pts[k + 1] || pts[k + 1][0].slice(0, 7) !== p[0].slice(0, 7); });
+  /* ------------------------------------------------------------------ results */
+  /* twelve past signals; every so often one tile flashes and shows another company */
+  var WINS = window.DIPGOD_WINS || [], calm = window.matchMedia("(prefers-reduced-motion: reduce)"), shown = [], hold = false;
+  function tile(r) {
+    var up = r[2] > 0;
+    return '<a class="win ' + (up ? "up" : "down") + '" href="app.html#/overview?s=' + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"><span>' + logo(r[0]) + "<strong>" + esc(r[0]) +
+      "</strong></span><b>" + (up ? "+" : "−") + Math.abs(r[2]) + "%</b><small>" + esc(t("w." + r[1])) + "</small></a>";
   }
-  var ends = function (pts, k) { return pts.map(function (p) { return p[k]; }); };
-  function market() {
-    var comp = CAT.composite;
-    if (!comp) return;
-    var zone = Math.min(4, Math.max(0, Math.floor(comp.score / 20))), pts = monthly(comp.series);
-    $("heroScore").textContent = Math.round(comp.score);
-    $("heroRegime").textContent = t("z" + zone);
-    $("heroRegime").style.color = "var(--z" + zone + ")";
-    plot("heroChart", { name: t("comp.name"), d: ends(pts, 0), v: ends(pts, 1), zones: Z.of("composite"), lo: 0, hi: 100, h: tall(400, 260) });
-  }
-
-  /* ------------------------------------------------------------------ zones */
-  /* the whole series is fetched only when its tab is opened */
-  var GAUGES = ["vix", "spx_rsi", "breadth_200", "t10y2y", "crypto_fng"], gauge = "vix";
-  function zones() {
-    var i = byId(gauge);
-    if (!i) return;
-    tabs("znTabs", GAUGES.map(byId).filter(Boolean).map(function (x) { return [x.id, esc(indName(x))]; }), gauge, function (k) { gauge = k; zones(); });
-    var ser = (window.DIPGOD_SERIES || {})[gauge], id = gauge;
-    var z = Z.hit(Z.of(id), i.latest.value);
-    $("znHead").innerHTML = "<strong>" + esc(indName(i)) + "</strong>" + (z ? '<em class="zone-tag ' + z.tone + '">' + esc(Z.name(z.key, lang)) + "</em>" : "") + "<b>" + value(i) + "</b>" + delta(i, "chg_1m").replace(/ class="\w+"/, "") + "<small>1M</small>";
-    if (!ser) {
-      $("znChart").style.minHeight = tall(380, 260) + "px";
-      var sc = document.createElement("script");
-      sc.src = "data/series/" + id + ".js";
-      sc.onload = function () { if (gauge === id && (window.DIPGOD_SERIES || {})[id]) zones(); };
-      document.head.appendChild(sc);
-      return;
+  function results() {
+    var box = $("resGrid");
+    if (WINS.length < 12) { $("results").hidden = true; return; }
+    if (!shown.length) {
+      shown = WINS.slice(0, 12);
+      seen(box, function (on) { box.live = on; });
+      ["pointerenter", "focusin"].forEach(function (e) { box.addEventListener(e, function () { hold = true; }); });
+      ["pointerleave", "focusout"].forEach(function (e) { box.addEventListener(e, function () { hold = false; }); });
+      setInterval(swap, 1500);
     }
-    var from = String(+i.latest.date.slice(0, 4) - 5) + i.latest.date.slice(4), pts = ser.points.filter(function (p) { return p[0] >= from; });
-    plot("znChart", { name: indName(i), d: ends(pts, 0), v: ends(pts, 1), zones: Z.of(id, ser.points), h: tall(380, 260), fmt: function (v) { return v.toFixed(Math.abs(v) < 10 ? 2 : 0); } });
+    box.innerHTML = shown.map(tile).join("");
+  }
+  function swap() {
+    var box = $("resGrid"), rest = WINS.filter(function (r) { return shown.indexOf(r) < 0; });
+    if (!box.live || hold || calm.matches || document.hidden || !rest.length) return;
+    var next = rest[Math.floor(Math.random() * rest.length)], old = box.children, k;
+    do { k = Math.floor(Math.random() * 12); } while (k === swap.last);
+    swap.last = k;
+    var img = new Image(), put = function () {
+      if (hold || shown.indexOf(next) >= 0) return;
+      shown[k] = next;
+      old[k].outerHTML = tile(next);
+      old[k].classList.add("new");
+    };
+    img.onload = img.onerror = put;          // the new logo is there when the tile changes
+    img.src = "assets/logos/" + encodeURIComponent(next[0]) + ".webp";
+  }
+  function seen(el, fn) { new IntersectionObserver(function (e) { fn(e[e.length - 1].isIntersecting); }).observe(el); }
+
+  /* ------------------------------------------------------------------ watch */
+  /* one dot for every stock and ETF followed; the ones with a signal this week stand out by logo */
+  function watch() {
+    var w = LAND.week, box = $("wtField");
+    if (!w || !w.k) { $("watch").hidden = true; return; }
+    if (box.firstChild) return;
+    box.innerHTML = '<canvas aria-hidden="true"></canvas>' + w.top.map(function (r) {
+      return '<a class="' + (r[1] === "buy" ? "up" : "down") + '" href="app.html#/overview?s=' + encodeURIComponent(r[0]) + '" aria-label="' + esc(r[0]) + '" title="' + esc(r[0]) + '">' + logo(r[0]) + "</a>";
+    }).join("");
+    var cv = box.firstChild, c = cv.getContext("2d"), all = STATS.instruments, gap, cols, W, H, on = false, last = 0;
+    /* a fixed scatter: the logos take cells of a coarse grid, in an order that looks random */
+    var rnd = function (k) { var x = Math.sin(k * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+    function size() {
+      W = box.clientWidth;
+      var small = W < 600, n = w.top.length, gx = small ? 6 : 12;
+      gap = Math.sqrt(W * (small ? W * 1.15 : W * .32) / all);
+      cols = Math.floor(W / gap); gap = W / cols;
+      H = Math.ceil(all / cols) * gap;
+      box.style.height = H + "px";
+      var gy = Math.max(Math.ceil(n / gx), small ? 7 : 4), cells = [];
+      for (var i = 0; i < gx * gy; i++) cells.push(i);
+      cells.sort(function (a, b) { return rnd(a) - rnd(b); });
+      var cw = W / gx, ch = H / gy, d = small ? 26 : 34;
+      box.querySelectorAll("a").forEach(function (a, k) {
+        var q = cells[k];
+        a.style.left = ((q % gx) * cw + d / 2 + 5 + rnd(k + 90) * Math.max(0, cw - d - 10)).toFixed(1) + "px";
+        a.style.top = (Math.floor(q / gx) * ch + d / 2 + 5 + rnd(k + 300) * Math.max(0, ch - d - 10)).toFixed(1) + "px";
+        a.style.animationDelay = (.2 + rnd(k + 50) * 1.4).toFixed(2) + "s";
+      });
+      var r = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = W * r; cv.height = H * r;
+      c.setTransform(r, 0, 0, r, 0, 0);
+      draw(last);
+    }
+    /* a band of light passes over the dots, like a scan */
+    function draw(ms) {
+      var at = ms / 4200 % 1.4 * W - W * .2, s = Math.max(1.6, gap * .2);
+      c.clearRect(0, 0, W, H);
+      c.fillStyle = getComputedStyle(box).color;
+      for (var k = 0; k < all; k++) {
+        var x = (k % cols + .5) * gap, y = (Math.floor(k / cols) + .5) * gap, near = calm.matches ? 0 : Math.max(0, 1 - Math.abs(x + y * .25 - at) / (W * .12));
+        c.globalAlpha = .4 + near * .6;
+        c.fillRect(x - s / 2, y - s / 2, s, s);
+      }
+    }
+    function tick(ms) {
+      if (!on || calm.matches) return;
+      if (ms - last > 40) { last = ms; draw(ms); }
+      requestAnimationFrame(tick);
+    }
+    new ResizeObserver(function () { if (box.clientWidth !== W) size(); }).observe(box);
+    new MutationObserver(function () { draw(last); }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+    seen(box, function (v) { var was = on; on = v; if (on) box.classList.add("on"); if (on && !was) requestAnimationFrame(tick); });
+    size();
   }
 
   /* ------------------------------------------------------------------ alerts */
   function mail() {
     var rows = LAND.mail || [];
     if (!rows.length) return;
-    $("pvMail").innerHTML = '<div class="ml-h"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/><path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg><span><strong>' +
-      esc(t("em.subject").replace("{names}", rows.map(function (r) { return r.t; }).join(", "))) + "</strong><small>DipGod · " + LAND.as_of + "</small></span></div><p>" + esc(t("em.intro")) + "</p>" + rows.map(function (r) {
-        return '<div class="ml-r">' + logo(r.t) + '<span><strong>' + esc(r.t) + "</strong><small>" + esc(r.n) + "</small></span>" + kindTags({ k: r.k.slice(0, 1) }) + "<span><b>" + money(r.px) + '</b><small class="' + toneOf(r.chg) + '">' + signed(r.chg, 2) + "%</small></span></div>";
-      }).join("");
+    var ico = function (n) { return '<svg class="i" aria-hidden="true"><use href="#i-' + n + '"></use></svg>'; };
+    var day = new Intl.DateTimeFormat(lang, { month: "short", day: "numeric", timeZone: "UTC" }).format(Date.parse(LAND.as_of));
+    var group = function (kind, key, cls) {
+      var xs = rows.filter(function (r) { return r.k[0] === kind; });
+      return xs.length ? '<h4 class="' + cls + '">' + esc(t(key)) + "</h4>" + xs.map(function (r) {
+        return '<div class="ml-r">' + logo(r.t) + "<span><strong>" + esc(r.t) + "</strong><small>" + esc(r.n) + "</small></span><span><b>" + money(r.px) + '</b><small class="' + toneOf(r.chg) + '">' + signed(r.chg, 2) + "%</small></span></div>";
+      }).join("") : "";
+    };
+    $("pvMail").innerHTML = '<div class="ml-bar">' + ico("envelope") + "<b>" + esc(t("em.inbox")) + "</b><em>1</em><span>" + ico("archive") + ico("trash") + "</span></div>" +
+      '<div class="ml-in"><h3>' + esc(t("em.subject").replace("{names}", rows.map(function (r) { return r.t; }).join(", "))) + "</h3>" +
+      '<div class="ml-from"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="#16171a"/><path d="M11 14l8 12" stroke="#fff" stroke-width="3.4"/><path d="M17.8 27.4L30 13" stroke="#00c104" stroke-width="3.4"/></svg><span><strong>DipGod</strong> <small>&lt;alerts@dipgod.com&gt;</small><small>' + esc(t("em.me")) + "</small></span><time>" + day + "</time></div>" +
+      "<p>" + esc(t("em.intro")) + "</p>" + group("low", "scr.buy", "up") + group("over", "scr.sell", "down") +
+      '<p class="ml-foot"><u>' + esc(t("em.open")) + "</u><small><u>" + esc(t("em.unsub")) + '</u></small></p><div class="ml-act"><span>' + ico("reply") + esc(t("em.reply")) + "</span><span>" + ico("forward") + esc(t("em.fwd")) + "</span></div></div>";
   }
 
   /* ------------------------------------------------------------------ previews */
@@ -558,13 +646,6 @@
         bars(LAND.filer.top.map(function (p) { return { n: p.t, v: p.w, c: "var(--alt)", t: p.w.toFixed(1) + "%" }; }), LAND.filer.top[0].w);
       falls();
     }
-
-    var subs = (CAT.composite || {}).subs || {};
-    $("pvOverview").innerHTML = '<div class="pv-parts">' + ["trend", "vol", "sentiment", "macro", "liquidity"].filter(function (k) { return subs[k]; }).map(function (k) {
-      var z = Math.min(4, Math.floor(subs[k].score / 20));
-      return "<div><span>" + esc((PARTS[lang] || PARTS.en).split("|")[ORDER.indexOf(k)]) + "</span><strong>" + Math.round(subs[k].score) +
-        '</strong><small style="color:var(--z' + z + ')">' + esc(t("z" + z)) + '</small><i><u style="width:' + subs[k].score + "%;background:var(--z" + z + ')"></u></i></div>';
-    }).join("") + "</div>";
 
     $("pvIndicators").innerHTML = '<div class="pv-tiles">' + ["cpi_yoy", "unrate", "netliq", "hy_oas", "breadth_200", "oil"].map(byId).filter(Boolean).map(function (i) {
       return "<div><span>" + esc(indName(i)) + "</span><strong>" + value(i) + "</strong>" + line(i.spark, 100, 26, i.chg === "pct" ? dir(i.spark) : "", Z.of(i.id)) + "</div>";
@@ -620,14 +701,6 @@
     }).join("") + '</div><div class="pv-key">' + keys.map(function (k) { return '<span><i class="c' + k[1] + '"></i>' + esc(t(k[0])) + "<b>" + cash(last[k[1]]) + "</b></span>"; }).join("") + "</div>";
   }
 
-  var ORDER = ["trend", "vol", "sentiment", "macro", "liquidity"];
-  var PARTS = {
-    en: "Trend|Volatility|Positioning|Macro|Liquidity", "zh-TW": "趨勢|波動率|情緒倉位|宏觀信用|流動性",
-    ja: "トレンド|ボラティリティ|ポジション|マクロ信用|流動性", ko: "추세|변동성|포지션|거시 신용|유동성",
-    de: "Trend|Volatilität|Positionierung|Makro-Kredit|Liquidität", fr: "Tendance|Volatilité|Positionnement|Crédit macro|Liquidité",
-    nl: "Trend|Volatiliteit|Positionering|Macrokrediet|Liquiditeit", es: "Tendencia|Volatilidad|Posicionamiento|Crédito macro|Liquidez"
-  };
-
   /* the last 60 readings, coloured by the index's own five zones */
   function crypto() {
     var pts = (CRY.fng_series || []).slice(-60), btc = byId("btc");
@@ -660,6 +733,6 @@
   var rz = 0;
   window.addEventListener("resize", function () {
     clearTimeout(rz);
-    rz = setTimeout(function () { drawn.slice().forEach(function (x) { if ($(x.id).clientWidth !== x.w) { x.o.h = { sigChart: tall(400, 240), heroChart: tall(400, 260), znChart: tall(380, 260) }[x.id]; plot(x.id, x.o); } }); }, 140);
+    rz = setTimeout(function () { drawn.slice().forEach(function (x) { if ($(x.id).clientWidth !== x.w) { x.o.h = tall(400, 240); plot(x.id, x.o); } }); }, 140);
   });
 })();

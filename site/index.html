@@ -41,7 +41,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     </a>
     <nav class="lp-links">
       <a href="#signals" data-l="nav.screener">Signals</a>
-      <a href="#market" data-l="nav.market">Market</a>
+      <a href="#results" data-l="nav.results">Results</a>
       <a href="#alerts" data-l="nav.alerts">Alerts</a>
       <a href="#tools" data-l="nav.tools">Tools</a>
       <a href="#faq" data-l="s.faq">FAQ</a>
@@ -98,31 +98,19 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   </div>
 </section>
 
-<section class="lp-sec grey" id="market">
+<section class="lp-sec grey" id="results">
   <div class="lp-wrap">
-    <h2 data-l="mk.h">Know what kind of market you are buying into</h2>
-    <p class="lp-sub" data-l="mk.sub">Half a century of market mood in one number.</p>
-    <div class="lp-market">
-      <div class="lp-score">
-        <div class="lp-index-head"><b id="heroScore"></b><span><strong id="heroRegime"></strong><small data-l="comp.name">Composite bull/bear index</small></span></div>
-        <div class="pv-parts" id="pvOverview"></div>
-        <a class="btn" href="app.html#/overview" data-l="mk.cta">Open the market overview</a>
-      </div>
-      <div class="plot" id="heroChart"></div>
-    </div>
+    <h2 data-l="res.h">Our best calls</h2>
+    <div class="lp-wins" id="resGrid"></div>
   </div>
 </section>
 
-<section class="lp-sec" id="zones">
+<section class="lp-sec" id="watch">
   <div class="lp-wrap">
-    <h2 data-l="zn.h">Extremes light up</h2>
-    <p class="lp-sub" data-l="zn.sub">Panic and euphoria, impossible to miss.</p>
-    <div class="lp-tabs" id="znTabs"></div>
-    <div class="lp-panel">
-      <div class="lw-head" id="znHead"></div>
-      <div class="plot" id="znChart"></div>
-    </div>
-    <p class="lp-more"><a class="btn btn-lg" href="app.html#/indicators" data-l="zn.cta">Browse all indicators</a></p>
+    <h2 data-l="wt.h">We watch thousands. You look at a few.</h2>
+    <p class="lp-sub" data-l="wt.sub">Only the stocks and ETFs that gave a signal this past week.</p>
+    <div class="lp-field" id="wtField"></div>
+    <p class="lp-more"><a class="btn btn-lg" href="app.html#/screener" data-l="wt.cta">See which ones</a></p>
   </div>
 </section>
 
@@ -190,7 +178,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <div class="lp-wrap">
     <h2 data-l="faq.short">Common questions</h2>
     <div class="lp-faq">
-      <details id="q1"><summary><span data-l="q1">What are your signals?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a1">Relatively good moments to buy or sell a stock. For each one we combine how far and how fast the price has moved, how much it normally swings, and where it stands against its past highs and lows. “Oversold” marks a buy, “Overheated” marks a sell.</p></details>
+      <details id="q1"><summary><span data-l="q1">What are your signals?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a1">Relatively good moments to buy or sell a stock. For each one we combine how far and how fast the price has moved, how much it normally swings, and where it stands against its past highs and lows.</p></details>
       <details id="q2"><summary><span data-l="q2">How often does a stock get a signal?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a2">Rarely. Most stocks get one to three signals a year.</p></details>
       <details id="q3"><summary><span data-l="q3">When do new signals appear?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a3">Once per trading day, usually within a few hours of the US market close. Prices are closing prices, not live quotes.</p></details>
       <details id="q4"><summary><span data-l="q4">Should I buy every time there is a buy signal?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a4">No. A signal describes the price, not the company, and a stock that has fallen hard can keep falling. Open the chart, see how its past signals turned out, and decide for yourself.</p></details>

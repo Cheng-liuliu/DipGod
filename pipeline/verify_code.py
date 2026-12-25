@@ -54,7 +54,7 @@ def pages(ok, bad):
                      "assets/research.js", "assets/i18n-panic.js", "data/catalog.js", 'id="gauge"', 'id="sections"',
                      'id="modal"', 'id="res-body"', 'class="sidebar"', 'class="tabbar"', 'id="view-overview"', 'id="view-screener"'],
         "index.html": ["assets/landing.js", "assets/landing.css", "assets/site.js", "assets/zones.js", "data/catalog.js", "data/landing.js",
-                       "data/wins.js", "data/site_stats.js", 'class="lp-nav"', 'class="lp-hero"', 'id="signals"', 'id="zones"'],
+                       "data/wins.js", "data/site_stats.js", 'class="lp-nav"', 'class="lp-hero"', 'id="signals"', 'id="results"', 'id="watch"'],
     }
     miss = [f"{n} 缺少 {x}" for n, xs in need.items() for x in xs if x not in html[n]]
     lost = [f"{n} 引用了不存在的 {ref}" for n, h in html.items()
