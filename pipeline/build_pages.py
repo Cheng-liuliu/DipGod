@@ -42,6 +42,8 @@ FREQ = {"日": "Daily", "周": "Weekly", "月": "Monthly", "季": "Quarterly"}
 
 esc = html.escape
 
+HELP_DAY = "2026-12-25"       # last change to the FAQ and About pages
+
 
 def load(name):
     with open(os.path.join(SITE_DATA, f"{name}.json"), encoding="utf-8") as f:
@@ -304,7 +306,7 @@ def main():
          [(SITE_NAME, ""), ("Stocks", "stocks/index.html")])
 
     day = scr["as_of"]
-    urls = [("", day), ("app.html", day), ("stocks/index.html", day), ("indicators/index.html", day)] + urls
+    urls = [("", day), ("app.html", day), ("faq.html", HELP_DAY), ("about.html", HELP_DAY), ("stocks/index.html", day), ("indicators/index.html", day)] + urls
     xml = "".join(f"<url><loc>{esc(SITE_URL)}/{esc(p)}</loc><lastmod>{d}</lastmod></url>\n" for p, d in urls)
     with open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n'

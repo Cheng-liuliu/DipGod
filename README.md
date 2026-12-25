@@ -70,7 +70,7 @@ pipeline/
   patterns.py        形态识别（8 种）与历史表现 -> data/patterns.json
   recent_signals.py  每只标的近 21 个交易日内最近一次买卖信号 -> data/recent.json
   fetch_logos.py     下载公司图标与机构头像（手动运行，结果进 git）
-  build_landing.py   落地页用的小数据包：今日信号、一年走势与买卖点、持仓、跌幅（约 25 KB）
+  build_landing.py   落地页用的小数据包：历史走势与买卖点、持仓、跌幅（约 20 KB），以及跑马灯的历史信号成绩 wins.js（约 1 KB）
   build_pages.py     个股 / 指标静态页、sitemap.xml、robots.txt（供搜索引擎收录）
   stamp_assets.py    发布时给脚本和样式的地址加内容版本号（只改 _site），避免新页面用到缓存里的旧脚本
   prune.py           清理过期 13F 与冗余缓存
@@ -85,7 +85,7 @@ site/
   assets/landing.css 落地页样式
   assets/landing.js  落地页文案（8 种语言）、图表、各模块预览
   assets/zones.js    指标的过高 / 过低区间：阈值、名称、着色（落地页与工作台共用）
-  assets/icons.js    Lucide 图标 sprite（ISC 许可）
+  assets/icons.js    Phosphor 实心图标 sprite（MIT 许可）
   assets/account.js  「我的股票」：自选股、手动持仓、登录、提醒、券商持仓；与 api/ 通信
   assets/app.js      工作台逻辑：路由、SVG 图表、弹窗、信号页
   assets/styles.css  组件样式（含暗色覆盖）
@@ -138,9 +138,9 @@ data/raw/            原始数据缓存（可删除后重下）
 设计系统：
 - `assets/shell.css` — 令牌（字阶、间距、圆角、控件尺寸 `--ctl-h`）、按钮/下拉/输入、侧栏、顶栏、响应式
 - `assets/landing.css` — 落地页布局
-- `assets/icons.js` — Lucide 图标 sprite（ISC 许可），用 `<svg class="i"><use href="#i-xxx"/></svg>` 引用
+- `assets/icons.js` — Phosphor 实心图标 sprite（MIT 许可），用 `<svg class="i"><use href="#i-xxx"/></svg>` 引用
 - `assets/shell.js` — 抽屉、语言/主题菜单
-- `assets/landing.js` — 落地页文案（8 种语言，与工作台共用语言设置）、`plot()` 画图表、`previews()` 画各模块预览；信号、持仓、跌幅来自 `data/landing.js`，避免首页加载 2 MB 的信号数据；指标全量历史在点开标签时才加载
+- `assets/landing.js` — 落地页文案（8 种语言，与工作台共用语言设置）、`plot()` 画图表、`previews()` 画各模块预览；信号、持仓、跌幅来自 `data/landing.js`，避免首页加载 2 MB 的信号数据；`results()` 画成绩网格，`watch()` 画按市值排的 logo 墙
 
 **视觉规则**（2026-12-24 起以 Tradytics 的界面为参考，只借鉴布局与交互，不用它的标志、字体和图形）：
 - 灰底放导航，白色面板贴满其余区域。区块之间只用一条贯穿到边缘的细线，不给内容套框；数字用细线网格排列（`.cells`）。

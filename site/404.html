@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | DipGod</title>
+<meta name="description" content="This page does not exist.">
+<meta name="robots" content="noindex">
+<script>
+(function(){try{var p=localStorage.getItem("dipgod.theme")||"system";
+var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
+</script>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="stylesheet" href="/assets/shell.css">
+<link rel="stylesheet" href="/assets/landing.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M0 0h40v40H0z' fill='%2316171a'/><path d='M7 11l11 17' stroke='%23fff' stroke-width='4.4'/><path d='M16.2 30L33 10' stroke='%2300c104' stroke-width='4.4'/></svg>">
+</head>
+<body class="lp">
+<a class="skip" href="#main" data-l="a11y.skip">Skip to content</a>
+
+<header class="lp-nav">
+  <div class="lp-wrap lp-nav-in">
+    <a class="lp-brand" href="/index.html">
+      <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M0 0h40v40H0z" fill="var(--ink)"/>
+        <path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/>
+        <path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/>
+      </svg>
+      <b>DipGod</b>
+    </a>
+    <nav class="lp-links">
+      <a href="/app.html#/screener" data-l="s.signals">See the latest signals</a>
+      <a href="/faq.html" data-l="s.faq">FAQ</a>
+      <a href="/about.html" data-l="s.about">About</a>
+    </nav>
+    <div class="lp-nav-right">
+      <div class="menu-wrap">
+        <button class="btn btn-icon btn-ghost" id="lpLangBtn" aria-label="Language" aria-haspopup="true" aria-expanded="false">
+          <svg class="i"><use href="#i-languages"></use></svg>
+        </button>
+        <div class="pop" id="lpLangMenu" role="menu"></div>
+      </div>
+      <div class="menu-wrap">
+        <button class="btn btn-icon btn-ghost" id="lpThemeBtn" aria-label="Theme" aria-haspopup="true" aria-expanded="false">
+          <svg class="i"><use href="#i-sun"></use></svg>
+        </button>
+        <div class="pop" id="lpThemeMenu" role="menu"></div>
+      </div>
+      <a class="btn btn-primary lp-open" href="/app.html" data-l="s.open">Open DipGod</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="lp-doc">
+  <p class="lp-404">404</p>
+  <h1 data-l="nf.h">This page does not exist</h1>
+  <p data-l="nf.p">The link may be old or mistyped.</p>
+  <div class="lp-cta">
+    <a class="btn btn-primary btn-lg" href="/app.html#/screener" data-l="s.signals">See the latest signals</a>
+    <a class="btn btn-lg" href="/index.html" data-l="s.home">Home</a>
+  </div>
+</main>
+
+<footer class="lp-foot lp-foot-row">
+  <canvas class="lp-wave" aria-hidden="true"></canvas>
+  <div class="lp-wrap">
+    <div class="lp-about"><a class="lp-brand" href="/index.html"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/><path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg><b>DipGod</b></a><p data-l="f.about">Buy and sell signals for thousands of stocks and ETFs, new every trading day.</p></div>
+    <nav>
+      <a href="/index.html" data-l="s.home">Home</a>
+      <a href="/faq.html" data-l="s.faq">FAQ</a>
+      <a href="/about.html" data-l="s.about">About</a>
+      <a href="mailto:contact@dipgod.com" data-l="s.contact">Contact</a>
+      <a href="/privacy.html" data-l="mine.privacy">Privacy</a>
+      <a href="/terms.html" data-l="mine.terms">Terms</a>
+    </nav>
+    <div class="lp-legalese"><p>© <span data-year>2026</span> DipGod. <span data-l="f.rights">All rights reserved.</span></p><p data-l="footer.disc">For research and learning only. Not investment advice.</p></div>
+  </div>
+  <div class="tape" data-wins></div>
+</footer>
+
+<script src="/assets/icons.js"></script>
+<script src="/assets/i18n-site.js"></script>
+<script src="/assets/i18n-help.js"></script>
+<script src="/data/wins.js"></script>
+<script src="/assets/site.js"></script>
+<script>Site.start();</script>
+</body>
+</html>

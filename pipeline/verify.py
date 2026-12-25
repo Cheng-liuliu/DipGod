@@ -718,6 +718,9 @@ console.log(JSON.stringify({nameCounts,longMissing,avgLen,deepMissing,total:ids.
             with open(os.path.join(SITE, "data", "landing.json"), encoding="utf-8") as f:
                 if json.load(f) != json.loads(json.dumps(build_landing.compute(build_landing.today()[0]))):
                     stale.append("landing.json 与当前信号不一致（重跑 build_landing.py）")
+            with open(os.path.join(SITE, "data", "wins.json"), encoding="utf-8") as f:
+                if json.load(f) != build_landing.wins():
+                    stale.append("wins.json 与历史信号不一致（重跑 build_landing.py）")
         except (OSError, KeyError) as e:
             stale.append(f"landing.json 无法核对：{e!r}")
         if stale:
@@ -844,7 +847,7 @@ console.log(JSON.stringify({nameCounts,longMissing,avgLen,deepMissing,total:ids.
         elif n_ind != len(inds) or n_stk < 450:
             bad("站点地图", f"{n_ind}/{len(inds)} 个指标页，{n_stk} 个个股页（应 ≥ 450）")
         else:
-            ok("站点地图", f"{len(locs)} 个网址 = {n_ind} 个指标 + {n_stk} 只个股 + 4 个入口，与文件一一对应")
+            ok("站点地图", f"{len(locs)} 个网址 = {n_ind} 个指标 + {n_stk} 只个股 + 6 个入口，与文件一一对应")
         wrong = [p for p in on_disk
                  if f'<link rel="canonical" href="{root}/{p}">' not in open(os.path.join(SITE, p), encoding="utf-8").read()]
         if wrong:

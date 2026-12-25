@@ -1,0 +1,281 @@
+/* Copy shared by the landing page, FAQ, About and 404: one line per key, in every language. */
+(function () {
+  var KEYS = ("s.signin s.open s.signals s.home s.faq s.about s.contact mine.privacy mine.terms footer.disc theme.system theme.light theme.dark a11y.skip " +
+    "mod.insiders mod.patterns mod.fin " +
+    "faq.short faq.all q1 a1 q2 a2 q3 a3 q4 a4 q5 a5 f.about f.rights w.buy w.sell").split(" ");
+  var L = {
+    en: `Sign in
+Open DipGod
+See the latest signals
+Home
+FAQ
+About
+Contact
+Privacy
+Terms
+For research and learning only. Not investment advice.
+System
+Light
+Dark
+Skip to content
+Know when the boss is buying.
+Breakouts, fresh off the chart.
+The numbers behind the price.
+Common questions
+All questions
+What are your signals?
+Relatively good moments to buy or sell a stock. For each one we combine how far and how fast the price has moved, how much it normally swings, and where it stands against its past highs and lows.
+How often does a stock get a signal?
+Rarely. Most stocks get one to three signals a year.
+When do new signals appear?
+Once per trading day, usually within a few hours of the US market close. Prices are closing prices, not live quotes.
+Should I buy every time there is a buy signal?
+No. A signal describes the price, not the company, and a stock that has fallen hard can keep falling. Open the chart, see how its past signals turned out, and decide for yourself.
+Is it free, and do I need an account?
+DipGod is free, and you can use it without an account. Sign in with Google to keep your watchlist on every device and get email alerts.
+Buy and sell signals for thousands of stocks and ETFs, new every trading day.
+All rights reserved.
+after buy signal
+after sell signal`,
+    "zh-TW": `登入
+開啟 DipGod
+查看最新訊號
+首頁
+常見問題
+關於我們
+聯絡我們
+隱私權政策
+服務條款
+僅供研究與學習，不構成投資建議。
+跟隨系統
+淺色
+深色
+跳到主要內容
+老闆在買自家股票，你第一時間知道。
+剛突破的股票，搶先看到。
+股價背後的真實數字。
+常見問題
+查看全部問題
+你們的訊號是什麼？
+是我們算出來、相對較好的買點和賣點。每檔股票都會綜合漲跌的幅度和速度、平常的波動大小，以及目前價格相對過去高低點的位置。
+一檔股票多久會出一次訊號？
+不常出現。大多數股票一年只有一到三次。
+新訊號什麼時候更新？
+每個交易日一次，通常在美股收盤後幾小時內。顯示的是收盤價，不是即時報價。
+出現買進訊號就該買嗎？
+不是。訊號看的是價格，不是公司好壞，大跌的股票還可能繼續跌。先打開走勢圖，看看它過去的訊號結果如何，再自己決定。
+要付費嗎？需要註冊嗎？
+DipGod 免費，不註冊也能用。用 Google 登入後，自選股會在所有裝置同步，還能收到郵件提醒。
+數千檔股票和 ETF 的買賣訊號，每個交易日更新。
+版權所有。
+買入訊號後
+賣出訊號後`,
+    ja: `ログイン
+DipGod を開く
+最新のシグナルを見る
+ホーム
+よくある質問
+DipGod について
+お問い合わせ
+プライバシー
+利用規約
+調査・学習用です。投資助言ではありません。
+システム
+ライト
+ダーク
+本文へ移動
+経営陣の買いを見逃さない。
+ブレイクしたばかりの銘柄を。
+株価の裏にある数字。
+よくある質問
+すべての質問を見る
+シグナルとは何ですか？
+比較的よい買いどき・売りどきを計算したものです。銘柄ごとに、値動きの大きさと速さ、ふだんの変動幅、過去の高値・安値に対する位置を組み合わせて判定します。
+シグナルはどのくらいの頻度で出ますか？
+多くはありません。ほとんどの銘柄で年に 1〜3 回です。
+新しいシグナルはいつ出ますか？
+取引日ごとに 1 回、通常は米国市場の引け後数時間以内です。表示しているのは終値で、リアルタイムの株価ではありません。
+買いシグナルが出たら必ず買うべきですか？
+いいえ。シグナルが示すのは株価の状態で、会社の良し悪しではありません。大きく下げた銘柄がさらに下がることもあります。チャートで過去のシグナルの結果を確かめ、ご自身で判断してください。
+無料ですか？アカウントは必要ですか？
+DipGod は無料で、アカウントなしでも使えます。Google でログインすると、ウォッチリストをすべての端末で同期でき、メール通知も受け取れます。
+数千の株式と ETF の売買シグナルを、取引日ごとに更新。
+無断転載を禁じます。
+買いシグナル後
+売りシグナル後`,
+    ko: `로그인
+DipGod 열기
+최신 신호 보기
+홈
+자주 묻는 질문
+DipGod 소개
+문의
+개인정보 처리방침
+이용약관
+연구와 학습용이며 투자 조언이 아닙니다.
+시스템
+라이트
+다크
+본문으로 이동
+경영진이 살 때를 놓치지 마세요.
+방금 돌파한 종목을 가장 먼저.
+주가 뒤에 숨은 숫자.
+자주 묻는 질문
+모든 질문 보기
+신호란 무엇인가요?
+비교적 사기 좋은 때와 팔기 좋은 때를 계산한 것입니다. 종목마다 가격이 움직인 폭과 속도, 평소 변동 폭, 과거 고점과 저점 대비 위치를 종합합니다.
+신호는 얼마나 자주 나오나요?
+드뭅니다. 대부분의 종목은 1년에 한 번에서 세 번입니다.
+새 신호는 언제 나오나요?
+거래일마다 한 번, 보통 미국 장 마감 후 몇 시간 안에 나옵니다. 표시되는 가격은 실시간 시세가 아니라 종가입니다.
+매수 신호가 나올 때마다 사야 하나요?
+아닙니다. 신호는 회사가 아니라 가격의 상태를 말해 주며, 크게 떨어진 종목이 더 떨어질 수도 있습니다. 차트에서 과거 신호의 결과를 확인하고 직접 판단하세요.
+무료인가요? 계정이 필요한가요?
+DipGod은 무료이며 계정 없이도 쓸 수 있습니다. Google로 로그인하면 모든 기기에서 관심 목록이 동기화되고 이메일 알림을 받을 수 있습니다.
+수천 개 주식과 ETF의 매수·매도 신호를 거래일마다 새로 제공합니다.
+모든 권리 보유.
+매수 신호 후
+매도 신호 후`,
+    de: `Anmelden
+DipGod öffnen
+Aktuelle Signale ansehen
+Startseite
+Häufige Fragen
+Über uns
+Kontakt
+Datenschutz
+Nutzungsbedingungen
+Nur für Forschung und Lehre. Keine Anlageberatung.
+System
+Hell
+Dunkel
+Zum Inhalt
+Wisse, wann der Chef kauft.
+Ausbrüche, frisch vom Chart.
+Die Zahlen hinter dem Kurs.
+Häufige Fragen
+Alle Fragen
+Was sind eure Signale?
+Vergleichsweise gute Zeitpunkte, um eine Aktie zu kaufen oder zu verkaufen. Für jede Aktie verbinden wir, wie weit und wie schnell sich der Kurs bewegt hat, wie stark er üblicherweise schwankt und wo er im Vergleich zu früheren Hochs und Tiefs steht.
+Wie oft bekommt eine Aktie ein Signal?
+Selten. Bei den meisten Aktien sind es ein bis drei Signale im Jahr.
+Wann erscheinen neue Signale?
+Einmal pro Handelstag, meist wenige Stunden nach dem US-Börsenschluss. Angezeigt werden Schlusskurse, keine Echtzeitkurse.
+Soll ich bei jedem Kaufsignal kaufen?
+Nein. Ein Signal beschreibt den Kurs, nicht das Unternehmen, und eine stark gefallene Aktie kann weiter fallen. Öffne den Chart, sieh dir an, was aus früheren Signalen wurde, und entscheide selbst.
+Kostet es etwas, und brauche ich ein Konto?
+DipGod ist kostenlos und funktioniert ohne Konto. Wenn du dich mit Google anmeldest, hast du deine Watchlist auf jedem Gerät und bekommst Hinweise per E-Mail.
+Kauf- und Verkaufssignale für Tausende Aktien und ETFs, neu an jedem Handelstag.
+Alle Rechte vorbehalten.
+nach Kaufsignal
+nach Verkaufssignal`,
+    fr: `Se connecter
+Ouvrir DipGod
+Voir les derniers signaux
+Accueil
+Questions fréquentes
+À propos
+Contact
+Confidentialité
+Conditions
+À but de recherche et d'apprentissage. Pas un conseil en investissement.
+Système
+Clair
+Sombre
+Aller au contenu
+Sachez quand le patron achète.
+Les cassures, à peine sorties du graphique.
+Les chiffres derrière le cours.
+Questions fréquentes
+Toutes les questions
+Que sont vos signaux ?
+Des moments relativement favorables pour acheter ou vendre une action. Pour chacune, nous combinons l'ampleur et la vitesse du mouvement, ses variations habituelles et sa position par rapport à ses anciens sommets et creux.
+À quelle fréquence une action donne-t-elle un signal ?
+Rarement. La plupart des actions en donnent un à trois par an.
+Quand les nouveaux signaux paraissent-ils ?
+Une fois par jour de bourse, en général quelques heures après la clôture américaine. Les prix affichés sont des cours de clôture, pas des cours en direct.
+Faut-il acheter à chaque signal d'achat ?
+Non. Un signal décrit le cours, pas l'entreprise, et une action qui a beaucoup baissé peut baisser encore. Ouvrez le graphique, regardez ce qu'ont donné les signaux passés, puis décidez vous-même.
+Est-ce gratuit, et faut-il un compte ?
+DipGod est gratuit et s'utilise sans compte. Connectez-vous avec Google pour retrouver votre liste sur tous vos appareils et recevoir les alertes par e-mail.
+Des signaux d'achat et de vente pour des milliers d'actions et d'ETF, chaque jour de bourse.
+Tous droits réservés.
+après signal d'achat
+après signal de vente`,
+    nl: `Inloggen
+Open DipGod
+Bekijk de nieuwste signalen
+Home
+Veelgestelde vragen
+Over ons
+Contact
+Privacy
+Voorwaarden
+Alleen voor onderzoek en leren. Geen beleggingsadvies.
+Systeem
+Licht
+Donker
+Naar de inhoud
+Weet wanneer de baas koopt.
+Uitbraken, vers van de grafiek.
+De cijfers achter de koers.
+Veelgestelde vragen
+Alle vragen
+Wat zijn jullie signalen?
+Relatief goede momenten om een aandeel te kopen of te verkopen. Per aandeel combineren we hoe ver en hoe snel de koers is bewogen, hoeveel die normaal schommelt en waar die staat ten opzichte van eerdere toppen en dalen.
+Hoe vaak krijgt een aandeel een signaal?
+Zelden. De meeste aandelen krijgen er één tot drie per jaar.
+Wanneer verschijnen nieuwe signalen?
+Eén keer per handelsdag, meestal binnen een paar uur na het slot van de Amerikaanse beurs. Je ziet slotkoersen, geen realtime koersen.
+Moet ik kopen bij elk koopsignaal?
+Nee. Een signaal beschrijft de koers, niet het bedrijf, en een aandeel dat hard is gedaald kan verder dalen. Open de grafiek, kijk hoe eerdere signalen afliepen en beslis zelf.
+Is het gratis, en heb ik een account nodig?
+DipGod is gratis en werkt zonder account. Log in met Google om je volglijst op elk apparaat te hebben en meldingen per e-mail te krijgen.
+Koop- en verkoopsignalen voor duizenden aandelen en ETF's, elke handelsdag nieuw.
+Alle rechten voorbehouden.
+na koopsignaal
+na verkoopsignaal`,
+    es: `Iniciar sesión
+Abrir DipGod
+Ver las últimas señales
+Inicio
+Preguntas frecuentes
+Quiénes somos
+Contacto
+Privacidad
+Términos
+Solo para investigación y aprendizaje. No es asesoramiento de inversión.
+Sistema
+Claro
+Oscuro
+Ir al contenido
+Entérate cuando compra el jefe.
+Rupturas recién salidas del gráfico.
+Los números detrás del precio.
+Preguntas frecuentes
+Todas las preguntas
+¿Qué son vuestras señales?
+Momentos relativamente buenos para comprar o vender una acción. En cada una combinamos cuánto y con qué rapidez se ha movido el precio, cuánto suele oscilar y dónde está frente a sus máximos y mínimos anteriores.
+¿Cada cuánto da señal una acción?
+Pocas veces. La mayoría da entre una y tres señales al año.
+¿Cuándo aparecen las señales nuevas?
+Una vez por día de bolsa, normalmente pocas horas después del cierre en EE. UU. Los precios son de cierre, no en tiempo real.
+¿Debo comprar con cada señal de compra?
+No. Una señal describe el precio, no la empresa, y una acción que ha caído mucho puede seguir cayendo. Abre el gráfico, mira cómo acabaron sus señales pasadas y decide por tu cuenta.
+¿Es gratis? ¿Necesito una cuenta?
+DipGod es gratis y puedes usarlo sin cuenta. Inicia sesión con Google para tener tu lista en todos tus dispositivos y recibir alertas por correo.
+Señales de compra y venta para miles de acciones y ETF, nuevas cada día de bolsa.
+Todos los derechos reservados.
+tras señal de compra
+tras señal de venta`
+  };
+  window.DIPGOD_SITE = window.DIPGOD_SITE || {};
+  window.DIPGOD_SITE_ADD = function (keys, packs) {
+    Object.keys(packs).forEach(function (loc) {
+      var v = packs[loc].split("\n"), out = window.DIPGOD_SITE[loc] || (window.DIPGOD_SITE[loc] = {});
+      if (v.length !== keys.length) throw new Error("site copy " + loc + ": " + v.length + " of " + keys.length);
+      keys.forEach(function (k, i) { out[k] = v[i]; });
+    });
+  };
+  window.DIPGOD_SITE_ADD(KEYS, L);
+})();

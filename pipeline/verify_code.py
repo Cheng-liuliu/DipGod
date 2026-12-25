@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from html import unescape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
@@ -47,22 +48,22 @@ def syntax(ok, bad):
 
 
 def pages(ok, bad):
-    html = {n: read(n) for n in ("app.html", "index.html")}
+    html = {n: read(n) for n in ("app.html", "index.html", "faq.html", "about.html", "404.html", "privacy.html", "terms.html")}
     need = {
         "app.html": ["assets/app.js", "assets/styles.css", "assets/shell.css", "assets/shell.js", "assets/zones.js",
                      "assets/research.js", "assets/i18n-panic.js", "data/catalog.js", 'id="gauge"', 'id="sections"',
                      'id="modal"', 'id="res-body"', 'class="sidebar"', 'class="tabbar"', 'id="view-overview"', 'id="view-screener"'],
-        "index.html": ["assets/landing.js", "assets/landing.css", "assets/zones.js", "data/catalog.js", "data/landing.js",
-                       "data/site_stats.js", 'class="lp-nav"', 'class="lp-hero"', 'id="signals"', 'id="zones"'],
+        "index.html": ["assets/landing.js", "assets/landing.css", "assets/site.js", "assets/zones.js", "data/catalog.js", "data/landing.js",
+                       "data/wins.js", "data/site_stats.js", 'class="lp-nav"', 'class="lp-hero"', 'id="signals"', 'id="results"', 'id="watch"'],
     }
     miss = [f"{n} 缺少 {x}" for n, xs in need.items() for x in xs if x not in html[n]]
     lost = [f"{n} 引用了不存在的 {ref}" for n, h in html.items()
             for ref in re.findall(r'(?:src|href)="([^"#?:]+\.(?:js|css|html|svg|png|webp|ico))', h)
-            if not ref.startswith(BUILT) and not os.path.exists(os.path.join(SITE, ref))]
+            if not ref.lstrip("/").startswith(BUILT) and not os.path.exists(os.path.join(SITE, ref.lstrip("/")))]
     if miss or lost:
         bad("站点结构", "; ".join((miss + lost)[:6]))
     else:
-        ok("站点结构", "落地页与工作台的挂载点、脚本和样式齐全")
+        ok("站点结构", "落地页、工作台、FAQ、About、404 和条款页的挂载点、脚本和样式齐全")
 
     both = html["app.html"] + html["index.html"]
     old_icons = both.count("data-ico=")
@@ -122,6 +123,38 @@ def translations(ok, bad):
         ok("界面文案", f"{len(due)} 个键 × {len(locs)} 种语言齐全，代码直接引用的 {len(used)} 个都有定义")
 
 
+SITE_JS = """
+const fs = require("fs"), vm = require("vm");
+global.window = {};
+JSON.parse(process.argv[1]).forEach((f) => vm.runInThisContext(fs.readFileSync(f, "utf8"), { filename: f }));
+console.log(JSON.stringify(window.DIPGOD_SITE));
+"""
+
+
+def help_pages(ok, bad):
+    """FAQ, About, 404 and the landing page carry the English copy in their HTML for search engines
+    and for visitors without scripts; it has to be the text site.js would put there."""
+    files = [os.path.join(SITE, "assets", f"i18n-{n}.js") for n in ("site", "help")]
+    r = subprocess.run(["node", "-e", SITE_JS, json.dumps(files)], capture_output=True, text=True)
+    if r.returncode:
+        return bad("帮助页文案", f"文案文件无法加载：{r.stderr.strip()[:200]}")
+    pack, wrong, used = json.loads(r.stdout), [], set()
+    langs = set(re.findall(r'\["([\w-]+)", "', read("assets", "site.js")))
+    for name in ("faq.html", "about.html", "404.html", "privacy.html", "terms.html", "index.html"):
+        for key, text in re.findall(r'data-l="([\w.-]+)"[^>]*>([^<]*)<', read(name)):
+            used.add(key)
+            if key in pack["en"] and unescape(text) != pack["en"][key]:
+                wrong.append(f"{name} {key}")
+            elif key not in pack["en"] and name != "index.html":
+                wrong.append(f"{name} 用到未定义的 {key}")
+    idle = sorted(set(pack["en"]) - used - {"theme.system", "theme.light", "theme.dark", "w.buy", "w.sell"})
+    empty = [f"{c} {k}" for c, v in pack.items() for k, x in v.items() if not x.strip()]
+    if wrong or idle or empty or langs != set(pack) or len(pack) != 8:
+        bad("帮助页文案", f"与文案不一致 {wrong[:4]}，没用到 {idle[:4]}，空白 {empty[:4]}，语言 {sorted(langs ^ set(pack))}")
+    else:
+        ok("帮助页文案", f"{len(pack['en'])} 条 × {len(pack)} 种语言齐全，网页里的英文与文案一致")
+
+
 def wording(ok, bad):
     lp, app, landing = read("index.html"), read("app.html"), read("assets", "landing.js")
     old = [x for x in ("回调、突破、过热三类条件", "96 个指标", "11 个维度", "2,882", "11 dimensions",
@@ -140,7 +173,7 @@ def wording(ok, bad):
 
 
 def run(ok, bad):
-    for check in (syntax, pages, time_axis, translations, wording):
+    for check in (syntax, pages, time_axis, translations, help_pages, wording):
         try:
             check(ok, bad)
         except Exception as e:  # noqa: BLE001  one broken check must not hide the others
