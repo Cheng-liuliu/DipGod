@@ -20,6 +20,7 @@ from datetime import date, datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fetch_insiders  # noqa: E402
+import verify_code  # noqa: E402
 from common import RAW, ROOT, asof  # noqa: E402
 
 SITE = os.path.join(ROOT, "site")
@@ -247,32 +248,8 @@ def main():
         ok("宽度样本", f"{uni} 只成分股")
 
     # ---------------------------------------------------------- front-end
-    try:
-        r = subprocess.run(["node", "--check", os.path.join(SITE, "assets", "app.js")],
-                           capture_output=True, text=True)
-        if r.returncode == 0:
-            ok("JS 语法", "app.js 通过 node --check")
-        else:
-            bad("JS 语法", r.stderr[:200])
-        for extra in ("shell.js", "landing.js", "icons.js"):
-            r2 = subprocess.run(["node", "--check", os.path.join(SITE, "assets", extra)],
-                                capture_output=True, text=True)
-            if r2.returncode != 0:
-                bad("JS 语法", f"{extra}: {r2.stderr[:160]}")
-    except FileNotFoundError:
-        warn("JS 语法", "未找到 node，跳过")
-
-    # the workspace is app.html; index.html is the marketing landing page
-    html = open(os.path.join(SITE, "app.html"), encoding="utf-8").read()
-    for ref in ["assets/app.js", "assets/styles.css", "data/catalog.js", "assets/shell.js"]:
-        if ref not in html:
-            bad("HTML 引用", f"app.html 缺少 {ref}")
-    if 'id="gauge"' in html and 'id="sections"' in html and 'id="modal"' in html:
-        ok("HTML 结构", "工作台关键挂载点齐全")
-    lp_html = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
-    for ref in ["assets/landing.js", "assets/landing.css", "data/catalog.js"]:
-        if ref not in lp_html:
-            bad("落地页引用", f"缺少 {ref}")
+    # everything that needs only the code: also run on every pull request
+    verify_code.run(ok, bad)
 
     # i18n coverage
     try:
@@ -286,9 +263,6 @@ vm.runInThisContext(fs.readFileSync('site/data/catalog.js','utf8'));
   .forEach(f=>vm.runInThisContext(fs.readFileSync('site/assets/'+f,'utf8')));
 const I=window.I18N,N=window.I18N_NAMES,L=window.I18N_LONG||{zh:{},en:{}};
 const locs=I.locales.map(l=>l.code);
-const enKeys=Object.keys(I.ui.en);
-const missing={};
-locs.forEach(c=>{const k=new Set([...Object.keys(I.ui[c]||{}),...Object.keys((I.extra||{})[c]||{})]);const m=enKeys.filter(kk=>!k.has(kk));if(m.length)missing[c]=m.length;});
 const nameCounts={};locs.forEach(c=>nameCounts[c]=N[c]?Object.keys(N[c]).length:0);
 const ids=window.DIPGOD_CATALOG.indicators.map(i=>i.id);
 const longMissing={zh:ids.filter(id=>!(L.zh[id]&&L.zh[id].d&&L.zh[id].r)).length,
@@ -298,14 +272,10 @@ const DP=window.I18N_DEEP||{zh:{},en:{}};
 const need=['def','calc','read','caveat'];
 const deepMissing={zh:ids.filter(id=>!DP.zh[id]||need.some(k=>!DP.zh[id][k])).length,
                    en:ids.filter(id=>!DP.en[id]||need.some(k=>!DP.en[id][k])).length};
-console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMissing,avgLen,deepMissing,total:ids.length}));
+console.log(JSON.stringify({nameCounts,longMissing,avgLen,deepMissing,total:ids.length}));
 """
         r = subprocess.run(["node", "-e", js], capture_output=True, text=True, cwd=ROOT)
         info = json.loads(r.stdout.strip().splitlines()[-1])
-        if len(info["locs"]) != 8 or {"zh-CN", "ar"} & set(info["locs"]):
-            bad("语言数量", f"{len(info['locs'])} 种: {info['locs']}")
-        else:
-            ok("语言数量", "、".join(info["locs"]))
         thin = {k: v for k, v in info["nameCounts"].items() if v < 70}
         if thin:
             bad("指标名称翻译", f"缺失过多: {thin}")
@@ -313,10 +283,6 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
             ok("指标名称翻译", "各语言名称数 " +
                ", ".join(f"{k}:{v}" for k, v in info["nameCounts"].items()) +
                "（其余回退英文/中文原文）")
-        if info["missing"]:
-            warn("界面文案覆盖", f"缺键: {info['missing']}")
-        else:
-            ok("界面文案覆盖", f"{info['enKeys']} 个键 × {len(info['locs'])} 语言齐全")
         lm = info.get("longMissing") or {}
         if lm.get("zh") or lm.get("en"):
             bad("指标长文案", f"缺失 zh:{lm.get('zh')} en:{lm.get('en')}")
@@ -719,48 +685,11 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
     # ---------------------------------------------------------- site structure
     lp = os.path.join(SITE, "index.html")
     ap = os.path.join(SITE, "app.html")
-    for name, path in (("落地页", lp), ("工作台", ap)):
-        if not os.path.exists(path):
-            bad("站点结构", f"缺少 {os.path.basename(path)}")
     if os.path.exists(lp) and os.path.exists(ap):
         lph = open(lp, encoding="utf-8").read()
-        aph = open(ap, encoding="utf-8").read()
-        lp_need = ['class="lp-nav"', 'class="lp-hero"', 'id="signals"', 'id="zones"',
-                   'assets/landing.js']
-        ap_need = ['class="sidebar"', 'class="tabbar"', 'id="view-overview"',
-                   'id="view-screener"', 'assets/shell.js']
-        miss_lp = [x for x in lp_need if x not in lph]
-        miss_ap = [x for x in ap_need if x not in aph]
-        if miss_lp or miss_ap:
-            bad("站点结构", f"落地页缺 {miss_lp} / 工作台缺 {miss_ap}")
-        else:
-            routes = aph.count('data-route=')
-            ok("站点结构", f"落地页 + 工作台两页完整，工作台 {routes // 2} 个模块入口（侧栏 + 移动底栏）")
-        assets = ["shell.css", "shell.js", "landing.css", "landing.js", "icons.js"]
-        miss_a = [a for a in assets if not os.path.exists(os.path.join(SITE, "assets", a))]
-        if miss_a:
-            bad("设计系统资源", f"缺少 {miss_a}")
-        else:
-            ok("设计系统资源", "shell.css / shell.js / landing.css / landing.js / icons.js 齐全")
-        # icons must come from the sprite, not from ad-hoc inline drawings
-        legacy = aph.count('data-ico=') + lph.count('data-ico=')
-        if legacy:
-            bad("图标系统", f"仍有 {legacy} 处旧的内联图标占位（data-ico）")
-        else:
-            uses = aph.count('<use href="#i-') + lph.count('<use href="#i-')
-            ok("图标系统", f"统一使用图标 sprite（{uses} 处引用，Lucide 图标集）")
-        # controls must share one scale
-        if "assets/shell.css" not in aph:
-            bad("控件规范", "app.html 未加载设计系统 shell.css")
-        elif "--ctl-h" not in open(os.path.join(SITE, "assets", "shell.css"), encoding="utf-8").read():
-            bad("控件规范", "shell.css 缺少控件尺寸令牌 --ctl-h")
-        else:
-            ok("控件规范", "按钮/下拉/输入共用 --ctl-h 控件尺寸与统一圆角")
-
         # The landing page hard-codes several headline numbers. They used to
         # drift out of sync with the generated data (2,882 stocks, 96
         # indicators, 11 dimensions...). Check them against the real files.
-        landing = open(os.path.join(SITE, "assets", "landing.js"), encoding="utf-8").read()
         n_ind = len(inds)
         n_stocks = (mod("screener") or {}).get("count", 0)
         n_extra = (mod("extra_rows") or {}).get("count", 0)
@@ -784,16 +713,6 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         hooks = set(re.findall(r'data-stat="(\w+)"', lph))
         if not hooks or not hooks <= set(live):
             stale.append(f"落地页 data-stat 钩子异常：{sorted(hooks)}")
-        literal = re.findall(r"\d[\d,]{3,} (?:instruments|equities)|\d{4} 只标的", landing + lph)
-        if literal:
-            stale.append(f"文案里写死了标的数 {literal[:3]}，应改用 {{n}} 占位")
-        if "data/site_stats.js" not in lph or "applyStats()" not in landing:
-            stale.append("落地页未加载 / 未应用 site_stats.js")
-        for old in ("回调、突破、过热三类条件", "96 个指标", "11 个维度",
-                    "2,882", "11 dimensions", "96 US indicators", "1.76M",
-                    "96 indicators", "3,001 equities"):
-            if old in lph or old in landing:
-                stale.append(f"残留旧文案 {old}")
         try:
             import build_landing
             with open(os.path.join(SITE, "data", "landing.json"), encoding="utf-8") as f:
@@ -801,41 +720,12 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
                     stale.append("landing.json 与当前信号不一致（重跑 build_landing.py）")
         except (OSError, KeyError) as e:
             stale.append(f"landing.json 无法核对：{e!r}")
-        # user-facing pages carry no method notes or source lists (2026-12-24)
-        notes = [x for x in ("Method and sources", "How it is built", "How to read it", "How reliable the rules are")
-                 if any(x in t for t in (lph, landing, aph, app, open(os.path.join(ROOT, "pipeline", "build_pages.py"), encoding="utf-8").read()))]
-        if notes:
-            stale.append(f"页面又出现说明性文案 {notes}")
-        if "assets/zones.js" not in lph or "assets/zones.js" not in aph:
-            stale.append("落地页与工作台未共用 zones.js")
-        if "data/landing.js" not in lph:
-            stale.append("落地页未加载 landing.js")
         if stale:
             bad("落地页数字一致", "; ".join(stale[:6]))
         else:
             ok("落地页数字一致",
                f"{n_ind} 指标 / {n_total} 标的 / {n_hold} 家机构 / "
                f"{obs_m:.2f}M 观测，与实际数据一致")
-
-        # charts must map X from calendar time, not from point index:
-        # compact() keeps daily points for recent years but monthly ones for
-        # older history, so index spacing would distort decades.
-        appjs = open(os.path.join(SITE, "assets", "app.js"), encoding="utf-8").read()
-        i0 = appjs.find("function drawChart(")
-        i1 = appjs.find("/* ---------------------------------------------------------------- modal */")
-        chart = appjs[i0:i1] if i0 >= 0 and i1 > i0 else ""
-        want = ["const times = pts.map((p) => T(p[0]));",
-                "((times[i] - t0) / tSpan) * pw",
-                "nearestIdx(mx)",
-                "const timeOK = times.every",   # guarded fallback for bad dates
-                "spanYears > 4"]                # even calendar-year ticks
-        miss = [w for w in want if w not in chart]
-        # index spacing is allowed ONLY inside the timeOK fallback
-        legacy = chart.count("(i * pw) / (pts.length - 1)")
-        if not chart or miss or legacy > 1:
-            bad("图表时间轴", f"drawChart 未使用日历时间映射，缺 {miss} / 旧映射 {legacy} 处")
-        else:
-            ok("图表时间轴", "X / 刻度 / 悬浮 / 拖选均按真实日期映射，长短跨度等距")
 
     crypto = [i for i in inds if i["cat"] == "crypto"]
     if len(crypto) < 5:
@@ -910,13 +800,6 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
                 bad("回撤文案", f"仅 {n_loc}/8 种语言有 panic.title")
             else:
                 ok("回撤文案", "8 种语言 × 20 条")
-        html = open(os.path.join(SITE, "app.html"), encoding="utf-8").read()
-        miss = [s for s in ('id="res-body"', "assets/research.js", "assets/i18n-panic.js") if s not in html]
-        if miss:
-            bad("回撤挂载点", f"app.html 缺少 {miss}")
-        else:
-            ok("回撤挂载点", "区块、图表容器、数据与文案均已挂载")
-
     # ---------------------------------------------------------- weight of the first load
     # 新数据应当随页面或个股再加载；要放进首次加载，先在这里抬高上限并说明理由
     for page, limit in (("app.html", 520), ("index.html", 290)):
