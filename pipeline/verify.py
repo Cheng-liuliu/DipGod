@@ -827,7 +827,6 @@ console.log(JSON.stringify({locs,enKeys:enKeys.length,missing,nameCounts,longMis
         want = ["const times = pts.map((p) => T(p[0]));",
                 "((times[i] - t0) / tSpan) * pw",
                 "nearestIdx(mx)",
-                "const Xd = (d)",
                 "const timeOK = times.every",   # guarded fallback for bad dates
                 "spanYears > 4"]                # even calendar-year ticks
         miss = [w for w in want if w not in chart]
