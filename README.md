@@ -77,6 +77,7 @@ pipeline/
   freeze_cases.py    文章里的历史案例（形态、深跌、倒挂、板块年度涨跌）写进 content/cases.json，改了案例清单后手动跑一次
   build_tools.py     免费工具页 site/tools/（超卖股票、标普回撤、牛熊市），由 build_pages.py 调用
   build_pages.py     个股 / 指标静态页、sitemap.xml、robots.txt（供搜索引擎收录）
+  indexnow.py        发布后把有变化的页面通知 Bing、Yandex 等（IndexNow），由 daily-update.yml 调用
   stamp_assets.py    发布时给脚本和样式的地址加内容版本号（只改 _site），避免新页面用到缓存里的旧脚本
   prune.py           清理过期 13F 与冗余缓存
   verify.py          数据与前端一致性校验
@@ -87,6 +88,7 @@ site/
   privacy.html terms.html   隐私政策与服务条款（Google 登录要求提供）
   assets/shell.css   设计令牌、侧栏、顶栏、控件规范、响应式
   assets/shell.js    抽屉、设置页（语言 / 显示模式）
+  assets/analytics.js  Google Analytics，只在 dipgod.com 上运行；工作台按模块计页面浏览
   assets/site.js     公开页面共用：Features 菜单、语言与主题的应用、回到顶部
   assets/content.css content.js   功能落地页与文章的样式、图表悬停
   assets/landing.css 落地页样式
@@ -220,6 +222,12 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
   用 Actions 发布时，仓库里的 `CNAME` 文件不起作用。要换别的地址，在 Settings → Variables 设 `SITE_URL`（本地用环境变量），canonical 与站点地图会一起换。
 - `robots.txt` 只在域名根目录有效。`dipgod.com` 绑定生效前（仍用 GitHub Pages 默认地址时）搜索引擎不会读它。
 - 暂不为全部约 2,900 只个股生成页面，避免新域名出现大量雷同页面；确认收录后再放宽 `PAGE_GROUPS`。
+
+## 搜索引擎与统计
+
+- **Google Search Console / Bing Webmaster Tools**：用 Cloudflare 里的 DNS 记录验证（`google-site-verification` TXT、指向 `verify.bing.com` 的 CNAME），不要删。站点地图已提交。
+- **IndexNow**：密钥是 `site/` 下那个 32 位文件名的 `.txt`，本来就是公开的。每次发布后只提交站点地图里新增或 `lastmod` 有变化的页面。
+- **GA4**：媒体资源 DipGod，衡量 ID 在 `assets/analytics.js`。数据流里已关掉「基于浏览记录的页面更改」，因为工作台的切换由脚本自己上报，两边都开会重复计数。
 
 ## 信息架构
 

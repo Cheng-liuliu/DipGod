@@ -182,7 +182,8 @@ def document(path, title, desc, main, css=(), ld="", kind="article"):
 <link rel="apple-touch-icon" href="../assets/touch-icon.png">
 {sheets}
 <link rel="icon" href="{ICON}">
-{ld}</head>
+{ld}<script async src="../assets/analytics.js"></script>
+</head>
 <body class="lp">
 <a class="skip" href="#main" data-l="a11y.skip">{W["a11y.skip"]}</a>
 

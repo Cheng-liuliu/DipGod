@@ -227,7 +227,23 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
     steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      # IndexNow 只是通知搜索引擎，失败不影响发布
+      - name: 记下发布前的站点地图
+        id: before
+        continue-on-error: true
+        run: python3 pipeline/indexnow.py before "$RUNNER_TEMP/sitemap.json"
+
       - name: 发布到 GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: 把有变化的页面通知 Bing 等搜索引擎（IndexNow）
+        if: ${{ steps.before.outcome == 'success' }}
+        continue-on-error: true
+        run: python3 pipeline/indexnow.py submit "$RUNNER_TEMP/sitemap.json"
