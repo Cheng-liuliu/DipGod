@@ -80,7 +80,7 @@
       main.replaceChildren(C.el("h2", "", "On this page"), ...list.map(row));
     } else {
       main.replaceChildren(C.el("p", "msg", page.state === "locked" ? "Click the DipGod icon in the toolbar to read this page." :
-        page.state === "closed" ? "Chrome does not let extensions read this page." : "No stocks on this page."), ...latest());
+        page.state === "closed" ? "Your browser does not let extensions read this page." : "No stocks on this page."), ...latest());
     }
     main.scrollTop = scroll;
   }
