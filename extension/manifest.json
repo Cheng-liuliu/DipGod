@@ -65,28 +65,7 @@
         "https://app.koyfin.com/*",
         "https://www.businessinsider.com/*",
         "https://unusualwhales.com/*",
-        "https://www.dataroma.com/*",
-        "https://robinhood.com/*",
-        "https://*.schwab.com/*",
-        "https://*.fidelity.com/*",
-        "https://*.etrade.com/*",
-        "https://*.vanguard.com/*",
-        "https://*.webull.com/*",
-        "https://*.interactivebrokers.com/*",
-        "https://*.tastytrade.com/*",
-        "https://*.merrilledge.com/*",
-        "https://public.com/*",
-        "https://*.moomoo.com/*",
-        "https://*.futunn.com/*",
-        "https://*.itiger.com/*",
-        "https://*.etoro.com/*",
-        "https://*.trading212.com/*",
-        "https://*.wealthsimple.com/*",
-        "https://*.questrade.com/*",
-        "https://*.firstrade.com/*",
-        "https://app.alpaca.markets/*",
-        "https://trader.degiro.nl/*",
-        "https://www.saxotrader.com/*"
+        "https://www.dataroma.com/*"
       ],
       "js": [
         "detect.js",
@@ -98,5 +77,13 @@
       ],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
 }

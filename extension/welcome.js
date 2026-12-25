@@ -3,7 +3,6 @@
 (function () {
   "use strict";
   const C = globalThis.DipGodCard, $ = (id) => document.getElementById(id);
-  document.adoptedStyleSheets = [C.sheet(`:root { ${C.LIGHT} } @media (prefers-color-scheme: dark) { :root { ${C.DARK} } }` + C.CSS)];
 
   /* pinned or not, as it happens */
   async function pin() {

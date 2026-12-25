@@ -4,7 +4,6 @@
   "use strict";
   const C = globalThis.DipGodCard, D = globalThis.DipGodDetect, $ = (id) => document.getElementById(id);
   const main = $("main"), back = $("back"), q = $("q"), more = $("more");
-  document.adoptedStyleSheets = [C.sheet(`:root { ${C.LIGHT} } @media (prefers-color-scheme: dark) { :root { ${C.DARK} } }` + C.CSS)];
 
   let data = null;            // {names, signals}
   let page = { state: "wait", on: null, tickers: [] };
@@ -99,6 +98,7 @@
   function leave() { open = null; draw(); }
 
   back.onclick = leave;
+  $("settings").onclick = () => chrome.runtime.openOptionsPage();
   q.oninput = () => { open = null; if (!q.value.trim()) scroll = 0; draw(); if (q.value.trim()) main.scrollTop = 0; };
   q.onkeydown = (e) => { if (e.key === "Enter" && data && !open) { const t = search(q.value.trim())[0]; if (q.value.trim() && t) show(t); } };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && open) { e.preventDefault(); leave(); } });
@@ -118,8 +118,7 @@
     });
   }
 
-  /* the page's script is there already on the listed sites; elsewhere a click
-     on the toolbar icon is what lets it run, on that page only */
+  /* background.js decides whether the page may be read, see read() there */
   async function follow() {
     const [tab] = await chrome.tabs.query({ active: true, windowId: windowId });
     if (!tab) return;
@@ -127,16 +126,9 @@
     if (tab.id !== tabId) scroll = 0;
     const id = tabId = tab.id;
     if (await connect(id) || id !== tabId) return;
-    const target = { tabId: id };
-    try {
-      await chrome.scripting.insertCSS({ target: target, files: ["content.css"] });
-      await chrome.scripting.executeScript({ target: target, files: ["detect.js", "card.js", "content.js"] });
-    } catch (e) {
-      const never = /chrome:|extensions gallery|Web Store|edge:/i.test(String(e.message));
-      if (id === tabId) set({ state: never ? "closed" : "locked", on: null, tickers: [] });
-      return;
-    }
-    if (!await connect(id) && id === tabId) set({ state: "read", on: null, tickers: [] });
+    const state = await C.ask({ type: "read", tabId: id }).catch(() => "locked");
+    if (id !== tabId || (state === "read" && await connect(id)) || id !== tabId) return;
+    set({ state: state, on: null, tickers: [] });
   }
 
   async function start() {
