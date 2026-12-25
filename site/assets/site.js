@@ -7,7 +7,7 @@
     .map(function (l) { return { code: l[0], label: l[1] }; });
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (v) { return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
-  var lang = "en", onPaint = null;
+  var lang = "en", onPaint = null, app = new URL("../app.html", document.currentScript.src).href;
   try { lang = localStorage.getItem(LANG_KEY) || "en"; } catch (e) {}
   if (!PACK[lang]) lang = "en";
 
@@ -41,6 +41,8 @@
     document.querySelectorAll("[data-l]").forEach(function (el) { el.textContent = Site.t(el.getAttribute("data-l")); });
     var h = document.querySelector(".lp-doc h1[data-l]");
     if (h) document.title = h.textContent + (h.textContent.indexOf("DipGod") < 0 ? " | DipGod" : "");
+    document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+    document.querySelectorAll("[data-wins]").forEach(tape);
     buildLangMenu();
     buildThemeMenu();
     if (onPaint) onPaint();
@@ -126,6 +128,20 @@
         closeAll();
       });
     });
+  }
+
+  /* the running line of past signals: ticker, side and the move up to the next opposite signal.
+     The row is there twice, so the loop has no seam; the copy is hidden from readers and the keyboard. */
+  function tape(el) {
+    var rows = window.DIPGOD_WINS || [];
+    if (!rows.length) { el.hidden = true; return; }
+    var row = function (copy) {
+      return '<div' + (copy ? ' aria-hidden="true"' : "") + ">" + rows.map(function (r) {
+        return '<a href="' + app + "#/overview?s=" + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"' + (copy ? ' tabindex="-1"' : "") + "><b>" + esc(r[0]) + "</b><span>" + esc(Site.t("w." + r[1])) +
+          '</span><i class="' + (r[2] > 0 ? "up" : "down") + '">' + (r[2] > 0 ? "+" : "−") + Math.abs(r[2]) + "%</i></a>";
+      }).join("") + "</div>";
+    };
+    el.innerHTML = row(false) + row(true);
   }
 
   /* A slow sea of dots behind the first screen, the closing band and the footer: green in the dips,

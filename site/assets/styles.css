@@ -574,7 +574,6 @@ svg { direction: ltr; }
 .star .i { width: 15px; height: 15px; }
 .star:hover { color: var(--ink); }
 .star.on { color: var(--warn); }
-.star.on .i { fill: currentColor; }
 .starred { display: flex; align-items: center; min-width: 0; }
 #mine-table, #mine-own-table, #mine-holdings .table-wrap { margin-inline: calc(var(--pad) * -1); }
 :is(#mine-table, #mine-own-table, #mine-holdings) :is(th, td):first-child { padding-inline-start: var(--pad); }

@@ -54,7 +54,7 @@ def pages(ok, bad):
                      "assets/research.js", "assets/i18n-panic.js", "data/catalog.js", 'id="gauge"', 'id="sections"',
                      'id="modal"', 'id="res-body"', 'class="sidebar"', 'class="tabbar"', 'id="view-overview"', 'id="view-screener"'],
         "index.html": ["assets/landing.js", "assets/landing.css", "assets/site.js", "assets/zones.js", "data/catalog.js", "data/landing.js",
-                       "data/site_stats.js", 'class="lp-nav"', 'class="lp-hero"', 'id="signals"', 'id="zones"'],
+                       "data/wins.js", "data/site_stats.js", 'class="lp-nav"', 'class="lp-hero"', 'id="signals"', 'id="zones"'],
     }
     miss = [f"{n} 缺少 {x}" for n, xs in need.items() for x in xs if x not in html[n]]
     lost = [f"{n} 引用了不存在的 {ref}" for n, h in html.items()
@@ -147,7 +147,7 @@ def help_pages(ok, bad):
                 wrong.append(f"{name} {key}")
             elif key not in pack["en"] and name != "index.html":
                 wrong.append(f"{name} 用到未定义的 {key}")
-    idle = sorted(set(pack["en"]) - used - {"theme.system", "theme.light", "theme.dark"})
+    idle = sorted(set(pack["en"]) - used - {"theme.system", "theme.light", "theme.dark", "w.buy", "w.sell"})
     empty = [f"{c} {k}" for c, v in pack.items() for k, x in v.items() if not x.strip()]
     if wrong or idle or empty or langs != set(pack) or len(pack) != 8:
         bad("帮助页文案", f"与文案不一致 {wrong[:4]}，没用到 {idle[:4]}，空白 {empty[:4]}，语言 {sorted(langs ^ set(pack))}")

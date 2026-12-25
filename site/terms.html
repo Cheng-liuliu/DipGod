@@ -74,6 +74,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <footer class="lp-foot lp-foot-row">
   <canvas class="lp-wave" aria-hidden="true"></canvas>
   <div class="lp-wrap">
+    <div class="lp-about"><a class="lp-brand" href="index.html"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/><path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg><b>DipGod</b></a><p data-l="f.about">Buy and sell signals for thousands of stocks and ETFs, new every trading day.</p></div>
     <nav>
       <a href="index.html" data-l="s.home">Home</a>
       <a href="faq.html" data-l="s.faq">FAQ</a>
@@ -82,12 +83,14 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <a href="privacy.html" data-l="mine.privacy">Privacy</a>
       <a href="terms.html" data-l="mine.terms">Terms</a>
     </nav>
-    <p data-l="footer.disc">For research and learning only. Not investment advice.</p>
+    <div class="lp-legalese"><p>© <span data-year>2026</span> DipGod. <span data-l="f.rights">All rights reserved.</span></p><p data-l="footer.disc">For research and learning only. Not investment advice.</p></div>
   </div>
+  <div class="tape" data-wins></div>
 </footer>
 
 <script src="assets/icons.js"></script>
 <script src="assets/i18n-site.js"></script>
+<script src="data/wins.js"></script>
 <script src="assets/site.js"></script>
 <script>Site.start();</script>
 </body>

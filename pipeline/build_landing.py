@@ -46,7 +46,7 @@ def alerts(as_of, buys, sells):
 
 # Past stretches shown in the product window: large companies, 378 sessions, at least three
 # signals, every one of them close to a turn. They are a selection (about 3 in 10 signals of the
-# 200 largest companies do this well), so the page titles them "Selected past signals".
+# 200 largest companies do this well).
 EXAMPLES = [("AAPL", "2022-05-11"), ("ASML", "2022-07-11"), ("AXP", "2022-01-14"), ("SHW", "2024-01-29"), ("UPS", "2021-12-31")]
 SHOWN, AFTER = 378, 60
 
@@ -74,6 +74,31 @@ def example(t, name, start):
     return {"t": t, "n": name, "from": dates[x], "to": dates[y], "move": round((c[y] / c[x] - 1) * 100, 1),
             "d0": start, "gaps": "".join(str((date.fromisoformat(q) - date.fromisoformat(p)).days) for p, q in zip(dates[a:], dates[a + 1:a + SHOWN])),
             "c": [float(f"{v:.4g}") for v in c[a:a + SHOWN]], "m": [[i - a, side] for i, side in marks]}
+
+
+def wins(since="2020-01-01", names=150, buys=16, sells=8):
+    """The best past signals of the largest companies for the running line: one per company and side,
+    measured to the next opposite signal, as [ticker, side, move %, from, to]. Two buys, then a sell."""
+    rows = [s for s in load("screener")["stocks"] if {"sp500", "ndx"} & set(s.get("g") or [])]
+    best = {"buy": [], "sell": []}
+    for s in sorted(rows, key=lambda s: -(s.get("cap") or 0))[:names]:
+        px = pxstore.read(os.path.join(SITE_DATA, "px", f"{s['t']}.js")) or []
+        d, c = [r[0] for r in px], [r[1] for r in px]
+        hits = signal_log.signals(s["t"], d, c) if len(c) > 600 else {"buy": [], "sell": []}
+        for side, other in (("buy", "sell"), ("sell", "buy")):
+            legs = [(i, next((j for j in hits[other] if j > i), None)) for i in hits[side] if d[i] >= since]
+            moves = [(c[j] / c[i] - 1, s["t"], d[i], d[j]) for i, j in legs if j]
+            if moves:
+                best[side].append((max if side == "buy" else min)(moves))
+    up = sorted(best["buy"], reverse=True)[:buys]
+    held = {r[1] for r in up}
+    down = [r for r in sorted(best["sell"]) if r[1] not in held][:sells]
+    out = []
+    for i, r in enumerate(up):
+        out.append(("buy", r))
+        if i % 2 and i // 2 < len(down):
+            out.append(("sell", down[i // 2]))
+    return [[t, side, round(m * 100), a, b] for side, (m, t, a, b) in out]
 
 
 UP = ("flag", "cup", "ihs", "dbot", "atri")
@@ -130,8 +155,10 @@ def main():
     with open(os.path.join(SITE_DATA, "signals_today.json"), "w", encoding="utf-8") as f:
         json.dump(alerts(*day), f, ensure_ascii=False, separators=(",", ":"))
     body = json.dumps(compute(day[0]), ensure_ascii=False, separators=(",", ":"))
-    for ext, text in (("json", body), ("js", f"window.DIPGOD_LANDING={body};\n")):
-        with open(os.path.join(SITE_DATA, f"landing.{ext}"), "w", encoding="utf-8") as f:
+    line = json.dumps(wins(), separators=(",", ":"))
+    for name, text in (("landing.json", body), ("landing.js", f"window.DIPGOD_LANDING={body};\n"),
+                       ("wins.json", line), ("wins.js", f"window.DIPGOD_WINS={line};\n")):
+        with open(os.path.join(SITE_DATA, name), "w", encoding="utf-8") as f:
             f.write(text)
     print(f"landing: {len(body) / 1024:.1f} KB")
 

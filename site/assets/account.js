@@ -158,11 +158,13 @@
   function starHTML(x) {
     var on = has(x), label = t(on ? "mine.unwatch" : "mine.watch", { t: x });
     return '<button type="button" class="star' + (on ? " on" : "") + '" data-star="' + esc(x) + '" aria-pressed="' + on +
-      '" aria-label="' + esc(label) + '" title="' + esc(label) + '"><svg class="i"><use href="#i-star"></use></svg></button>';
+      '" aria-label="' + esc(label) + '" title="' + esc(label) + '"><svg class="i"><use href="#i-star' + (on ? "" : "-off") + '"></use></svg></button>';
   }
   function paintStars() {
     document.querySelectorAll("[data-star]").forEach(function (b) {
       var x = b.dataset.star, on = has(x), label = t(on ? "mine.unwatch" : "mine.watch", { t: x });
+      var ico = b.querySelector("use[href^='#i-star']");
+      if (ico) ico.setAttribute("href", on ? "#i-star" : "#i-star-off");
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", String(on));
       b.setAttribute("aria-label", label);

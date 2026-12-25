@@ -25,14 +25,13 @@
 
   /* ------------------------------------------------------------------ copy */
   /* {i} indicators, {n} instruments and {h} institutions are filled from the data */
-  var KEYS = ("hero.h hero.sub cta.signals cta.open cta.note nav.market nav.tools nav.alerts st.hold st.day mk.h mk.sub mk.cta zn.h zn.sub zn.cta al.h al.sub al.1 al.2 al.3 al.cta em.subject em.intro mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h f.product f.markets f.browse f.company ex.title").split(" ");
+  var KEYS = ("hero.h hero.sub cta.signals cta.open nav.market nav.tools nav.alerts st.hold st.day mk.h mk.sub mk.cta zn.h zn.sub zn.cta al.h al.sub al.1 al.2 al.3 al.cta em.subject em.intro mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h f.product f.markets f.browse f.company cta.all").split(" ");
   var COPY = {
     "en": [
       "Know when to buy and when to sell",
-      "Buy fear. Sell euphoria.",
+      "DipGod watches thousands of stocks and ETFs every trading day and marks good times to buy and sell right on the chart. Free.",
       "See the latest signals",
       "Open DipGod",
-      "Free. No account needed.",
       "Market",
       "Tools",
       "Alerts",
@@ -64,14 +63,13 @@
       "Markets",
       "Browse",
       "Company",
-      "Selected past signals"
+      "All signals"
     ],
     "zh-TW": [
       "買點賣點，一眼看清",
-      "別人恐懼時買進，別人狂熱時賣出。",
+      "DipGod 每個交易日追蹤數千檔股票和 ETF，直接在走勢圖上標出較好的買點和賣點，完全免費。",
       "查看最新訊號",
       "開啟 DipGod",
-      "免費，不用註冊。",
       "市場",
       "工具",
       "提醒",
@@ -103,14 +101,13 @@
       "市場",
       "瀏覽",
       "公司",
-      "精選歷史訊號"
+      "全部訊號"
     ],
     "ja": [
       "買い時も売り時も、ひと目でわかる",
-      "恐怖で買い、熱狂で売る。",
+      "数千の株式と ETF を取引日ごとに追い、買いどきと売りどきをチャートに表示します。無料で使えます。",
       "最新のシグナルを見る",
       "DipGod を開く",
-      "無料。登録も不要。",
       "市場",
       "ツール",
       "通知",
@@ -142,14 +139,13 @@
       "市場",
       "一覧",
       "会社情報",
-      "過去のシグナルから厳選"
+      "すべてのシグナル"
     ],
     "ko": [
       "언제 사고 언제 팔지, 한눈에",
-      "공포에 사고, 환희에 파세요.",
+      "DipGod은 거래일마다 수천 개의 주식과 ETF를 살펴 사기 좋은 때와 팔기 좋은 때를 차트에 표시합니다. 무료입니다.",
       "최신 신호 보기",
       "DipGod 열기",
-      "무료. 가입도 필요 없습니다.",
       "시장",
       "도구",
       "알림",
@@ -181,14 +177,13 @@
       "시장",
       "둘러보기",
       "회사",
-      "엄선한 과거 신호"
+      "모든 신호"
     ],
     "de": [
       "Wissen, wann kaufen und wann verkaufen",
-      "Kaufe die Angst. Verkaufe die Euphorie.",
+      "DipGod beobachtet an jedem Handelstag Tausende Aktien und ETFs und zeigt dir gute Kauf- und Verkaufszeitpunkte direkt im Chart. Kostenlos.",
       "Aktuelle Signale ansehen",
       "DipGod öffnen",
-      "Kostenlos. Ganz ohne Konto.",
       "Markt",
       "Werkzeuge",
       "Hinweise",
@@ -220,14 +215,13 @@
       "Märkte",
       "Stöbern",
       "Unternehmen",
-      "Ausgewählte frühere Signale"
+      "Alle Signale"
     ],
     "fr": [
       "Savoir quand acheter et quand vendre",
-      "Achetez la peur. Vendez l'euphorie.",
+      "DipGod suit des milliers d'actions et d'ETF chaque jour de bourse et marque sur le graphique les bons moments pour acheter et vendre. Gratuit.",
       "Voir les derniers signaux",
       "Ouvrir DipGod",
-      "Gratuit. Sans compte.",
       "Marché",
       "Outils",
       "Alertes",
@@ -259,14 +253,13 @@
       "Marchés",
       "Parcourir",
       "Société",
-      "Signaux passés choisis"
+      "Tous les signaux"
     ],
     "nl": [
       "Weet wanneer je koopt en wanneer je verkoopt",
-      "Koop de angst. Verkoop de euforie.",
+      "DipGod volgt elke handelsdag duizenden aandelen en ETF's en zet goede koop- en verkoopmomenten direct in de grafiek. Gratis.",
       "Bekijk de nieuwste signalen",
       "Open DipGod",
-      "Gratis. Geen account nodig.",
       "Markt",
       "Hulpmiddelen",
       "Meldingen",
@@ -298,14 +291,13 @@
       "Markten",
       "Bladeren",
       "Bedrijf",
-      "Geselecteerde eerdere signalen"
+      "Alle signalen"
     ],
     "es": [
       "Sepa cuándo comprar y cuándo vender",
-      "Compra el miedo. Vende la euforia.",
+      "DipGod sigue miles de acciones y ETF cada día de bolsa y marca en el gráfico los buenos momentos para comprar y vender. Gratis.",
       "Ver las últimas señales",
       "Abrir DipGod",
-      "Gratis. Sin cuenta.",
       "Mercado",
       "Herramientas",
       "Alertas",
@@ -337,7 +329,7 @@
       "Mercados",
       "Explorar",
       "Empresa",
-      "Señales pasadas seleccionadas"
+      "Todas las señales"
     ]
   };
 
@@ -385,7 +377,7 @@
      lo/hi fixed scale, tone "up" or "down", fmt. Redrawn when the width changes. */
   var Z = window.DIPGOD_ZONES, drawn = [];
   function plot(id, o) {
-    var host = $(id), W = Math.max(280, host.clientWidth), H = o.h, T = 14, B = 24, R = 52, n = o.v.length;
+    var host = $(id), W = Math.max(240, host.clientWidth), H = o.h, T = 14, B = 24, R = 52, n = o.v.length;
     drawn = drawn.filter(function (x) { return x.id !== id; }).concat({ id: id, o: o, w: host.clientWidth });
     var zs = o.zones || [], all = o.v;
     var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * .08 || 1, r = Z.reach(zs, lo - pad, hi + pad);
@@ -411,12 +403,12 @@
         if (x > 14 && x < W - R - 14) s += '<text x="' + x.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + yr + "</text>";
       }
     } else {
-      var mf = new Intl.DateTimeFormat(lang, { month: "short", timeZone: "UTC" }), gap = W < 520 ? 3 : 2;
+      var mf = new Intl.DateTimeFormat(lang, { month: "short", timeZone: "UTC" }), yf = new Intl.DateTimeFormat(lang, { month: "short", year: "numeric", timeZone: "UTC" }), gap = W < 520 ? 4 : 3, shown = 0;
       o.d.forEach(function (x, k) {
         var key = x.slice(0, 7);
         if (seen[key]) return;
         seen[key] = 1;
-        if (k && +x.slice(5, 7) % gap === 0 && X(k) > 14 && X(k) < W - R - 14) s += '<text x="' + X(k).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + mf.format(ms[k]) + "</text>";
+        if (k && (+x.slice(5, 7) - 1) % gap === 0 && X(k) > 26 && X(k) < W - R - 26) s += '<text x="' + X(k).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + (x.slice(5, 7) === "01" || !shown++ ? yf : mf).format(ms[k]) + "</text>";
       });
     }
     if (!zs.length) s += '<path d="' + d + "L" + (W - R) + "," + (H - B) + "L0," + (H - B) + 'Z" fill="' + stroke + '" opacity=".1"/>';

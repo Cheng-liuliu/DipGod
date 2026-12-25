@@ -27,6 +27,8 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <body class="lp">
 <a class="skip" href="#main" data-l="a11y.skip">Skip to content</a>
 
+<div class="tape" data-wins></div>
+
 <header class="lp-nav">
   <div class="lp-wrap lp-nav-in">
     <a class="lp-brand" href="index.html">
@@ -68,21 +70,16 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <canvas class="lp-wave" aria-hidden="true"></canvas>
   <div class="lp-wrap">
     <h1 data-l="hero.h">Know when to buy and when to sell</h1>
-    <p class="lp-sub" data-l="hero.sub">Buy fear. Sell euphoria.</p>
+    <p class="lp-sub" data-l="hero.sub">DipGod watches thousands of stocks and ETFs every trading day and marks good times to buy and sell right on the chart. Free.</p>
     <div class="lp-cta">
       <a class="btn btn-primary btn-lg" href="app.html#/screener" data-l="cta.signals">See the latest signals</a>
     </div>
-    <p class="lp-note" data-l="cta.note">Free. No account needed.</p>
   </div>
 </section>
 
 <section class="lp-stage" id="signals">
   <div class="lp-wrap">
     <div class="lw">
-      <div class="lw-bar">
-        <b data-l="ex.title">Selected past signals</b>
-        <a class="arrow" href="app.html#/screener" data-l="scr.tab.all">All signals</a>
-      </div>
       <div class="lw-main">
         <div class="lw-list" id="sigList"></div>
         <div class="lw-chart">
@@ -90,6 +87,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
           <div class="plot" id="sigChart"></div>
         </div>
       </div>
+      <div class="lw-more"><a class="btn btn-lg" href="app.html#/screener" data-l="cta.all">All signals</a></div>
     </div>
     <ul class="lp-stats">
       <li><b data-stat="instruments">3,007</b> <span data-l="search.stocks">Stocks and ETFs</span></li>
@@ -97,17 +95,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <li><b data-stat="holders">18</b> <span data-l="st.hold">Institutions tracked</span></li>
       <li><b>1975</b> <span data-l="st.day">Market history since</span></li>
     </ul>
-  </div>
-</section>
-
-<section class="lp-sec" id="how">
-  <div class="lp-wrap">
-    <h2 data-l="how.h">Stop staring at charts</h2>
-    <ol class="lp-steps">
-      <li><h3 data-l="how.1h">Spot the signal</h3><p data-l="how.1p">Fresh signals, every trading night.</p></li>
-      <li><h3 data-l="how.2h">Check its record</h3><p data-l="how.2p">Every past signal, hits and misses.</p></li>
-      <li><h3 data-l="how.3h">Get on with your day</h3><p data-l="how.3p">We email you when it is time to look.</p></li>
-    </ol>
   </div>
 </section>
 
@@ -203,7 +190,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <div class="lp-wrap">
     <h2 data-l="faq.short">Common questions</h2>
     <div class="lp-faq">
-      <details id="q1"><summary><span data-l="q1">What do “Oversold” and “Overheated” mean?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a1">Oversold is a buy signal: the price has fallen hard and closed at its lowest in about six months. Overheated is a sell signal: it has climbed hard and closed at its highest in about a year. “Hard” is measured against how much that stock usually moves.</p></details>
+      <details id="q1"><summary><span data-l="q1">What are your signals?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a1">Relatively good moments to buy or sell a stock. For each one we combine how far and how fast the price has moved, how much it normally swings, and where it stands against its past highs and lows. “Oversold” marks a buy, “Overheated” marks a sell.</p></details>
       <details id="q2"><summary><span data-l="q2">How often does a stock get a signal?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a2">Rarely. Most stocks get one to three signals a year.</p></details>
       <details id="q3"><summary><span data-l="q3">When do new signals appear?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a3">Once per trading day, usually within a few hours of the US market close. Prices are closing prices, not live quotes.</p></details>
       <details id="q4"><summary><span data-l="q4">Should I buy every time there is a buy signal?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a4">No. A signal describes the price, not the company, and a stock that has fallen hard can keep falling. Open the chart, see how its past signals turned out, and decide for yourself.</p></details>
@@ -226,7 +213,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <canvas class="lp-wave" aria-hidden="true"></canvas>
   <div class="lp-wrap">
     <div class="lp-cols">
-      <a class="lp-brand" href="index.html"><b>DipGod</b></a>
+      <div class="lp-about"><a class="lp-brand" href="index.html"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/><path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg><b>DipGod</b></a><p data-l="f.about">Buy and sell signals for thousands of stocks and ETFs, new every trading day.</p></div>
       <nav><h3 data-l="f.product">Product</h3>
         <a href="app.html#/screener" data-l="nav.screener">Signals</a>
         <a href="app.html#/mine" data-l="nav.alerts">Alerts</a>
@@ -247,8 +234,9 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <a href="privacy.html" data-l="mine.privacy">Privacy</a>
         <a href="terms.html" data-l="mine.terms">Terms</a></nav>
     </div>
-    <p data-l="footer.disc">For research and learning only. Not investment advice.</p>
+    <div class="lp-legalese"><p>© <span data-year>2026</span> DipGod. <span data-l="f.rights">All rights reserved.</span></p><p data-l="footer.disc">For research and learning only. Not investment advice.</p></div>
   </div>
+  <div class="tape" data-wins></div>
 </footer>
 
 <script src="assets/icons.js"></script>
@@ -258,6 +246,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="data/global.js"></script>
 <script src="data/crypto.js"></script>
 <script src="data/landing.js"></script>
+<script src="data/wins.js"></script>
 <script src="assets/i18n.js"></script>
 <script src="assets/i18n-more.js"></script>
 <script src="assets/i18n-data.js"></script>
