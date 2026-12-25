@@ -25,7 +25,7 @@
 
   /* ------------------------------------------------------------------ copy */
   /* {i} indicators, {n} instruments and {h} institutions are filled from the data */
-  var KEYS = ("hero.h hero.sub cta.signals cta.open nav.tools nav.alerts st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta em.subject em.intro mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h f.product f.markets f.browse f.company cta.all nav.results res.h wt.h wt.sub wt.cta em.inbox em.me em.open em.reply em.fwd em.unsub").split(" ");
+  var KEYS = ("hero.h hero.sub cta.signals cta.open nav.tools nav.alerts st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h f.product f.markets f.browse f.company cta.all nav.results res.h wt.h em.new").split(" ");
   var COPY = {
     "en": [
       "Know when to buy and when to sell",
@@ -42,8 +42,6 @@
       "One email a day at most, only when there is a new signal",
       "Your holdings next to the latest signals",
       "Start a watchlist",
-      "New signals: {names}",
-      "Stocks on your watchlist with a new signal at the close:",
       "Everything around the trade",
       "Follow the money as it moves.",
       "The whole world on one screen.",
@@ -58,16 +56,9 @@
       "Company",
       "All signals",
       "Results",
-      "Our best calls",
-      "We watch {n}. You look at {k}.",
-      "Only the stocks and ETFs that gave a signal this past week.",
-      "See which ones",
-      "Inbox",
-      "to me",
-      "Open your watchlist",
-      "Reply",
-      "Forward",
-      "Unsubscribe"
+      "Some of our calls",
+      "Every trading day we scan {n} stocks and ETFs across the market",
+      "New signals"
     ],
     "zh-TW": [
       "買點賣點，一眼看清",
@@ -84,8 +75,6 @@
       "每天最多一封，有新訊號才寄",
       "持股旁邊直接看到最新訊號",
       "建立自選股",
-      "新訊號：{names}",
-      "你的自選股在收盤時出現新訊號：",
       "交易需要的，都在這裡",
       "資金流向哪裡，一看就懂。",
       "全世界的市場，盡在一個畫面。",
@@ -100,16 +89,9 @@
       "公司",
       "全部訊號",
       "戰績",
-      "抓得最準的幾次",
-      "我們盯 {n} 檔，你只看 {k} 檔",
-      "只留下最近一週出現訊號的股票和 ETF。",
-      "看看是哪些",
-      "收件匣",
-      "寄給我",
-      "打開自選股",
-      "回覆",
-      "轉寄",
-      "取消訂閱"
+      "我們抓到的一些買賣點",
+      "每個交易日，我們掃描市場上 {n} 檔股票和 ETF",
+      "新訊號"
     ],
     "ja": [
       "買い時も売り時も、ひと目でわかる",
@@ -126,8 +108,6 @@
       "メールは 1 日最大 1 通、新しいシグナルがある日だけ",
       "保有銘柄の横に最新のシグナル",
       "ウォッチリストを作る",
-      "新しいシグナル：{names}",
-      "ウォッチリストの銘柄に新しいシグナルが出ました。",
       "取引に必要な情報をひとつに",
       "お金の流れを追いかける。",
       "世界の市場を一画面で。",
@@ -142,16 +122,9 @@
       "会社情報",
       "すべてのシグナル",
       "実績",
-      "とくに的中したシグナル",
-      "{n} 銘柄は私たちが。あなたは {k} 銘柄だけ",
-      "この 1 週間にシグナルが出た株式と ETF だけを。",
-      "銘柄を見る",
-      "受信トレイ",
-      "自分宛て",
-      "ウォッチリストを開く",
-      "返信",
-      "転送",
-      "配信停止"
+      "これまでのシグナルの一例",
+      "取引日ごとに、市場の {n} 銘柄をスキャン",
+      "新しいシグナル"
     ],
     "ko": [
       "언제 사고 언제 팔지, 한눈에",
@@ -168,8 +141,6 @@
       "하루 최대 한 통, 새 신호가 있을 때만",
       "보유 종목 옆에 최신 신호 표시",
       "관심 목록 만들기",
-      "새 신호: {names}",
-      "관심 종목에 새 신호가 나왔습니다:",
       "거래에 필요한 모든 것",
       "돈이 움직이는 곳을 따라가세요.",
       "전 세계 시장을 한 화면에.",
@@ -184,16 +155,9 @@
       "회사",
       "모든 신호",
       "성과",
-      "가장 잘 맞힌 신호들",
-      "{n}개는 저희가, {k}개만 보세요",
-      "최근 1주일 동안 신호가 나온 주식과 ETF만.",
-      "어떤 종목인지 보기",
-      "받은편지함",
-      "나에게",
-      "관심 종목 열기",
-      "답장",
-      "전달",
-      "수신 거부"
+      "우리가 포착한 신호들",
+      "거래일마다 시장의 주식과 ETF {n}개를 스캔합니다",
+      "새 신호"
     ],
     "de": [
       "Wissen, wann kaufen und wann verkaufen",
@@ -210,8 +174,6 @@
       "Höchstens eine E-Mail am Tag, nur bei neuen Signalen",
       "Deine Bestände neben den neuesten Signalen",
       "Watchlist anlegen",
-      "Neue Signale: {names}",
-      "Aktien auf deiner Watchlist mit neuem Signal zum Schluss:",
       "Alles rund um den Trade",
       "Folge dem Geld.",
       "Die ganze Welt auf einem Bildschirm.",
@@ -226,16 +188,9 @@
       "Unternehmen",
       "Alle Signale",
       "Bilanz",
-      "Unsere besten Treffer",
-      "Wir beobachten {n}. Du siehst dir {k} an.",
-      "Nur Aktien und ETFs, die in der letzten Woche ein Signal hatten.",
-      "Welche das sind",
-      "Posteingang",
-      "an mich",
-      "Watchlist öffnen",
-      "Antworten",
-      "Weiterleiten",
-      "Abmelden"
+      "Einige unserer Signale",
+      "An jedem Handelstag scannen wir {n} Aktien und ETFs am Markt",
+      "Neue Signale"
     ],
     "fr": [
       "Savoir quand acheter et quand vendre",
@@ -252,8 +207,6 @@
       "Un e-mail par jour au plus, seulement en cas de nouveau signal",
       "Vos positions à côté des derniers signaux",
       "Créer ma liste",
-      "Nouveaux signaux : {names}",
-      "Valeurs de votre liste avec un nouveau signal à la clôture :",
       "Tout ce qui entoure le trade",
       "Suivez l'argent à la trace.",
       "Le monde entier sur un seul écran.",
@@ -268,16 +221,9 @@
       "Société",
       "Tous les signaux",
       "Résultats",
-      "Nos plus beaux coups",
-      "Nous en suivons {n}. Vous en regardez {k}.",
-      "Seulement les actions et ETF ayant donné un signal ces sept derniers jours.",
-      "Voir lesquels",
-      "Boîte de réception",
-      "à moi",
-      "Ouvrir votre liste",
-      "Répondre",
-      "Transférer",
-      "Se désabonner"
+      "Quelques-uns de nos signaux",
+      "Chaque jour de bourse, nous scannons {n} actions et ETF du marché",
+      "Nouveaux signaux"
     ],
     "nl": [
       "Weet wanneer je koopt en wanneer je verkoopt",
@@ -294,8 +240,6 @@
       "Hooguit één e-mail per dag, alleen bij een nieuw signaal",
       "Je posities naast de nieuwste signalen",
       "Maak een watchlist",
-      "Nieuwe signalen: {names}",
-      "Aandelen op je watchlist met een nieuw signaal bij het slot:",
       "Alles rond de trade",
       "Volg het geld.",
       "De hele wereld op één scherm.",
@@ -310,16 +254,9 @@
       "Bedrijf",
       "Alle signalen",
       "Resultaten",
-      "Onze beste signalen",
-      "Wij volgen er {n}. Jij bekijkt er {k}.",
-      "Alleen aandelen en ETF's met een signaal in de afgelopen week.",
-      "Bekijk welke",
-      "Postvak IN",
-      "aan mij",
-      "Volglijst openen",
-      "Beantwoorden",
-      "Doorsturen",
-      "Afmelden"
+      "Enkele van onze signalen",
+      "Elke handelsdag scannen we {n} aandelen en ETF's op de markt",
+      "Nieuwe signalen"
     ],
     "es": [
       "Sepa cuándo comprar y cuándo vender",
@@ -336,8 +273,6 @@
       "Un correo al día como máximo, solo si hay señal nueva",
       "Tus posiciones junto a las últimas señales",
       "Crear mi lista",
-      "Nuevas señales: {names}",
-      "Acciones de tu lista con una señal nueva al cierre:",
       "Todo lo que rodea a la operación",
       "Sigue el rastro del dinero.",
       "El mundo entero en una pantalla.",
@@ -352,16 +287,9 @@
       "Empresa",
       "Todas las señales",
       "Resultados",
-      "Nuestros mejores aciertos",
-      "Vigilamos {n}. Tú miras {k}.",
-      "Solo las acciones y ETF que dieron señal en la última semana.",
-      "Ver cuáles",
-      "Recibidos",
-      "para mí",
-      "Abrir tu lista",
-      "Responder",
-      "Reenviar",
-      "Cancelar suscripción"
+      "Algunas de nuestras señales",
+      "Cada día de bolsa escaneamos {n} acciones y ETF del mercado",
+      "Nuevas señales"
     ]
   };
 
@@ -374,7 +302,7 @@
 
   function fill(str) {
     var num = function (v) { return v == null ? "—" : Number(v).toLocaleString("en-US"); };
-    return str.replace(/\{i\}/g, num(STATS.indicators)).replace(/\{n\}/g, num(STATS.instruments)).replace(/\{h\}/g, num(STATS.holders)).replace(/\{k\}/g, num((LAND.week || {}).k));
+    return str.replace(/\{i\}/g, num(STATS.indicators)).replace(/\{n\}/g, num(STATS.instruments)).replace(/\{h\}/g, num(STATS.holders));
   }
 
   function indName(i) {
@@ -486,12 +414,12 @@
   }
 
   /* ------------------------------------------------------------------ results */
-  /* twelve past signals; every so often one tile flashes and shows another company */
+  /* twelve past signals; every so often one shrinks away and another company grows in */
   var WINS = window.DIPGOD_WINS || [], calm = window.matchMedia("(prefers-reduced-motion: reduce)"), shown = [], hold = false;
   function tile(r) {
     var up = r[2] > 0;
-    return '<a class="win ' + (up ? "up" : "down") + '" href="app.html#/overview?s=' + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"><span>' + logo(r[0]) + "<strong>" + esc(r[0]) +
-      "</strong></span><b>" + (up ? "+" : "−") + Math.abs(r[2]) + "%</b><small>" + esc(t("w." + r[1])) + "</small></a>";
+    return '<a class="win ' + (up ? "up" : "down") + '" href="app.html#/overview?s=' + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"><div><span>' + logo(r[0]) + "<strong>" + esc(r[0]) +
+      "</strong></span><b>" + (up ? "+" : "−") + Math.abs(r[2]) + "%</b><small>" + esc(t("w." + r[1])) + "</small></div></a>";
   }
   function results() {
     var box = $("resGrid");
@@ -501,7 +429,7 @@
       seen(box, function (on) { box.live = on; });
       ["pointerenter", "focusin"].forEach(function (e) { box.addEventListener(e, function () { hold = true; }); });
       ["pointerleave", "focusout"].forEach(function (e) { box.addEventListener(e, function () { hold = false; }); });
-      setInterval(swap, 1500);
+      setInterval(swap, 2000);
     }
     box.innerHTML = shown.map(tile).join("");
   }
@@ -514,8 +442,8 @@
     var img = new Image(), put = function () {
       if (hold || shown.indexOf(next) >= 0) return;
       shown[k] = next;
-      old[k].outerHTML = tile(next);
-      old[k].classList.add("new");
+      old[k].classList.add("out");
+      setTimeout(function () { old[k].outerHTML = tile(shown[k]); old[k].classList.add("in"); }, 220);
     };
     img.onload = img.onerror = put;          // the new logo is there when the tile changes
     img.src = "assets/logos/" + encodeURIComponent(next[0]) + ".webp";
@@ -523,78 +451,22 @@
   function seen(el, fn) { new IntersectionObserver(function (e) { fn(e[e.length - 1].isIntersecting); }).observe(el); }
 
   /* ------------------------------------------------------------------ watch */
-  /* one dot for every stock and ETF followed; the ones with a signal this week stand out by logo */
+  /* a wall of the largest companies that runs off every edge; a scan passes over it */
   function watch() {
-    var w = LAND.week, box = $("wtField");
-    if (!w || !w.k) { $("watch").hidden = true; return; }
+    var box = $("wtWall");
     if (box.firstChild) return;
-    box.innerHTML = '<canvas aria-hidden="true"></canvas>' + w.top.map(function (r) {
-      return '<a class="' + (r[1] === "buy" ? "up" : "down") + '" href="app.html#/overview?s=' + encodeURIComponent(r[0]) + '" aria-label="' + esc(r[0]) + '" title="' + esc(r[0]) + '">' + logo(r[0]) + "</a>";
-    }).join("");
-    var cv = box.firstChild, c = cv.getContext("2d"), all = STATS.instruments, gap, cols, W, H, on = false, last = 0;
-    /* a fixed scatter: the logos take cells of a coarse grid, in an order that looks random */
-    var rnd = function (k) { var x = Math.sin(k * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
-    function size() {
-      W = box.clientWidth;
-      var small = W < 600, n = w.top.length, gx = small ? 6 : 12;
-      gap = Math.sqrt(W * (small ? W * 1.15 : W * .32) / all);
-      cols = Math.floor(W / gap); gap = W / cols;
-      H = Math.ceil(all / cols) * gap;
-      box.style.height = H + "px";
-      var gy = Math.max(Math.ceil(n / gx), small ? 7 : 4), cells = [];
-      for (var i = 0; i < gx * gy; i++) cells.push(i);
-      cells.sort(function (a, b) { return rnd(a) - rnd(b); });
-      var cw = W / gx, ch = H / gy, d = small ? 26 : 34;
-      box.querySelectorAll("a").forEach(function (a, k) {
-        var q = cells[k];
-        a.style.left = ((q % gx) * cw + d / 2 + 5 + rnd(k + 90) * Math.max(0, cw - d - 10)).toFixed(1) + "px";
-        a.style.top = (Math.floor(q / gx) * ch + d / 2 + 5 + rnd(k + 300) * Math.max(0, ch - d - 10)).toFixed(1) + "px";
-        a.style.animationDelay = (.2 + rnd(k + 50) * 1.4).toFixed(2) + "s";
-      });
-      var r = Math.min(2, window.devicePixelRatio || 1);
-      cv.width = W * r; cv.height = H * r;
-      c.setTransform(r, 0, 0, r, 0, 0);
-      draw(last);
-    }
-    /* a band of light passes over the dots, like a scan */
-    function draw(ms) {
-      var at = ms / 4200 % 1.4 * W - W * .2, s = Math.max(1.6, gap * .2);
-      c.clearRect(0, 0, W, H);
-      c.fillStyle = getComputedStyle(box).color;
-      for (var k = 0; k < all; k++) {
-        var x = (k % cols + .5) * gap, y = (Math.floor(k / cols) + .5) * gap, near = calm.matches ? 0 : Math.max(0, 1 - Math.abs(x + y * .25 - at) / (W * .12));
-        c.globalAlpha = .4 + near * .6;
-        c.fillRect(x - s / 2, y - s / 2, s, s);
-      }
-    }
-    function tick(ms) {
-      if (!on || calm.matches) return;
-      if (ms - last > 40) { last = ms; draw(ms); }
-      requestAnimationFrame(tick);
-    }
-    new ResizeObserver(function () { if (box.clientWidth !== W) size(); }).observe(box);
-    new MutationObserver(function () { draw(last); }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
-    seen(box, function (v) { var was = on; on = v; if (on) box.classList.add("on"); if (on && !was) requestAnimationFrame(tick); });
-    size();
+    box.innerHTML = (LAND.wall || []).map(function (x, k) { return '<span style="--k:' + k + '">' + logo(x) + "</span>"; }).join("");
+    seen(box, function (on) { box.classList.toggle("on", on); });
   }
 
   /* ------------------------------------------------------------------ alerts */
   function mail() {
     var rows = LAND.mail || [];
     if (!rows.length) return;
-    var ico = function (n) { return '<svg class="i" aria-hidden="true"><use href="#i-' + n + '"></use></svg>'; };
-    var day = new Intl.DateTimeFormat(lang, { month: "short", day: "numeric", timeZone: "UTC" }).format(Date.parse(LAND.as_of));
-    var group = function (kind, key, cls) {
-      var xs = rows.filter(function (r) { return r.k[0] === kind; });
-      return xs.length ? '<h4 class="' + cls + '">' + esc(t(key)) + "</h4>" + xs.map(function (r) {
-        return '<div class="ml-r">' + logo(r.t) + "<span><strong>" + esc(r.t) + "</strong><small>" + esc(r.n) + "</small></span><span><b>" + money(r.px) + '</b><small class="' + toneOf(r.chg) + '">' + signed(r.chg, 2) + "%</small></span></div>";
-      }).join("") : "";
-    };
-    $("pvMail").innerHTML = '<div class="ml-bar">' + ico("envelope") + "<b>" + esc(t("em.inbox")) + "</b><em>1</em><span>" + ico("archive") + ico("trash") + "</span></div>" +
-      '<div class="ml-in"><h3>' + esc(t("em.subject").replace("{names}", rows.map(function (r) { return r.t; }).join(", "))) + "</h3>" +
-      '<div class="ml-from"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="#16171a"/><path d="M11 14l8 12" stroke="#fff" stroke-width="3.4"/><path d="M17.8 27.4L30 13" stroke="#00c104" stroke-width="3.4"/></svg><span><strong>DipGod</strong> <small>&lt;alerts@dipgod.com&gt;</small><small>' + esc(t("em.me")) + "</small></span><time>" + day + "</time></div>" +
-      "<p>" + esc(t("em.intro")) + "</p>" + group("low", "scr.buy", "up") + group("over", "scr.sell", "down") +
-      '<p class="ml-foot"><u>' + esc(t("em.open")) + "</u><small><u>" + esc(t("em.unsub")) + '</u></small></p><div class="ml-act"><span>' + ico("reply") + esc(t("em.reply")) + "</span><span>" + ico("forward") + esc(t("em.fwd")) + "</span></div></div>";
+    $("pvMail").innerHTML = '<div class="ml-letter"><div class="ml-h"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/><path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg><strong>' + esc(t("em.new")) + "</strong></div>" +
+      rows.map(function (r) {
+        return '<div class="ml-r">' + logo(r.t) + "<span><strong>" + esc(r.t) + "</strong><small>" + esc(r.n) + '</small></span><em class="' + (r.k[0] === "low" ? "up" : "down") + '">' + esc(t("scr.sig." + r.k[0])) + "</em></div>";
+      }).join("") + '</div><svg class="ml-env" viewBox="0 0 400 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L200 96L400 0V170H0Z"/><path class="fold" d="M0 170L162 78M400 170L238 78"/></svg>';
   }
 
   /* ------------------------------------------------------------------ previews */

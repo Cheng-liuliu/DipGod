@@ -129,16 +129,21 @@ def figures(pool, t="AAPL"):
     return {"t": t, "n": pool[t]["n"], "rows": [[y[0][:4]] + y[1:4] for y in years[-6:]]}
 
 
-def week(pool, sessions=5, logos=40):
-    """How many stocks and ETFs gave a signal in the last five sessions, and the largest of them by name."""
-    rec = load("recent")
-    since = sorted(rec["days"])[-sessions:][0]
-    hits = [(pool[t].get("cap") or 0, t, r[1]) for t, r in rec["rows"].items() if r[0] >= since and t in pool]
-    drawn = [h for h in sorted(hits, reverse=True) if os.path.exists(os.path.join(SITE_DATA, "..", "assets", "logos", f"{h[1]}.webp"))]
-    named = {}
-    for _, t, side in drawn:          # two share classes of one company show once
-        named.setdefault(t.split("-")[0], [t, side])
-    return {"k": len(hits), "top": list(named.values())[:logos]}
+def wall(pool, n=168):
+    """The largest companies for the wall on the landing page, each logo once: share classes use the same file."""
+    seen, out = set(), []
+    for s in sorted(pool.values(), key=lambda s: -(s.get("cap") or 0)):
+        path = os.path.join(SITE_DATA, "..", "assets", "logos", f"{s['t']}.webp")
+        if "etf" in (s.get("g") or []) or not os.path.exists(path):
+            continue
+        with open(path, "rb") as f:
+            image, name = f.read(), " ".join((s.get("n") or s["t"]).split()[:2])
+        if image not in seen and name not in seen:
+            seen |= {image, name}
+            out.append(s["t"])
+        if len(out) == n:
+            break
+    return out
 
 
 def compute(as_of):
@@ -153,7 +158,7 @@ def compute(as_of):
     # only falls that were over within the 120 sessions drawn, so every line ends at its low
     past = sorted((p for p in spx["past"] if p["days"] <= 120), key=lambda p: p["peak"], reverse=True)[:9]
     return {
-        "as_of": as_of, "examples": shown, "mail": mail, "week": week(pool),
+        "as_of": as_of, "examples": shown, "mail": mail, "wall": wall(pool),
         "filer": {"name": filer["name"], "quarter": filer["quarter"],
                   "top": [{"t": p["ticker"], "w": p["weight"]} for p in filer["top"] if p.get("ticker")][:7]},
         "falls": {"now": spx["current"]["path"] if spx["current"] else [],
