@@ -2265,6 +2265,22 @@
     need(["holders", "holdings"], draw);
   }
 
+  /* the companies of the same industry closest in size, larger ones first */
+  function paintPeers(s) {
+    if (!s.i) return;
+    const all = SCR_ROWS.filter((r) => r.i === s.i && (r === s || r.n !== s.n)).sort((a, b) => (b.cap || 0) - (a.cap || 0));
+    const lo = Math.max(0, Math.min(all.indexOf(s) - 4, all.length - 9)), rows = all.slice(lo, lo + 9).filter((r) => r !== s);
+    if (!rows.length) return;
+    const box = $("#stk-peers");
+    box.innerHTML = '<div class="block-head"><h2>' + esc(t("stk.peers")) + '</h2></div><div class="table-wrap"><table class="scr"><thead><tr><th>' + esc(t("scr.col.stock")) + "</th><th>" +
+      esc(t("scr.col.signal")) + '</th><th class="c-m">' + esc(t("scr.col.price")) + '</th><th class="c-m">1D</th><th>1M</th><th class="c-m">1Y</th></tr></thead><tbody>' +
+      rows.map((r) => { const g = lastSignal(r); return '<tr tabindex="0" data-t="' + esc(r.t) + '"><td>' + stockCell(r) + "</td><td>" + (g ? sigBadge(g.kind) : "—") + '</td><td class="c-m">' + nf(r.px, 2) +
+        '</td><td class="c-m ' + clsOf(r.chg) + '">' + pctS(r.chg, 2) + '</td><td class="' + clsOf(r.r1m) + '">' + pctS(r.r1m, 1) + '</td><td class="c-m ' + clsOf(r.r12m) + '">' + pctS(r.r12m, 1) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+    const open = (e) => { const tr = e.target.closest("[data-t]"); if (tr) openStockModal(rows.find((r) => r.t === tr.dataset.t)); };
+    box.onclick = open;
+    box.onkeydown = (e) => { if (e.key === "Enter") { e.stopPropagation(); open(e); } };
+  }
+
   /* what following this stock's signals would have done, trade by trade */
   function renderStockTrades(ctx, sig) {
     const box = $("#stk-trades"), ps = sig.pairs;
@@ -2301,7 +2317,7 @@
           '<span id="stk-pats"></span></div>' +
         '<div class="ranges" id="stk-ranges"></div>' +
       "</div>" +
-      '<div class="chart-box" id="chart"></div><div id="stk-trades"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div>';
+      '<div class="chart-box" id="chart"></div><div id="stk-trades"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
 
     const rb = $("#stk-ranges");
     rb.innerHTML = STK_RANGES.map((r) => '<button class="range-btn' +
@@ -2314,6 +2330,7 @@
       });
     });
     paintHeld(s);
+    paintPeers(s);
     window.DIPGOD_COMPANY.onSheet(s);
 
     $("#chart").innerHTML = '<div class="chart-empty">' + t("modal.loading") + "</div>";

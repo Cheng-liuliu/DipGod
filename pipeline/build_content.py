@@ -83,11 +83,8 @@ def day(d):
     return f"{x:%b} {x.day}, {x.year}"
 
 
-PAGES = set()       # tickers that get a page of their own; build_pages.py fills it before it writes any
-
-
 def stock_href(t):
-    return f"../stocks/{t}.html" if t in PAGES or os.path.exists(os.path.join(SITE, "stocks", f"{t}.html")) else f"../app.html#/overview?s={t}"
+    return f"../app.html#/overview?s={t}"
 
 
 def logo(t):
@@ -291,7 +288,7 @@ def b_odds():
 def b_mail():
     rows = "".join(f'<div class="ml-r">{logo(r["t"])}<span><strong>{r["t"]}</strong><small>{esc(r["n"])}</small></span>'
                    f'<em class="{"up" if r["k"][0] == "low" else "down"}">{"Buy" if r["k"][0] == "low" else "Sell"}</em></div>' for r in load("landing")["mail"])
-    return (f'<div class="lp-mail ct-mail"><div class="ml-letter"><div class="ml-h">{shell.MARK}<strong>New signals today</strong></div>{rows}</div>'
+    return (f'<div class="lp-mail ct-mail"><div class="ml-letter"><div class="ml-h">{shell.MARK}<strong>New signals today</strong></div>{rows}<b class="ml-n">{rows.count("ml-r")}</b></div>'
             '<svg class="ml-env" viewBox="0 0 400 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L200 96L400 0V170H0Z"/>'
             '<path class="fold" d="M0 170L162 78M400 170L238 78"/></svg></div>')
 

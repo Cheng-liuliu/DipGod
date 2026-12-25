@@ -102,7 +102,7 @@ site/
   assets/logos/      公司与 ETF 图标，每张不到 1 KB，按需加载；缺图时显示首字母
   assets/filers/     机构图标与投资人头像，头像出处见 credits.html
   assets/pages.css   静态个股 / 指标页样式
-  features/ learn/ tools/ stocks/ indicators/ sitemap.xml robots.txt   由 build_pages.py 生成，不进 git
+  features/ learn/ tools/ indicators/ sitemap.xml robots.txt   由 build_pages.py 生成，不进 git
   data/sectors.json     11 个板块 + 49 个行业：各周期收益与相对标普；日线在 data/sector_px/
   data/global.json      12 个市场 + 3 个汇率
   data/research.json    条件基准率、回撤登记、季节性

@@ -841,13 +841,12 @@ console.log(JSON.stringify({nameCounts,longMissing,avgLen,deepMissing,total:ids.
                    for p in glob.glob(os.path.join(SITE, d, "*.html"))}
         orphan = on_disk - set(rel)
         n_ind = sum(p.startswith("indicators/") for p in rel) - 1
-        n_stk = sum(p.startswith("stocks/") for p in rel) - 1
         if lost or orphan or len(set(locs)) != len(locs):
             bad("站点地图", f"缺文件 {lost[:3]}，未收录 {sorted(orphan)[:3]}，重复 {len(locs) - len(set(locs))}")
-        elif n_ind != len(inds) or n_stk < 450:
-            bad("站点地图", f"{n_ind}/{len(inds)} 个指标页，{n_stk} 个个股页（应 ≥ 450）")
+        elif n_ind != len(inds):
+            bad("站点地图", f"{n_ind}/{len(inds)} 个指标页")
         else:
-            ok("站点地图", f"{len(locs)} 个网址 = {n_ind} 个指标 + {n_stk} 只个股 + {len(locs) - n_ind - n_stk} 个功能页、文章和入口，与文件一一对应")
+            ok("站点地图", f"{len(locs)} 个网址 = {n_ind} 个指标 + {len(locs) - n_ind} 个功能页、文章和入口，与文件一一对应")
         wrong = [p for p in on_disk
                  if f'<link rel="canonical" href="{root}/{p}">' not in open(os.path.join(SITE, p), encoding="utf-8").read()]
         if wrong:

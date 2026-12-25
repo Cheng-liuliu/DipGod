@@ -379,3 +379,4 @@
   .ct-table.cyc :is(th, td):first-child { padding-inline-start: 0; }
   .ct-table.cyc :is(th, td):last-child { padding-inline-end: 0; }
 }
+.ct-hub .ct-feats a::after { top: 26px; }

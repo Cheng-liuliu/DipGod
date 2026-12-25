@@ -111,7 +111,7 @@ def footer(root=""):
     cols = "".join(
         f'<nav><h3 data-l="n.g.{g}">{W["n.g." + g]}</h3>' + "".join(
             link(f"{root}features/{slug}.html", f"n.{r}") for r, slug, _, group in FEATURES if group == g)
-        + (link(root + "stocks/index.html", "f.stocks") + link(root + "indicators/index.html", "f.ind") if g == "ref" else "") + "</nav>\n"
+        + (link(root + "indicators/index.html", "f.ind") if g == "ref" else "") + "</nav>\n"
         for g in GROUPS)
     company = "".join([link(root + "tools/index.html", "n.tools"), link(root + "learn/index.html", "n.learn"), link(root + "about.html", "s.about"), link(root + "faq.html", "s.faq"),
                        link("mailto:contact@dipgod.com", "s.contact"), link(root + "privacy.html", "mine.privacy"),

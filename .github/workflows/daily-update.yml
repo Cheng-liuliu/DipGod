@@ -129,7 +129,7 @@ jobs:
           # 防止以后改 .gitignore 或 artifact 行为时静默发布一个空壳站。
           for f in \
             _site/index.html _site/app.html _site/privacy.html _site/terms.html _site/faq.html _site/about.html _site/404.html \
-            _site/sitemap.xml _site/robots.txt _site/stocks/AAPL.html _site/indicators/vix.html _site/features/index.html _site/features/buy-sell-signals.html _site/learn/index.html _site/learn/what-is-the-vix.html \
+            _site/sitemap.xml _site/robots.txt _site/indicators/vix.html _site/features/index.html _site/features/buy-sell-signals.html _site/learn/index.html _site/learn/what-is-the-vix.html \
             _site/data/catalog.js _site/data/screener.js \
             _site/data/screener_evidence.js \
             _site/data/extra_rows.js _site/data/etf_list.js \
