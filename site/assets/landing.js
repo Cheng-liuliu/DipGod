@@ -1,4 +1,4 @@
-/* Landing page: copy, theme/language menus and live numbers.
+/* Landing page: copy and live numbers. Menus and shared copy are in site.js.
    Shared strings (module names, zones, indicator names) come from the workspace
    packs; only copy unique to this page lives here. */
 (function () {
@@ -11,8 +11,7 @@
   var LAND = window.DIPGOD_LANDING || {};
   var I18N = window.I18N;
   var NAMES = window.I18N_NAMES || {};
-  var LANG_KEY = "dipgod.lang";
-  var THEME_KEY = "dipgod.theme";
+  var Site = window.Site;
 
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (v) {
@@ -26,7 +25,7 @@
 
   /* ------------------------------------------------------------------ copy */
   /* {i} indicators, {n} instruments and {h} institutions are filled from the data */
-  var KEYS = ("hero.h hero.sub cta.signals cta.open cta.note nav.market nav.tools nav.alerts st.hold st.day mk.h mk.sub mk.cta zn.h zn.sub zn.cta al.h al.sub al.1 al.2 al.3 al.cta em.subject em.intro mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h f.product f.markets f.browse f.company f.contact").split(" ");
+  var KEYS = ("hero.h hero.sub cta.signals cta.open cta.note nav.market nav.tools nav.alerts st.hold st.day mk.h mk.sub mk.cta zn.h zn.sub zn.cta al.h al.sub al.1 al.2 al.3 al.cta em.subject em.intro mod.h mod.sectors mod.global mod.holdings mod.crypto mod.research mod.indicators end.h f.product f.markets f.browse f.company").split(" ");
   var COPY = {
     "en": [
       "Know when to buy and when to sell",
@@ -64,8 +63,7 @@
       "Product",
       "Markets",
       "Browse",
-      "Company",
-      "Contact"
+      "Company"
     ],
     "zh-TW": [
       "買點賣點，一眼看清",
@@ -103,8 +101,7 @@
       "產品",
       "市場",
       "瀏覽",
-      "公司",
-      "聯絡我們"
+      "公司"
     ],
     "ja": [
       "買い時も売り時も、ひと目でわかる",
@@ -142,8 +139,7 @@
       "製品",
       "市場",
       "一覧",
-      "会社情報",
-      "お問い合わせ"
+      "会社情報"
     ],
     "ko": [
       "언제 사고 언제 팔지, 한눈에",
@@ -181,8 +177,7 @@
       "제품",
       "시장",
       "둘러보기",
-      "회사",
-      "문의"
+      "회사"
     ],
     "de": [
       "Wissen, wann kaufen und wann verkaufen",
@@ -220,8 +215,7 @@
       "Produkt",
       "Märkte",
       "Stöbern",
-      "Unternehmen",
-      "Kontakt"
+      "Unternehmen"
     ],
     "fr": [
       "Savoir quand acheter et quand vendre",
@@ -259,8 +253,7 @@
       "Produit",
       "Marchés",
       "Parcourir",
-      "Société",
-      "Contact"
+      "Société"
     ],
     "nl": [
       "Weet wanneer je koopt en wanneer je verkoopt",
@@ -298,8 +291,7 @@
       "Product",
       "Markten",
       "Bladeren",
-      "Bedrijf",
-      "Contact"
+      "Bedrijf"
     ],
     "es": [
       "Sepa cuándo comprar y cuándo vender",
@@ -337,22 +329,16 @@
       "Producto",
       "Mercados",
       "Explorar",
-      "Empresa",
-      "Contacto"
+      "Empresa"
     ]
   };
 
-  var LOCALES = I18N.locales;
-  var lang = "en";
-  try { lang = localStorage.getItem(LANG_KEY) || "en"; } catch (e) {}
-  if (!COPY[lang]) lang = "en";
-
-  function t(key) {
+  /* copy of this page first, then the workspace packs; site.js falls back to its own */
+  var lang = "en", t = Site.t;
+  Site.copy = function (key, l) {
     var at = KEYS.indexOf(key);
-    if (at >= 0) return fill(COPY[lang][at]);
-    var pick = function (l) { return ((I18N.ui || {})[l] || {})[key] || ((I18N.extra || {})[l] || {})[key]; };
-    return pick(lang) || pick("en") || key;
-  }
+    return at >= 0 ? fill(COPY[l][at]) : ((I18N.ui || {})[l] || {})[key] || ((I18N.extra || {})[l] || {})[key];
+  };
 
   function fill(str) {
     var num = function (v) { return v == null ? "—" : Number(v).toLocaleString("en-US"); };
@@ -361,12 +347,6 @@
 
   function indName(i) {
     return (NAMES[lang] || {})[i.id] || (NAMES.en || {})[i.id] || i.name;
-  }
-
-  function applyLang(code) {
-    lang = COPY[code] ? code : "en";
-    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
-    paint();
   }
 
   // counts in the HTML are placeholders; the pipeline's figures replace them
@@ -378,98 +358,15 @@
   }
 
   function paint() {
-    var meta = LOCALES.filter(function (l) { return l.code === lang; })[0] || {};
-    document.documentElement.lang = lang;
-    document.documentElement.dir = meta.dir || "ltr";
-    document.querySelectorAll("[data-l]").forEach(function (el) { el.textContent = t(el.getAttribute("data-l")); });
+    lang = Site.lang();
     applyStats();
     var day = STATS.as_of || String(CAT.generated_at || "").slice(0, 10);
     $("footStamp").textContent = day;
-    buildLangMenu();
-    buildThemeMenu();
     signals();
     market();
     zones();
     mail();
     previews();
-    document.dispatchEvent(new Event("dipgod:lang"));
-  }
-
-  /* ------------------------------------------------------------------ menus */
-  function closeAll() {
-    document.querySelectorAll(".pop.open").forEach(function (p) { p.classList.remove("open"); });
-    document.querySelectorAll("[aria-expanded='true']").forEach(function (b) {
-      b.setAttribute("aria-expanded", "false");
-    });
-  }
-
-  function wireMenu(btnId, menuId, build) {
-    var btn = $(btnId), menu = $(menuId);
-    if (!btn || !menu) return;
-    btn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var open = menu.classList.contains("open");
-      closeAll();
-      if (!open) {
-        build();
-        menu.classList.add("open");
-        btn.setAttribute("aria-expanded", "true");
-      }
-    });
-    menu.addEventListener("click", function (e) { e.stopPropagation(); });
-  }
-
-  document.addEventListener("click", closeAll);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(); });
-
-  function tick() { return '<svg class="i i-14 tick"><use href="#i-check"></use></svg>'; }
-
-  function buildLangMenu() {
-    var menu = $("lpLangMenu");
-    if (!menu) return;
-    menu.innerHTML = LOCALES.map(function (l) {
-      return '<button class="pop-item" role="menuitemradio" aria-checked="' +
-        (l.code === lang) + '" data-code="' + l.code + '">' +
-        "<span>" + esc(l.label) + "</span>" + tick() + "</button>";
-    }).join("");
-    menu.querySelectorAll("[data-code]").forEach(function (b) {
-      b.addEventListener("click", function () { applyLang(b.dataset.code); closeAll(); });
-    });
-  }
-
-  function themePref() {
-    try { return localStorage.getItem(THEME_KEY) || "system"; } catch (e) { return "system"; }
-  }
-  function resolved(pref) {
-    if (pref === "light" || pref === "dark") return pref;
-    return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-  function applyTheme(pref) {
-    document.documentElement.dataset.theme = resolved(pref);
-    try { localStorage.setItem(THEME_KEY, pref); } catch (e) {}
-    var btn = $("lpThemeBtn");
-    if (btn) {
-      var ico = pref === "light" ? "sun" : pref === "dark" ? "moon" : "monitor";
-      btn.innerHTML = '<svg class="i"><use href="#i-' + ico + '"></use></svg>';
-    }
-  }
-  function buildThemeMenu() {
-    var menu = $("lpThemeMenu");
-    if (!menu) return;
-    var cur = themePref();
-    var opts = [["system", t("theme.system"), "monitor"], ["light", t("theme.light"), "sun"], ["dark", t("theme.dark"), "moon"]];
-    menu.innerHTML = opts.map(function (o) {
-      return '<button class="pop-item" role="menuitemradio" aria-checked="' + (o[0] === cur) +
-        '" data-theme-pref="' + o[0] + '"><svg class="i i-14"><use href="#i-' + o[2] +
-        '"></use></svg><span>' + o[1] + "</span>" + tick() + "</button>";
-    }).join("");
-    menu.querySelectorAll("[data-theme-pref]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        applyTheme(b.dataset.themePref);
-        buildThemeMenu();
-        closeAll();
-      });
-    });
   }
 
   /* a company's logo over the first letter, which stays when there is no image */
@@ -697,6 +594,40 @@
       }).join("") + "</tbody></table>";
 
     crypto();
+    if (LAND.pattern) pattern();
+    if (LAND.insiders) insiders();
+    if (LAND.fin) fin();
+  }
+
+  var cash = function (v) { return "$" + (v >= 1e9 ? (v / 1e9).toFixed(1) + "B" : (v / 1e6).toFixed(v >= 1e8 ? 0 : 1) + "M"); };
+  var head = function (r, right) { return '<div class="pv-s">' + logo(r.t) + "<span><strong>" + esc(r.t) + "</strong><small>" + esc(r.n) + "</small></span>" + right + "</div>"; };
+
+  /* the shape, its breakout, and the target and failure prices to its right */
+  function pattern() {
+    var p = LAND.pattern, up = p.goal > p.fail, all = p.c.concat(p.goal, p.fail), W = 300, H = 190, n = p.c.length - 1;
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), edge = 236, cut = p.x[p.x.length - 1];
+    var X = function (k) { return (k / n * edge).toFixed(1); }, Y = function (v) { return (6 + (hi - v) / (hi - lo) * (H - 12)).toFixed(1); };
+    var path = function (v) { return v.map(function (q, k) { return (k ? "L" : "M") + X(q[0]) + "," + Y(q[1]); }).join(""); };
+    var aim = function (v, key, cls) { return '<span class="' + cls + '" style="top:' + (Y(v) / H * 100).toFixed(1) + '%">' + esc(t(key)) + "<b>" + money(v) + "</b></span>"; };
+    $("pvPatterns").innerHTML = head(p, '<em class="sig-tag ' + (up ? "up" : "down") + '">' + esc(t("pat." + p.k)) + "</em>") +
+      '<div class="pv-aim"><svg class="pv-svg tall" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      [p.goal, p.fail].map(function (v) { return '<line x1="' + X(cut) + '" x2="' + W + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/>'; }).join("") +
+      '<path class="px" d="' + path(p.c.map(function (v, k) { return [k, v]; })) + '"/><path class="shape" d="' + path(p.x.map(function (k, i) { return [k, p.y[i]]; })) + '"/></svg>' +
+      aim(p.goal, "pat.goal", up ? "up" : "down") + aim(p.fail, "pat.fail", "") + "</div>";
+  }
+
+  function insiders() {
+    $("pvInsiders").innerHTML = '<div class="pv-h"><strong>' + esc(t("ins.big")) + "</strong></div>" + LAND.insiders.map(function (r) {
+      return '<div class="pv-s">' + logo(r[0]) + "<span><strong>" + esc(r[0]) + "</strong><small>" + esc(r[1]) + " · " + esc(t("role." + r[2])) + "</small></span><b>" + cash(r[3]) + "</b></div>";
+    }).join("");
+  }
+
+  function fin() {
+    var f = LAND.fin, max = Math.max.apply(null, f.rows.map(function (r) { return r[1]; })), last = f.rows[f.rows.length - 1];
+    var keys = [["fin.rev", 1], ["fin.net", 2], ["fin.fcf", 3]];
+    $("pvFin").innerHTML = head(f, "<small>" + last[0] + "</small>") + '<div class="pv-cols">' + f.rows.map(function (r) {
+      return "<div><span>" + keys.map(function (k) { return '<i class="c' + k[1] + '" style="height:' + Math.max(1, r[k[1]] / max * 100).toFixed(1) + '%"></i>'; }).join("") + "</span><small>" + r[0] + "</small></div>";
+    }).join("") + '</div><div class="pv-key">' + keys.map(function (k) { return '<span><i class="c' + k[1] + '"></i>' + esc(t(k[0])) + "<b>" + cash(last[k[1]]) + "</b></span>"; }).join("") + "</div>";
   }
 
   var ORDER = ["trend", "vol", "sentiment", "macro", "liquidity"];
@@ -735,17 +666,7 @@
   }
 
   /* ------------------------------------------------------------------ boot */
-  wireMenu("lpLangBtn", "lpLangMenu", buildLangMenu);
-  wireMenu("lpThemeBtn", "lpThemeMenu", buildThemeMenu);
-  applyTheme(themePref());
-  if (window.matchMedia) {
-    try {
-      matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
-        if (themePref() === "system") applyTheme("system");
-      });
-    } catch (e) { /* older engines */ }
-  }
-  paint();
+  Site.start(paint);
   var rz = 0;
   window.addEventListener("resize", function () {
     clearTimeout(rz);

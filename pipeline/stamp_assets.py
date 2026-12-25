@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-LINK = re.compile(r'(<(?:script|link)\b[^>]*?\s(?:src|href)=")((?:\.\./)*(?:assets|data)/[^"?#]+\.(?:js|css))(")')
+LINK = re.compile(r'(<(?:script|link)\b[^>]*?\s(?:src|href)=")((?:/|(?:\.\./)*)(?:assets|data)/[^"?#]+\.(?:js|css))(")')
 
 
 def main(root):
@@ -24,8 +24,12 @@ def main(root):
     pages = links = 0
     for page in sorted(root.rglob("*.html")):
         html = page.read_text(encoding="utf-8")
-        # a link to a missing file raises here and stops the release
-        out, n = LINK.subn(lambda m: f"{m[1]}{m[2]}?v={version((page.parent / m[2]).resolve())}{m[3]}", html)
+        # 404.html is served at any depth, so its links start at the root
+        def stamp(m):
+            path = root / m[2][1:] if m[2].startswith("/") else page.parent / m[2]
+            # a link to a missing file raises here and stops the release
+            return f"{m[1]}{m[2]}?v={version(path.resolve())}{m[3]}"
+        out, n = LINK.subn(stamp, html)
         if n:
             page.write_text(out, encoding="utf-8")
             pages += 1

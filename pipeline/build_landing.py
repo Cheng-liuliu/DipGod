@@ -59,6 +59,34 @@ def history(s, as_of):
             "m": [[i - first, k] for k in ("buy", "sell") for i in hits[k] if i >= first]}
 
 
+UP = ("flag", "cup", "ihs", "dbot", "atri")
+
+
+def breakout(pool):
+    """The newest breakout with a target, in the order of the patterns page: flags first, then large companies."""
+    rows = [r for r in load("patterns")["rows"] if r["t"] in pool and r.get("goal") and r["k"] in UP]
+    if not rows:
+        return None
+    r = max(rows, key=lambda r: (r["k"] == "flag", r["d"], pool[r["t"]].get("cap") or 0))
+    return {"n": pool[r["t"]].get("n"), "y": [p[1] for p in r["points"]]} | {f: r[f] for f in ("t", "k", "c", "x", "goal", "fail")}
+
+
+def purchases(pool, n=5):
+    """The month's largest insider purchases, one per company: ticker, who, role, dollars."""
+    out = {}
+    for _, t, who, role, usd, _ in load("insiders")["big"]:
+        if t in pool and t not in out:
+            out[t] = [t, who, role, usd]
+    return list(out.values())[:n]
+
+
+def figures(pool, t="AAPL"):
+    """Six fiscal years of revenue, net income and free cash flow."""
+    with open(os.path.join(SITE_DATA, "co", f"{t}.js"), encoding="utf-8") as f:
+        years = json.loads(f.read().split("=", 2)[2].rstrip().rstrip(";"))["a"]
+    return {"t": t, "n": pool[t]["n"], "rows": [[y[0][:4]] + y[1:4] for y in years[-6:]]}
+
+
 def compute(as_of):
     """Few signals fall on any one day, so the page shows the month: newest first, among names people know."""
     scr, extra, recent = load("screener"), load("extra_rows"), load("recent")["rows"]
@@ -95,6 +123,7 @@ def compute(as_of):
                   "top": [{"t": p["ticker"], "w": p["weight"]} for p in filer["top"] if p.get("ticker")][:7]},
         "falls": {"now": spx["current"]["path"] if spx["current"] else [],
                   "past": [p["path"] for p in past]},
+        "pattern": breakout(pool), "insiders": purchases(pool), "fin": figures(pool),
     }
 
 

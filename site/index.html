@@ -35,6 +35,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <a href="#market" data-l="nav.market">Market</a>
       <a href="#alerts" data-l="nav.alerts">Alerts</a>
       <a href="#tools" data-l="nav.tools">Tools</a>
+      <a href="#faq" data-l="s.faq">FAQ</a>
     </nav>
     <div class="lp-nav-right">
       <div class="menu-wrap">
@@ -49,6 +50,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         </button>
         <div class="pop" id="lpThemeMenu" role="menu"></div>
       </div>
+      <a class="btn btn-ghost lp-signin" href="app.html#/mine" data-l="s.signin">Sign in</a>
       <a class="btn btn-primary lp-open" href="app.html" data-l="cta.open">Open DipGod</a>
     </div>
   </div>
@@ -93,7 +95,18 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   </div>
 </section>
 
-<section class="lp-sec" id="market">
+<section class="lp-sec" id="how">
+  <div class="lp-wrap">
+    <h2 data-l="how.h">How it works</h2>
+    <ol class="lp-steps">
+      <li><h3 data-l="how.1h">See what just signaled</h3><p data-l="how.1p">New buy and sell signals are in after each close.</p></li>
+      <li><h3 data-l="how.2h">Open the chart</h3><p data-l="how.2p">Find every past signal on it, and how each one turned out.</p></li>
+      <li><h3 data-l="how.3h">Star it</h3><p data-l="how.3p">Get an email the day it signals again.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="lp-sec grey" id="market">
   <div class="lp-wrap">
     <h2 data-l="mk.h">Know what kind of market you are buying into</h2>
     <p class="lp-sub" data-l="mk.sub">One score from 0 to 100 for the whole market, back to 1975.</p>
@@ -108,7 +121,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   </div>
 </section>
 
-<section class="lp-sec grey" id="zones">
+<section class="lp-sec" id="zones">
   <div class="lp-wrap">
     <h2 data-l="zn.h">See when an indicator has gone too far</h2>
     <p class="lp-sub" data-l="zn.sub">Every gauge marks its own danger and calm zones, and the line lights up when it enters one.</p>
@@ -121,7 +134,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   </div>
 </section>
 
-<section class="lp-sec" id="alerts">
+<section class="lp-sec grey" id="alerts">
   <div class="lp-wrap lp-split">
     <div>
       <h2 data-l="al.h">Follow your stocks. Get one email when they signal.</h2>
@@ -137,10 +150,22 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   </div>
 </section>
 
-<section class="lp-sec grey" id="tools">
+<section class="lp-sec" id="tools">
   <div class="lp-wrap">
     <h2 data-l="mod.h">Everything around the trade</h2>
     <div class="lp-cards">
+      <a class="lp-card" href="app.html#/patterns">
+        <h3 data-l="nav.patterns">Chart patterns</h3><p data-l="mod.patterns">Stocks breaking out right now, with a target price.</p>
+        <div class="pv" id="pvPatterns"></div>
+      </a>
+      <a class="lp-card" href="app.html#/insiders">
+        <h3 data-l="nav.insiders">Insiders</h3><p data-l="mod.insiders">What executives and directors buy and sell in their own company.</p>
+        <div class="pv" id="pvInsiders"></div>
+      </a>
+      <a class="lp-card" href="app.html#/overview?s=AAPL">
+        <h3 data-l="fin.title">Financials</h3><p data-l="mod.fin">Revenue, profit and cash flow, year by year.</p>
+        <div class="pv" id="pvFin"></div>
+      </a>
       <a class="lp-card" href="app.html#/sectors">
         <h3 data-l="nav.sectors">Sectors</h3><p data-l="mod.sectors">Which sectors lead, which fade.</p>
         <div class="pv" id="pvSectors"></div>
@@ -166,6 +191,20 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <div class="pv" id="pvIndicators"></div>
       </a>
     </div>
+  </div>
+</section>
+
+<section class="lp-sec grey" id="faq">
+  <div class="lp-wrap">
+    <h2 data-l="faq.short">Common questions</h2>
+    <div class="lp-faq">
+      <details id="q1"><summary><span data-l="q1">What do “Oversold” and “Overheated” mean?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a1">Oversold is a buy signal: the price has fallen hard and closed at its lowest in about six months. Overheated is a sell signal: it has climbed hard and closed at its highest in about a year. “Hard” is measured against how much that stock usually moves.</p></details>
+      <details id="q2"><summary><span data-l="q2">How often does a stock get a signal?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a2">Rarely. Most stocks get one to three signals a year.</p></details>
+      <details id="q3"><summary><span data-l="q3">When do new signals appear?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a3">Once per trading day, usually within a few hours of the US market close. Prices are closing prices, not live quotes.</p></details>
+      <details id="q4"><summary><span data-l="q4">Should I buy every time there is a buy signal?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a4">No. A signal describes the price, not the company, and a stock that has fallen hard can keep falling. Open the chart, see how its past signals turned out, and decide for yourself.</p></details>
+      <details id="q5"><summary><span data-l="q5">Is it free, and do I need an account?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a5">DipGod is free, and you can use it without an account. Sign in with Google to keep your watchlist on every device and get email alerts.</p></details>
+    </div>
+    <p class="lp-more"><a class="btn btn-lg" href="faq.html" data-l="faq.all">All questions</a></p>
   </div>
 </section>
 
@@ -195,7 +234,9 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <a href="stocks/index.html" data-l="search.stocks">Stocks and ETFs</a>
         <a href="indicators/index.html" data-l="nav.indicators">Indicators</a></nav>
       <nav><h3 data-l="f.company">Company</h3>
-        <a href="mailto:contact@dipgod.com" data-l="f.contact">Contact</a>
+        <a href="about.html" data-l="s.about">About</a>
+        <a href="faq.html" data-l="s.faq">FAQ</a>
+        <a href="mailto:contact@dipgod.com" data-l="s.contact">Contact</a>
         <a href="privacy.html" data-l="mine.privacy">Privacy</a>
         <a href="terms.html" data-l="mine.terms">Terms</a></nav>
     </div>
@@ -220,6 +261,9 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="assets/i18n-ui.js"></script>
 <script src="assets/i18n-pages.js"></script>
 <script src="assets/i18n-account.js"></script>
+<script src="assets/i18n-company.js"></script>
+<script src="assets/i18n-site.js"></script>
+<script src="assets/site.js"></script>
 <script src="assets/zones.js"></script>
 <script src="assets/landing.js"></script>
 </body>

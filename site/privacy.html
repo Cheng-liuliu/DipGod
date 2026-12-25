@@ -6,15 +6,54 @@
 <title>Privacy policy | DipGod</title>
 <meta name="description" content="What data DipGod collects, why, and how to delete it.">
 <link rel="canonical" href="https://dipgod.com/privacy.html">
-<script>(function(){try{var p=localStorage.getItem("dipgod.theme")||"system";document.documentElement.dataset.theme=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){}})();</script>
+<script>
+(function(){try{var p=localStorage.getItem("dipgod.theme")||"system";
+var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
+</script>
 <link rel="stylesheet" href="assets/styles.css">
-<link rel="stylesheet" href="assets/pages.css">
+<link rel="stylesheet" href="assets/shell.css">
+<link rel="stylesheet" href="assets/landing.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M0 0h40v40H0z' fill='%2316171a'/><path d='M7 11l11 17' stroke='%23fff' stroke-width='4.4'/><path d='M16.2 30L33 10' stroke='%2300c104' stroke-width='4.4'/></svg>">
 </head>
-<body class="pg">
-<header><a class="pg-brand" href="index.html">DipGod</a>
-<nav><a href="app.html">Workspace</a> <a href="privacy.html">Privacy</a> <a href="terms.html">Terms</a></nav></header>
-<main>
-<h1 style="margin-top:40px">Privacy policy</h1>
+<body class="lp">
+<a class="skip" href="#main" data-l="a11y.skip">Skip to content</a>
+
+<header class="lp-nav">
+  <div class="lp-wrap lp-nav-in">
+    <a class="lp-brand" href="index.html">
+      <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M0 0h40v40H0z" fill="var(--ink)"/>
+        <path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/>
+        <path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/>
+      </svg>
+      <b>DipGod</b>
+    </a>
+    <nav class="lp-links">
+      <a href="app.html#/screener" data-l="s.signals">See the latest signals</a>
+      <a href="faq.html" data-l="s.faq">FAQ</a>
+      <a href="about.html" data-l="s.about">About</a>
+    </nav>
+    <div class="lp-nav-right">
+      <div class="menu-wrap">
+        <button class="btn btn-icon btn-ghost" id="lpLangBtn" aria-label="Language" aria-haspopup="true" aria-expanded="false">
+          <svg class="i"><use href="#i-languages"></use></svg>
+        </button>
+        <div class="pop" id="lpLangMenu" role="menu"></div>
+      </div>
+      <div class="menu-wrap">
+        <button class="btn btn-icon btn-ghost" id="lpThemeBtn" aria-label="Theme" aria-haspopup="true" aria-expanded="false">
+          <svg class="i"><use href="#i-sun"></use></svg>
+        </button>
+        <div class="pop" id="lpThemeMenu" role="menu"></div>
+      </div>
+      <a class="btn btn-primary lp-open" href="app.html" data-l="s.open">Open DipGod</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="lp-doc lp-legal" lang="en">
+<h1>Privacy policy</h1>
 <p><small>Last updated 24 December 2026</small></p>
 <p>DipGod works without an account. This page says what is collected if you create one, and why.</p>
 <h2>Without an account</h2>
@@ -35,6 +74,24 @@
 <h2>Changes</h2>
 <p>If this policy changes in a way that matters, the date above changes and account holders are told by email.</p>
 </main>
-<footer>For research and learning only. Not investment advice.</footer>
+
+<footer class="lp-foot lp-foot-row">
+  <div class="lp-wrap">
+    <nav>
+      <a href="index.html" data-l="s.home">Home</a>
+      <a href="faq.html" data-l="s.faq">FAQ</a>
+      <a href="about.html" data-l="s.about">About</a>
+      <a href="mailto:contact@dipgod.com" data-l="s.contact">Contact</a>
+      <a href="privacy.html" data-l="mine.privacy">Privacy</a>
+      <a href="terms.html" data-l="mine.terms">Terms</a>
+    </nav>
+    <p data-l="footer.disc">For research and learning only. Not investment advice.</p>
+  </div>
+</footer>
+
+<script src="assets/icons.js"></script>
+<script src="assets/i18n-site.js"></script>
+<script src="assets/site.js"></script>
+<script>Site.start();</script>
 </body>
 </html>
