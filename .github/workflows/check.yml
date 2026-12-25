@@ -37,3 +37,6 @@ jobs:
       - name: 后端
         if: ${{ !cancelled() }}
         run: npm --prefix api test
+      - name: Chrome 插件
+        if: ${{ !cancelled() }}
+        run: node --test extension/test/*.test.js

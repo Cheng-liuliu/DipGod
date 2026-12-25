@@ -128,6 +128,9 @@ site/
   data/px/             个股 + 主流 ETF 日线，**唯一一份**（构建与前端共用，见「价格存储」）
   data/              构建产物（catalog + 序列，JSON 与 JS 双份）
 api/                 后端（Cloudflare Worker + D1），见「后端」一节
+extension/           Chrome 插件：标出网页里的股票代码，悬停或点图标看最近的买卖信号；只读网站的公开数据，不随网站发布
+  detect.js          识别规则（$、交易所、公司名、常见词排除），content.js 标记与悬停卡片，popup.js 图标弹窗，background.js 取数据
+                     本地试用：chrome://extensions → 开发者模式 → 加载已解压的扩展程序 → 选 extension/；测试：node --test extension/test/*.test.js
 research/
   signals/           买卖信号的调研方案与评估（不存放实现代码，见该目录 README）
 data/raw/            原始数据缓存（可删除后重下）

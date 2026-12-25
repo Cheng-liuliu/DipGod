@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "DipGod: Buy and Sell Signals for Stocks",
+  "short_name": "DipGod",
+  "version": "0.1.0",
+  "description": "See the latest buy or sell signal of any US stock mentioned on the page you are reading.",
+  "homepage_url": "https://dipgod.com/",
+  "minimum_chrome_version": "105",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "DipGod" },
+  "background": { "service_worker": "background.js" },
+  "permissions": ["activeTab", "scripting"],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*", "https://twitter.com/*", "https://*.reddit.com/*", "https://finance.yahoo.com/*",
+        "https://stocktwits.com/*", "https://seekingalpha.com/*"
+      ],
+      "js": ["detect.js", "card.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
