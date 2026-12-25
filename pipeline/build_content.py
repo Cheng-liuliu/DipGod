@@ -96,8 +96,8 @@ def logo(t):
     return f'<i class="ct-logo">{esc(t[:1])}</i>'
 
 
-def stock(t, name=""):
-    return (f'<a class="ct-stock" href="{stock_href(t)}">{logo(t)}<span><b>{esc(t)}</b>'
+def stock(t, name="", href=None):
+    return (f'<a class="ct-stock" href="{href or stock_href(t)}">{logo(t)}<span><b>{esc(t)}</b>'
             + (f"<small>{esc(name)}</small>" if name else "") + "</span></a>")
 
 

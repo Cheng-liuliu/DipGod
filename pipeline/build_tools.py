@@ -70,7 +70,7 @@ def list_rows(low):
         r = sig.get(s["t"])
         tag = f'<em class="sig-tag {"up" if r[1] == "buy" else "down"}">{r[1].capitalize()}, {dt.date.fromisoformat(r[0]):%b} {int(r[0][8:])}</em>' if r else ""
         kind = "etf" if "etf" in s["g"] else "stock " + " ".join(g for g in s["g"] if g in ("sp500", "ndx"))
-        out += (f'<tr data-g="{kind}" data-side="{"low" if low else "high"}" data-r="{s["rsi"]:.1f}" hidden><th scope="row">{bc.stock(s["t"], s["n"])}</th><td><b>{s["rsi"]:.1f}</b></td>'
+        out += (f'<tr data-g="{kind}" data-side="{"low" if low else "high"}" data-r="{s["rsi"]:.1f}" hidden><th scope="row">{bc.stock(s["t"], s["n"], "../app.html#/overview?s=" + s["t"])}</th><td><b>{s["rsi"]:.1f}</b></td>'
                 f'<td class="opt">{s["px"]:,.2f}</td><td class="opt">{bc.signed(s["chg"])}</td><td>{bc.signed(s["dd52"], 0)}</td><td class="opt">{tag}</td></tr>')
     return out
 
