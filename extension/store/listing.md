@@ -36,7 +36,7 @@ Signals are calculated from daily closing prices and updated every trading day b
 - **Category**：Tools（若有 Finance 类的选项，以后台显示的为准）
 - **Language**：English
 - **Store icon**：`extension/icons/128.png`
-- **Screenshots**：`extension/store/1-hover.png`、`2-panel.png`、`3-card.png`、`4-search.png`（1280×800）
+- **Screenshots**：`extension/store/1-hover.png`、`2-panel.png`、`3-badge.png`、`4-history.png`（1280×800）
 - **Small promo tile**：`extension/store/promo-440x280.png`
 - **Homepage URL**：https://dipgod.com/
 - **Support URL**：https://dipgod.com/faq.html
