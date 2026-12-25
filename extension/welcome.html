@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Welcome to DipGod</title>
+<link rel="icon" href="icons/32.png">
+<link rel="stylesheet" href="content.css">
+<link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+<aside id="hint" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg>
+  <b>Click here to pin</b>
+</aside>
+
+<main>
+  <header>
+    <img src="icons/128.png" alt="" width="44" height="44">
+    <h1>Start in 3 steps</h1>
+  </header>
+
+  <section>
+    <div class="text">
+      <h2><span class="n">1</span>Pin DipGod</h2>
+      <p id="pin" class="state" role="status"><i class="dot"></i><span>Not pinned yet</span></p>
+    </div>
+    <div class="art" aria-hidden="true">
+      <div class="bar">
+        <span class="url"></span>
+        <span class="ico ring"><svg viewBox="0 0 24 24"><path d="M20.5 11H19V7a2 2 0 0 0-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4a2 2 0 0 0-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20a2 2 0 0 0 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17a2 2 0 0 0 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"/></svg></span>
+        <span class="face"></span>
+      </div>
+      <div class="menu">
+        <span class="title">Extensions</span>
+        <span class="item"><img src="icons/48.png" alt="" width="20" height="20">DipGod<span class="ico ring"><svg viewBox="0 0 24 24"><path d="M16 9V4h1a1 1 0 0 0 0-2H7a1 1 0 0 0 0 2h1v5a3 3 0 0 1-3 3v2h5.97v7l1 1 1-1v-7H19v-2a3 3 0 0 1-3-3z"/></svg></span></span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="text">
+      <h2><span class="n">2</span>Click a badge</h2>
+      <ul class="key">
+        <li><i class="bdg buy"></i>Buy signal</li>
+        <li><i class="bdg sell"></i>Sell signal</li>
+        <li><i class="bdg none"></i>No recent signal</li>
+      </ul>
+    </div>
+    <div class="art"><span class="try">Try it</span><div class="post"><span class="face"></span><p id="demo">Loading…</p></div></div>
+  </section>
+
+  <section>
+    <div class="text">
+      <h2><span class="n">3</span>Click the icon to see every stock on the page</h2>
+      <button id="open">Open side panel</button>
+    </div>
+    <div class="art" aria-hidden="true">
+      <div class="bar"><span class="url"></span><span class="badge"><img src="icons/48.png" alt="" width="26" height="26"><b>3</b></span><span class="face"></span></div>
+      <div class="window">
+        <div class="lines"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="side" id="side" data-dipgod="off"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="access">
+    <h2>Use DipGod on all sites</h2>
+    <div class="act"><p class="state" role="status"><i class="dot"></i><span></span></p><button></button></div>
+  </section>
+</main>
+<script src="detect.js"></script>
+<script src="card.js"></script>
+<script src="theme.js"></script>
+<script src="access.js"></script>
+<script src="welcome.js"></script>
+</body>
+</html>

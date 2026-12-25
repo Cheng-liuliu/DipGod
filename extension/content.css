@@ -1,0 +1,4 @@
+/* Drawn over the page's own text; no element of the page is changed. */
+::highlight(dipgod) { text-decoration: underline dotted #8a8a93 1.5px; }
+::highlight(dipgod-buy) { text-decoration: underline solid #00b812 2px; }
+::highlight(dipgod-sell) { text-decoration: underline solid #f74d05 2px; }
