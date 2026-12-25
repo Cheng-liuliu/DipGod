@@ -130,7 +130,8 @@ site/
   data/              构建产物（catalog + 序列，JSON 与 JS 双份）
 api/                 后端（Cloudflare Worker + D1），见「后端」一节
 extension/           Chrome 插件：标出网页里的股票代码，悬停看卡片，点图标打开侧边栏（本页股票、搜索）；只读网站的公开数据，不随网站发布
-  detect.js          识别规则（$、交易所、公司名、常见词排除），content.js 标记与悬停卡片，panel.js 侧边栏，welcome.html 安装后打开的使用手册，options.html 设置（所有网站开关），sites.js 点图标才读取的券商与银行，background.js 取数据
+  detect.js          识别规则（$、交易所、公司名、常见词排除），content.js 标记与悬停卡片，panel.js 侧边栏，welcome.html 安装后打开的使用手册，options.html 设置（所有网站开关），sites.js 点图标才读取的券商与银行
+                     上架：pack.sh 生成上传包，store/ 是商店文案、权限说明和截图，background.js 取数据
                      本地试用：chrome://extensions → 开发者模式 → 加载已解压的扩展程序 → 选 extension/；测试：node --test extension/test/*.test.js
 research/
   signals/           买卖信号的调研方案与评估（不存放实现代码，见该目录 README）

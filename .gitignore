@@ -21,3 +21,6 @@ __pycache__/
 api/node_modules/
 api/.wrangler/
 api/.dev.vars
+
+# Chrome 插件上传包（extension/pack.sh 生成）
+dist/
