@@ -106,7 +106,7 @@ GUIDES = {"vol": "what-is-the-vix", "sentiment": "what-is-the-vix", "rates": "in
           "inflation": "inverted-yield-curve", "liquidity": "buy-the-dip", "crypto": "crypto-fear-and-greed-index"}
 
 
-def indicator_page(ind, copy, cat_name, base, near):
+def indicator_page(ind, copy, cat_name, near):
     i, name = ind["id"], copy["names"][ind["id"]]
     lt, unit = ind["latest"], UNITS[ind["unit"]]
     val = f"{lt['value']:,.{ind['dec']}f}{unit}"
@@ -120,17 +120,18 @@ def indicator_page(ind, copy, cat_name, base, near):
             return pct(v, 2)
         return f"{v:+,.{ind['dec']}f}" + (" pp" if ind["unit"] == "%" else "")
     rank = f"{lt['pct_5y']:.0f} / 100" if lt.get("pct_5y") is not None else "—"
-    study = ""
-    if base:
+    study, after = "", load(f"series/{i}").get("after")
+    if after:
+        num = lambda x: f"{x:,.{ind['dec']}f}"  # noqa: E731
+        cells = lambda c: [f"{pct(x[0])} <small>{x[1]}% up</small>" if x else "—" for x in c]  # noqa: E731
         rows = []
-        for b in base["buckets"]:
-            lo, hi = b["lo"], b["hi"]
-            rng = f"below {hi:g}" if lo is None else f"above {lo:g}" if hi is None else f"{lo:g} to {hi:g}"
+        for lo, hi, c in after["rows"]:
             here = (lo is None or lt["value"] >= lo) and (hi is None or lt["value"] < hi)
-            cells = [f"{pct(b['fwd'][k]['med'])} <small>{b['fwd'][k]['win']:.0f}% up</small>" for k in ("3m", "6m", "12m")]
-            rows.append([rng + (" <b>(now)</b>" if here else "")] + cells + [f"{b['n']:,}"])
-        study = ("<h2>S&amp;P 500 after past readings</h2>"
-                 + table(["Reading", "3 months, median", "6 months, median", "12 months, median", "Days"], rows))
+            rng = f"below {num(hi)}" if lo is None else f"above {num(lo)}" if hi is None else f"{num(lo)} to {num(hi)}"
+            rows.append([rng + (" <b>(now)</b>" if here else "")] + cells(c))
+        market = "Bitcoin" if ind["cat"] == "crypto" else "S&amp;P 500"
+        study = (f"<h2>{market} after past readings</h2>"
+                 + table(["Reading", "3 months, median", "6 months, median", "12 months, median"], rows + [["Any month"] + cells(after["any"])]))
     body = f"""<h1>{esc(name)}</h1>
 <p class="pg-lead"><b>{val}</b> on {lt['date']}. {esc(what)}</p>
 {facts([("1-month change", delta(lt.get('chg_1m'))), ("3-month change", delta(lt.get('chg_3m'))),
@@ -147,17 +148,16 @@ def indicator_page(ind, copy, cat_name, base, near):
 
 
 def main():
-    cat, scr, research = (load(n) for n in ("catalog", "screener", "research"))
+    cat, scr = load("catalog"), load("screener")
     copy = english_copy()
     for d in ("stocks", "indicators"):            # stock pages were dropped in 2026-12
         shutil.rmtree(os.path.join(SITE, d), ignore_errors=True)
     urls = []
 
-    base = {b["id"]: b for b in research["base"]}
     cats = copy["cats"]
     for ind in cat["indicators"]:
         near = [x for x in cat["indicators"] if x["cat"] == ind["cat"] and x is not ind][:12]
-        urls.append(indicator_page(ind, copy, cats[ind["cat"]], base.get(ind["id"]), near))
+        urls.append(indicator_page(ind, copy, cats[ind["cat"]], near))
     groups = ""
     for c in cat["categories"]:
         items = "".join(f'<li><a href="{i["id"]}.html">{esc(copy["names"][i["id"]])}</a></li>'

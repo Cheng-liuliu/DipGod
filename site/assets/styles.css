@@ -413,6 +413,20 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .compare-bar .mine-hit[aria-selected="true"] { background: var(--hover); }
 .stats { margin: 20px calc(var(--pad) * -1) 24px; border-block: 1px solid var(--line); }
 .stats > :first-child { padding-inline-start: var(--pad); }
+/* the blocks under a panel's chart run edge to edge like the rest of it */
+:is(#ind-after, #ind-runs, #ind-near, #stk-versus):not(:empty) { margin-top: 28px; }
+:is(#ind-after, #ind-runs, #ind-near, #stk-versus) .table-wrap { margin-inline: calc(var(--pad) * -1); }
+:is(#ind-after, #ind-runs, #ind-near, #stk-versus) :is(th, td):first-child { padding-inline-start: var(--pad); }
+:is(#ind-after, #ind-runs, #ind-near, #stk-versus) :is(th, td):last-child { padding-inline-end: var(--pad); }
+:is(#ind-after, #ind-runs) td:first-child small { margin-inline-start: 8px; padding: 1px 6px; border-radius: 3px; background: var(--ink); color: var(--bg); font-size: 11px; }
+#ind-after td small { color: var(--muted); }
+#ind-after td b { font-weight: 600; }
+@media (max-width: 760px) { #ind-after td small { display: block; } #ind-after td:first-child small { width: fit-content; margin: 2px 0 0; } #ind-runs .block-head { gap: 10px; }
+  #ind-near :is(th:last-child, .spark-cell) { display: none; } #ind-near td.g-name { white-space: normal; overflow-wrap: anywhere; min-width: 96px; } #ind-near :is(th, td):nth-child(3) { padding-inline-end: var(--pad); } }
+#ind-after tr.any td { color: var(--muted); }
+#stk-key .stats { margin-bottom: 0; }
+#stk-key + #stk-trades .stats { margin-top: 0; border-top: 0; }
+#stk-key .pbar { margin: 8px 0 3px; }
 .stat-k { font-size: 12px; color: var(--muted); }
 .stat-v { font-size: 15px; font-weight: 600; }
 .sheet.full { width: 100%; }

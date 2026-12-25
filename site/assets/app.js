@@ -988,7 +988,8 @@
         <div><div class="stat-k">${t("modal.zN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.z_5y == null ? "—" : st.z_5y.toFixed(2)}</div></div>
         <div><div class="stat-k">${t("modal.rangeN", { y: st.pct_window || 5 })}</div><div class="stat-v">${fmtValue(ind, st.min_5y)} – ${fmtValue(ind, st.max_5y)}</div></div>
         <div><div class="stat-k">${t("modal.start")}</div><div class="stat-v">${ind.range[0]}</div></div>
-      </div>`;
+      </div>
+      <div id="ind-after"></div><div id="ind-runs"></div><div id="ind-near"></div>`;
 
     const rbox = $("#ranges");
     RANGES.forEach((r) => {
@@ -1005,9 +1006,55 @@
     compareBar(["i:spx", "i:ndx", "i:vix", "i:dgs10", "i:gold", "i:btc"], paintChart);
 
     $("#chart").innerHTML = `<div class="chart-empty">${t("modal.loading")}</div>`;
-    loadSeries(ind.id).then(paintChart).catch(() => {
+    paintNear(ind);
+    loadSeries(ind.id).then((d) => {
+      if (state.current !== ind.id) return;
+      paintChart(); paintAfter(ind, d.after); paintRuns(ind, d.runs || [], 0, false);
+    }).catch(() => {
       $("#chart").innerHTML = `<div class="chart-empty">${t("modal.error")}</div>`;
     });
+  }
+
+  /* ---- under an indicator's chart: what the market did after past readings (pipeline/readings.py) */
+  const marketOf = (ind) => (ind.cat === "crypto" ? { "zh-TW": "比特幣", ja: "ビットコイン", ko: "비트코인" }[loc] || "Bitcoin" : loc === "zh-TW" ? "標普 500" : "S&P 500");
+  const block = (title, body, side) => '<div class="block-head"><h2>' + esc(title) + "</h2>" + (side || "") + '</div><div class="table-wrap">' + body + "</div>";
+  const heads = (list) => "<thead><tr>" + list.map((h) => "<th>" + esc(h) + "</th>").join("") + "</tr></thead>";
+
+  function paintAfter(ind, a) {
+    if (!a) return;
+    const v = ind.latest.value, f = (x) => fmtValue(ind, x);
+    const cells = (list) => list.map((c) => (c ? `<td><b class="${clsOf(c[0])}">${pctS(c[0], 1)}</b> <small>${esc(t("after.up", { n: c[1] }))}</small></td>` : "<td>—</td>")).join("");
+    $("#ind-after").innerHTML = block(t("after.t", { m: marketOf(ind) }), '<table class="data">' + heads([t("after.read")].concat(["3M", "6M", "1Y"].map((p) => t("after.later", { p: p })))) + "<tbody>" +
+      a.rows.map(([lo, hi, c]) => {
+        const on = (lo == null || v >= lo) && (hi == null || v < hi);
+        return `<tr${on ? ' class="row-on"' : ""}><td>${lo == null ? "&lt; " + f(hi) : hi == null ? "≥ " + f(lo) : f(lo) + " – " + f(hi)}${on ? `<small>${esc(t("after.now"))}</small>` : ""}</td>${cells(c)}</tr>`;
+      }).join("") + `<tr class="any"><td>${esc(t("after.any"))}</td>${cells(a.any)}</tr></tbody></table>`);
+  }
+
+  /* every stay in the chart's red or blue zone, newest first */
+  function paintRuns(ind, runs, k, all) {
+    if (!runs.length) return;
+    const box = $("#ind-runs"), z = runs[k], n = z.rows.length, DAY = 864e5;
+    const long = (a, b) => Math.round((Date.parse(b || ind.latest.date) - Date.parse(a)) / DAY) + 1;
+    const slow = ind.freq === "月" || ind.freq === "季";   // one reading stands for the whole month or quarter
+    const span = (a, b) => (slow ? Math.round((long(a, b) - 1) / 30.4) + (ind.freq === "月" ? 1 : 3) : long(a, b));
+    box.innerHTML = block(t("runs.t", { m: marketOf(ind) }), '<table class="data">' + heads([t("runs.from"), t(slow ? "runs.months" : "runs.days"), t(z.up ? "runs.hi" : "runs.lo")].concat(["3M", "1Y"].map((p) => t("after.later", { p: p })))) + "<tbody>" +
+      z.rows.slice(0, all ? n : 6).map(([a, b, x, m3, y1]) => `<tr${b ? "" : ' class="row-on"'}><td>${slow ? a.slice(0, 7) : a}${b ? "" : `<small>${esc(t("after.now"))}</small>`}</td><td>${span(a, b)}</td><td>${fmtValue(ind, x)}</td>` +
+        `<td class="${clsOf(m3)}">${pctS(m3, 1)}</td><td class="${clsOf(y1)}">${pctS(y1, 1)}</td></tr>`).join("") + "</tbody></table>",
+      '<div class="seg-tabs">' + runs.map((x, i) => `<button type="button" class="${i === k ? "active" : ""}" aria-pressed="${i === k}" data-k="${i}">${esc(ZN.name(x.key, loc))} ${x.up ? "≥" : "≤"} ${nf(x.at, Number.isInteger(x.at) ? 0 : ind.dec)}</button>`).join("") + "</div>") +
+      (n > 6 ? `<button type="button" class="link-btn">${esc(all ? t("dd.less") : t("dd.all", { n: n }))}</button>` : "");
+    box.onclick = (e) => {
+      const b = e.target.closest("[data-k]");
+      if (b) paintRuns(ind, runs, +b.dataset.k, false);
+      else if (e.target.closest(".link-btn")) paintRuns(ind, runs, k, !all);
+    };
+  }
+
+  /* its neighbours in the same group; the list is ordered so that kin sit together */
+  function paintNear(ind) {
+    const all = IND.filter((x) => x.cat === ind.cat), at = all.indexOf(ind);
+    const lo = Math.max(0, Math.min(at - 3, all.length - 7)), rows = all.slice(lo, lo + 7).filter((x) => x !== ind);
+    if (rows.length) $("#ind-near").innerHTML = block(t("near.t"), indTable(rows, true));
   }
 
   function hideSheet() {
@@ -2314,6 +2361,56 @@
     need(["holders", "holdings"], draw);
   }
 
+  /* ---- under a stock's chart: its size, price tag and margins, then its returns beside its sector's */
+  const SECTOR_FUND = { Finance: "XLF", "Consumer Discretionary": "XLY", "Health Care": "XLV", Technology: "XLK", Industrials: "XLI", "Real Estate": "XLRE",
+    Energy: "XLE", Utilities: "XLU", "Basic Materials": "XLB", "Consumer Staples": "XLP", Telecommunications: "XLC" };
+  const rowOf = (tk) => SCR_ROWS.find((r) => r.t === tk);
+  /* revenue and profit over the last four quarters, or the last full year */
+  function lastYear(d) {
+    const age = (r) => (Date.parse(SCR.as_of) - Date.parse(r[0])) / 864e5, sum = (l, i) => l.reduce((a, r) => a + r[i], 0);
+    // four quarters in a row end nine months apart
+    const four = (l) => l.length === 4 && l.every((r) => r[1] != null && r[2] != null) && Math.abs((Date.parse(l[3][0]) - Date.parse(l[0][0])) / 864e5 - 273) < 20;
+    const q = d.q.slice(-4), was = d.q.slice(-8, -4), a = d.a[d.a.length - 1], b = d.a[d.a.length - 2];
+    if (four(q) && age(q[3]) < 200) {
+      const joined = four(was) && Math.abs((Date.parse(q[0][0]) - Date.parse(was[3][0])) / 864e5 - 91) < 20;
+      const before = joined ? sum(was, 1) : null;
+      return { rev: sum(q, 1), net: sum(q, 2), was: before };
+    }
+    return a && a[1] != null && age(a) < 480 ? { rev: a[1], net: a[2], was: b ? b[1] : null } : null;
+  }
+
+  function paintKey(s) {
+    const box = $("#stk-key"), d = (window.DIPGOD_CO || {})[s.t], ctx = state.stockCtx, fund = (s.g || []).indexOf("etf") >= 0;
+    if (!box || state.stock !== s || !box.dataset.ready) return;
+    // d.x: a preferred share or a note, whose price is not the price of the company
+    const y = d && lastYear(d), cap = s.cap >= .05 && !(d && d.x) ? s.cap * 1e9 : null, usd = d && (!d.cur || d.cur === "USD");
+    const out = [], put = (k, v, c) => out.push(`<div><div class="stat-k">${esc(t(k))}</div><div class="stat-v ${c || ""}">${v}</div></div>`);
+    if (cap) put("key.cap", money(cap));
+    if (!fund && y) {
+      if (cap && usd) {
+        put("key.pe", y.net > 0 ? nf(cap / y.net, 1) : "—");
+        put("key.ps", y.rev > 0 ? nf(cap / y.rev, 1) : "—");
+      }
+      if (y.rev > 0 && y.net != null) put("key.margin", nf(y.net / y.rev * 100, 1) + "%");
+      if (y.was > 0) put("key.growth", pctS((y.rev / y.was - 1) * 100, 1), clsOf(y.rev - y.was));
+    }
+    if (ctx && ctx.n > 200) {
+      const c = ctx.c.slice(-252), lo = Math.min(...c), hi = Math.max(...c);
+      put("key.range", `${nf(lo, hi < 100 ? 2 : 0)} – ${nf(hi, hi < 100 ? 2 : 0)}<div class="pbar"><u style="inset-inline-start:${Math.min(98, (s.px - lo) / (hi - lo || 1) * 100).toFixed(1)}%"></u></div>`);
+    }
+    box.innerHTML = out.length ? '<div class="stats">' + out.join("") + "</div>" : "";
+  }
+
+  function paintVersus(s) {
+    const spy = rowOf("SPY"), fund = rowOf(SECTOR_FUND[s.s]), rows = [s].concat(fund && fund !== s ? fund : [], spy && spy !== s ? spy : []);
+    if (rows.length < 2) return;
+    const name = (r) => (r === s ? `<b>${esc(s.t)}</b>` : r === spy ? "S&amp;P 500" : esc(sectorName(s.s)));
+    const box = $("#stk-versus");
+    box.innerHTML = block(t(rows.length > 2 ? "versus.t" : "stk.vs"), '<table class="data">' + heads(["", "1M", "3M", "1Y"]) + "<tbody>" + rows.map((r) =>
+      `<tr${r === s ? "" : ` class="clickable" tabindex="0" data-t="${r.t}"`}><td>${name(r)}</td>` + ["r1m", "r3m", "r12m"].map((k) => `<td class="${clsOf(r[k])}">${pctS(r[k], 1)}</td>`).join("") + "</tr>").join("") + "</tbody></table>");
+    box.onclick = (e) => { const tr = e.target.closest("[data-t]"); if (tr) openStockModal(rowOf(tr.dataset.t)); };
+  }
+
   /* the companies of the same industry closest in size, larger ones first */
   function paintPeers(s) {
     if (!s.i) return [];
@@ -2368,7 +2465,7 @@
           '<span id="stk-pats"></span></div>' +
         '<div class="ranges" id="stk-ranges"></div>' +
       "</div>" +
-      '<div class="chart-box" id="chart"></div><div class="compare-bar" id="compare"></div><div id="stk-trades"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
+      '<div class="chart-box" id="chart"></div><div class="compare-bar" id="compare"></div><div id="stk-key"></div><div id="stk-trades"></div><div id="stk-versus"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
 
     const rb = $("#stk-ranges");
     rb.innerHTML = STK_RANGES.map((r) => '<button class="range-btn' +
@@ -2383,7 +2480,8 @@
     paintHeld(s);
     const near = paintPeers(s);
     compareBar(["i:spx", "i:ndx"].concat(near.slice(0, 4).map((r) => "s:" + r.t)), () => { if (state.stockSig) paintStockChart(s, state.stockCtx, state.stockSig); });
-    window.DIPGOD_COMPANY.onSheet(s);
+    paintVersus(s);
+    window.DIPGOD_COMPANY.onSheet(s, () => { if (state.stock === s) { $("#stk-key").dataset.ready = 1; paintKey(s); } });
 
     $("#chart").innerHTML = '<div class="chart-empty">' + t("modal.loading") + "</div>";
     const got = {};
@@ -2394,6 +2492,7 @@
       if (!got.px) { paintStockChart(s, null, null); return; }
       state.stockCtx = buildCtx(got.px, got.bench);
       state.stockSig = stockSignals(state.stockCtx);
+      paintKey(s);
       paintStockChart(s, state.stockCtx, state.stockSig);
       renderStockTrades(state.stockCtx, state.stockSig);
     };
