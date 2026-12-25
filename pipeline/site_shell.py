@@ -42,6 +42,12 @@ TOOLS = [
 # n.pricing to i18n-site.js, then set its last field to True.
 LINKS = [("n.tools", "Tools", "tools/index.html", True), ("n.learn", "Learn", "learn/index.html", True), ("n.pricing", "Pricing", "pricing.html", False)]
 
+# Outside links shown as badges under the footer's introduction, one at a time; site.js turns to
+# the next when there are several. Each is written as given: directories look for their own link.
+BADGES = [
+    '<a href="https://postlaunchkit.com/directory/">Listed on PostLaunchKit</a>',
+]
+
 MARK = ('<svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/>'
         '<path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg>')
 THEME = ('<script>(function(){try{var p=localStorage.getItem("dipgod.theme")||"system";document.documentElement.dataset.theme='
@@ -116,11 +122,12 @@ def footer(root=""):
     company = "".join([link(root + "tools/index.html", "n.tools"), link(root + "learn/index.html", "n.learn"), link(root + "about.html", "s.about"), link(root + "faq.html", "s.faq"),
                        link("mailto:contact@dipgod.com", "s.contact"), link(root + "privacy.html", "mine.privacy"),
                        link(root + "terms.html", "mine.terms")])
+    badges = "".join(f"<li{'' if i else ' class=' + chr(34) + 'on' + chr(34)}>{b}</li>" for i, b in enumerate(BADGES))
     return f"""<footer class="lp-foot">
   <canvas class="lp-wave" aria-hidden="true"></canvas>
   <div class="lp-wrap">
     <div class="lp-cols">
-      <div class="lp-about"><a class="lp-brand" href="{root}index.html">{MARK}<b>DipGod</b></a><p data-l="f.about">{W["f.about"]}</p></div>
+      <div class="lp-about"><a class="lp-brand" href="{root}index.html">{MARK}<b>DipGod</b></a><p data-l="f.about">{W["f.about"]}</p><ul class="lp-badges">{badges}</ul></div>
       {cols}<nav><h3>DipGod</h3>{company}</nav>
     </div>
     <div class="lp-legalese"><p>© <span data-year>2026</span> DipGod. <span data-l="f.rights">{W["f.rights"]}</span></p><p data-l="footer.disc">{W["footer.disc"]}</p></div>

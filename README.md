@@ -212,6 +212,8 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
 **文章**（`site/learn/`）：`content/learn/*.md`，一篇一个文件，开头写标题、描述、相关功能与文章、参考来源。至少 4 个参考来源、
 5 个站内链接，数字尽量用 `{…}` 从当天数据取；写死的结论用 `holds` 声明，数据不再支持时构建会提示。
 
+**页脚外链徽标**：在 `site_shell.py` 的 `BADGES` 加一行链接，再运行 `python3 pipeline/site_shell.py`。一次显示一个，多于一个时每 5 秒轮播。
+
 **Pricing** 已在 `site_shell.py` 的 `LINKS` 预留，页面做好后把最后一项改为 `True` 即显示。
 
 - 域名：默认 `https://dipgod.com`。首次绑定要在仓库 Settings → Pages → Custom domain 填 `dipgod.com`，再到域名商处把 DNS 指向 GitHub Pages；

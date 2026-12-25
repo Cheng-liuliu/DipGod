@@ -31,6 +31,7 @@
       }
       paint();
       document.querySelectorAll(".lp-wave").forEach(wave);
+      document.querySelectorAll(".lp-badges").forEach(badges);
     }
   };
 
@@ -107,6 +108,18 @@
       }).join("") + "</div>";
     };
     el.innerHTML = row(false) + row(true);
+  }
+
+  /* the footer's badges take turns; the one being pointed at or focused stays */
+  function badges(el) {
+    var all = el.children, i = 0;
+    if (all.length < 2) return;
+    setInterval(function () {
+      if (document.hidden || el.matches(":hover, :focus-within")) return;
+      all[i].classList.remove("on");
+      i = (i + 1) % all.length;
+      all[i].classList.add("on");
+    }, 5000);
   }
 
   /* A slow sea of dots behind the first screen, the closing band and the footer: green in the dips,
