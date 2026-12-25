@@ -1,0 +1,39 @@
+name: 合并前检查
+
+# 只跑不依赖数据的检查，一分钟左右出结果；抓数据和核对数据仍由 daily-update.yml 在发布前做。
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+# 同一个 PR 又推了新提交时，旧的那次不必跑完
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'       # 后端测试用到 Node 自带的 SQLite
+
+      # 某一步失败时其余照跑，一次看全所有问题
+      - name: 页面、图表和翻译
+        run: python3 pipeline/verify_code.py
+      - name: Python 语法
+        if: ${{ !cancelled() }}
+        run: python3 -m compileall -q pipeline serve.py
+      - name: 已发布的信号不变
+        if: ${{ !cancelled() }}
+        run: python3 pipeline/test_signal_log.py
+      - name: 后端
+        if: ${{ !cancelled() }}
+        run: npm --prefix api test
