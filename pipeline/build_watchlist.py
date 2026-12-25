@@ -23,7 +23,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import RAW, SITE_DATA, save_json  # noqa: E402
+from common import RAW, SITE_DATA, save_json, tidy_name  # noqa: E402
 
 
 def load(path):
@@ -43,7 +43,7 @@ def main():
         t = (t or "").strip().upper()
         if not t:
             return
-        e = items.setdefault(t, {"t": t, "n": name or t, "src": 0,
+        e = items.setdefault(t, {"t": t, "n": tidy_name(name or t), "src": 0,
                                  "rank": None, "mentions": None,
                                  "rank24": None, "sig": ""})
         e["src"] |= bit

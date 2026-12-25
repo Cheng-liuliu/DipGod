@@ -71,6 +71,22 @@
   const logo = (tk, big) => pic(tk ? "assets/logos/" + encodeURIComponent(tk) + ".webp" : "", (tk || "·").charAt(0), "logo" + (big ? " big" : ""));
   const avatar = (f, cls) => pic(f.img ? "assets/filers/" + f.id + ".webp" : "",
     f.name.split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join(""), "ava" + (cls ? " " + cls : ""));
+  /* flags and coins are drawn files, because Windows has no flag emoji */
+  const flag = (id, big) => `<img class="flag${big ? " big" : ""}" src="assets/flags/${id}.svg" alt="" width="${big ? 30 : 18}" height="${big ? 20 : 12}">`;
+  const COINS = { btc: ["btc"], btc_dominance: ["btc"], eth: ["eth"], eth_btc: ["eth", "btc"], usdt_dominance: ["usdt"], usdt_supply: ["usdt"] };
+  const coin = (id, big) => (COINS[id] || []).map((c) => `<img class="coin${big ? " big" : ""}" src="assets/coins/${c}.svg" alt="" width="${big ? 22 : 16}" height="${big ? 22 : 16}">`).join("");
+
+  /* dates the way the reader's language writes them */
+  const dateFmt = {};
+  function day(d, opts, key) {
+    const k = loc + key;
+    try {
+      dateFmt[k] = dateFmt[k] || new Intl.DateTimeFormat(loc, Object.assign({ timeZone: "UTC" }, opts));
+      return dateFmt[k].format(new Date(d.slice(0, 10) + "T00:00:00Z"));
+    } catch (e) { return d; }
+  }
+  const fullDay = (d) => day(d, { year: "numeric", month: "short", day: "numeric" }, "d");
+  const monthDay = (d) => day(d, { year: "numeric", month: "short" }, "m");
   // one address per build, so files of two builds never mix
   const VERSION = "?v=" + String((window.DIPGOD_CATALOG || {}).generated_at || "").replace(/\D/g, "");
   const lazyLoad = (src, cb) => {
@@ -222,12 +238,12 @@
 
     renderHist();
     $("#snapshot").innerHTML = KEY_MARKETS.map((id) => BY_ID[id]).filter(Boolean).map((i) =>
-      `<button class="cell" data-ind="${i.id}"><span class="cell-k">${esc(indName(i))}</span>
+      `<button class="cell" data-ind="${i.id}"><span class="cell-k">${coin(i.id)}${esc(indName(i))}</span>
         <span class="cell-v"><b>${fmtValue(i, i.latest.value)}${i.unit === "%" ? "%" : ""}</b>
         <span class="${deltaClass(i, i.latest.chg_1m)}">${fmtDelta(i, i.latest.chg_1m)}</span><small>1M</small></span>
         ${indSpark(i)}</button>`).join("");
     const st = window.DIPGOD_STATS || {};
-    $("#freshness").textContent = t("data.asof", { d: st.as_of || comp.as_of });
+    $("#freshness").textContent = t("data.asof", { d: fullDay(st.as_of || comp.as_of) });
   }
 
   /* the file keeps daily points for recent years and monthly ones before that; long
@@ -279,7 +295,7 @@
     c.dataset.id = ind.id;
     const pct = ind.latest.pct_5y, zones = ZN.of(ind.id);
     c.innerHTML = `
-      <div class="card-name">${zoneTag(ZN.hit(zones, ind.latest.value))}${indName(ind)}</div>
+      <div class="card-name">${zoneTag(ZN.hit(zones, ind.latest.value))}${coin(ind.id)}${indName(ind)}</div>
       <div class="card-val"><b>${fmtValue(ind, ind.latest.value)}</b><span>${unitOf(ind)}</span>
         ${pct == null ? "" : `<span class="pctl">${t("card.pctl")} ${pct.toFixed(0)}%</span>`}</div>
       <div class="spark">${sparkline(ind.spark, { zones: zones, tone: ind.chg === "pct" ? sparkTone(ind.spark) : 0 })}</div>
@@ -328,7 +344,7 @@
       sec.appendChild(grid);
       host.appendChild(sec);
     });
-    $("#count").textContent = t("count", { n: shown, total: IND.length });
+    $("#count").textContent = shown < IND.length ? t("count", { n: shown, total: IND.length }) : "";
   }
 
   function renderChips() {
@@ -561,7 +577,7 @@
         const base = Math.max(m.t + 2, Math.min(m.t + ph - 2, my + (sell ? -17 : 17)));
         s += `<polygon points="${mx.toFixed(1)},${apex.toFixed(1)} ${(mx - 5).toFixed(1)},${base.toFixed(1)} ` +
           `${(mx + 5).toFixed(1)},${base.toFixed(1)}" fill="${col}" stroke="${C.halo}" stroke-width="1.2" ` +
-          `stroke-linejoin="round" opacity=".95"><title>${mk.d} · ${esc(t(sell ? "scr.sell" : "scr.buy"))}</title></polygon>`;
+          `stroke-linejoin="round" opacity=".95"><title>${fullDay(mk.d)} · ${esc(t(sell ? "scr.sell" : "scr.buy"))}</title></polygon>`;
       });
     }
 
@@ -574,7 +590,7 @@
     if (!timeOK) {
       for (let k = 0; k < nlab; k++) {
         const i = Math.round((k * (pts.length - 1)) / (nlab - 1));
-        ticks.push({ x: X(i), label: pts[i][0].slice(0, pts.length > 900 ? 4 : 7) });
+        ticks.push({ x: X(i), label: pts.length > 900 ? pts[i][0].slice(0, 4) : monthDay(pts[i][0]) });
       }
     } else if (spanYears > 4) {
       const yr0 = new Date(t0).getUTCFullYear();
@@ -590,10 +606,11 @@
         x: m.l + ((Date.UTC(y, 0, 1) - t0) / tSpan) * pw, label: String(y)
       }));
     } else {
-      for (let k = 0; k < nlab; k++) {
-        const at = t0 + (k * tSpan) / (nlab - 1);
-        ticks.push({ x: m.l + (k * pw) / (nlab - 1),
-                     label: new Date(at).toISOString().slice(0, 7) });
+      const fit = Math.max(2, Math.min(nlab, Math.floor(pw / (textW(monthDay(pts[0][0]), 10.5) + 30)) + 1));
+      for (let k = 0; k < fit; k++) {
+        const at = t0 + (k * tSpan) / (fit - 1);
+        ticks.push({ x: m.l + (k * pw) / (fit - 1),
+                     label: monthDay(new Date(at).toISOString()) });
       }
     }
     ticks.forEach(({ x, label }) => {
@@ -604,8 +621,9 @@
 
     const legend = cmpInd ? [[indName(ind), color], [indName(cmpInd), cColor]] : [];
     let lx = m.l + 1;
+    const fits = legend.reduce((w, [n]) => w + textW(n, 12) + 43, 0) - 22 <= W - lx;
     legend.forEach(([n, c]) => {
-      const nm = fitText(n, 12, pw * 0.42);
+      const nm = fits ? n : fitText(n, 12, pw * 0.42);
       s += `<line x1="${lx}" y1="${m.t - 16}" x2="${lx + 14}" y2="${m.t - 16}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>` +
         `<text x="${lx + 21}" y="${m.t - 12}" font-size="12" fill="${C.legend}">${esc(nm)}</text>`;
       lx += 21 + textW(nm, 12) + 22;
@@ -685,7 +703,7 @@
       const pct = p0 ? (p1 / p0 - 1) * 100 : 0;
       const tone = pct >= 0 ? "#2bd94a" : "#ff7a45";
       const html = '<b style="color:' + tone + '">' + (pct > 0 ? "+" : "") + pct.toFixed(2) + "%</b>" +
-        "<br>" + pts[a][0] + " → " + pts[b][0] +
+        "<br>" + fullDay(pts[a][0]) + " → " + fullDay(pts[b][0]) +
         "<br>" + fmtValue(ind, p0) + " → " + fmtValue(ind, p1);
       const rect = svg.getBoundingClientRect();
       tip.innerHTML = html;
@@ -706,12 +724,12 @@
       hy.setAttribute("y1", y); hy.setAttribute("y2", y);
       hv.innerHTML = tag(pts[i][1], y, inkAt(pts[i][1], C.ink));
       hd.setAttribute("fill", inkAt(pts[i][1], color));
-      const dw = textW(pts[i][0], 10.5) + 14, dx = Math.max(m.l, Math.min(W - m.r - dw, x - dw / 2));
+      const dt = fullDay(pts[i][0]), dw = textW(dt, 10.5) + 14, dx = Math.max(m.l, Math.min(W - m.r - dw, x - dw / 2));
       ht.innerHTML = `<rect x="${dx.toFixed(1)}" y="${H - 22}" width="${dw.toFixed(1)}" height="19" rx="3" fill="${C.ink}"/>` +
-        `<text x="${(dx + dw / 2).toFixed(1)}" y="${H - 8.6}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${C.halo}">${pts[i][0]}</text>`;
+        `<text x="${(dx + dw / 2).toFixed(1)}" y="${H - 8.6}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${C.halo}">${dt}</text>`;
       if (!cmpInd) { hd2.style.display = "none"; tip.classList.remove("on"); return; }   // the axes already say it
       const key = (c) => `<i style="background:${c}"></i>`, chg = (v, base) => (rebased ? " · " + pctLab(rel(v, base)) : "");
-      let html = `<b>${pts[i][0]}</b><br>${key(C.dark ? color : "#fff")}${indName(ind)} <b>${fmtValue(ind, pts[i][1])}</b> ${unitOf(ind)}${chg(pts[i][1], vals[i0])}`;
+      let html = `<b>${fullDay(pts[i][0])}</b><br>${key(C.dark ? color : "#fff")}${indName(ind)} <b>${fmtValue(ind, pts[i][1])}</b> ${unitOf(ind)}${chg(pts[i][1], vals[i0])}`;
       if (cmpInd && cvals[i] != null) {
         hd2.style.display = "";
         hd2.setAttribute("cx", x); hd2.setAttribute("cy", CY(cvals[i]));
@@ -909,9 +927,9 @@
 
   function renderSheet(ind) {
     $("#btnFull").style.display = "";
-    $("#sheetTitle").textContent = indName(ind);
+    $("#sheetTitle").innerHTML = coin(ind.id, true) + "<span>" + esc(indName(ind)) + "</span>";
     $("#sheetMeta").innerHTML =
-      `<span>${catMeta(ind.cat).name}</span><span>${t("freq." + ind.freq)}</span><span>${ind.latest.date}</span>`;
+      `<span>${catMeta(ind.cat).name}</span><span>${t("freq." + ind.freq)}</span><span>${fullDay(ind.latest.date)}</span>`;
     const st = ind.latest;
     const opts = IND.filter((x) => x.id !== ind.id)
       .sort((a, b) => indName(a).localeCompare(indName(b)))
@@ -1076,7 +1094,7 @@
   };
   const clsOf = (v) => (v == null ? "flat" : v > 0 ? "up" : v < 0 ? "down" : "flat");
   function heatBg(v) {
-    if (v == null) return "transparent";
+    if (v == null || Math.abs(v) < 0.05) return "transparent";   // reads as 0.0%
     const a = Math.min(0.62, Math.abs(v) / 12 * 0.54 + 0.07);
     return v >= 0 ? `rgba(0,193,4,${a})` : `rgba(247,77,5,${a})`;
   }
@@ -1089,6 +1107,13 @@
     hk: "中國香港", kr: "韓國", in: "印度", au: "澳大利亞", br: "巴西", ca: "加拿大"
   };
   const marketName = (m) => (loc === "zh-TW" ? MARKET_ZH[m.id] || m.name : m.name);
+
+  /* a chart drawn at another width, before a phone was turned or on a page that was hidden then */
+  function refitCharts() {
+    document.querySelectorAll(".chart-box").forEach((h) => {
+      if (h._chart && h.clientWidth && h.clientWidth !== h._chart.w) drawChart(h, ...h._chart.args);
+    });
+  }
 
   /* ---------------------------------------------------------------- router */
   function routeFromHash() {
@@ -1138,6 +1163,7 @@
     }
     if (r === "holdings") renderHoldings();
     if (r === "research") window.DIPGOD_TOOLS.sync();
+    setTimeout(refitCharts, 0);
   }
 
   /* ---------------------------------------------------------------- overview extras */
@@ -1189,11 +1215,11 @@
   function renderHeatStrips() {
     const cols = [["d", "1D"], ["w", "1W"], ["m", "1M"], ["m3", "3M"]];
     const table = (rows) => '<table class="data heat mini"><thead><tr><th></th>' + cols.map((c) => "<th>" + c[1] + "</th>").join("") + "</tr></thead><tbody>" +
-      rows.map((r) => `<tr><td class="g-name">${esc(r.n)}</td>` + cols.map(([k]) =>
+      rows.map((r) => `<tr><td class="g-name">${r.f ? flag(r.f) : ""}${esc(r.n)}</td>` + cols.map(([k]) =>
         `<td class="heat-cell" style="background:${heatBg(r.ret[k])}">${pctS(r.ret[k], 1)}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
     const by = (a, b) => (b.ret.m || 0) - (a.ret.m || 0);
     if (SECTORS) $("#ov-sectors").innerHTML = table(SECTORS.sectors.slice().sort(by).map((s) => ({ n: sectorName(s.name), ret: s.ret })));
-    if (GLOBAL) $("#ov-global").innerHTML = table(GLOBAL.markets.slice().sort(by).slice(0, 11).map((m) => ({ n: m.index, ret: m.ret })));
+    if (GLOBAL) $("#ov-global").innerHTML = table(GLOBAL.markets.slice().sort(by).slice(0, 11).map((m) => ({ n: m.index, f: m.id, ret: m.ret })));
   }
 
   /* the latest few on each side */
@@ -1343,6 +1369,11 @@
     if (GLOBAL) paintGlobal();
   }
 
+  /* a pair such as eurusd shows both sides */
+  const FX_FLAG = { eur: "eu", usd: "us", jpy: "jp", cny: "cn" };
+  const flags = (m, isFx, big) => (isFx ? [m.id.slice(0, 3), m.id.slice(3)].map((c) => FX_FLAG[c]).filter(Boolean) : [m.id]).map((id) => flag(id, big)).join("");
+  const fxDec = (f) => (f.px >= 20 ? 2 : 4);
+
   function paintGlobal() {
     const p = state.globalPeriod;
     const rows = GLOBAL.markets.slice().sort((x, y) => {
@@ -1350,17 +1381,20 @@
       return (yv == null ? -1e9 : yv) - (xv == null ? -1e9 : xv);
     });
 
+    /* both tables share one set of columns, so their figures line up */
+    const cols = '<colgroup><col class="n"><col>' + GPERIODS.map(() => "<col>").join("") + '<col class="ma"><col class="sp"></colgroup>';
+    const tail = (m) => "<td>" + t(m.above200 ? "col.above" : "col.below") + "</td>" +
+      '<td class="spark-cell">' + sparkline(m.spark, { tone: (m.ret.y1 || 0) >= 0 ? 1 : -1 }) + "</td></tr>";
+
     /* the table is the heatmap: click a period to sort by it */
-    $("#global-table").innerHTML = '<table class="data heat pin"><thead><tr><th>' + t("global.market") + "</th>" +
+    $("#global-table").innerHTML = '<table class="data heat pin">' + cols + "<thead><tr><th>" + t("global.market") + "</th><th>" + t("col.last") + "</th>" +
       GPERIODS.map(([k, name]) => "<th" + (k === p ? ' aria-sort="descending"' : "") + '><button data-p="' + k + '">' +
         name + (k === p ? " ↓" : "") + "</button></th>").join("") +
       "<th>" + t("col.ma200") + "</th><th></th></tr></thead><tbody>" +
       rows.map((m) => '<tr class="clickable" tabindex="0" data-id="' + m.id + '">' +
-        '<td class="g-name">' + esc(marketName(m)) + "<small>" + esc(m.index) + "</small></td>" +
+        '<td class="g-name">' + flag(m.id) + esc(marketName(m)) + "<small>" + esc(m.index) + "</small></td><td>" + nf(m.px, m.px >= 1000 ? 0 : 2) + "</td>" +
         GPERIODS.map(([k]) => '<td class="heat-cell" style="background:' + heatBg(m.ret[k]) + '">' +
-          pctS(m.ret[k], 1) + "</td>").join("") +
-        "<td>" + t(m.above200 ? "col.above" : "col.below") + "</td>" +
-        '<td class="spark-cell">' + sparkline(m.spark, { tone: (m.ret[p] || 0) > 0 ? 1 : -1 }) + "</td></tr>").join("") +
+          pctS(m.ret[k], 1) + "</td>").join("") + tail(m)).join("") +
       "</tbody></table>";
     $("#global-table").querySelectorAll("button[data-p]").forEach((b) => {
       b.addEventListener("click", () => { state.globalPeriod = b.dataset.p; paintGlobal(); });
@@ -1372,13 +1406,11 @@
       });
     });
 
-    $("#fx-table").innerHTML = '<table class="data pin"><thead><tr>' +
-      "<th>" + t("col.name") + "</th><th>" + t("global.rate") + "</th>" +
-      "<th>1D</th><th>1W</th><th>1M</th><th>3M</th><th>YTD</th></tr></thead><tbody>" +
+    $("#fx-table").innerHTML = '<table class="data pin">' + cols + "<thead><tr><th>" + t("col.name") + "</th><th>" + t("col.last") + "</th>" +
+      GPERIODS.map(([, name]) => "<th>" + name + "</th>").join("") + "<th>" + t("col.ma200") + "</th><th></th></tr></thead><tbody>" +
       GLOBAL.fx.map((f) => '<tr class="clickable" tabindex="0" data-fx="' + f.id + '">' +
-        '<td class="g-name">' + esc(f.name) + "</td><td>" + f.px.toFixed(4) + "</td>" +
-        ["d", "w", "m", "m3", "ytd"].map((k) => '<td class="' + clsOf(f.ret[k]) + '">' +
-          pctS(f.ret[k], 2) + "</td>").join("") + "</tr>").join("") +
+        '<td class="g-name">' + flags(f, true) + esc(f.name) + "</td><td>" + nf(f.px, fxDec(f)) + "</td>" +
+        GPERIODS.map(([k]) => '<td class="' + clsOf(f.ret[k]) + '">' + pctS(f.ret[k], 2) + "</td>").join("") + tail(f)).join("") +
       "</tbody></table>";
     $("#fx-table").querySelectorAll("tr[data-fx]").forEach((tr) => {
       tr.addEventListener("click", () => {
@@ -1762,10 +1794,10 @@
     state.stock = null;
     showSheet("g=" + m.id);
     $("#btnFull").style.display = "none";
-    $("#sheetTitle").textContent = title;
-    $("#sheetMeta").innerHTML = "<span>" + esc(m.symbol) + "</span><span>" + esc(m.date) + "</span>" +
+    $("#sheetTitle").innerHTML = flags(m, isFx, true) + "<span>" + esc(title) + "</span>";
+    $("#sheetMeta").innerHTML = "<span>" + esc(m.symbol) + "</span><span>" + esc(fullDay(m.date)) + "</span>" +
       (isFx ? "" : "<span>" + (m.above200 ? t("global.above") : t("global.below")) + "</span>");
-    const dec = isFx ? 4 : (m.px >= 1000 ? 0 : 2);
+    const dec = isFx ? fxDec(m) : (m.px >= 1000 ? 0 : 2);
     $("#sheetBody").innerHTML =
       '<div class="sheet-top">' +
         '<div class="sheet-val">' + nf(m.px, dec) + "</div>" +
@@ -2119,7 +2151,7 @@
     const log = $("#scr-rules"), ver = SCR.rules || [];
     log.hidden = !ver.length;
     log.innerHTML = ver.length ? '<p class="note"><b>' + esc(t("scr.rules")) + "</b>" + ver.slice().reverse()
-      .map((x) => "<br>" + x.d + " · " + esc(x.text[loc] || x.text.en)).join("") + "</p>" : "";
+      .map((x) => "<br>" + fullDay(x.d) + " · " + esc(x.text[loc] || x.text.en)).join("") + "</p>" : "";
 
     const asof = $("#scr-asof");
     if (asof) {
@@ -2276,8 +2308,8 @@
       cell(t("stk.avg"), pctS(mean("r"), 1), clsOf(mean("r"))) + cell(t("stk.vs"), pctS(mean("vs"), 1), clsOf(mean("vs"))) + "</div>" +
       '<div class="table-wrap"><table class="scr"><thead><tr><th>' + esc(t("scr.buy")) + "</th><th>" + esc(t("scr.col.price")) + "</th><th>" + esc(t("scr.sell")) + "</th><th>" +
       esc(t("scr.col.price")) + "</th><th>" + esc(t("stk.result")) + '</th><th class="c-m">' + esc(t("stk.vs")) + "</th></tr></thead><tbody>" +
-      ps.slice(-8).reverse().map((p) => "<tr><td>" + ctx.d[p.e] + "</td><td>" + nf(ctx.c[p.e], 2) + "</td><td>" +
-        (p.open ? '<span class="muted">' + esc(t("stk.open")) + "</span>" : ctx.d[p.x]) + "</td><td>" + nf(ctx.c[p.x], 2) + '</td><td class="' + clsOf(p.r) + '">' + pctS(p.r, 1) +
+      ps.slice(-8).reverse().map((p) => "<tr><td>" + fullDay(ctx.d[p.e]) + "</td><td>" + nf(ctx.c[p.e], 2) + "</td><td>" +
+        (p.open ? '<span class="muted">' + esc(t("stk.open")) + "</span>" : fullDay(ctx.d[p.x])) + "</td><td>" + nf(ctx.c[p.x], 2) + '</td><td class="' + clsOf(p.r) + '">' + pctS(p.r, 1) +
         '</td><td class="c-m ' + clsOf(p.vs) + '">' + pctS(p.vs, 1) + "</td></tr>").join("") + "</tbody></table></div>";
   }
 
@@ -2290,7 +2322,7 @@
     showSheet("s=" + encodeURIComponent(s.t));
     $("#btnFull").style.display = "none";
     $("#sheetTitle").innerHTML = logo(s.t, true) + "<span>" + esc(s.t + " · " + s.n) + "</span>";
-    $("#sheetMeta").innerHTML = "<span>" + esc(sectorName(s.s)) + "</span><span>" + esc(SCR.as_of) + "</span>";
+    $("#sheetMeta").innerHTML = "<span>" + esc(sectorName(s.s)) + "</span><span>" + esc(fullDay(SCR.as_of)) + "</span>";
 
     const sig = lastSignal(s), chg = [["1D", s.chg, 2], ["1M", s.r1m, 1], ["3M", s.r3m, 1], ["1Y", s.r12m, 1]];
     $("#sheetBody").innerHTML =
@@ -2380,7 +2412,7 @@
     if (HOLDINGS) add(t("nav.holdings"), HOLDINGS.filers.filter((f) => (f.name + " " + f.person).toLowerCase().includes(s)).slice(0, 6)
       .map((f) => ({ b: f.name, n: f.person, img: avatar(f, "xs"), go: () => openFiler(f.id) })));
     if (GLOBAL) add(t("global.title"), GLOBAL.markets.filter((m) => (marketName(m) + " " + m.name + " " + m.index).toLowerCase().includes(s))
-      .map((m) => ({ b: marketName(m), n: m.index, go: () => openMarketModal(m, "market") })));
+      .map((m) => ({ b: marketName(m), n: m.index, img: flag(m.id), go: () => openMarketModal(m, "market") })));
     add(t("search.pages"), pages.filter((p) => (p.b + " " + p.n).toLowerCase().includes(s)));
     return out;
   }
@@ -2487,9 +2519,7 @@
       clearTimeout(rz);
       rz = setTimeout(() => {
         if (state.full && state.current) { paintChart(); return; }
-        document.querySelectorAll(".chart-box").forEach((h) => {
-          if (h._chart && h.clientWidth && h.clientWidth !== h._chart.w) drawChart(h, ...h._chart.args);
-        });
+        refitCharts();
       }, 120);
     });
     // indicator rows open from the mouse and the keyboard alike

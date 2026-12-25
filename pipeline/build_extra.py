@@ -239,11 +239,11 @@ def build_crypto():
                 dom_usdt.append([d, uv / mc * 100])
 
     if dom_btc:
-        out.append(("btc_dominance", "BTC 市值占比", None, "%", 1, "日", "CoinMarketCap", "BTC.D", -1, "pct", 0,
+        out.append(("btc_dominance", "BTC 市值占比", None, "%", 1, "日", "CoinMarketCap", "BTC.D", -1, "abs", 0,
                     "比特币市值占全部加密货币总市值的比例（BTC.D）。",
                     "占比上升通常意味着资金向 BTC 集中、风险偏好收缩（「比特币季」）；占比快速下降往往是山寨季启动的信号。", dom_btc))
     if dom_usdt:
-        out.append(("usdt_dominance", "USDT 市值占比", None, "%", 1, "日", "CoinMarketCap / DefiLlama", "USDT.D", -1, "pct", 0,
+        out.append(("usdt_dominance", "USDT 市值占比", None, "%", 1, "日", "CoinMarketCap / DefiLlama", "USDT.D", -1, "abs", 0,
                     "USDT 市值占全部加密货币总市值的比例（USDT.D）：Tether 流通量 ÷ 全市场总市值。",
                     "USDT.D 上升 = 资金停在稳定币里观望或避险，通常对应风险资产承压；下降 = 资金重新流入 BTC 与山寨币。", dom_usdt))
     if mcap:
@@ -261,7 +261,7 @@ def build_crypto():
 
     alt = build_alt_season(btc)
     if alt:
-        out.append(("alt_season", "山寨季指数", None, "指数", 0, "日", "Binance", "20 alts vs BTC", 1, "pct", 0,
+        out.append(("alt_season", "山寨季指数", None, "指数", 0, "日", "Binance", "20 alts vs BTC", 1, "abs", 0,
                     "过去 90 天里，20 个主流山寨币中跑赢比特币的比例（0–100）。",
                     "≥75 为「山寨季」：资金外溢到高风险资产；≤25 为「比特币季」：资金集中在 BTC。它是风险偏好的温度计。", alt))
 
@@ -531,6 +531,7 @@ def build_global():
                    "ret": {"d": ret(pts, 1), "w": ret(pts, 5), "m": ret(pts, 21),
                            "m3": ret(pts, 63), "m6": ret(pts, 126), "ytd": ytd(pts),
                            "y1": ret(pts, 252)},
+                   "above200": pts[-1][1] > sum(p[1] for p in pts[-200:]) / min(200, len(pts)),
                    "spark": downsample(pts[-252:], 48), "series": compact(pts, 5, 900)})
     return {"as_of": rows[0]["date"] if rows else None, "markets": rows, "fx": fx}
 

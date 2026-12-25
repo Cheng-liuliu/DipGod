@@ -22,7 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fetch_financials as ff  # noqa: E402
 import fetch_insiders as fi  # noqa: E402
 import pxstore  # noqa: E402
-from common import SITE_DATA, load_json, save_json, seed_path  # noqa: E402
+from common import SITE_DATA, load_json, save_json, seed_path, tidy_name  # noqa: E402
 
 CO = os.path.join(SITE_DATA, "co")
 WINDOWS = {"w": 7, "m": 30, "q": 91, "y": 365}
@@ -39,7 +39,7 @@ def person(raw):
     cap = lambda s: s if not s.isupper() or len(s.strip(".")) < 2 or s in SUFFIX else re.sub(  # noqa: E731
         r"(^|[-'’])([a-z])", lambda m: m.group(1) + m.group(2).upper(), re.sub(r"^MC(\w)", lambda m: "Mc" + m.group(1), s).lower() if not s.startswith("MC") or len(s) < 5 else "mc" + s[2:].capitalize())
     if FIRM.search(raw) or len(w) < 2:
-        return " ".join(map(cap, w)) if not FIRM.search(raw) else raw
+        return " ".join(map(cap, w)) if not FIRM.search(raw) else tidy_name(raw)
     k = 1
     while k < len(w) - 1 and w[k - 1].upper() in PARTICLE:
         k += 1
