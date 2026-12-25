@@ -42,7 +42,7 @@ import signal_log  # noqa: E402
 import signal_rules as sr  # noqa: E402
 from build_screener import (sma as bs_sma, rsi_series, rolling_vol,  # noqa: E402
                             pct_rank, ret, spark_values)
-from common import RAW, SITE_DATA, is_fresh, save_json  # noqa: E402
+from common import RAW, SITE_DATA, is_fresh, save_json, tidy_name  # noqa: E402
 import etf_universe  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -112,7 +112,7 @@ def build_row(sym, meta, rows, bmap):
     pos52 = (c[i] - lo) / (hi - lo) * 100 if hi > lo else 50.0
     return {
         "t": sym,
-        "n": meta.get("n") or sym,
+        "n": tidy_name(meta.get("n") or sym),
         "s": meta.get("cat") or "ETF",
         "g": list(meta.get("g") or ["etf"]),
         "cap": round((meta.get("net_assets") or 0) / 1e9, 1),

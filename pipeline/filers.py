@@ -447,7 +447,9 @@ def build(stocks, gics):
     def crowd(k):
         rows = [(t, [i for i in e[k] if i in fresh], [i for i in e["s" if k == "b" else "b"] if i in fresh]) for t, e in flow.items()]
         rows.sort(key=lambda r: (len(r[2]) - len(r[1]), -len(r[1]), -(site[r[0]].get("cap") or 0)))
-        return [{"t": t, "n": site[t]["n"], "by": by, "other": len(o)} for t, by, o in rows[:10] if len(by) > 1]
+        # picked by buyers less sellers, listed by the count the page shows
+        top = sorted((r for r in rows[:10] if len(r[1]) > 1), key=lambda r: -len(r[1]))
+        return [{"t": t, "n": site[t]["n"], "by": by, "other": len(o)} for t, by, o in top]
     pick = {i for i, f in enumerate(filers) if f["kind"] in PICKERS and f["id"] not in QUANTS and i in fresh}
     most = sorted(((t, [h[0] for h in rows if h[0] in pick]) for t, rows in held.items()), key=lambda r: (-len(r[1]), -(site[r[0]].get("cap") or 0)))
     # a stock's own page lists the people first, then the largest institutions

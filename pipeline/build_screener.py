@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import web_data  # noqa: E402
 import pxstore  # noqa: E402
 import signal_log  # noqa: E402
+from common import tidy_name  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "data", "raw")
@@ -185,7 +186,7 @@ def main():
 
         stocks.append({
             "t": tk,
-            "n": names.get(tk, tk),
+            "n": tidy_name(names.get(tk, tk)),
             "s": sectors.get(tk, ""),
             "g": membership.get(tk, []),
             "cap": round(caps.get(tk, 0) / 1e9, 1),

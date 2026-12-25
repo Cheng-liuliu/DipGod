@@ -11,6 +11,7 @@ import io
 import json
 import math
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -87,6 +88,29 @@ def nasdaq_reachable(timeout: int = 12) -> bool:
             capture_output=True)
         _NASDAQ_OK = p.stdout.strip() == b"200"
     return _NASDAQ_OK
+
+
+_LOWER = {"INC": "Inc", "LTD": "Ltd", "CORP": "Corp", "AND": "and", "OF": "of", "THE": "The", "NEW": "New", "CO": "Co"}
+_BRANDS = {"POSCO", "ICONIQ", "RELX", "BHP", "NVIDIA"}
+
+
+def tidy_name(name: str) -> str:
+    """Company and firm names as people write them: "MUELLER WATER PRODUCTS" -> "Mueller Water Products".
+
+    Short words, initials and dotted names stay as they are, since most are abbreviations."""
+    name = re.sub(r"\b(\w+) \1$", r"\1", " ".join((name or "").split()))   # "RELX PLC PLC"
+    name = re.sub(r"\b([A-Z]\.[A-Z])$", r"\1.", name)                       # "JBS N.V"
+    name = re.sub(r"^(.+) \1$", r"\1", name)                              # "Ternium S.A. Ternium S.A"
+    if not name.isupper() or len(name) < 7:
+        return name
+
+    def word(m):
+        w = m.group()
+        if w in _LOWER:
+            return _LOWER[w]
+        return w if len(w) < 4 or w in _BRANDS or not re.search("[AEIOUY]", w) and w != "BROS" else w.capitalize()
+    # a run joined by dots, digits, & or hyphens is an abbreviation or a brand
+    return re.sub(r"(?<![\w.&-])[A-Z']+(?![\w&-]|\.\w)", word, name)
 
 
 def seed_path(name: str) -> str:

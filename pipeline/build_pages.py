@@ -19,6 +19,7 @@ import html
 import json
 import math
 import os
+import re
 import shutil
 import statistics
 import subprocess
@@ -91,8 +92,12 @@ def cls(v):
     return "" if not v else ' class="up"' if v > 0 else ' class="down"'
 
 
+ISO_DAY = re.compile(r'(?<![\w"/=-])\d{4}-\d\d-\d\d(?![\w"-])')
+
+
 def page(path, title, desc, body, crumbs):
     """crumbs: [(label, path or None)]; path is relative to the site root."""
+    desc, body = (ISO_DAY.sub(lambda m: build_content.day(m.group()), x) for x in (desc, body))   # Dec 23, 2026
     ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": f"{SITE_URL}/{p}"}
         for i, (n, p) in enumerate(crumbs)]}
