@@ -288,26 +288,12 @@ def main():
     if comp:
         print(f"composite score: {comp['score']} as of {comp['as_of']}")
 
-    # recession bands (NBER) for chart shading
-    rec = [d for d, v in src.fred("USREC") if v >= 0.5]
-    intervals, s, last = [], None, None
-    for d in rec:
-        if s is None:
-            s = d
-        elif (datetime.fromisoformat(d) - datetime.fromisoformat(last)).days > 40:
-            intervals.append([s, last])
-            s = d
-        last = d
-    if s:
-        intervals.append([s, last])
-
     generated = NOW.strftime("%Y-%m-%d %H:%M UTC")
     cat_obj = {
         "generated_at": generated,
         "categories": [{"id": c, "name": n, "desc": d} for c, n, d in ind_mod.CATS],
         "indicators": catalog,
         "composite": comp,
-        "recessions": intervals,
         "gaps": [
             {"name": "AAII 散户情绪调查", "reason": "官网返回 403，无免费 API，完整历史需会员"},
             {"name": "FINRA 融资余额", "reason": "官方页面不再提供可直接抓取的数据表"},

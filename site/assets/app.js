@@ -388,7 +388,6 @@
       grid: dark ? "#424242" : "#dcdce0",     // horizontal rules: barely there
       axis: dark ? "#92929a" : "#75757e",     // tick and date labels
       halo: dark ? "#121212" : "#ffffff",     // marker outline = canvas colour
-      band: dark ? "#ffffff" : "#16171a",     // recession / reference shading
       legend: dark ? "#d4d4d4" : "#3f3f46",
       alt: dark ? "#a78bfa" : "#8b5cf6",      // second series
       warn: dark ? "#f5a524" : "#c97a00",
@@ -437,7 +436,7 @@
        samples for older history. Spacing points equally by index would give
        30 years the same width as one recent year, so X follows real calendar
        time instead. All hover / drag / label lookups resolve through times[]. */
-    const firstD = pts[0][0], lastD = pts[pts.length - 1][0];
+    const firstD = pts[0][0];
     const T = (d) => Date.parse(d + "T00:00:00Z");
     const times = pts.map((p) => T(p[0]));
     const timeOK = times.every((t) => Number.isFinite(t)) &&
@@ -447,7 +446,6 @@
     // fall back to index spacing if a series ever ships unparseable dates
     const X = timeOK ? (i) => m.l + ((times[i] - t0) / tSpan) * pw
                      : (i) => m.l + (i * pw) / (pts.length - 1);
-    const Xd = (d) => m.l + ((T(d) - t0) / tSpan) * pw;
     const nearestIdx = (x) => {
       if (!timeOK) return Math.max(0, Math.min(pts.length - 1,
         Math.round(((x - m.l) / pw) * (pts.length - 1))));
@@ -479,15 +477,6 @@
     }
 
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${indName(ind)}">`;
-
-    if (timeOK) (CAT.recessions || []).forEach(([a, b]) => {
-      if (b < firstD || a > lastD) return;
-      const x0 = Xd(a < firstD ? firstD : a);
-      const x1 = Xd(b > lastD ? lastD : b);
-      s += `<rect x="${x0.toFixed(1)}" y="${m.t}" width="${Math.max(1, x1 - x0).toFixed(1)}" height="${ph}" fill="${C.band}" opacity=".07"/>`;
-      const nm = ZN.name("recession", loc);
-      if (x1 - x0 > textW(nm, 10.5) + 8) s += `<text x="${((x0 + x1) / 2).toFixed(1)}" y="${m.t + ph - 7}" text-anchor="middle" font-size="10.5" fill="${C.axis}">${nm}</text>`;
-    });
 
     s += ZN.mark(m.l, W - m.r, m.t, m.t + ph);
 
