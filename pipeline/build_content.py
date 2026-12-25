@@ -348,9 +348,9 @@ def b_industries():
 
 def b_global():
     g = load("global")
-    rows = [[f'{esc(m["name"])} <small>{esc(m["index"])}</small>', f'<span class="ct-sp">{spark(m["spark"])}</span>', signed(m["ret"]["m"]), signed(m["ret"]["ytd"]), signed(m["ret"]["y1"])]
+    rows = [[f'<img class="flag" src="../assets/flags/{m["id"]}.svg" alt="" width="21" height="14">{esc(m["name"])} <small>{esc(m["index"])}</small>', f'<span class="ct-sp">{spark(m["spark"])}</span>', signed(m["ret"]["m"]), signed(m["ret"]["ytd"]), signed(m["ret"]["y1"])]
             for m in sorted(g["markets"], key=lambda m: -(m["ret"]["ytd"] or 0))]
-    return window("Major stock markets", day(g["as_of"]), table(["Market", "*1 year", "~1 month", "This year", "12 months"], rows))
+    return window("Major stock markets", day(g["as_of"]), table(["Market", "*1 year", "*1 month", "This year", "12 months"], rows))
 
 
 FEAR = {"extreme_fear": "Extreme fear", "fear": "Fear", "neutral": "Neutral", "greed": "Greed", "extreme_greed": "Extreme greed"}

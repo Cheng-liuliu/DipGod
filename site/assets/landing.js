@@ -201,6 +201,9 @@
     return str.replace(/\{i\}/g, num(STATS.indicators)).replace(/\{n\}/g, num(STATS.instruments)).replace(/\{h\}/g, num(STATS.holders));
   }
 
+  function longDay(d) {
+    return new Intl.DateTimeFormat(lang, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(d + "T00:00:00Z"));
+  }
   function indName(i) {
     return (NAMES[lang] || {})[i.id] || (NAMES.en || {})[i.id] || i.name;
   }
@@ -314,7 +317,7 @@
         line(x.c.filter(function (v, k) { return k % 9 === 0; }), 90, 26, x.move > 0 ? "up" : "down") + "<span>" + move(x) + "</span></button>";
     }).join("");
     $("sigList").querySelectorAll("button").forEach(function (b) { b.onclick = function () { at = b.dataset.t; signals(); }; });
-    $("sigHead").innerHTML = logo(r.t) + "<strong>" + esc(r.t) + "</strong><span>" + esc(r.n) + "</span><small>" + r.from + " → " + r.to + "</small>" + move(r);
+    $("sigHead").innerHTML = logo(r.t) + "<strong>" + esc(r.t) + "</strong><span>" + esc(r.n) + "</span><small>" + longDay(r.from) + " → " + longDay(r.to) + "</small>" + move(r);
     var day = Date.parse(r.d0), days = [r.d0].concat(r.gaps.split("").map(function (g) { day += g * 864e5; return new Date(day).toISOString().slice(0, 10); }));
     plot("sigChart", { name: r.t, d: days, v: r.c, marks: r.m, h: tall(400, 240), fmt: money });
   }
@@ -324,7 +327,7 @@
   var WINS = window.DIPGOD_WINS || [], calm = window.matchMedia("(prefers-reduced-motion: reduce)"), shown = [], hold = false;
   function tile(r) {
     var up = r[2] > 0;
-    return '<a class="win ' + (up ? "up" : "down") + '" href="app.html#/overview?s=' + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"><div><span>' + logo(r[0]) + "<strong>" + esc(r[0]) +
+    return '<a class="win ' + (up ? "up" : "down") + '" href="app.html#/overview?s=' + encodeURIComponent(r[0]) + '" title="' + longDay(r[3]) + " → " + longDay(r[4]) + '"><div><span>' + logo(r[0]) + "<strong>" + esc(r[0]) +
       "</strong></span><b>" + (up ? "+" : "−") + Math.abs(r[2]) + "%</b><small>" + esc(t("w." + r[1])) + "</small></div></a>";
   }
   function results() {
@@ -407,7 +410,7 @@
   }
 
   function heat(v) {
-    if (v == null) return "transparent";
+    if (v == null || Math.abs(v) < 0.05) return "transparent";
     return "color-mix(in srgb, var(--" + (v >= 0 ? "bull" : "bear") + "-fill) " + Math.round(Math.min(62, Math.abs(v) / 12 * 54 + 7)) + "%, transparent)";
   }
 
@@ -452,7 +455,7 @@
     var cols = [["d", "1D"], ["w", "1W"], ["m", "1M"], ["m3", "3M"]];
     $("pvGlobal").innerHTML = '<table class="pv-heat"><thead><tr><th></th>' + cols.map(function (c) { return "<th>" + c[1] + "</th>"; }).join("") + "</tr></thead><tbody>" +
       (GLO.markets || []).slice().sort(function (a, b) { return b.ret.m - a.ret.m; }).slice(0, 10).map(function (m) {
-        return "<tr><td>" + esc(m.index) + "</td>" + cols.map(function (c) {
+        return '<tr><td><img class="flag" src="assets/flags/' + m.id + '.svg" alt="" width="15" height="10" loading="lazy">' + esc(m.index) + "</td>" + cols.map(function (c) {
           return '<td style="background:' + heat(m.ret[c[0]]) + '">' + signed(m.ret[c[0]], 1) + "</td>";
         }).join("") + "</tr>";
       }).join("") + "</tbody></table>";
@@ -504,7 +507,7 @@
       '<svg class="pv-svg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true">' + pts.map(function (p, k) {
         var h = Math.max(2, p[1] / 100 * H);
         return '<rect x="' + (k * w).toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + (w * .72).toFixed(1) + '" height="' + h.toFixed(1) + '" fill="var(--z' + zone(p[1]) + ')"/>';
-      }).join("") + '</svg><div class="pv-x"><span>' + pts[0][0] + "</span><span>" + pts[pts.length - 1][0] + "</span></div>" +
+      }).join("") + '</svg><div class="pv-x"><span>' + longDay(pts[0][0]) + "</span><span>" + longDay(pts[pts.length - 1][0]) + "</span></div>" +
       (btc ? '<div class="lp-row"><span>' + esc(indName(btc)) + "</span><strong>$" + value(btc) + "</strong>" + delta(btc, "chg_1m") + "</div>" : "");
   }
 
