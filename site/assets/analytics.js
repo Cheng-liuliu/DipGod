@@ -19,8 +19,10 @@
     gtag("event", "page_view");
   }
 
+  /* Google's script starts itself at "js" and ignores options given to "config": they only count when set first */
+  gtag("set", { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
   gtag("js", new Date());
-  gtag("config", ID, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag("config", ID, { send_page_view: false });
   view();
   if (app) window.addEventListener("hashchange", view);
 
