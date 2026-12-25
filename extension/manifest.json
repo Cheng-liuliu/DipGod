@@ -6,19 +6,96 @@
   "description": "See the latest buy or sell signal of any US stock mentioned on the page you are reading.",
   "homepage_url": "https://dipgod.com/",
   "minimum_chrome_version": "116",
-  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
-  "action": { "default_title": "DipGod" },
-  "background": { "service_worker": "background.js" },
-  "side_panel": { "default_path": "panel.html" },
-  "permissions": ["activeTab", "scripting", "sidePanel"],
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "DipGod"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "sidePanel"
+  ],
   "content_scripts": [
     {
       "matches": [
-        "https://x.com/*", "https://twitter.com/*", "https://*.reddit.com/*", "https://finance.yahoo.com/*",
-        "https://stocktwits.com/*", "https://seekingalpha.com/*"
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://*.reddit.com/*",
+        "https://stocktwits.com/*",
+        "https://www.threads.com/*",
+        "https://bsky.app/*",
+        "https://*.substack.com/*",
+        "https://www.youtube.com/*",
+        "https://finance.yahoo.com/*",
+        "https://www.google.com/finance*",
+        "https://seekingalpha.com/*",
+        "https://www.marketwatch.com/*",
+        "https://www.cnbc.com/*",
+        "https://www.bloomberg.com/*",
+        "https://www.wsj.com/*",
+        "https://www.barrons.com/*",
+        "https://www.reuters.com/*",
+        "https://www.investing.com/*",
+        "https://www.benzinga.com/*",
+        "https://www.fool.com/*",
+        "https://www.investors.com/*",
+        "https://www.morningstar.com/*",
+        "https://www.nasdaq.com/*",
+        "https://www.thestreet.com/*",
+        "https://www.marketbeat.com/*",
+        "https://www.zacks.com/*",
+        "https://www.tipranks.com/*",
+        "https://www.barchart.com/*",
+        "https://*.tradingview.com/*",
+        "https://finviz.com/*",
+        "https://elite.finviz.com/*",
+        "https://stockanalysis.com/*",
+        "https://simplywall.st/*",
+        "https://app.koyfin.com/*",
+        "https://www.businessinsider.com/*",
+        "https://unusualwhales.com/*",
+        "https://www.dataroma.com/*",
+        "https://robinhood.com/*",
+        "https://*.schwab.com/*",
+        "https://*.fidelity.com/*",
+        "https://*.etrade.com/*",
+        "https://*.vanguard.com/*",
+        "https://*.webull.com/*",
+        "https://*.interactivebrokers.com/*",
+        "https://*.tastytrade.com/*",
+        "https://*.merrilledge.com/*",
+        "https://public.com/*",
+        "https://*.moomoo.com/*",
+        "https://*.futunn.com/*",
+        "https://*.itiger.com/*",
+        "https://*.etoro.com/*",
+        "https://*.trading212.com/*",
+        "https://*.wealthsimple.com/*",
+        "https://*.questrade.com/*",
+        "https://*.firstrade.com/*",
+        "https://app.alpaca.markets/*",
+        "https://trader.degiro.nl/*",
+        "https://www.saxotrader.com/*"
       ],
-      "js": ["detect.js", "card.js", "content.js"],
-      "css": ["content.css"],
+      "js": [
+        "detect.js",
+        "card.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_idle"
     }
   ]

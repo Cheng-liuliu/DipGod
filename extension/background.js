@@ -40,7 +40,21 @@ chrome.action.onClicked.addListener((tab) => {
   chrome.runtime.sendMessage({ type: "clicked", windowId: tab.windowId }).catch(() => {});      // already open: read the page again
 });
 
+/* the number of stocks on the page with a signal from the past month; Chrome
+   clears it when the tab goes to another page */
+function badge(tabId, n) {
+  chrome.action.setBadgeText({ tabId: tabId, text: n > 99 ? "99+" : n ? String(n) : "" }).catch(() => {});
+  chrome.action.setTitle({ tabId: tabId, title: n ? `DipGod: ${n} ${n === 1 ? "stock" : "stocks"} on this page with a recent signal` : "DipGod" }).catch(() => {});
+}
+chrome.action.setBadgeBackgroundColor({ color: "#d92d20" });
+chrome.action.setBadgeTextColor({ color: "#ffffff" });
+
+chrome.runtime.onInstalled.addListener((e) => {
+  if (e.reason === "install") chrome.tabs.create({ url: "welcome.html" });
+});
+
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (msg.type === "count" && sender.tab) badge(sender.tab.id, msg.n);
   const job = msg.type === "list" ? list() : msg.type === "stock" ? stock(msg.t) : null;
   if (!job) return false;
   job.then((data) => reply({ data: data }), (e) => reply({ error: String(e.message || e) }));

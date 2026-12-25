@@ -19,10 +19,10 @@
     "RIOT ROAD ROCK ROOT RUN RUM SAFE SAIL SAM SAN SHOO SHOP SITE SKY SNAP SON SPOT STEM STEP SUI SUN TALK TAN TAP TARS TASK TEAM " +
     "TEN TILE TIP TOP TOWN TREE TRIP TRUE TWO UNIT VERA VIA WASH WAT WAY WELL WEST WING WOLF WOOF WOR YALA YOU ZIP DEC JAN SEP " +
     // finance, technology, places, measures
-    "ADC AIG AIN AIP AME AMP API APR ASIC ATR ATS AUB BST CAC CBC CBT CCC CCI CDP CGC CIB CIX CMS CON COO COP CPA CPAC CPB CRC CRM " +
+    "ADC AIG AIN AIP AME AMP API APR ASIC ATR ATS AUB BST CAC CBC CBOE CBT CCC CCI CDP CGC CIB CIX CME CMS CON COO COP CPA CPAC CPB CRC CRM " +
     "CSR CTO CTS CVE DAC DAO DAR DBA DBD DCF DEA DEI DLC DNA DOS DOV DSP DTE EDU EMA EMB EME EPC EPD ERO ESS EST EVO EXE FBI FCF FDS " +
     "FET FIS FMS FOR FTI GAM GAP GDS GEO GIB GIC GIL GIS GMT HAL HAS HCI HOS HOV HRB HST IAG IBEX IDA ING INN INR ION IPAR IRS ITB ITT " +
-    "KRW LEA LIF LNG LTC LTH MAC MAS MBC MCP MCS MSA MSM MTD MTG NBN NBR NCAA NEO NET NIC NOC NPC NRC NSC NYT OBE OII OPT ORI OSS " +
+    "KRW LEA LIF LNG LTC LTH MAC MAS MBC MCP MCS MSA MSCI MSM MTD MTG NBN NBR NCAA NEO NET NIC NOC NPC NRC NSC NYT OBE OII OPT ORI OSS " +
     "PAC PAG PAM PAR PAX PBF PBT PCG PDS PEG PGR PHD PLC PMT PPC PPI PRI PSA PSO PST PTC RAL RES REX RIG RNA ROI ROK ROL RPC RPM RSI RTO " +
     "SEB SEI SEM SHO SIM SLA SLM SLS SMA SMS SMP SPB SPH SRE SSD SSL STC STD TAC TAL TBN TDS TEL TEX TIC TLS TNT TPC TPG TPL " +
     "TTC UCB UFC UHS UMC UNF USB UTI UTL VAC VAN VET VOR VPU VSAT WAY WEN WGS WOR WTI WWW XXI XXX YOU YUM"
@@ -43,9 +43,9 @@
   }
 
   /* "Visa (V)": the company's name stands right before the bracket */
-  function named(before, name) {
+  function named(text, name) {
     const first = (/[a-z0-9&]+/i.exec(name.replace(/^the /i, "")) || [""])[0].toLowerCase();
-    return first.length > 1 && before.slice(-60).toLowerCase().split(/[^a-z0-9&]+/).includes(first);
+    return first.length > 1 && text.toLowerCase().split(/[^a-z0-9&]+/).includes(first);
   }
 
   /* in a shouted sentence capitals say nothing */
@@ -77,7 +77,7 @@
       PAREN.lastIndex = 0;
       while ((m = PAREN.exec(text))) {
         const t = m[1] === m[1].toUpperCase() && resolve(m[1], names);
-        if (t && named(text.slice(0, m.index), names[t])) add(m[1], m.index + 1, m[1].length);
+        if (t && named(text.slice(Math.max(0, m.index - 60), m.index), names[t])) add(m[1], m.index + 1, m[1].length);
       }
     }
     BARE.lastIndex = 0;
@@ -97,6 +97,23 @@
     [/(^|\.)stocktwits\.com$/, /^\/symbol\/([^/]+)/],
     [/(^|\.)seekingalpha\.com$/, /^\/symbol\/([^/]+)/],
     [/(^|\.)tradingview\.com$/, /^\/symbols\/(?:NASDAQ|NYSE|AMEX)-([^/]+)/],
+    [/(^|\.)finviz\.com$/, /^\/quote(?:\.ashx)?$/, "t"],
+    [/(^|\.)fidelity\.com$/, /\/quote\//, "symbol"],
+    [/(^|\.)stockanalysis\.com$/, /^\/(?:stocks|etf)\/([^/]+)/],
+    [/(^|\.)nasdaq\.com$/, /^\/market-activity\/(?:stocks|etf)\/([^/]+)/],
+    [/(^|\.)barchart\.com$/, /^\/(?:stocks|etfs-funds)\/quotes\/([^/]+)/],
+    [/(^|\.)morningstar\.com$/, /^\/stocks\/(?:xnas|xnys)\/([^/]+)/],
+    [/(^|\.)tipranks\.com$/, /^\/(?:stocks|etf)\/([^/]+)/],
+    [/(^|\.)benzinga\.com$/, /^\/quote\/([^/]+)/],
+    [/(^|\.)zacks\.com$/, /^\/stock\/quote\/([^/]+)/],
+    [/(^|\.)marketbeat\.com$/, /^\/stocks\/(?:NASDAQ|NYSE|NYSEARCA)\/([^/]+)/i],
+    [/(^|\.)fool\.com$/, /^\/quote\/(?:nasdaq|nyse|nysemkt)\/([^/]+)/],
+    [/(^|\.)bloomberg\.com$/, /^\/quote\/([^/:]+):US/],
+    [/(^|\.)wsj\.com$/, /^\/market-data\/quotes\/(?:etf\/)?([^/]+)/],
+    [/(^|\.)barrons\.com$/, /^\/market-data\/(?:stocks|funds)\/([^/]+)/],
+    [/(^|\.)webull\.com$/, /^\/quote\/(?:nasdaq|nyse|nysearca|amex)-([^/]+)/],
+    [/(^|\.)(?:moomoo|futunn)\.com$/, /^\/(?:[a-z-]+\/)?stock\/([A-Za-z.]+)-US/],
+    [/(^|\.)public\.com$/, /^\/stocks\/([^/]+)/],
     [/(^|\.)google\.com$/, /^\/finance\/(?:beta\/)?quote\/([^/:]+):(?:NASDAQ|NYSE|NYSEARCA|NYSEAMERICAN)/],
     [/(^|\.)marketwatch\.com$/, /^\/investing\/(?:stock|fund)\/([^/]+)/],
     [/(^|\.)cnbc\.com$/, /^\/quotes\/([^/]+)/],
@@ -105,14 +122,14 @@
   function fromUrl(href, names) {
     let u;
     try { u = new URL(href); } catch (e) { return null; }
-    for (const [host, path] of PATHS) {
-      const m = host.test(u.hostname) && path.exec(u.pathname);
-      if (m && /^[A-Za-z]{1,5}([.\-][A-Za-z])?$/.test(m[1])) return resolve(m[1], names);
+    for (const [host, path, param] of PATHS) {
+      const m = host.test(u.hostname) && path.exec(u.pathname), raw = m && (param ? u.searchParams.get(param) : m[1]);
+      if (raw && /^[A-Za-z]{1,5}([.\-][A-Za-z])?$/.test(raw)) return resolve(raw, names);
     }
     return null;
   }
 
-  const api = { find: find, fromUrl: fromUrl, resolve: resolve };
+  const api = { find: find, named: named, fromUrl: fromUrl, resolve: resolve };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.DipGodDetect = api;
 })(globalThis);

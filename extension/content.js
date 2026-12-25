@@ -6,7 +6,7 @@
   if (globalThis.DipGodPage || !CSS.highlights) return;
   globalThis.DipGodPage = true;
   const C = globalThis.DipGodCard, D = globalThis.DipGodDetect;
-  const SKIP = "script,style,noscript,textarea,input,select,code,pre,svg,[contenteditable]:not([contenteditable=false])";
+  const SKIP = "script,style,noscript,textarea,input,select,code,pre,svg,[contenteditable]:not([contenteditable=false]),[data-dipgod=off]";
 
   let names = null, signals = {};
   const marks = new Map();              // text node -> [{t, range, layer}]
@@ -28,7 +28,9 @@
     const word = text.trim();
     if (!hits.length && word.length < 8) {      // a link to the stock's own page: "F" on Yahoo Finance
       const a = p.closest("a[href]"), t = a && D.fromUrl(a.href, names);
-      if (t && D.resolve(word, names) === t) hits = [{ t: t, start: text.indexOf(word), end: text.indexOf(word) + word.length }];
+      const own = word === word.toUpperCase() ? D.resolve(word, names) : null, line = own && p.closest("tr,li,a,[role=row]");
+      // or a row of a watchlist or a portfolio: "F" next to "Ford Motor"
+      if ((t && D.resolve(word, names) === t) || (line && line.textContent.length < 400 && D.named(line.innerText, names[own]))) hits = [{ t: t || own, start: text.indexOf(word), end: text.indexOf(word) + word.length }];
     }
     if (!hits.length) return;
     marks.set(node, hits.map((h) => {
@@ -57,7 +59,7 @@
     const todo = [...queue];
     queue.clear();
     todo.forEach((n) => { if (n.isConnected) scan(n); });
-    tell();
+    soon();
   }
   function watch() {
     new MutationObserver((list) => {
@@ -145,11 +147,14 @@
     return { page: page, tickers: Object.keys(n).sort((a, b) => n[b] - n[a]) };
   }
 
-  /* open side panels hear about it when the stocks on the page change */
+  /* open side panels and the number on the icon follow the stocks on the page */
   const panels = new Map();              // port -> the stocks it was last told
+  let count = 0, later = 0;
+  const soon = () => { later = later || setTimeout(() => { later = 0; tell(); }, 750); };
   function tell() {
-    if (!panels.size) return;
     const now = found(), key = now.page + "|" + now.tickers.slice().sort().join();
+    const n = now.tickers.filter((t) => signals[t] && signals[t].hot).length;
+    if (n !== count) { count = n; chrome.runtime.sendMessage({ type: "count", n: n }).catch(() => {}); }
     panels.forEach((was, port) => { if (was !== key) { panels.set(port, key); port.postMessage(now); } });
   }
 
@@ -160,6 +165,7 @@
       signals = d.signals;
       scan(document.body);
       watch();
+      tell();
       document.addEventListener("mousemove", onMove, { passive: true });
       document.addEventListener("scroll", (e) => { if (shown && e.target !== host) close(); }, { passive: true, capture: true });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && shown) close(); });

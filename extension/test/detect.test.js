@@ -32,12 +32,23 @@ const cases = [
 cases.forEach(([s, want]) => test(s, () => assert.equal(got(s), want)));
 
 test("offsets cover the $", () => assert.deepEqual(D.find("buy $AAPL now", N), [{ t: "AAPL", start: 4, end: 9 }]));
+test("a row of a table that also names the company", () => {
+  assert.ok(D.named("F Ford Motor 12.10 +1%", N.F));
+  assert.ok(!D.named("ALL Positions Orders", N.ALL));
+});
 test("object keys are not tickers", () => assert.equal(D.resolve("constructor", N), null));
 test("links", () => {
   const u = (s) => D.fromUrl(s, N);
   assert.equal(u("https://finance.yahoo.com/quote/BRK-B/news/"), "BRK-B");
   assert.equal(u("https://www.google.com/finance/quote/AAPL:NASDAQ"), "AAPL");
   assert.equal(u("https://stocktwits.com/symbol/F"), "F");
+  assert.equal(u("https://finviz.com/quote.ashx?t=F&p=d"), "F");
+  assert.equal(u("https://digital.fidelity.com/prgw/digital/research/quote/dashboard/summary?symbol=NOW"), "NOW");
+  assert.equal(u("https://www.webull.com/quote/nasdaq-aapl"), "AAPL");
+  assert.equal(u("https://www.moomoo.com/stock/AAPL-US"), "AAPL");
+  assert.equal(u("https://www.moomoo.com/stock/00700-HK"), null);
+  assert.equal(u("https://www.bloomberg.com/quote/V:US"), "V");
+  assert.equal(u("https://www.morningstar.com/stocks/xnas/on/quote"), "ON");
   assert.equal(u("https://finance.yahoo.com/quote/SHOP.TO"), null);
   assert.equal(u("https://notstocktwits.com/symbol/F"), null);
 });
