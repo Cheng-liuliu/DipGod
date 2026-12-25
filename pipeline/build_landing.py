@@ -12,11 +12,11 @@ Usage: python3 pipeline/build_landing.py   (after recent_signals)
 import json
 import os
 import sys
+from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
 import signal_log  # noqa: E402
-import signal_rules as sr  # noqa: E402
 from common import SITE_DATA  # noqa: E402
 
 
@@ -44,19 +44,36 @@ def alerts(as_of, buys, sells):
     return {"as_of": as_of, "buy": side(buys), "sell": side(sells)}
 
 
-SHOWN = 252      # sessions on the chart
+# Past stretches shown in the product window: large companies, 378 sessions, at least three
+# signals, every one of them close to a turn. They are a selection (about 3 in 10 signals of the
+# 200 largest companies do this well), so the page titles them "Selected past signals".
+EXAMPLES = [("AAPL", "2022-05-11"), ("ASML", "2022-07-11"), ("AXP", "2022-01-14"), ("SHW", "2024-01-29"), ("UPS", "2021-12-31")]
+SHOWN, AFTER = 378, 60
 
 
-def history(s, as_of):
-    """One year of closes with the signals on them, or None without enough prices."""
-    rows = [r for r in pxstore.read(os.path.join(SITE_DATA, "px", f"{s['t']}.js")) or [] if r[0] <= as_of]
-    if len(rows) <= sr.WARMUP + SHOWN or rows[-1][0] != as_of or abs(rows[-1][1] / s["px"] - 1) > 0.01:
-        return None
+def near_turn(c, i, side):
+    """The next 60 sessions moved the signal's way by a tenth or more, and little the other way first or after."""
+    w = c[i + 1:i + 1 + AFTER]
+    up, down = max(w) / c[i] - 1, min(w) / c[i] - 1
+    return up >= .12 and down >= -.06 if side == "buy" else down <= -.10 and up <= .05
+
+
+def example(t, name, start):
+    """One stretch with all of its signals, or None if the rules no longer place them near the turns."""
+    rows = pxstore.read(os.path.join(SITE_DATA, "px", f"{t}.js")) or []
     dates, c = [r[0] for r in rows], [r[1] for r in rows]
-    hits = signal_log.signals(s["t"], dates, c)
-    first = len(c) - SHOWN
-    return {"d": dates[first:], "c": [float(f"{x:.5g}") for x in c[first:]],
-            "m": [[i - first, k] for k in ("buy", "sell") for i in hits[k] if i >= first]}
+    if start not in dates or dates.index(start) + SHOWN + AFTER > len(c):
+        return None
+    a, hits = dates.index(start), signal_log.signals(t, dates, c)
+    marks = sorted((i, side) for side in ("buy", "sell") for i in hits[side] if a <= i < a + SHOWN)
+    if len(marks) < 3 or not all(near_turn(c, i, side) for i, side in marks):
+        return None
+    # the largest move from one signal to the next of the other side
+    legs = [(p[0], q[0]) for p, q in zip(marks, marks[1:]) if p[1] != q[1]]
+    x, y = max(legs, key=lambda g: abs(c[g[1]] / c[g[0]] - 1))
+    return {"t": t, "n": name, "from": dates[x], "to": dates[y], "move": round((c[y] / c[x] - 1) * 100, 1),
+            "d0": start, "gaps": "".join(str((date.fromisoformat(q) - date.fromisoformat(p)).days) for p, q in zip(dates[a:], dates[a + 1:a + SHOWN])),
+            "c": [float(f"{v:.4g}") for v in c[a:a + SHOWN]], "m": [[i - a, side] for i, side in marks]}
 
 
 UP = ("flag", "cup", "ihs", "dbot", "atri")
@@ -88,37 +105,18 @@ def figures(pool, t="AAPL"):
 
 
 def compute(as_of):
-    """Few signals fall on any one day, so the page shows the month: newest first, among names people know."""
     scr, extra, recent = load("screener"), load("extra_rows"), load("recent")["rows"]
     pool = {s["t"]: s for s in extra["rows"]} | {s["t"]: s for s in scr["stocks"]}
-    month = {way: [t for t, r in recent.items() if r[1] == way and t in pool] for way in ("buy", "sell")}
-
-    def picks(way, n):
-        known = [t for t in month[way] if {"sp500", "ndx"} & set(pool[t].get("g") or [])]
-        known.sort(key=lambda t: -(pool[t].get("cap") or 0))
-        rest = sorted(set(month[way]) - set(known), key=lambda t: (recent[t][0], pool[t].get("cap") or 0), reverse=True)
-        out = []
-        for t in sorted(known[:40], key=lambda t: recent[t][0], reverse=True) + known[40:] + rest:
-            s, h = pool[t], history(pool[t], as_of)
-            if h:
-                out.append({f: s.get(f) for f in ("t", "n", "px", "chg", "r1m", "spark")} | {"k": [recent[t][2]], "sd": recent[t][0]} | h)
-            if len(out) == n:
-                break
-        return out
-
-    top = picks("buy", 4) + picks("sell", 4)
-    days = top[0]["d"] if top else []
-    # stocks share one trading calendar; a row with its own dates (a halted day) keeps them
-    for r in top:
-        if r["d"] == days:
-            del r["d"]
+    known = [(r[0], pool[t].get("cap") or 0, t, r[2]) for t, r in recent.items() if t in pool and {"sp500", "ndx"} & set(pool[t].get("g") or [])]
+    # the sample email: the newest signals among names people know
+    mail = [{f: pool[t].get(f) for f in ("t", "n", "px", "chg")} | {"k": [kind]} for _, _, t, kind in sorted(known, reverse=True)[:3]]
+    shown = [e for e in (example(t, pool[t]["n"], start) for t, start in EXAMPLES if t in pool) if e]
     filer = next(f for f in load("holdings")["filers"] if f["id"] == "berkshire")
     spx = load("panic")["markets"][0]
     # only falls that were over within the 120 sessions drawn, so every line ends at its low
     past = sorted((p for p in spx["past"] if p["days"] <= 120), key=lambda p: p["peak"], reverse=True)[:9]
     return {
-        "as_of": as_of, "buy": len(month["buy"]), "sell": len(month["sell"]),
-        "days": days, "top": top,
+        "as_of": as_of, "examples": shown, "mail": mail,
         "filer": {"name": filer["name"], "quarter": filer["quarter"],
                   "top": [{"t": p["ticker"], "w": p["weight"]} for p in filer["top"] if p.get("ticker")][:7]},
         "falls": {"now": spx["current"]["path"] if spx["current"] else [],

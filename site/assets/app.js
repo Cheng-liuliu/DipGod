@@ -1568,7 +1568,6 @@
       $("#pat-sides").innerHTML = ["all", "bull", "bear"].map((k) => `<button type="button" class="${pat.side === k ? "active" : ""}" aria-pressed="${pat.side === k}" data-side="${k}">${esc(t("pat." + k))}</button>`).join("");
       $("#pat-kinds").innerHTML = PAT_UP.concat(PAT_DOWN).filter((k) => inSide({ k: k })).map((k) => `<button type="button" class="${pat.kind === k ? "active" : ""}" aria-pressed="${pat.kind === k}" data-kind="${k}">${esc(t("pat." + k))}<small>${count(k)}</small></button>`).join("");
       const list = all.filter((r) => inSide(r) && (!pat.kind || r.k === pat.kind));
-      $("#pat-legend").textContent = list.some((r) => (PATTERNS.odds[r.k] || {}).edge) ? "" : t("pat.noedge");
       const show = pat.all ? list : list.slice(0, 24);
       $("#pat-grid").innerHTML = show.map((r) => `<button type="button" class="pat-card" data-t="${esc(r.t)}"><span class="pat-h">${stockCell(S[r.t])}${patBadge(r)}</span>${patSVG(r)}` +
         `<span class="pat-f"><span>${esc(t("pat.broke"))} ${shortDay(r.d)}<br>${esc(patFate(r))}</span><b class="${clsOf(r.since)}">${pctS(r.since, 1)}</b></span></button>`).join("") || `<p class="note">${esc(t("pat.none"))}</p>`;

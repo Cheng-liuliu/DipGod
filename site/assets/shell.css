@@ -363,3 +363,12 @@ html[data-theme="dark"] :is(.cmd-q, .cmd-list) { border: 1px solid var(--line); 
   .toolbar .count { display: none; }
 }
 
+
+/* every call to action ends in an arrow that leans forward on hover */
+.btn-primary::after, .lp .btn-lg::after, .arrow::after {
+  content: ""; flex: none; width: 1.1em; height: 1.1em; margin-inline-start: 2px; background: currentColor; transition: transform .18s ease-out;
+  -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6'%3E%3Cpath d='M3 12h17M13 5l7 7-7 7'/%3E%3C/svg%3E");
+}
+.arrow { display: inline-flex; align-items: center; gap: 4px; }
+.btn-primary:hover::after, .lp .btn-lg:hover::after, .arrow:hover::after { transform: translateX(3px); }

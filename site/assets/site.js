@@ -32,6 +32,7 @@
         } catch (e) { /* older engines */ }
       }
       paint();
+      document.querySelectorAll(".lp-wave").forEach(wave);
     }
   };
 
@@ -125,5 +126,40 @@
         closeAll();
       });
     });
+  }
+
+  /* A slow sea of dots behind the first screen, the closing band and the footer: green in the dips,
+     orange on the peaks. Still for people who ask for less motion, stopped when out of sight. */
+  function wave(cv) {
+    var c = cv.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)"), W = 0, H = 0, on = false, last = 0, GAP = 22;
+    var css = function (n) { return getComputedStyle(cv).getPropertyValue(n).trim(); };
+    function draw(ms) {
+      var T = ms / 5200, ink = getComputedStyle(cv).color, up = css("--bull-fill"), down = css("--bear-fill"), rows = Math.ceil(H / GAP) + 2;
+      c.clearRect(0, 0, W, H);
+      for (var y = -1; y < rows; y++) for (var x = 0; x <= W / GAP + 1; x++) {
+        var a = x * .19 + y * .11, v = (Math.sin(a + T) + Math.sin(x * .075 - y * .21 - T * .7) + Math.sin(y * .33 + T * .45)) / 3;
+        var far = Math.max(0, Math.abs(v) - .45) / .55;
+        c.fillStyle = far ? (v < 0 ? up : down) : ink;
+        c.globalAlpha = .16 + far * .74;
+        c.beginPath();
+        c.arc(x * GAP, y * GAP - v * 12, 1.1 + far * 1.5, 0, 6.3);
+        c.fill();
+      }
+    }
+    function tick(ms) {
+      if (!on || still.matches) return;
+      if (ms - last > 40) { last = ms; draw(ms); }
+      requestAnimationFrame(tick);
+    }
+    function size() {
+      var r = Math.min(2, window.devicePixelRatio || 1);
+      W = cv.clientWidth; H = cv.clientHeight;
+      cv.width = W * r; cv.height = H * r;
+      c.scale(r, r);
+      draw(last || 4000);
+    }
+    new ResizeObserver(size).observe(cv);
+    new MutationObserver(function () { draw(last || 4000); }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+    new IntersectionObserver(function (e) { var was = on; on = e[e.length - 1].isIntersecting; if (on && !was) requestAnimationFrame(tick); }).observe(cv);
   }
 })();

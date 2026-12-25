@@ -310,7 +310,6 @@ h2.who small { color: var(--muted); font-size: 13px; font-weight: 400; }
 .pat-f b { font-weight: 600; }
 .pat-grid > .note { margin: 0; padding: 24px var(--pad); background: var(--bg); grid-column: 1 / -1; }
 #pat-more { margin-top: 16px; }
-#pat-legend { margin: 0 0 12px; }
 #pat-stats .hit td { font-weight: 500; }
 .filer-stats { display: flex; gap: 40px; }
 .filer-stats span { display: block; font-size: 12px; color: var(--muted); }

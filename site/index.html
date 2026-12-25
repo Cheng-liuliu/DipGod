@@ -12,6 +12,13 @@
 var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DipGod">
+<meta property="og:title" content="DipGod: know when to buy and when to sell">
+<meta property="og:description" content="Daily buy and sell signals for 3,000+ stocks and ETFs, with a 0 to 100 market score, 118 indicators, sectors, global markets, crypto and 13F holdings. Free to use.">
+<meta property="og:image" content="https://dipgod.com/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="assets/touch-icon.png">
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="stylesheet" href="assets/shell.css">
 <link rel="stylesheet" href="assets/landing.css">
@@ -58,14 +65,14 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
 <main id="main">
 <section class="lp-hero">
+  <canvas class="lp-wave" aria-hidden="true"></canvas>
   <div class="lp-wrap">
     <h1 data-l="hero.h">Know when to buy and when to sell</h1>
-    <p class="lp-sub" data-l="hero.sub">Stocks and ETFs checked after each close. Open any of them to see where the signals fell on its chart.</p>
+    <p class="lp-sub" data-l="hero.sub">Buy fear. Sell euphoria.</p>
     <div class="lp-cta">
       <a class="btn btn-primary btn-lg" href="app.html#/screener" data-l="cta.signals">See the latest signals</a>
-      <a class="btn btn-lg" href="app.html#/overview" data-l="mk.cta">Open the market overview</a>
     </div>
-    <p class="lp-note" data-l="cta.note">Free to use</p>
+    <p class="lp-note" data-l="cta.note">Free. No account needed.</p>
   </div>
 </section>
 
@@ -73,9 +80,8 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <div class="lp-wrap">
     <div class="lw">
       <div class="lw-bar">
-        <b data-l="scr.title">Signals</b>
-        <div class="lw-tabs" id="sigTabs"></div>
-        <span id="sigDate"></span>
+        <b data-l="ex.title">Selected past signals</b>
+        <a class="arrow" href="app.html#/screener" data-l="scr.tab.all">All signals</a>
       </div>
       <div class="lw-main">
         <div class="lw-list" id="sigList"></div>
@@ -84,24 +90,23 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
           <div class="plot" id="sigChart"></div>
         </div>
       </div>
-      <div class="lw-strip" id="lpStrip"></div>
     </div>
     <ul class="lp-stats">
       <li><b data-stat="instruments">3,007</b> <span data-l="search.stocks">Stocks and ETFs</span></li>
       <li><b data-stat="indicators">118</b> <span data-l="nav.indicators">Indicators</span></li>
       <li><b data-stat="holders">18</b> <span data-l="st.hold">Institutions tracked</span></li>
-      <li><b id="footStamp"></b> <span data-l="st.day">Updated after the close</span></li>
+      <li><b>1975</b> <span data-l="st.day">Market history since</span></li>
     </ul>
   </div>
 </section>
 
 <section class="lp-sec" id="how">
   <div class="lp-wrap">
-    <h2 data-l="how.h">How it works</h2>
+    <h2 data-l="how.h">Stop staring at charts</h2>
     <ol class="lp-steps">
-      <li><h3 data-l="how.1h">See what just signaled</h3><p data-l="how.1p">New buy and sell signals are in after each close.</p></li>
-      <li><h3 data-l="how.2h">Open the chart</h3><p data-l="how.2p">Find every past signal on it, and how each one turned out.</p></li>
-      <li><h3 data-l="how.3h">Star it</h3><p data-l="how.3p">Get an email the day it signals again.</p></li>
+      <li><h3 data-l="how.1h">Spot the signal</h3><p data-l="how.1p">Fresh signals, every trading night.</p></li>
+      <li><h3 data-l="how.2h">Check its record</h3><p data-l="how.2p">Every past signal, hits and misses.</p></li>
+      <li><h3 data-l="how.3h">Get on with your day</h3><p data-l="how.3p">We email you when it is time to look.</p></li>
     </ol>
   </div>
 </section>
@@ -109,7 +114,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <section class="lp-sec grey" id="market">
   <div class="lp-wrap">
     <h2 data-l="mk.h">Know what kind of market you are buying into</h2>
-    <p class="lp-sub" data-l="mk.sub">One score from 0 to 100 for the whole market, back to 1975.</p>
+    <p class="lp-sub" data-l="mk.sub">Half a century of market mood in one number.</p>
     <div class="lp-market">
       <div class="lp-score">
         <div class="lp-index-head"><b id="heroScore"></b><span><strong id="heroRegime"></strong><small data-l="comp.name">Composite bull/bear index</small></span></div>
@@ -123,8 +128,8 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
 <section class="lp-sec" id="zones">
   <div class="lp-wrap">
-    <h2 data-l="zn.h">See when an indicator has gone too far</h2>
-    <p class="lp-sub" data-l="zn.sub">Every gauge marks its own danger and calm zones, and the line lights up when it enters one.</p>
+    <h2 data-l="zn.h">Extremes light up</h2>
+    <p class="lp-sub" data-l="zn.sub">Panic and euphoria, impossible to miss.</p>
     <div class="lp-tabs" id="znTabs"></div>
     <div class="lp-panel">
       <div class="lw-head" id="znHead"></div>
@@ -138,7 +143,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <div class="lp-wrap lp-split">
     <div>
       <h2 data-l="al.h">Follow your stocks. Get one email when they signal.</h2>
-      <p class="lp-sub" data-l="al.sub">Star the stocks you own or want to own.</p>
+      <p class="lp-sub" data-l="al.sub">You live your life. We watch the market.</p>
       <ul class="lp-ticks">
         <li><svg class="i"><use href="#i-check"></use></svg><span data-l="al.1">Your list on every device</span></li>
         <li><svg class="i"><use href="#i-check"></use></svg><span data-l="al.2">One email a day at most, only when there is a new signal</span></li>
@@ -155,39 +160,39 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     <h2 data-l="mod.h">Everything around the trade</h2>
     <div class="lp-cards">
       <a class="lp-card" href="app.html#/patterns">
-        <h3 data-l="nav.patterns">Chart patterns</h3><p data-l="mod.patterns">Stocks breaking out right now, with a target price.</p>
+        <h3 data-l="nav.patterns">Chart patterns</h3><p data-l="mod.patterns">Breakouts, fresh off the chart.</p>
         <div class="pv" id="pvPatterns"></div>
       </a>
       <a class="lp-card" href="app.html#/insiders">
-        <h3 data-l="nav.insiders">Insiders</h3><p data-l="mod.insiders">What executives and directors buy and sell in their own company.</p>
+        <h3 data-l="nav.insiders">Insiders</h3><p data-l="mod.insiders">Know when the boss is buying.</p>
         <div class="pv" id="pvInsiders"></div>
       </a>
       <a class="lp-card" href="app.html#/overview?s=AAPL">
-        <h3 data-l="fin.title">Financials</h3><p data-l="mod.fin">Revenue, profit and cash flow, year by year.</p>
+        <h3 data-l="fin.title">Financials</h3><p data-l="mod.fin">The numbers behind the price.</p>
         <div class="pv" id="pvFin"></div>
       </a>
       <a class="lp-card" href="app.html#/sectors">
-        <h3 data-l="nav.sectors">Sectors</h3><p data-l="mod.sectors">Which sectors lead, which fade.</p>
+        <h3 data-l="nav.sectors">Sectors</h3><p data-l="mod.sectors">Follow the money as it moves.</p>
         <div class="pv" id="pvSectors"></div>
       </a>
       <a class="lp-card" href="app.html#/global">
-        <h3 data-l="nav.global">Global</h3><p data-l="mod.global">World indices and currencies side by side.</p>
+        <h3 data-l="nav.global">Global</h3><p data-l="mod.global">The whole world on one screen.</p>
         <div class="pv" id="pvGlobal"></div>
       </a>
       <a class="lp-card" href="app.html#/holdings">
-        <h3 data-l="nav.holdings">Holdings</h3><p data-l="mod.holdings">What large managers hold and what they changed.</p>
+        <h3 data-l="nav.holdings">Holdings</h3><p data-l="mod.holdings">See what of the biggest investors own.</p>
         <div class="pv" id="pvHoldings"></div>
       </a>
       <a class="lp-card" href="app.html#/crypto">
-        <h3 data-l="nav.crypto">Crypto</h3><p data-l="mod.crypto">Fear and greed, market share and leverage.</p>
+        <h3 data-l="nav.crypto">Crypto</h3><p data-l="mod.crypto">Fear, greed and everything in between.</p>
         <div class="pv" id="pvCrypto"></div>
       </a>
       <a class="lp-card" href="app.html#/research">
-        <h3 data-l="nav.research">Research</h3><p data-l="mod.research">How past falls played out, day by day.</p>
+        <h3 data-l="nav.research">Research</h3><p data-l="mod.research">Every crash has a precedent.</p>
         <div class="pv" id="pvResearch"></div>
       </a>
       <a class="lp-card" href="app.html#/indicators">
-        <h3 data-l="nav.indicators">Indicators</h3><p data-l="mod.indicators">Rates, inflation, credit, breadth and volatility.</p>
+        <h3 data-l="nav.indicators">Indicators</h3><p data-l="mod.indicators">The pulse of the economy.</p>
         <div class="pv" id="pvIndicators"></div>
       </a>
     </div>
@@ -209,14 +214,16 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </section>
 
 <section class="lp-end">
+  <canvas class="lp-wave" aria-hidden="true"></canvas>
   <div class="lp-wrap">
-    <h2 data-l="end.h">See which stocks just turned</h2>
+    <h2 data-l="end.h">Don’t miss the next turn</h2>
     <a class="btn btn-lg" href="app.html#/screener" data-l="cta.signals">See the latest signals</a>
   </div>
 </section>
 </main>
 
 <footer class="lp-foot">
+  <canvas class="lp-wave" aria-hidden="true"></canvas>
   <div class="lp-wrap">
     <div class="lp-cols">
       <a class="lp-brand" href="index.html"><b>DipGod</b></a>

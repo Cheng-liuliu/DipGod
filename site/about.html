@@ -11,6 +11,13 @@
 var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DipGod">
+<meta property="og:title" content="About | DipGod">
+<meta property="og:description" content="What DipGod does, how its buy and sell signals are made and where the data comes from.">
+<meta property="og:image" content="https://dipgod.com/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="assets/touch-icon.png">
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="stylesheet" href="assets/shell.css">
 <link rel="stylesheet" href="assets/landing.css">
@@ -54,7 +61,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
 <main id="main" class="lp-doc">
   <h1 data-l="ab.h">About DipGod</h1>
-  <p class="lp-lead" data-l="ab.lead">DipGod shows you when a stock has fallen or climbed far enough to deserve a decision.</p>
+  <p class="lp-lead" data-l="ab.lead">Fear and greed move prices. DipGod shows you when they go too far.</p>
   <h2 data-l="ab.1h">What it does</h2>
   <p data-l="ab.1p">After each close it checks about 3,000 stocks and ETFs and marks buy and sell signals on their charts. Around the signals sits what you need to judge them: the state of the market, sectors, global indices, crypto, what large managers hold and what company insiders trade.</p>
   <h2 data-l="ab.2h">How signals are made</h2>
@@ -75,6 +82,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </main>
 
 <footer class="lp-foot lp-foot-row">
+  <canvas class="lp-wave" aria-hidden="true"></canvas>
   <div class="lp-wrap">
     <nav>
       <a href="index.html" data-l="s.home">Home</a>

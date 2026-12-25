@@ -13,7 +13,7 @@ About 3,000 stocks and ETFs listed in the US, including foreign companies that t
 What does the 0 to 100 market score mean?
 It sums up the whole market in one number, from trend, volatility, positioning, credit and liquidity. 80 or more means overheated, 20 or less means very weak.
 Where do the target prices on chart patterns come from?
-From the pattern itself. The target is one pattern height beyond the breakout, and the failure price is half a height back the other way. They are reference levels, not forecasts.
+From the pattern itself. The target is one pattern height beyond the breakout, and the failure price is half a height back the other way. They are reference levels, not forecasts. In past data, no pattern reached its target reliably more often than on a random day.
 Why do holdings and insider trades lag behind?
 They are as recent as the filings. Large US managers have up to 45 days after a quarter ends to report, and company insiders usually report within two business days.
 How do email alerts work?
@@ -26,7 +26,7 @@ How do I delete my account?
 Choose “Delete account” on the My stocks page. That removes your account, watchlist and holdings.
 Something else? Write to
 About DipGod
-DipGod shows you when a stock has fallen or climbed far enough to deserve a decision.
+Fear and greed move prices. DipGod shows you when they go too far.
 What it does
 After each close it checks about 3,000 stocks and ETFs and marks buy and sell signals on their charts. Around the signals sits what you need to judge them: the state of the market, sectors, global indices, crypto, what large managers hold and what company insiders trade.
 How signals are made
@@ -54,7 +54,7 @@ The link may be old or mistyped.`,
 0 到 100 的市場分數代表什麼？
 它把整個市場濃縮成一個數字，綜合趨勢、波動率、情緒倉位、信用和流動性。80 以上代表過熱，20 以下代表極弱。
 型態選股的目標價是怎麼來的？
-由型態本身算出。目標價是從突破點再走一個型態高度，失效價是往反方向退半個高度。這是參考價位，不是預測。
+由型態本身算出。目標價是從突破點再走一個型態高度，失效價是往反方向退半個高度。這是參考價位，不是預測。從過去的資料看，沒有哪種型態達到目標的機率能穩定勝過隨便挑一天。
 為什麼機構持倉和內部人交易比較慢？
 資料跟著申報走。美國大型機構最晚可在季度結束後 45 天申報，公司內部人通常在兩個工作天內申報。
 郵件提醒怎麼用？
@@ -67,7 +67,7 @@ DipGod 能替我下單嗎？
 在「我的股票」頁選「刪除帳號」，帳號、自選股和持股都會一併刪除。
 還有其他問題？請來信
 關於 DipGod
-一檔股票跌得夠深、漲得夠多，該做決定的時候，DipGod 會讓你看見。
+恐懼和貪婪推動股價。走過頭的時候，DipGod 讓你看見。
 我們做什麼
 每天收盤後檢查約 3,000 檔股票與 ETF，把買點和賣點標在走勢圖上。旁邊還有判斷訊號所需的一切：市場狀態、板塊、全球股指、加密貨幣、大型機構的持倉，以及公司內部人的買賣。
 訊號怎麼來的
@@ -95,7 +95,7 @@ DipGod 不是券商，也不是投資顧問。它不了解你的財務狀況，�
 0〜100 の市場スコアは何を表しますか？
 トレンド、ボラティリティ、ポジション、信用、流動性をもとに、市場全体を 1 つの数字にまとめたものです。80 以上は過熱、20 以下は極めて弱い状態です。
 チャートパターンの目標株価はどう決まりますか？
-パターンの形から計算します。目標はブレイクした価格からパターンの高さ 1 つ分先、失敗ラインは反対方向に高さの半分戻った価格です。予測ではなく目安です。
+パターンの形から計算します。目標はブレイクした価格からパターンの高さ 1 つ分先、失敗ラインは反対方向に高さの半分戻った価格です。予測ではなく目安です。過去のデータでは、任意の日より安定して高い確率で目標に届いたパターンはありませんでした。
 保有銘柄やインサイダー取引の情報が遅れるのはなぜですか？
 届出に合わせて更新されるためです。米国の大手運用会社は四半期末から 45 日以内、企業の役員は通常 2 営業日以内に届け出ます。
 メール通知の使い方は？
@@ -108,7 +108,7 @@ DipGod が代わりに売買してくれますか？
 「マイ銘柄」ページで「アカウントを削除」を選んでください。アカウント、ウォッチリスト、保有銘柄が削除されます。
 ほかのご質問はこちらへ：
 DipGod について
-株価が大きく下げたとき、大きく上げたとき。判断すべきタイミングを DipGod が示します。
+株価を動かすのは恐怖と強欲。行きすぎた瞬間を DipGod が映し出します。
 できること
 毎日の引け後に約 3,000 銘柄の株式と ETF を調べ、売買シグナルをチャートに表示します。市場の状態、セクター、世界の株価指数、暗号資産、大手運用会社の保有銘柄、企業役員の売買など、シグナルを見極めるための情報もそろっています。
 シグナルの決め方
@@ -136,7 +136,7 @@ DipGod は証券会社でも投資顧問でもありません。お客様の資�
 0에서 100까지의 시장 점수는 무엇인가요?
 추세, 변동성, 포지션, 신용, 유동성을 종합해 시장 전체를 숫자 하나로 나타낸 것입니다. 80 이상은 과열, 20 이하는 매우 약함을 뜻합니다.
 차트 패턴의 목표가는 어떻게 정해지나요?
-패턴 자체에서 계산합니다. 목표가는 돌파 지점에서 패턴 높이만큼 더 나아간 가격이고, 실패선은 반대쪽으로 높이의 절반만큼 되돌아간 가격입니다. 예측이 아니라 참고용 가격입니다.
+패턴 자체에서 계산합니다. 목표가는 돌파 지점에서 패턴 높이만큼 더 나아간 가격이고, 실패선은 반대쪽으로 높이의 절반만큼 되돌아간 가격입니다. 예측이 아니라 참고용 가격입니다. 과거 데이터에서 임의의 날보다 목표가에 꾸준히 더 자주 도달한 패턴은 없었습니다.
 보유 종목과 내부자 거래는 왜 늦게 나오나요?
 공시 시점을 따르기 때문입니다. 미국의 대형 운용사는 분기가 끝난 뒤 45일 안에, 기업 내부자는 보통 영업일 기준 이틀 안에 신고합니다.
 이메일 알림은 어떻게 쓰나요?
@@ -149,7 +149,7 @@ DipGod이 대신 거래해 주나요?
 ‘내 종목’ 페이지에서 ‘계정 삭제’를 선택하세요. 계정, 관심 목록, 보유 종목이 삭제됩니다.
 다른 질문이 있다면:
 DipGod 소개
-주가가 충분히 떨어지거나 올라 결정이 필요한 때를 DipGod이 보여 드립니다.
+공포와 탐욕이 주가를 움직입니다. 지나친 순간을 DipGod이 보여 드립니다.
 하는 일
 장 마감 후 매일 약 3,000개 주식과 ETF를 점검해 차트에 매수·매도 신호를 표시합니다. 시장 상태, 섹터, 세계 지수, 암호화폐, 대형 기관의 보유 종목, 기업 내부자 거래 등 신호를 판단하는 데 필요한 정보도 함께 볼 수 있습니다.
 신호를 만드는 방법
@@ -177,7 +177,7 @@ Rund 3.000 in den USA notierte Aktien und ETFs, auch ausländische Unternehmen, 
 Was bedeutet der Marktwert von 0 bis 100?
 Er fasst den ganzen Markt in einer Zahl zusammen, aus Trend, Volatilität, Positionierung, Kredit und Liquidität. Ab 80 gilt der Markt als überhitzt, bis 20 als sehr schwach.
 Woher kommen die Kursziele bei Chartmustern?
-Aus dem Muster selbst. Das Ziel liegt eine Musterhöhe jenseits des Ausbruchs, die Marke für das Scheitern eine halbe Höhe in Gegenrichtung. Beides sind Orientierungswerte, keine Prognosen.
+Aus dem Muster selbst. Das Ziel liegt eine Musterhöhe jenseits des Ausbruchs, die Marke für das Scheitern eine halbe Höhe in Gegenrichtung. Beides sind Orientierungswerte, keine Prognosen. In den bisherigen Daten erreichte kein Muster sein Ziel verlässlich öfter als an einem beliebigen Tag.
 Warum hinken Bestände und Insidergeschäfte hinterher?
 Sie sind so aktuell wie die Meldungen. Große US-Verwalter haben nach Quartalsende bis zu 45 Tage Zeit, Insider melden meist innerhalb von zwei Geschäftstagen.
 Wie funktionieren die Hinweise per E-Mail?
@@ -190,7 +190,7 @@ Wie lösche ich mein Konto?
 Wähle „Konto löschen“ auf der Seite „Meine Aktien“. Damit werden Konto, Watchlist und Bestände entfernt.
 Noch eine Frage? Schreib an
 Über DipGod
-DipGod zeigt dir, wann eine Aktie so weit gefallen oder gestiegen ist, dass eine Entscheidung ansteht.
+Angst und Gier bewegen Kurse. DipGod zeigt dir, wann sie zu weit gehen.
 Was DipGod macht
 Nach jedem Börsenschluss prüft es rund 3.000 Aktien und ETFs und markiert Kauf- und Verkaufssignale im Chart. Dazu gibt es, was du zum Einordnen brauchst: Marktlage, Sektoren, Weltindizes, Krypto, die Bestände großer Verwalter und die Geschäfte von Insidern.
 Wie die Signale entstehen
@@ -218,7 +218,7 @@ Environ 3 000 actions et ETF cotés aux États-Unis, y compris des sociétés é
 Que signifie le score de marché de 0 à 100 ?
 Il résume tout le marché en un chiffre, à partir de la tendance, de la volatilité, du positionnement, du crédit et de la liquidité. À partir de 80, le marché est en surchauffe ; à 20 ou moins, il est très faible.
 D'où viennent les objectifs de cours des figures chartistes ?
-De la figure elle-même. L'objectif se situe à une hauteur de figure au-delà de la cassure, et le seuil d'échec à une demi-hauteur dans l'autre sens. Ce sont des repères, pas des prévisions.
+De la figure elle-même. L'objectif se situe à une hauteur de figure au-delà de la cassure, et le seuil d'échec à une demi-hauteur dans l'autre sens. Ce sont des repères, pas des prévisions. Dans les données passées, aucune figure n'a atteint son objectif nettement plus souvent qu'un jour pris au hasard.
 Pourquoi les portefeuilles et les opérations d'initiés ont-ils du retard ?
 Ils suivent les déclarations officielles. Les grands gérants américains ont jusqu'à 45 jours après la fin du trimestre, et les initiés déclarent en général sous deux jours ouvrés.
 Comment marchent les alertes par e-mail ?
@@ -231,7 +231,7 @@ Comment supprimer mon compte ?
 Choisissez « Supprimer le compte » sur la page « Mes actions ». Votre compte, votre liste et vos positions sont alors effacés.
 Une autre question ? Écrivez à
 À propos de DipGod
-DipGod vous montre quand une action a assez baissé ou assez monté pour mériter une décision.
+La peur et l'avidité font bouger les cours. DipGod vous montre quand elles vont trop loin.
 Ce que fait DipGod
 Après chaque clôture, il examine environ 3 000 actions et ETF et place les signaux d'achat et de vente sur leurs graphiques. Autour, tout ce qu'il faut pour les juger : l'état du marché, les secteurs, les indices mondiaux, les cryptos, les portefeuilles des grands gérants et les opérations des initiés.
 Comment naissent les signaux
@@ -259,7 +259,7 @@ Ongeveer 3.000 aandelen en ETF's met een notering in de VS, ook buitenlandse bed
 Wat betekent de marktscore van 0 tot 100?
 Die vat de hele markt samen in één getal, op basis van trend, volatiliteit, positionering, krediet en liquiditeit. Vanaf 80 is de markt oververhit, tot en met 20 zeer zwak.
 Waar komen de koersdoelen bij grafiekpatronen vandaan?
-Uit het patroon zelf. Het doel ligt één patroonhoogte voorbij de uitbraak, het punt van mislukken een halve hoogte de andere kant op. Het zijn richtpunten, geen voorspellingen.
+Uit het patroon zelf. Het doel ligt één patroonhoogte voorbij de uitbraak, het punt van mislukken een halve hoogte de andere kant op. Het zijn richtpunten, geen voorspellingen. In het verleden haalde geen enkel patroon zijn doel betrouwbaar vaker dan op een willekeurige dag.
 Waarom lopen posities en insidertransacties achter?
 Ze zijn zo recent als de meldingen. Grote Amerikaanse beheerders hebben tot 45 dagen na het kwartaal de tijd, insiders melden meestal binnen twee werkdagen.
 Hoe werken de meldingen per e-mail?
@@ -272,7 +272,7 @@ Hoe verwijder ik mijn account?
 Kies ‘Account verwijderen’ op de pagina ‘Mijn aandelen’. Daarmee verdwijnen je account, volglijst en posities.
 Nog een vraag? Schrijf naar
 Over DipGod
-DipGod laat zien wanneer een aandeel zo ver is gedaald of gestegen dat het een beslissing verdient.
+Angst en hebzucht bewegen koersen. DipGod laat zien wanneer ze te ver gaan.
 Wat het doet
 Na elk slot controleert het ongeveer 3.000 aandelen en ETF's en zet het koop- en verkoopsignalen in de grafiek. Daaromheen vind je wat je nodig hebt om ze te beoordelen: de stand van de markt, sectoren, wereldindices, crypto, de posities van grote beheerders en de transacties van insiders.
 Hoe signalen ontstaan
@@ -300,7 +300,7 @@ Unas 3.000 acciones y ETF que cotizan en EE. UU., incluidas empresas extranjeras
 ¿Qué significa la puntuación de mercado de 0 a 100?
 Resume todo el mercado en un número, a partir de tendencia, volatilidad, posicionamiento, crédito y liquidez. Desde 80 está sobrecalentado; con 20 o menos, muy débil.
 ¿De dónde salen los precios objetivo de los patrones?
-Del propio patrón. El objetivo está a una altura del patrón más allá de la ruptura, y el nivel de fallo a media altura en sentido contrario. Son referencias, no previsiones.
+Del propio patrón. El objetivo está a una altura del patrón más allá de la ruptura, y el nivel de fallo a media altura en sentido contrario. Son referencias, no previsiones. En los datos pasados, ningún patrón alcanzó su objetivo de forma fiable más a menudo que un día cualquiera.
 ¿Por qué las carteras y las operaciones de directivos llegan con retraso?
 Dependen de las declaraciones oficiales. Las grandes gestoras de EE. UU. tienen hasta 45 días tras el fin del trimestre, y los directivos suelen declarar en dos días hábiles.
 ¿Cómo funcionan las alertas por correo?
@@ -313,7 +313,7 @@ No. No puede dar órdenes ni mover dinero. Las posiciones de la página «Mis ac
 Elige «Eliminar cuenta» en la página «Mis acciones». Se borran tu cuenta, tu lista y tus posiciones.
 ¿Otra pregunta? Escribe a
 Acerca de DipGod
-DipGod te muestra cuándo una acción ha caído o subido lo suficiente para merecer una decisión.
+El miedo y la codicia mueven los precios. DipGod te muestra cuándo van demasiado lejos.
 Qué hace
 Tras cada cierre revisa unas 3.000 acciones y ETF y marca las señales de compra y venta en sus gráficos. Alrededor está lo necesario para valorarlas: el estado del mercado, los sectores, los índices mundiales, las criptomonedas, las carteras de las grandes gestoras y las operaciones de los directivos.
 Cómo se generan las señales

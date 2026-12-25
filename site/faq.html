@@ -11,6 +11,13 @@
 var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DipGod">
+<meta property="og:title" content="Frequently asked questions | DipGod">
+<meta property="og:description" content="What DipGod buy and sell signals mean, when they appear, how email alerts work and what it costs.">
+<meta property="og:image" content="https://dipgod.com/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="assets/touch-icon.png">
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="stylesheet" href="assets/shell.css">
 <link rel="stylesheet" href="assets/landing.css">
@@ -66,7 +73,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <div class="lp-faq">
     <details id="q7"><summary><span data-l="q7">Which stocks and ETFs are covered?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a7">About 3,000 stocks and ETFs listed in the US, including foreign companies that trade there. Global indices, currencies and crypto have their own pages.</p></details>
     <details id="q8"><summary><span data-l="q8">What does the 0 to 100 market score mean?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a8">It sums up the whole market in one number, from trend, volatility, positioning, credit and liquidity. 80 or more means overheated, 20 or less means very weak.</p></details>
-    <details id="q9"><summary><span data-l="q9">Where do the target prices on chart patterns come from?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a9">From the pattern itself. The target is one pattern height beyond the breakout, and the failure price is half a height back the other way. They are reference levels, not forecasts.</p></details>
+    <details id="q9"><summary><span data-l="q9">Where do the target prices on chart patterns come from?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a9">From the pattern itself. The target is one pattern height beyond the breakout, and the failure price is half a height back the other way. They are reference levels, not forecasts. In past data, no pattern reached its target reliably more often than on a random day.</p></details>
     <details id="q10"><summary><span data-l="q10">Why do holdings and insider trades lag behind?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a10">They are as recent as the filings. Large US managers have up to 45 days after a quarter ends to report, and company insiders usually report within two business days.</p></details>
   </div>
   <h2 data-l="faq.g3">Account and alerts</h2>
@@ -81,6 +88,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </main>
 
 <footer class="lp-foot lp-foot-row">
+  <canvas class="lp-wave" aria-hidden="true"></canvas>
   <div class="lp-wrap">
     <nav>
       <a href="index.html" data-l="s.home">Home</a>

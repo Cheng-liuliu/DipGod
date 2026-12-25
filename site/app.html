@@ -10,6 +10,13 @@
 var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DipGod">
+<meta property="og:title" content="DipGod">
+<meta property="og:description" content="Buy and sell signals, chart patterns, market score, sectors, crypto, global indices, big investors' holdings and market history.">
+<meta property="og:image" content="https://dipgod.com/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="assets/touch-icon.png">
 <link rel="stylesheet" href="assets/styles.css">
 <link rel="stylesheet" href="assets/shell.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M0 0h40v40H0z' fill='%2316171a'/><path d='M7 11l11 17' stroke='%23fff' stroke-width='4.4'/><path d='M16.2 30L33 10' stroke='%2300c104' stroke-width='4.4'/></svg>">
@@ -234,7 +241,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <div class="seg-tabs mini" id="pat-sides"></div>
         <div class="seg-tabs mini" id="pat-kinds"></div>
       </div>
-      <div class="panic-legend" id="pat-legend"></div>
       <div class="pat-grid" id="pat-grid"></div>
       <button class="btn btn-sm" id="pat-more" hidden></button>
     </section>

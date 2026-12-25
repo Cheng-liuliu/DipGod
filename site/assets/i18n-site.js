@@ -18,16 +18,16 @@ System
 Light
 Dark
 Skip to content
-How it works
-See what just signaled
-New buy and sell signals are in after each close.
-Open the chart
-Find every past signal on it, and how each one turned out.
-Star it
-Get an email the day it signals again.
-What executives and directors buy and sell in their own company.
-Stocks breaking out right now, with a target price.
-Revenue, profit and cash flow, year by year.
+Stop staring at charts
+Spot the signal
+Fresh signals, every trading night.
+Check its record
+Every past signal, hits and misses.
+Get on with your day
+We email you when it is time to look.
+Know when the boss is buying.
+Breakouts, fresh off the chart.
+The numbers behind the price.
 Common questions
 All questions
 What do “Oversold” and “Overheated” mean?
@@ -54,16 +54,16 @@ DipGod is free, and you can use it without an account. Sign in with Google to ke
 淺色
 深色
 跳到主要內容
-三步就上手
-看看誰剛出訊號
-每天收盤後更新買點和賣點。
-打開走勢圖
-過去每一次訊號和後來的結果都在圖上。
-加上星號
-下次再出訊號，當天就寄信給你。
-高階主管和董事買賣自家股票的紀錄。
-正在突破的股票，附上目標價。
-逐年的營收、獲利與現金流。
+不必整天盯盤
+發現訊號
+每個交易日晚間更新。
+看看戰績
+過去每一次訊號，準的不準的都在。
+安心過日子
+該看盤的時候，我們寄信給你。
+老闆在買自家股票，你第一時間知道。
+剛突破的股票，搶先看到。
+股價背後的真實數字。
 常見問題
 查看全部問題
 「超跌」和「過熱」是什麼意思？
@@ -90,16 +90,16 @@ DipGod について
 ライト
 ダーク
 本文へ移動
-使い方は 3 ステップ
-シグナルが出た銘柄を見る
-毎日の引け後に、新しい売買シグナルが出そろいます。
-チャートを開く
-過去のシグナルとその後の結果がすべてわかります。
-星をつける
-次にシグナルが出た日にメールが届きます。
-役員や取締役による自社株の売買。
-いまブレイクしている銘柄と目標株価。
-売上、利益、キャッシュフローの推移を年ごとに。
+チャートに張りつかない
+シグナルを見つける
+取引日の夜ごとに更新。
+実績を確かめる
+当たりも外れも、すべてチャートの上に。
+あとは自分の時間
+見るべきときに、メールでお知らせ。
+経営陣の買いを見逃さない。
+ブレイクしたばかりの銘柄を。
+株価の裏にある数字。
 よくある質問
 すべての質問を見る
 「売られすぎ」「過熱」とは何ですか？
@@ -126,16 +126,16 @@ DipGod 소개
 라이트
 다크
 본문으로 이동
-세 단계면 됩니다
-방금 신호가 뜬 종목 보기
-장 마감 후 매일 새 매수·매도 신호가 올라옵니다.
-차트 열기
-과거의 모든 신호와 그 결과를 확인하세요.
-별표 누르기
-다시 신호가 뜨는 날 이메일로 알려 드립니다.
-임원과 이사가 자사 주식을 사고판 기록.
-지금 돌파 중인 종목과 목표가.
-연도별 매출, 이익, 현금흐름.
+차트만 보고 있지 마세요
+신호를 발견하고
+거래일 밤마다 새로 올라옵니다.
+기록을 확인하고
+맞은 신호도 틀린 신호도 모두 차트에.
+일상으로 돌아가세요
+봐야 할 때 이메일로 알려 드립니다.
+경영진이 살 때를 놓치지 마세요.
+방금 돌파한 종목을 가장 먼저.
+주가 뒤에 숨은 숫자.
 자주 묻는 질문
 모든 질문 보기
 ‘과매도’와 ‘과열’은 무슨 뜻인가요?
@@ -162,16 +162,16 @@ System
 Hell
 Dunkel
 Zum Inhalt
-So funktioniert es
-Sieh, was gerade ein Signal hat
-Neue Kauf- und Verkaufssignale stehen nach jedem Börsenschluss bereit.
-Öffne den Chart
-Dort findest du jedes frühere Signal und was daraus wurde.
-Setze einen Stern
-Du bekommst eine E-Mail, sobald es wieder ein Signal gibt.
-Was Vorstände und Aufsichtsräte an eigenen Aktien kaufen und verkaufen.
-Aktien, die gerade ausbrechen, mit Kursziel.
-Umsatz, Gewinn und Cashflow, Jahr für Jahr.
+Schluss mit dem Starren auf Charts
+Signal entdecken
+Frisch nach jedem Handelstag.
+Bilanz prüfen
+Jedes frühere Signal, Treffer und Fehlschläge.
+Tag genießen
+Wir schreiben dir, wenn es so weit ist.
+Wisse, wann der Chef kauft.
+Ausbrüche, frisch vom Chart.
+Die Zahlen hinter dem Kurs.
 Häufige Fragen
 Alle Fragen
 Was bedeuten „Überverkauft“ und „Überhitzt“?
@@ -198,16 +198,16 @@ Système
 Clair
 Sombre
 Aller au contenu
-Comment ça marche
-Voyez ce qui vient de donner un signal
-Les nouveaux signaux d'achat et de vente arrivent après chaque clôture.
-Ouvrez le graphique
-Tous les signaux passés y figurent, avec leur résultat.
-Ajoutez une étoile
-Vous recevez un e-mail le jour du prochain signal.
-Ce que les dirigeants et administrateurs achètent et vendent dans leur propre société.
-Les actions en pleine cassure, avec un objectif de cours.
-Chiffre d'affaires, bénéfice et trésorerie, année par année.
+Arrêtez de fixer les graphiques
+Repérez le signal
+De nouveaux signaux chaque soir de bourse.
+Vérifiez son bilan
+Tous les signaux passés, réussis ou ratés.
+Profitez de votre journée
+Nous vous écrivons quand il faut regarder.
+Sachez quand le patron achète.
+Les cassures, à peine sorties du graphique.
+Les chiffres derrière le cours.
 Questions fréquentes
 Toutes les questions
 Que veulent dire « Survendu » et « Surchauffe » ?
@@ -234,16 +234,16 @@ Systeem
 Licht
 Donker
 Naar de inhoud
-Zo werkt het
-Zie wat net een signaal gaf
-Nieuwe koop- en verkoopsignalen staan klaar na elk slot.
-Open de grafiek
-Je vindt er elk eerder signaal en hoe het afliep.
-Geef een ster
-Je krijgt een e-mail op de dag van het volgende signaal.
-Wat bestuurders en commissarissen kopen en verkopen in hun eigen bedrijf.
-Aandelen die nu uitbreken, met een koersdoel.
-Omzet, winst en kasstroom, jaar na jaar.
+Stop met staren naar grafieken
+Spot het signaal
+Elke handelsavond vers.
+Bekijk de historie
+Elk eerder signaal, raak of mis.
+Geniet van je dag
+We mailen je als het tijd is om te kijken.
+Weet wanneer de baas koopt.
+Uitbraken, vers van de grafiek.
+De cijfers achter de koers.
 Veelgestelde vragen
 Alle vragen
 Wat betekenen ‘Oververkocht’ en ‘Oververhit’?
@@ -270,16 +270,16 @@ Sistema
 Claro
 Oscuro
 Ir al contenido
-Cómo funciona
-Mira qué acaba de dar señal
-Las nuevas señales de compra y venta llegan tras cada cierre.
-Abre el gráfico
-Verás todas las señales pasadas y cómo acabó cada una.
-Márcala con una estrella
-Recibirás un correo el día que vuelva a dar señal.
-Lo que directivos y consejeros compran y venden de su propia empresa.
-Acciones que están rompiendo ahora, con precio objetivo.
-Ingresos, beneficio y flujo de caja, año a año.
+Deja de mirar gráficos todo el día
+Detecta la señal
+Señales nuevas cada noche de bolsa.
+Revisa su historial
+Todas las señales pasadas, aciertos y fallos.
+Sigue con tu día
+Te escribimos cuando toque mirar.
+Entérate cuando compra el jefe.
+Rupturas recién salidas del gráfico.
+Los números detrás del precio.
 Preguntas frecuentes
 Todas las preguntas
 ¿Qué significan «Sobrevendido» y «Sobrecalentado»?
