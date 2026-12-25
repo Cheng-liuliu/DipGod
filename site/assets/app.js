@@ -296,7 +296,7 @@
   }
 
   /* ---------------------------------------------------------------- sections */
-  const state = { cat: null, current: null, range: "5Y", compare: "", full: false, market: null, marketKind: null, globalPeriod: "m", marketRange: "MAX", stock: null, stockRange: "3Y", stockCtx: null, stockSig: null, scrQ: "", scrGroup: "all", scrSort: null };
+  const state = { cat: null, current: null, range: "5Y", compare: null, full: false, market: null, marketKind: null, globalPeriod: "m", marketRange: "MAX", stock: null, stockRange: "3Y", stockCtx: null, stockSig: null, scrQ: "", scrGroup: "all", scrSort: null };
 
   /* the search panel finds tickers and company names: exact ticker first,
      then ticker prefix, then a word in the name */
@@ -806,18 +806,75 @@
     }
     const pts = filterRange(data.points, state.range), zones = ZN.of(ind.id, data.points);
     $("#zone-now").innerHTML = zoneTag(ZN.hit(zones, ind.latest.value));
-    const cid = state.compare;
-    if (!cid) {
-      drawChart(host, pts, ind, { height: chartHeight(), lineColor: "neutral", zones: zones });
+    withCompare((c) => drawChart(host, pts, ind, Object.assign({ height: chartHeight(), lineColor: "neutral", zones: zones }, c)));
+  }
+
+  /* ---- a second line on the chart: any stock, ETF or indicator, found by typing.
+     state.compare is null or {k: "i" | "s", id} and belongs to the open panel */
+  function withCompare(draw) {
+    const c = state.compare;
+    if (!c) { draw({}); return; }
+    const got = c.k === "i" ? loadSeries(c.id).then((d) => ({ comparePts: d.points, compareInd: BY_ID[c.id] }))
+      : new Promise((res, rej) => loadPx(c.id, (px) => (px ? res({ comparePts: px.d.map((d, i) => [d, px.c[i]]), compareInd: { id: c.id, name: c.id, dec: 2, chg: "pct" } }) : rej(new Error("load " + c.id)))));
+    got.then((x) => { if (state.compare === c) draw(x); }).catch(() => { if (state.compare === c) { state.compare = null; paintCompare(); draw({}); } });
+  }
+
+  let cmpHits = [], cmpOn = 0, cmpDraw = null;
+  /* `first` are the keys offered before anything is typed: "i:vix", "s:NVDA" */
+  function compareBar(first, draw) {
+    cmpDraw = draw;
+    const bar = $("#compare"), row = (r) => ({ k: "s", id: r.t, b: r.t, n: r.n, img: logo(r.t) }), ind = (x) => ({ k: "i", id: x.id, b: indName(x), n: "" });
+    const self = (x) => (x.k === "s" ? state.stock && state.stock.t === x.id : state.current === x.id);
+    bar._find = (q) => {
+      if (!q) return first.map((f) => (f[0] === "i" ? BY_ID[f.slice(2)] && ind(BY_ID[f.slice(2)]) : row(SCR_ROWS.find((r) => "s:" + r.t === f)))).filter((x) => x && !self(x));
+      const w = q.toLowerCase(), all = IND.map((x) => [indName(x).toLowerCase(), x])
+        .filter(([n, x]) => n.includes(w) || x.id.includes(w) || String(x.src_id).toLowerCase().includes(w))
+        .sort((a, b) => b[0].startsWith(w) - a[0].startsWith(w)).map((x) => ind(x[1])).filter((x) => !self(x)).slice(0, 6);
+      const stocks = stockHits(q).map(row).filter((x) => !self(x)).slice(0, 6);
+      /* an indicator typed in full comes first, then a ticker typed in full, then indicators, which are few */
+      return !(all.length && all[0].b.toLowerCase() === w) && stocks.length && stocks[0].id.toLowerCase() === w ? stocks.concat(all) : all.concat(stocks);
+    };
+    paintCompare();
+  }
+  function paintCompare(focus) {
+    const bar = $("#compare"), c = state.compare;
+    if (!bar) return;
+    if (c) {
+      const name = c.k === "i" ? indName(BY_ID[c.id]) : c.id;
+      bar.innerHTML = `<span>${esc(t("modal.compare"))}</span><span class="cmp-chip"><i></i>${c.k === "s" ? logo(c.id) : ""}<b>${esc(name)}</b><button type="button" aria-label="${esc(t("r.c.remove") + " " + name)}">&times;</button></span>`;
+      const x = bar.querySelector("button");
+      x.onclick = () => { state.compare = null; paintCompare(true); cmpDraw(); };
+      if (focus) x.focus();
       return;
     }
-    loadSeries(cid).then(() => {
-      drawChart(host, pts, ind, {
-        height: chartHeight(), lineColor: "neutral", zones: zones,
-        comparePts: filterRange(seriesCache[cid].points, state.range),
-        compareInd: BY_ID[cid]
-      });
-    }).catch(() => drawChart(host, pts, ind, { height: chartHeight(), lineColor: "neutral", zones: zones }));
+    bar.innerHTML = `<label for="cmpQ">${esc(t("modal.compare"))}</label><span class="cmp-add"><span class="scr-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>` +
+      `<input type="search" id="cmpQ" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="cmpHits" placeholder="${esc(t("search.ph"))}"></span><span class="cmp-hits" id="cmpHits" role="listbox"></span></span>`;
+    const q = $("#cmpQ"), box = $("#cmpHits");
+    const mark = () => box.querySelectorAll(".mine-hit").forEach((n, i) => {
+      n.setAttribute("aria-selected", String(i === cmpOn));
+      if (i === cmpOn) { q.setAttribute("aria-activedescendant", n.id); if (n.offsetTop < box.scrollTop || n.offsetTop + n.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = n.offsetTop - 40; }
+    });
+    const close = () => { box.innerHTML = ""; cmpHits = []; q.setAttribute("aria-expanded", "false"); q.removeAttribute("aria-activedescendant"); };
+    const show = () => {
+      const w = q.value.trim();
+      cmpHits = bar._find(w); cmpOn = 0;
+      box.innerHTML = cmpHits.map((x, i) => (w && (!i || cmpHits[i - 1].k !== x.k) ? `<small role="presentation">${esc(t(x.k === "i" ? "nav.indicators" : "search.stocks"))}</small>` : "") +
+        `<button type="button" tabindex="-1" class="mine-hit" role="option" id="cmpHit${i}" data-i="${i}">${x.img || ""}<b>${esc(x.b)}</b><span>${esc(x.n || "")}</span></button>`).join("") || `<small>${esc(t("empty.q", { q: w }))}</small>`;
+      box.scrollTop = 0;
+      q.setAttribute("aria-expanded", "true");
+      mark();
+    };
+    const pick = (x) => { if (!x) return; state.compare = { k: x.k, id: x.id }; paintCompare(true); cmpDraw(); };
+    q.onfocus = q.oninput = show;
+    q.onblur = close;
+    q.onkeydown = (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (cmpHits.length) { cmpOn = (cmpOn + (e.key === "ArrowDown" ? 1 : -1) + cmpHits.length) % cmpHits.length; mark(); } }
+      else if (e.key === "Enter") { e.preventDefault(); pick(cmpHits[cmpOn]); }
+      else if (e.key === "Escape" && (q.value || cmpHits.length)) { e.stopPropagation(); q.value = ""; close(); }   // the panel stays open
+    };
+    box.onmousedown = (e) => e.preventDefault();      // keeps the focus, so the list is still there on click
+    box.onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) pick(cmpHits[+b.dataset.i]); };
+    if (focus) { q.focus(); close(); }
   }
 
   /* ---- dialog state lives in the URL (#/screener?s=AAPL), so refresh, sharing and
@@ -902,7 +959,7 @@
     state.market = null;
     state.marketKind = null;
     if ($("#modal").hidden) state.range = "5Y";   // stepping keeps the range you picked
-    state.compare = "";
+    state.compare = null;
     showSheet("i=" + id);
     renderSheet(ind);
   }
@@ -913,9 +970,6 @@
     $("#sheetMeta").innerHTML =
       `<span>${catMeta(ind.cat).name}</span><span>${t("freq." + ind.freq)}</span><span>${ind.latest.date}</span>`;
     const st = ind.latest;
-    const opts = IND.filter((x) => x.id !== ind.id)
-      .sort((a, b) => indName(a).localeCompare(indName(b)))
-      .map((x) => `<option value="${x.id}">${indName(x)}</option>`).join("");
 
     $("#sheetBody").innerHTML = `
       <div class="sheet-top">
@@ -928,10 +982,7 @@
         <div class="ranges" id="ranges"></div>
       </div>
       <div class="chart-box" id="chart"></div>
-      <div class="compare-bar">
-        <label for="compare">${t("modal.compare")}</label>
-        <select id="compare"><option value="">${t("modal.none")}</option>${opts}</select>
-      </div>
+      <div class="compare-bar" id="compare"></div>
       <div class="stats">
         <div><div class="stat-k">${t("modal.pctlN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.pct_5y == null ? "—" : st.pct_5y.toFixed(0) + "%"}</div></div>
         <div><div class="stat-k">${t("modal.zN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.z_5y == null ? "—" : st.z_5y.toFixed(2)}</div></div>
@@ -951,11 +1002,7 @@
       rbox.appendChild(b);
     });
 
-    $("#compare").value = state.compare;
-    $("#compare").addEventListener("change", (e) => {
-      state.compare = e.target.value;
-      paintChart();
-    });
+    compareBar(["i:spx", "i:ndx", "i:vix", "i:dgs10", "i:gold", "i:btc"], paintChart);
 
     $("#chart").innerHTML = `<div class="chart-empty">${t("modal.loading")}</div>`;
     loadSeries(ind.id).then(paintChart).catch(() => {
@@ -1748,8 +1795,8 @@
     const host = $("#chart");
     if (!host) return;
     const pts = marketSeriesFor(m, state.marketRange);
-    const pseudo = { id: m.id, name: m.name, dec: dec, tone: pts && pts.length && pts[pts.length - 1][1] < pts[0][1] ? -1 : 1 };
-    if (pts && pts.length > 1) drawChart(host, pts, pseudo, { height: 300 });
+    const pseudo = { id: m.id, name: m.name, dec: dec, chg: "pct", tone: pts && pts.length && pts[pts.length - 1][1] < pts[0][1] ? -1 : 1 };
+    if (pts && pts.length > 1) withCompare((c) => drawChart(host, pts, pseudo, Object.assign({ height: 300 }, c)));
     else host.innerHTML = '<div class="chart-empty">' + t("modal.error") + "</div>";
   }
 
@@ -1777,7 +1824,9 @@
         "</div>" +
         '<div class="ranges" id="mkt-ranges"></div>' +
       "</div>" +
-      '<div class="chart-box" id="chart"></div>';
+      '<div class="chart-box" id="chart"></div><div class="compare-bar" id="compare"></div>';
+    state.compare = null;
+    compareBar(["i:spx", "i:ndx", "i:dxy", "i:gold", "i:oil", "i:btc"], () => { if (m.series) drawMarketChart(m, dec); });
 
     const keys = ["1Y", "3Y", "5Y", "MAX"];
     const rb = $("#mkt-ranges");
@@ -2241,11 +2290,11 @@
     const start = stockRangeCut(ctx.d, state.stockRange), pts = [];
     for (let i = start; i < ctx.n; i++) pts.push([ctx.d[i], ctx.c[i]]);
     /* a stock's price line is neutral: colour marks signals and measured ranges */
-    drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: 1 }, {
+    withCompare((c) => drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: 1, chg: "pct" }, Object.assign({
       height: 380, lineColor: "neutral",
       markers: sig.hits.filter((h) => h.i >= start).map((h) => ({ d: ctx.d[h.i], type: h.type })),
-      shapes: patternsOf(s.t)
-    });
+      shapes: state.compare ? [] : patternsOf(s.t)
+    }, c)));
   }
 
   /* the holders we follow that own this stock; the list loads with the first panel opened */
@@ -2267,10 +2316,10 @@
 
   /* the companies of the same industry closest in size, larger ones first */
   function paintPeers(s) {
-    if (!s.i) return;
+    if (!s.i) return [];
     const all = SCR_ROWS.filter((r) => r.i === s.i && (r === s || r.n !== s.n)).sort((a, b) => (b.cap || 0) - (a.cap || 0));
     const lo = Math.max(0, Math.min(all.indexOf(s) - 4, all.length - 9)), rows = all.slice(lo, lo + 9).filter((r) => r !== s);
-    if (!rows.length) return;
+    if (!rows.length) return [];
     const box = $("#stk-peers");
     box.innerHTML = '<div class="block-head"><h2>' + esc(t("stk.peers")) + '</h2></div><div class="table-wrap"><table class="scr"><thead><tr><th>' + esc(t("scr.col.stock")) + "</th><th>" +
       esc(t("scr.col.signal")) + '</th><th class="c-m">' + esc(t("scr.col.price")) + '</th><th class="c-m">1D</th><th>1M</th><th class="c-m">1Y</th></tr></thead><tbody>' +
@@ -2279,6 +2328,7 @@
     const open = (e) => { const tr = e.target.closest("[data-t]"); if (tr) openStockModal(rows.find((r) => r.t === tr.dataset.t)); };
     box.onclick = open;
     box.onkeydown = (e) => { if (e.key === "Enter") { e.stopPropagation(); open(e); } };
+    return rows;
   }
 
   /* what following this stock's signals would have done, trade by trade */
@@ -2303,6 +2353,7 @@
     state.marketKind = null;
     state.stock = s;
     state.stockCtx = state.stockSig = null;
+    state.compare = null;
     showSheet("s=" + encodeURIComponent(s.t));
     $("#btnFull").style.display = "none";
     $("#sheetTitle").innerHTML = logo(s.t, true) + "<span>" + esc(s.t + " · " + s.n) + "</span>";
@@ -2317,7 +2368,7 @@
           '<span id="stk-pats"></span></div>' +
         '<div class="ranges" id="stk-ranges"></div>' +
       "</div>" +
-      '<div class="chart-box" id="chart"></div><div id="stk-trades"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
+      '<div class="chart-box" id="chart"></div><div class="compare-bar" id="compare"></div><div id="stk-trades"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
 
     const rb = $("#stk-ranges");
     rb.innerHTML = STK_RANGES.map((r) => '<button class="range-btn' +
@@ -2330,7 +2381,8 @@
       });
     });
     paintHeld(s);
-    paintPeers(s);
+    const near = paintPeers(s);
+    compareBar(["i:spx", "i:ndx"].concat(near.slice(0, 4).map((r) => "s:" + r.t)), () => { if (state.stockSig) paintStockChart(s, state.stockCtx, state.stockSig); });
     window.DIPGOD_COMPANY.onSheet(s);
 
     $("#chart").innerHTML = '<div class="chart-empty">' + t("modal.loading") + "</div>";
