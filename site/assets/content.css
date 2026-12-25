@@ -182,6 +182,7 @@
   .ct-table th, .ct-table td { padding-inline: 6px; }
   .ct-table :is(th, td):first-child { padding-inline-start: 16px; }
   .ct-table :is(th, td):last-child, .ct-table.heat td:last-child { padding-inline-end: 16px; }
+  .ct-table :is(th, td):has(+ .opt:last-child) { padding-inline-end: 16px; }
   .ct-table tbody th { white-space: normal; }
   .ct-stock small { max-width: 116px; }
   .ct-heat { min-width: 60px; padding: 0 6px; }
@@ -199,6 +200,7 @@
 }
 @media (max-width: 370px) {
   .opt-s { display: none; }
+  .ct-table :is(th, td):has(+ .opt-s:last-child), .ct-table :is(th, td):has(+ .opt-s + .opt:last-child) { padding-inline-end: 16px; }
   .ct-stock small { max-width: 88px; }
   .ct-table table { font-size: 13px; }
 }
