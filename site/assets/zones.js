@@ -85,7 +85,7 @@
     return zones.map(function (z) {
       var y = o.Y(z.at), inside = z.up ? y - o.top : o.bottom - y;
       if (inside < 15) return "";
-      return '<text x="' + (o.x0 + 6) + '" y="' + (z.up ? o.top + 13 : o.bottom - 5).toFixed(1) + '" font-size="11" font-weight="600" fill="var(--' + z.tone +
+      return '<text x="' + (o.x0 + 6) + '" y="' + (z.up ? o.top + 13 : o.bottom - 5).toFixed(1) + '" font-size="12" font-weight="600" fill="var(--' + z.tone +
         ')" stroke="var(--bg)" stroke-width="3" paint-order="stroke">' + name(z.key, o.loc) + " " + (z.up ? "≥ " : "≤ ") + o.fmt(z.at) + "</text>";
     }).join("");
   }
