@@ -368,11 +368,32 @@ def page(key, slug, vals):
     return path
 
 
+def candles():
+    out, y = "", 128
+    for k, step in enumerate((14, 18, -6, 22, 16, 24, -18, -24, 8, -26)):
+        x, top, h = 24 + k * 30, min(y, y - step), abs(step)
+        out += f'<g class="{"up" if step > 0 else "down"}"><path d="M{x},{top - 9}V{top + h + 9}"/><rect x="{x - 7}" y="{top}" width="14" height="{h}"/></g>'
+        y -= step
+    return out
+
+
+RSI_LINE = "M8,64L28,50L46,62L66,36L84,46L104,70L124,58L146,88L164,78L186,112L200,104L222,132L240,120L262,96L284,102L312,74"
+ART = {      # one drawing per tool for the cards of tools/index.html, 320 by 150
+    "oversold": ('<rect class="z" x="0" y="100" width="320" height="50"/><path class="d" d="M0,100H320"/><clipPath id="artLow"><rect x="0" y="100" width="320" height="50"/></clipPath>'
+                 f'<path class="l" d="{RSI_LINE}"/><path class="l low" clip-path="url(#artLow)" d="{RSI_LINE}"/><circle class="low" cx="222" cy="132" r="5"/>'),
+    "drawdown": ('<path class="f" d="M176,24L196,52L212,44L236,92L252,80L276,118V24Z"/><path class="d" d="M0,24H320"/>'
+                 '<path class="l" d="M8,126L34,108L52,116L82,84L102,94L132,54L150,62L176,24L196,52L212,44L236,92L252,80L276,118"/><circle cx="176" cy="24" r="5"/>'
+                 '<path class="m" d="M298,32V110M291,102L298,111L305,102"/>'),
+    "bullbear": candles(),
+}
+
+
 def index():
     path = "tools/index.html"
+    cards = "".join(f'<a href="{slug}.html"><svg viewBox="0 0 320 150" aria-hidden="true">{ART[k]}</svg><h2>{esc(COPY[k]["name"])}</h2><p>{esc(COPY[k]["card"])}</p></a>' for k, slug, *_ in shell.TOOLS)
     main = f"""<main id="main" lang="en">
 <section class="lp-hero ct-hero"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap"><h1>Free stock market tools</h1><p class="lp-sub">Quick answers on oversold stocks, market falls and bull or bear markets, updated every trading day.</p></div></section>
-<section class="ct-hub"><div class="lp-wrap">{bc.tool_cards([t[0] for t in shell.TOOLS])}</div></section>
+<section class="ct-hub"><div class="lp-wrap"><div class="tl-cards">{cards}</div></div></section>
 </main>"""
     bc.write(path, "Free Stock Market Tools", "Free tools for investors: today's oversold stocks, how far the S&P 500 is from its all-time high, and whether this is a bull or bear market.",
              main, bc.ld(bc.crumbs(("Tools", path))))

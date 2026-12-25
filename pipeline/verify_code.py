@@ -22,7 +22,7 @@ from content.features import COPY
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
-BUILT = ("data/", "stocks/", "indicators/", "features/", "learn/")   # made by update.sh, not in git
+BUILT = ("data/", "stocks/", "indicators/", "features/", "learn/", "tools/")   # made by update.sh, not in git
 SAME_EVERYWHERE = {"scr.col.chg"}                # "1D": the English text serves every language
 
 I18N_JS = """

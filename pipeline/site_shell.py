@@ -33,9 +33,9 @@ SLUG = {r: s for r, s, _, _ in FEATURES}
 
 # Free tools: key, page name, icon, workspace modules and Learn articles that go deeper
 TOOLS = [
-    ("oversold", "oversold-stocks", "target", ("screener", "mine"), ("buy-the-dip", "chart-patterns")),
-    ("drawdown", "sp500-drawdown", "chart-line", ("research", "global"), ("stock-market-correction", "buy-the-dip")),
-    ("bullbear", "bull-or-bear-market", "activity", ("overview", "indicators"), ("stock-market-correction", "what-is-the-vix")),
+    ("oversold", "oversold-stocks", "gauge", ("screener", "mine"), ("buy-the-dip", "chart-patterns")),
+    ("drawdown", "sp500-drawdown", "chart-down", ("research", "global"), ("stock-market-correction", "buy-the-dip")),
+    ("bullbear", "bull-or-bear-market", "up-down", ("overview", "indicators"), ("stock-market-correction", "what-is-the-vix")),
 ]
 
 # Top-level links after Features. Pricing waits for the paid plan: write pricing.html, add

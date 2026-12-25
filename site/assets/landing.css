@@ -142,7 +142,7 @@
 .lp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
 .lp-card { display: flex; flex-direction: column; min-width: 0; padding: 26px 24px 24px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); transition: border-color .15s ease-out; }
 .lp-card:hover { border-color: var(--ink); text-decoration: none; }
-.lp-card h3 { font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
+.lp-card h3 { padding-inline-end: 28px; font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
 .lp-card > p { min-height: 44px; margin: 6px 0 20px; color: var(--muted); font-size: 14px; line-height: 1.55; text-wrap: pretty; }
 .lp-more { margin: 32px 0 0; text-align: center; }
 
@@ -325,6 +325,8 @@
 /* past signals, four by three; three by four on a phone */
 .lp-wins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 48px; border: 1px solid var(--line); background: var(--line); }
 .win { min-width: 0; padding: 22px 24px 20px; background: var(--bg); color: var(--ink); }
+.win.win::after { top: 28px; inset-inline-end: 22px; }
+.lp-card.lp-card::after { top: 32px; }
 .win:hover { background: var(--hover); text-decoration: none; }
 .win:focus-visible { outline-offset: -2px; }
 .win > div > span { display: flex; align-items: center; gap: 10px; }
@@ -366,6 +368,7 @@
 @media (max-width: 760px) {
   .lp-wins { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .win { padding: 14px 10px 12px 12px; }
+  .win.win::after { top: 18px; inset-inline-end: 8px; width: 12px; height: 12px; }
   .win > div > span { gap: 7px; }
   .win .logo { width: 22px; height: 22px; }
   .win strong { font-size: 14px; }
