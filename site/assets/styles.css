@@ -343,7 +343,6 @@ h2.who small { color: var(--muted); font-size: 13px; font-weight: 400; }
 .up-bg { background: var(--bull); }
 .down-bg { background: var(--bear); }
 .panic-legend .dash { display: inline-block; width: 12px; height: 2px; margin-inline-end: 6px; background: var(--ink); vertical-align: middle; }
-.panic-legend .fan { display: inline-block; width: 16px; height: 10px; margin-inline-end: 6px; background: var(--muted); opacity: .3; vertical-align: -1px; }
 table.data.rows tbody tr { cursor: pointer; }
 #dd-list td { white-space: nowrap; }
 table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted); }

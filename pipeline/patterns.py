@@ -27,8 +27,9 @@ BUY = ("cup", "ihs", "dbot", "atri", "flag")
 SELL = ("hs", "dtop", "dtri")
 HOLD = (20, 60)            # sessions after the break
 RECENT = 10                # a break stays on the page for two weeks
-STEPS = range(0, HOLD[1] + 1, 5)   # the days at which the typical path after a break is measured
+TALL = (.02, .8)           # pattern heights, as a share of the price, that give a usable target
 GAP = 20                   # the same pattern again within a month is the same event
+DRAWS = 20                 # random days each past break is compared with
 CTX = {}
 
 
@@ -126,6 +127,28 @@ def find(c):
     return out
 
 
+def aims(c, i, k, pts, lvl):
+    """The textbook target, one pattern height past the break, and the price half a height the
+    other way at which the pattern has failed. A flag's height is the rise before it."""
+    v = [p for _, p in pts]
+    tall = v[1] - v[0] if k == "flag" else lvl - min(v) if k in BUY else max(v) - lvl
+    if not TALL[0] < tall / c[i] < TALL[1]:
+        return None
+    s = 1 if k in BUY else -1
+    return c[i] + s * tall, c[i] - s * tall / 2
+
+
+def race(c, i, goal, fail):
+    """Which close came first within the holding time: (1 target / -1 failure / 0 neither, sessions)."""
+    s = 1 if goal > fail else -1
+    for j in range(i + 1, min(len(c), i + HOLD[1] + 1)):
+        if (c[j] - goal) * s >= 0:
+            return 1, j - i
+        if (c[j] - fail) * s <= 0:
+            return -1, j - i
+    return 0, min(len(c) - 1 - i, HOLD[1])
+
+
 def init(bench, as_of):
     CTX.update(b=bench, as_of=as_of)
 
@@ -149,15 +172,22 @@ def scan(tk):
 
     def card(i, k, pts, lvl, end):
         """What one card on the page draws: closes from just before the pattern to index `end`."""
-        a = max(0, pts[0][0] - 12)
-        return {"t": tk, "k": k, "d": d[i], "since": round((c[end] / c[i] - 1) * 100, 2),
+        a, aim = max(0, pts[0][0] - 12), aims(c, i, k, pts, lvl)
+        more = {"goal": float(f"{aim[0]:.4g}"), "fail": float(f"{aim[1]:.4g}"), "hit": race(c[:end + 1], i, *aim)} if aim else {}
+        return {**more, "t": tk, "k": k, "d": d[i], "since": round((c[end] / c[i] - 1) * 100, 2),
                 "points": [[d[j], round(v, 4)] for j, v in pts] + [[d[i], round(c[i], 4)]],
                 "level": [[d[pts[0][0]], round(lvl, 4)], [d[end], round(lvl, 4)]],
                 "c": [float(f"{v:.4g}") for v in c[a:end + 1]], "x": [j - a for j, _ in pts] + [i - a]}
     past = [(k, d[i][:7], after(i)) for i, k, _, _ in hits]
-    paths = [(k, [(c[i + s] / c[i] - 1) * 100 for s in STEPS]) for i, k, _, _ in hits if i + HOLD[1] < n]
     rng = random.Random(tk)
     past += [("any", d[i][:7], after(i)) for i in range(60, n - 1) if rng.random() < .01]
+    # each past break against the same target and failure distances from random days of the same stock
+    races, pick = [], random.Random(tk + "race")
+    for i, k, pts, lvl in hits:
+        aim = aims(c, i, k, pts, lvl) if i + HOLD[1] < n else None
+        if aim:
+            rnd = [race(c, j, *(c[j] * a / c[i] for a in aim))[0] for j in (pick.randrange(60, n - HOLD[1]) for _ in range(DRAWS))]
+            races.append((k, d[i][:7], race(c, i, *aim)[0], rnd.count(1) / DRAWS, rnd.count(-1) / DRAWS))
     live, done = [], []
     if d[-1] == CTX["as_of"]:
         for i, k, pts, lvl in hits:
@@ -165,7 +195,7 @@ def scan(tk):
                 live.append(card(i, k, pts, lvl, n - 1))
             elif 0 <= n - 1 - HOLD[1] - i < RECENT:           # every break of two weeks, 60 sessions on
                 done.append(card(i, k, pts, lvl, i + HOLD[1]))
-    return past, live, done, paths
+    return past, live, done, races
 
 
 def summarise(ev, side):
@@ -193,6 +223,28 @@ def summarise(ev, side):
     return out
 
 
+def odds(rows):
+    """How often the target came before the failure price, next to random days. `edge` is set only
+    when the gain per case (two for a target, minus one for a failure) beats the random days' in
+    99% of resamplings by month: eight patterns are tested, so one would pass 95% by luck too often."""
+    if len(rows) < 50:
+        return None
+    pct = lambda xs: round(sum(xs) / len(rows) * 100, 1)  # noqa: E731
+    gain, months = {1: 2, -1: -1, 0: 0}, {}
+    for m, a, up, down in rows:
+        e = months.setdefault(m, [0, 0])
+        e[0] += gain[a] - (2 * up - down)
+        e[1] += 1
+    rng, ms, boot = random.Random(1), list(months.values()), []
+    for _ in range(1000):
+        pick = rng.choices(ms, k=len(ms))
+        boot.append(sum(a for a, _ in pick) / sum(n for _, n in pick))
+    boot.sort()
+    return {"n": len(rows), "hit": pct(r[1] == 1 for r in rows), "fail": pct(r[1] == -1 for r in rows),
+            "any": pct(r[2] for r in rows), "any_fail": pct(r[3] for r in rows),
+            "ci": [round(boot[5], 3), round(boot[994], 3)], "edge": boot[5] > 0}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=0, help="sample size (0 = all)")
@@ -207,26 +259,26 @@ def main():
         res = [r for r in pool.map(scan, tickers, chunksize=25) if r]
         funds = [r for r in pool.map(scan, etfs) if r]
     live, done = ([x for r in res + funds for x in r[j]] for j in (1, 2))
-    events = {}
-    paths = {}
-    for past, _, _, after in res:
+    events, races = {}, {}
+    for past, _, _, raced in res:
         for k, m, a in past:
             events.setdefault(k, []).append((m, a))
-        for k, p in after:
-            paths.setdefault(k, []).append(p)
+        for k, *r in raced:
+            races.setdefault(k, []).append(r)
     stats = {k: summarise(events.get(k, []), -1 if k in SELL else 1) for k in (*BUY, *SELL, "any")}
-    # the stock's own move on the way to day 60: lower quarter, middle and upper quarter of past cases
-    typical = {k: [[round(q, 1) for q in statistics.quantiles([p[j] for p in v], n=4)] if s else [0, 0, 0]
-                   for j, s in enumerate(STEPS)] for k, v in paths.items() if len(v) >= 50}
+    race_stats = {k: o for k in (*BUY, *SELL) if (o := odds(races.get(k, [])))}
     for rows in (live, done):
         rows.sort(key=lambda x: x["d"], reverse=True)
-    out = {"as_of": scr["as_of"], "stocks": len(res), "stats": stats, "step": STEPS.step, "path": typical, "rows": live, "done": done}
+    out = {"as_of": scr["as_of"], "stocks": len(res), "stats": stats, "odds": race_stats, "rows": live, "done": done}
     save_json(os.path.join(SITE_DATA, "patterns.json"), out)
     with open(os.path.join(SITE_DATA, "patterns.js"), "w", encoding="utf-8") as f:
         f.write("window.DIPGOD_PATTERNS=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";")
     print(f"patterns: {len(res)} stocks, {len(live)} live, {len(done)} from {HOLD[1]} sessions ago")
     for k, s in stats.items():
         print(f"  {k:5}", *(f"{h}d n={v['n']} win {v['win']} beat {v['beat']} avg {v['avg']} {v['ci']}" for h, v in (s or {}).items()), sep="  ")
+
+    for k, o in race_stats.items():
+        print(f"  {k:5} target first {o['hit']}% / failed {o['fail']}%, random day {o['any']}% / {o['any_fail']}%, 99% {o['ci']}{'  EDGE' if o['edge'] else ''}")
 
 
 if __name__ == "__main__":

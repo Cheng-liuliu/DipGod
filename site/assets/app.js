@@ -1527,40 +1527,51 @@
   const patBadge = (p) => `<span class="sig-tag ${PAT_UP.includes(p.k) ? "up" : "down"}">${esc(t("pat." + p.k))}</span>`;
   const pat = { tab: "rows", side: "all", kind: "", all: false }, PAT_DAYS = 60;
 
-  /* the pattern, its break, and the 60 sessions after it: the real price as far as there is
-     one, over the range the middle half of past breaks stayed in */
+  const patPx = (v) => nf(v, v >= 1000 ? 0 : v >= 1 ? 2 : 4);
+  /* the pattern, its break, and the 60 sessions after it: the real price as far as there is one,
+     with this stock's own target and the price at which the pattern has failed */
   function patSVG(r) {
-    const W = 320, H = 168, p = 8, K = chartInk(), v = r.c, lvl = r.level[0][1], cut = r.x[r.x.length - 1], fan = PATTERNS.path[r.k] || [], step = PATTERNS.step;
-    const n = cut + PAT_DAYS, at = (q) => v[cut] * (1 + q / 100), all = v.concat(fan.map((q) => at(q[0])), fan.map((q) => at(q[2])));
-    const lo = Math.min(...all), hi = Math.max(...all), X = (i) => p + i / n * (W - 2 * p), Y = (x) => H - p - (x - lo) / (hi - lo || 1) * (H - 2 * p);
+    const W = 320, H = 178, p = 8, m = 18, K = chartInk(), v = r.c, lvl = r.level[0][1], cut = r.x[r.x.length - 1], aim = r.goal != null;
+    const n = cut + PAT_DAYS, all = aim ? v.concat(r.goal, r.fail) : v;
+    const lo = Math.min(...all), hi = Math.max(...all), X = (i) => p + i / n * (W - 2 * p), Y = (x) => H - m - (x - lo) / (hi - lo || 1) * (H - 2 * m);
     const xy = (i, x) => X(i).toFixed(1) + "," + Y(x).toFixed(1), last = v.length - 1, tone = r.since >= 0 ? K.bull : K.bear;
-    const edge = (k) => fan.map((q, j) => xy(cut + j * step, at(q[k])));
+    const up = r.goal > r.fail, x0 = X(cut), aimInk = up ? K.bull : K.bear;
+    /* one level from the break to the right edge, its name and price on the side away from the break */
+    const line = (x, key, ink, above) => `<path d="M${x0.toFixed(1)},${Y(x).toFixed(1)}H${W - p}" stroke="${ink}" stroke-width="1.4" stroke-dasharray="4 3"/>` +
+      `<text x="${W - p}" y="${(Y(x) + (above ? -5 : 13)).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="${ink}" stroke="${K.halo}" stroke-width="3" paint-order="stroke">${esc(t(key))} ${patPx(x)}</text>`;
     return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${ZN.mark(0, W, 0, H)}` +
-      (fan.length ? `<path d="M${edge(2).concat(edge(0).reverse()).join("L")}Z" fill="${K.axis}" opacity=".16"/><path d="M${edge(1).join("L")}" fill="none" stroke="${K.axis}" stroke-width="1.2" opacity=".7"/>` : "") +
-      `<path d="M${X(r.x[0]).toFixed(1)},${Y(lvl).toFixed(1)}H${X(cut).toFixed(1)}" stroke="${K.alt}" stroke-width="1.4"/>` +
+      (aim ? `<rect x="${x0.toFixed(1)}" y="${Math.min(Y(r.goal), Y(v[cut])).toFixed(1)}" width="${(W - p - x0).toFixed(1)}" height="${Math.abs(Y(r.goal) - Y(v[cut])).toFixed(1)}" fill="${aimInk}" opacity=".08"/>` : "") +
+      `<path d="M${X(r.x[0]).toFixed(1)},${Y(lvl).toFixed(1)}H${x0.toFixed(1)}" stroke="${K.alt}" stroke-width="1.4"/>` +
       `<path d="M${v.slice(0, cut + 1).map((c, i) => xy(i, c)).join("L")}" fill="none" stroke="${K.ink}" stroke-width="1.5" stroke-linejoin="round"/>` +
       `<path d="M${r.x.map((i, k) => xy(i, r.points[k][1])).join("L")}" fill="none" stroke="${K.alt}" stroke-width="2" stroke-linejoin="round"/>` +
       (last > cut ? `<path d="M${v.slice(cut).map((c, i) => xy(cut + i, c)).join("L")}" fill="none" stroke="${tone}" stroke-width="2" stroke-linejoin="round"/>` : "") +
-      `<circle cx="${X(cut).toFixed(1)}" cy="${Y(v[cut]).toFixed(1)}" r="3.4" fill="${K.halo}" stroke="${K.alt}" stroke-width="1.8"/>` +
+      (aim ? line(r.goal, "pat.goal", aimInk, up) + line(r.fail, "pat.fail", K.axis, !up) : "") +
+      `<circle cx="${x0.toFixed(1)}" cy="${Y(v[cut]).toFixed(1)}" r="3.4" fill="${K.halo}" stroke="${K.alt}" stroke-width="1.8"/>` +
       `<circle cx="${X(last).toFixed(1)}" cy="${Y(v[last]).toFixed(1)}" r="3.8" fill="${last > cut ? tone : K.alt}"/></svg>`;
   }
-  /* how often the stock itself was higher 60 sessions after such a break */
-  const patRose = (k) => { const w = PATTERNS.stats[k]["60"].win; return PAT_DOWN.includes(k) ? 100 - w : w; };
+  /* what became of a break, or for one still open how often its kind got to the target */
+  const patFate = (r) => {
+    const o = PATTERNS.odds[r.k], h = r.hit || [0, 0];
+    if (h[0]) return t(h[0] > 0 ? "pat.reached" : "pat.failed", { n: h[1] });
+    if (pat.tab === "done") return r.hit ? t("pat.neither") : "";
+    return o && r.hit ? t("pat.odds", { n: o.hit.toFixed(0), m: o.any.toFixed(0) }) : "";
+  };
 
   function renderPatterns() {
     if (!PATTERNS) return;
     const S = SCR_BY || (SCR_BY = Object.fromEntries(SCR_ROWS.map((r) => [r.t, r])));
     const inSide = (r) => pat.side === "all" || (pat.side === "bull" ? PAT_UP : PAT_DOWN).includes(r.k);
     const paint = () => {
-      const all = PATTERNS[pat.tab].filter((r) => S[r.t]).sort((a, b) => b.d.localeCompare(a.d) || (S[b.t].cap || 0) - (S[a.t].cap || 0));
+      const all = PATTERNS[pat.tab].filter((r) => S[r.t]).sort((a, b) => (b.k === "flag") - (a.k === "flag") || b.d.localeCompare(a.d) || (S[b.t].cap || 0) - (S[a.t].cap || 0));
       $("#pat-tabs").innerHTML = [["rows", "pat.new"], ["done", "pat.done"]].map(([k, n]) => `<button type="button" class="${pat.tab === k ? "active" : ""}" aria-pressed="${pat.tab === k}" data-tab="${k}">${esc(t(n))}</button>`).join("");
-      $("#pat-legend").innerHTML = `<span><span class="fan"></span>${esc(t("pat.typ"))}</span>`;
       const count = (k) => all.filter((r) => r.k === k).length;
       $("#pat-sides").innerHTML = ["all", "bull", "bear"].map((k) => `<button type="button" class="${pat.side === k ? "active" : ""}" aria-pressed="${pat.side === k}" data-side="${k}">${esc(t("pat." + k))}</button>`).join("");
       $("#pat-kinds").innerHTML = PAT_UP.concat(PAT_DOWN).filter((k) => inSide({ k: k })).map((k) => `<button type="button" class="${pat.kind === k ? "active" : ""}" aria-pressed="${pat.kind === k}" data-kind="${k}">${esc(t("pat." + k))}<small>${count(k)}</small></button>`).join("");
-      const list = all.filter((r) => inSide(r) && (!pat.kind || r.k === pat.kind)), show = pat.all ? list : list.slice(0, 24);
+      const list = all.filter((r) => inSide(r) && (!pat.kind || r.k === pat.kind));
+      $("#pat-legend").textContent = list.some((r) => (PATTERNS.odds[r.k] || {}).edge) ? "" : t("pat.noedge");
+      const show = pat.all ? list : list.slice(0, 24);
       $("#pat-grid").innerHTML = show.map((r) => `<button type="button" class="pat-card" data-t="${esc(r.t)}"><span class="pat-h">${stockCell(S[r.t])}${patBadge(r)}</span>${patSVG(r)}` +
-        `<span class="pat-f"><span>${esc(t("pat.broke"))} ${shortDay(r.d)}${pat.tab === "rows" && PATTERNS.stats[r.k] ? `<br>${esc(t("pat.rosein", { n: patRose(r.k).toFixed(0) }))}` : ""}</span><b class="${clsOf(r.since)}">${pctS(r.since, 1)}</b></span></button>`).join("") || `<p class="note">${esc(t("pat.none"))}</p>`;
+        `<span class="pat-f"><span>${esc(t("pat.broke"))} ${shortDay(r.d)}<br>${esc(patFate(r))}</span><b class="${clsOf(r.since)}">${pctS(r.since, 1)}</b></span></button>`).join("") || `<p class="note">${esc(t("pat.none"))}</p>`;
       $("#pat-more").hidden = pat.all || list.length <= 24;
       $("#pat-more").textContent = t("dd.all", { n: list.length });
     };
@@ -1573,10 +1584,10 @@
     /* stored from the side each pattern bets on; shown from the stock's side, next to an ordinary day */
     const rows = PAT_UP.concat(PAT_DOWN, "any").filter((k) => PATTERNS.stats[k]).map((k) => {
       const s = PATTERNS.stats[k]["60"], dn = PAT_DOWN.includes(k);
-      return { k: k, n: s.n, win: dn ? 100 - s.win : s.win, beat: dn ? 100 - s.beat : s.beat, avg: dn ? -s.avg : s.avg, ci: dn ? [-s.ci[1], -s.ci[0]] : s.ci };
+      return { k: k, o: PATTERNS.odds[k], n: s.n, win: dn ? 100 - s.win : s.win, beat: dn ? 100 - s.beat : s.beat, avg: dn ? -s.avg : s.avg, ci: dn ? [-s.ci[1], -s.ci[0]] : s.ci };
     });
-    $("#pat-stats").innerHTML = `<table class="data pin"><thead><tr><th>${esc(t("pat.kind"))}</th><th>${esc(t("pat.n"))}</th><th>${esc(t("pat.rose"))}</th><th>${esc(t("pat.beat"))}</th><th>${esc(t("pat.avg"))}</th></tr></thead><tbody>` +
-      rows.map((r) => `<tr${r.k === "any" ? ' class="hit"' : ""}><td class="g-name">${esc(t("pat." + r.k))}</td><td>${r.n.toLocaleString("en-US")}</td><td>${r.win.toFixed(0)}%</td><td>${r.beat.toFixed(0)}%</td>` +
+    $("#pat-stats").innerHTML = `<table class="data pin"><thead><tr><th>${esc(t("pat.kind"))}</th><th>${esc(t("pat.n"))}</th><th>${esc(t("pat.h.goal"))}</th><th>${esc(t("pat.h.fail"))}</th><th>${esc(t("pat.h.any"))}</th><th>${esc(t("pat.rose"))}</th><th>${esc(t("pat.beat"))}</th><th>${esc(t("pat.avg"))}</th></tr></thead><tbody>` +
+      rows.map((r) => `<tr${r.k === "any" ? ' class="hit"' : ""}><td class="g-name">${esc(t("pat." + r.k))}</td><td>${r.n.toLocaleString("en-US")}</td>${["hit", "fail", "any"].map((f) => `<td>${r.o ? r.o[f].toFixed(0) + "%" : "–"}</td>`).join("")}<td>${r.win.toFixed(0)}%</td><td>${r.beat.toFixed(0)}%</td>` +
         `<td><span class="${clsOf(r.avg)}">${pctS(r.avg, 1)}</span> <small>${pctS(r.ci[0], 1)} … ${pctS(r.ci[1], 1)}</small></td></tr>`).join("") + "</tbody></table>";
   }
   let SCR_BY = null;
