@@ -246,7 +246,7 @@
      lo/hi fixed scale, tone "up" or "down", fmt. Redrawn when the width changes. */
   var Z = window.DIPGOD_ZONES, drawn = [];
   function plot(id, o) {
-    var host = $(id), W = Math.max(240, host.clientWidth), H = o.h, T = 14, B = 24, R = 52, n = o.v.length;
+    var host = $(id), W = Math.max(240, host.clientWidth), H = o.h, T = 14, B = 24, R = 58, n = o.v.length;
     drawn = drawn.filter(function (x) { return x.id !== id; }).concat({ id: id, o: o, w: host.clientWidth });
     var zs = o.zones || [], all = o.v;
     var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * .08 || 1, r = Z.reach(zs, lo - pad, hi + pad);

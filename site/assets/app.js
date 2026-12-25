@@ -441,9 +441,9 @@
       lo = Math.min(...all); hi = Math.max(...all);
     }
     const pctLab = (u) => (u > 0 ? "+" : "") + nf(u, 1) + "%";
-    const tagW = (v) => Math.ceil(textW(fmtValue(ind, v), 10.5)) + 12;
-    const wide = (u) => Math.ceil(textW(pctLab(u), 10.5)) + 12;
-    const m = { l: cmpInd && !rebased ? Math.ceil(textW(nf(Math.max(...cvals.filter((v) => v != null), 0) * 1.08, Math.max(...cvals.filter((v) => v != null), 0) >= 100 ? 0 : 2), 10.5)) + 14 : 2, t: cmpInd ? 34 : 14, b: 30,
+    const tagW = (v) => Math.ceil(textW(fmtValue(ind, v), 11.5)) + 12;
+    const wide = (u) => Math.ceil(textW(pctLab(u), 11.5)) + 12;
+    const m = { l: cmpInd && !rebased ? Math.ceil(textW(nf(Math.max(...cvals.filter((v) => v != null), 0) * 1.08, Math.max(...cvals.filter((v) => v != null), 0) >= 100 ? 0 : 2), 11.5)) + 14 : 2, t: cmpInd ? 34 : 14, b: 30,
                 r: (rebased ? Math.max(wide(lo), wide(hi)) : Math.max(40, tagW(lo), tagW(hi), tagW(vals[vals.length - 1]))) + 6 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
     const pad = (hi - lo) * 0.08 || 1;
@@ -499,8 +499,8 @@
     s += ZN.mark(m.l, W - m.r, m.t, m.t + ph);
 
     const lastV = vals[vals.length - 1], lastY = Y(lastV);
-    const tagT = (txt, y, fill) => `<rect x="${W - m.r + 3}" y="${(y - 9).toFixed(1)}" width="${Math.ceil(textW(txt, 10.5)) + 12}" height="18" rx="3" fill="${fill}"/>` +
-      `<text x="${W - m.r + 9}" y="${(y + 3.7).toFixed(1)}" font-size="10.5" font-weight="600" fill="${C.halo}">${txt}</text>`;
+    const tagT = (txt, y, fill) => `<rect x="${W - m.r + 3}" y="${(y - 9).toFixed(1)}" width="${Math.ceil(textW(txt, 11.5)) + 12}" height="18" rx="3" fill="${fill}"/>` +
+      `<text x="${W - m.r + 9}" y="${(y + 3.7).toFixed(1)}" font-size="11.5" font-weight="600" fill="${C.halo}">${txt}</text>`;
     const tag = (v, y, fill) => tagT(rebased ? pctLab(rel(v, vals[i0])) : fmtValue(ind, v), y, fill);
     /* the value on the axis takes the colour of the zone it is in */
     const inkAt = (v, base) => { const z = ZN.hit(zones, v); return z ? `var(--${z.tone})` : base; };
@@ -513,13 +513,13 @@
       const y = S(tk);
       if (y < m.t - 1 || y > m.t + ph + 1) return;
       s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="1 4"/>`;
-      if (Math.abs(y - lastY) > 14) s += `<text x="${W - m.r + 9}" y="${(y + 3.5).toFixed(1)}" font-size="10.5" fill="${C.axis}">${rebased ? nf(tk, 0) + "%" : nf(tk, Math.abs(tk) >= 100 ? 0 : dec)}</text>`;
+      if (Math.abs(y - lastY) > 14) s += `<text x="${W - m.r + 9}" y="${(y + 3.5).toFixed(1)}" font-size="11.5" fill="${C.axis}">${rebased ? nf(tk, 0) + "%" : nf(tk, Math.abs(tk) >= 100 ? 0 : dec)}</text>`;
     });
     if (cmpInd && !rebased && cvals.some((v) => v != null)) {
       niceTicks(cLo, cHi, 5).forEach((tk) => {
         const y = CY(tk);
         if (y < m.t - 1 || y > m.t + ph + 1) return;
-        s += `<text x="${m.l - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${cColor}">${nf(tk, Math.abs(tk) >= 100 ? 0 : (cmpInd.dec != null ? cmpInd.dec : 2))}</text>`;
+        s += `<text x="${m.l - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="11.5" fill="${cColor}">${nf(tk, Math.abs(tk) >= 100 ? 0 : (cmpInd.dec != null ? cmpInd.dec : 2))}</text>`;
       });
     }
 
@@ -541,7 +541,7 @@
       if (X(i) > W - m.r - 40) return;
       const x = X(i), y = Y(vals[i]), end = x < m.l + 40 ? "start" : "middle";
       s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="${C.halo}" stroke="${inkAt(vals[i], color)}" stroke-width="1.6"/>` +
-        `<text x="${x.toFixed(1)}" y="${Math.max(m.t + 9, Math.min(m.t + ph - 3, y + dy)).toFixed(1)}" text-anchor="${end}" font-size="10.5" font-weight="600" fill="${C.legend}" stroke="${C.halo}" stroke-width="3" paint-order="stroke">${fmtValue(ind, vals[i])}</text>`;
+        `<text x="${x.toFixed(1)}" y="${Math.max(m.t + 9, Math.min(m.t + ph - 3, y + dy)).toFixed(1)}" text-anchor="${end}" font-size="11.5" font-weight="600" fill="${C.legend}" stroke="${C.halo}" stroke-width="3" paint-order="stroke">${fmtValue(ind, vals[i])}</text>`;
     });
 
     const lastC = cvals.length ? cvals[cvals.length - 1] : null;
@@ -606,7 +606,7 @@
         x: m.l + ((Date.UTC(y, 0, 1) - t0) / tSpan) * pw, label: String(y)
       }));
     } else {
-      const fit = Math.max(2, Math.min(nlab, Math.floor(pw / (textW(monthDay(pts[0][0]), 10.5) + 30)) + 1));
+      const fit = Math.max(2, Math.min(nlab, Math.floor(pw / (textW(monthDay(pts[0][0]), 11.5) + 30)) + 1));
       for (let k = 0; k < fit; k++) {
         const at = t0 + (k * tSpan) / (fit - 1);
         ticks.push({ x: m.l + (k * pw) / (fit - 1),
@@ -616,17 +616,17 @@
     ticks.forEach(({ x, label }) => {
       if (x < m.l - 1 || x > m.l + pw + 1) return;
       const anchor = x < m.l + 26 ? "start" : x > m.l + pw - 26 ? "end" : "middle";
-      s += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" font-size="10.5" fill="${C.axis}">${label}</text>`;
+      s += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="${anchor}" font-size="11.5" fill="${C.axis}">${label}</text>`;
     });
 
     const legend = cmpInd ? [[indName(ind), color], [indName(cmpInd), cColor]] : [];
     let lx = m.l + 1;
-    const fits = legend.reduce((w, [n]) => w + textW(n, 12) + 43, 0) - 22 <= W - lx;
+    const fits = legend.reduce((w, [n]) => w + textW(n, 13) + 43, 0) - 22 <= W - lx;
     legend.forEach(([n, c]) => {
-      const nm = fits ? n : fitText(n, 12, pw * 0.42);
+      const nm = fits ? n : fitText(n, 13, pw * 0.42);
       s += `<line x1="${lx}" y1="${m.t - 16}" x2="${lx + 14}" y2="${m.t - 16}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>` +
-        `<text x="${lx + 21}" y="${m.t - 12}" font-size="12" fill="${C.legend}">${esc(nm)}</text>`;
-      lx += 21 + textW(nm, 12) + 22;
+        `<text x="${lx + 21}" y="${m.t - 12}" font-size="13" fill="${C.legend}">${esc(nm)}</text>`;
+      lx += 21 + textW(nm, 13) + 22;
     });
 
     s += `<g id="sel" style="display:none">
@@ -724,9 +724,9 @@
       hy.setAttribute("y1", y); hy.setAttribute("y2", y);
       hv.innerHTML = tag(pts[i][1], y, inkAt(pts[i][1], C.ink));
       hd.setAttribute("fill", inkAt(pts[i][1], color));
-      const dt = fullDay(pts[i][0]), dw = textW(dt, 10.5) + 14, dx = Math.max(m.l, Math.min(W - m.r - dw, x - dw / 2));
+      const dt = fullDay(pts[i][0]), dw = textW(dt, 11.5) + 14, dx = Math.max(m.l, Math.min(W - m.r - dw, x - dw / 2));
       ht.innerHTML = `<rect x="${dx.toFixed(1)}" y="${H - 22}" width="${dw.toFixed(1)}" height="19" rx="3" fill="${C.ink}"/>` +
-        `<text x="${(dx + dw / 2).toFixed(1)}" y="${H - 8.6}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${C.halo}">${dt}</text>`;
+        `<text x="${(dx + dw / 2).toFixed(1)}" y="${H - 8.6}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${C.halo}">${dt}</text>`;
       if (!cmpInd) { hd2.style.display = "none"; tip.classList.remove("on"); return; }   // the axes already say it
       const key = (c) => `<i style="background:${c}"></i>`, chg = (v, base) => (rebased ? " · " + pctLab(rel(v, base)) : "");
       let html = `<b>${fullDay(pts[i][0])}</b><br>${key(C.dark ? color : "#fff")}${indName(ind)} <b>${fmtValue(ind, pts[i][1])}</b> ${unitOf(ind)}${chg(pts[i][1], vals[i0])}`;
@@ -1177,7 +1177,7 @@
       });
     });
   }
-  const ROUTES = ["overview", "screener", "patterns", "mine", "indicators", "sectors", "global", "crypto", "holdings", "insiders", "research", "settings"];
+  const ROUTES = ["screener", "overview", "patterns", "mine", "indicators", "sectors", "global", "crypto", "holdings", "insiders", "research", "settings"];
   const rendered = {};
   let filerShown = null;
 
@@ -1300,9 +1300,9 @@
     $("#ov-dist").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("ov.dist"))}">` + bins.map((k, i) => {
       const h = k / mx * (base - top), x = i * w;
       return `<rect x="${(x + 1).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${(w - 2).toFixed(1)}" height="${h.toFixed(1)}" fill="${i < 6 ? C.bear : C.bull}"/>` +
-        `<text x="${(x + w / 2).toFixed(1)}" y="${(base - h - 5).toFixed(1)}" text-anchor="middle" font-size="11" fill="${C.legend}">${k}</text>`;
+        `<text x="${(x + w / 2).toFixed(1)}" y="${(base - h - 5).toFixed(1)}" text-anchor="middle" font-size="12" fill="${C.legend}">${k}</text>`;
     }).join("") + [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((v, i) =>
-      `<text x="${((i + 1) * w).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="11" fill="${C.axis}">${v > 0 ? "+" : ""}${v}${v ? "%" : ""}</text>`).join("") + "</svg>";
+      `<text x="${((i + 1) * w).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="12" fill="${C.axis}">${v > 0 ? "+" : ""}${v}${v ? "%" : ""}</text>`).join("") + "</svg>";
   }
 
   /* sectors and indices side by side on one colour scale */
@@ -1419,10 +1419,10 @@
     });
     svg += `<line x1="${cx}" y1="${pad}" x2="${cx}" y2="${H - pad}" stroke="var(--line)"/>`;
     svg += `<line x1="${pad}" y1="${cy}" x2="${W - pad}" y2="${cy}" stroke="var(--line)"/>`;
-    svg += `<text x="${cx + 8}" y="${pad + 16}" font-size="11" fill="${K.axis}">${t("sectors.leading")}</text>`;
-    svg += `<text x="${cx + 8}" y="${H - pad - 8}" font-size="11" fill="${K.axis}">${t("sectors.weakening")}</text>`;
-    svg += `<text x="${pad + 8}" y="${H - pad - 8}" font-size="11" fill="${K.axis}">${t("sectors.lagging")}</text>`;
-    svg += `<text x="${pad + 8}" y="${pad + 16}" font-size="11" fill="${K.axis}">${t("sectors.improving")}</text>`;
+    svg += `<text x="${cx + 8}" y="${pad + 16}" font-size="12" fill="${K.axis}">${t("sectors.leading")}</text>`;
+    svg += `<text x="${cx + 8}" y="${H - pad - 8}" font-size="12" fill="${K.axis}">${t("sectors.weakening")}</text>`;
+    svg += `<text x="${pad + 8}" y="${H - pad - 8}" font-size="12" fill="${K.axis}">${t("sectors.lagging")}</text>`;
+    svg += `<text x="${pad + 8}" y="${pad + 16}" font-size="12" fill="${K.axis}">${t("sectors.improving")}</text>`;
     const placed = [];
     pts.forEach((p) => {
       const col = p.x >= 0 ? (p.y >= 0 ? K.bull : K.warn) : (p.y >= 0 ? K.alt : K.bear);
@@ -1438,7 +1438,7 @@
       }
       placed.push([px, ly]);
       svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${col}"><title>${esc(sectorName(p.s.name))}</title></circle>`;
-      svg += `<text x="${(px + (flip ? -8 : 8)).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${flip ? "end" : "start"}" font-size="11" fill="${K.legend}">${p.s.etf}</text>`;
+      svg += `<text x="${(px + (flip ? -8 : 8)).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${flip ? "end" : "start"}" font-size="12" fill="${K.legend}">${p.s.etf}</text>`;
     });
     svg += "</svg>";
     $("#sec-rrg").innerHTML = svg;
@@ -1665,7 +1665,7 @@
     const up = r.goal > r.fail, x0 = X(cut), aimInk = up ? K.bull : K.bear;
     /* one level from the break to the right edge, its name and price on the side away from the break */
     const line = (x, key, ink, above) => `<path d="M${x0.toFixed(1)},${Y(x).toFixed(1)}H${W - p}" stroke="${ink}" stroke-width="1.4" stroke-dasharray="4 3"/>` +
-      `<text x="${W - p}" y="${(Y(x) + (above ? -5 : 13)).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="${ink}" stroke="${K.halo}" stroke-width="3" paint-order="stroke">${esc(t(key))} ${patPx(x)}</text>`;
+      `<text x="${W - p}" y="${(Y(x) + (above ? -5 : 13)).toFixed(1)}" text-anchor="end" font-size="12" font-weight="600" fill="${ink}" stroke="${K.halo}" stroke-width="3" paint-order="stroke">${esc(t(key))} ${patPx(x)}</text>`;
     return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${ZN.mark(0, W, 0, H)}` +
       (aim ? `<rect x="${x0.toFixed(1)}" y="${Math.min(Y(r.goal), Y(v[cut])).toFixed(1)}" width="${(W - p - x0).toFixed(1)}" height="${Math.abs(Y(r.goal) - Y(v[cut])).toFixed(1)}" fill="${aimInk}" opacity=".08"/>` : "") +
       `<path d="M${X(r.x[0]).toFixed(1)},${Y(lvl).toFixed(1)}H${x0.toFixed(1)}" stroke="${K.alt}" stroke-width="1.4"/>` +
@@ -1982,9 +1982,9 @@
       s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="3.4" fill="' + A.alt + '"/>';
       const anc = i === 0 ? "start" : (i === pts.length - 1 ? "end" : "middle");
       s += '<text x="' + X(i).toFixed(1) + '" y="' + (Y(p.v) - 9).toFixed(1) +
-        '" text-anchor="' + anc + '" font-size="11" fill="' + A.legend + '">$' + p.v.toFixed(0) + "B</text>";
+        '" text-anchor="' + anc + '" font-size="12" fill="' + A.legend + '">$' + p.v.toFixed(0) + "B</text>";
       s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 7).toFixed(1) +
-        '" text-anchor="' + anc + '" font-size="11" fill="' + A.axis + '">' + esc(p.q) + "</text>";
+        '" text-anchor="' + anc + '" font-size="12" fill="' + A.axis + '">' + esc(p.q) + "</text>";
     });
     s += "</svg>";
     return s;

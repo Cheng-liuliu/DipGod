@@ -32,7 +32,7 @@
     for (let v = Math.ceil(lo / s) * s; v <= hi + 1e-9; v += s) out.push(+v.toFixed(6));
     return out;
   }
-  const txt = (x, y, s, fill, more2) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="10.5" fill="${fill}" ${more2 || ""}>${s}</text>`;
+  const txt = (x, y, s, fill, more2) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="11.5" fill="${fill}" ${more2 || ""}>${s}</text>`;
   const rule = (x0, x1, y, C) => `<line x1="${x0}" x2="${x1}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-dasharray="1 4"/>`;
   function placeTip(tip, host, x, y) {
     const w = host.clientWidth, half = tip.offsetWidth / 2 + 4;
@@ -107,7 +107,7 @@
     if (now) {
       const q = end(now), flip = X(q[0]) > W * .62;
       s += `<g id="fall-now"><path d="${d(now)}" fill="none" stroke="${C.alt}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="4" fill="${C.alt}" stroke="${C.halo}" stroke-width="1.5"/>` +
-        txt(X(q[0]) + (flip ? -10 : 10), Y(q[1]) + 4, esc(t("panic.now") + " " + pctS(q[1], 1)), C.alt, `text-anchor="${flip ? "end" : "start"}" font-weight="650" style="font-size:12px" stroke="${C.halo}" stroke-width="3" paint-order="stroke"`) + "</g>";
+        txt(X(q[0]) + (flip ? -10 : 10), Y(q[1]) + 4, esc(t("panic.now") + " " + pctS(q[1], 1)), C.alt, `text-anchor="${flip ? "end" : "start"}" font-weight="650" style="font-size:13px" stroke="${C.halo}" stroke-width="3" paint-order="stroke"`) + "</g>";
     }
     host.innerHTML = s + '<g id="fall-on"></g></svg><div class="tip"></div>';
     host.style.touchAction = "pan-y";
@@ -190,7 +190,7 @@
   /* ---------------------------------------------------------------- lines on one time axis */
   function lines(host, series, o) {
     const C = A().chartInk(), W = Math.max(300, host.clientWidth || 900), H = W < 560 ? 280 : 340;
-    const tag = series.map((x) => A().fitText(x.name, 11, 90)), m = { l: 58, r: W < 560 ? 12 : Math.max(...tag.map((x) => A().textW(x, 11))) + 18, t: 14, b: 26 };
+    const tag = series.map((x) => A().fitText(x.name, 12, 98)), m = { l: 58, r: W < 560 ? 12 : Math.max(...tag.map((x) => A().textW(x, 12))) + 18, t: 14, b: 26 };
     const T = (d) => Date.parse(d + "T00:00:00Z"), ref = series[0].pts, t0 = T(ref[0][0]), t1 = T(ref[ref.length - 1][0]);
     const v = series.flatMap((x) => x.pts.map((p) => p[1]));
     let lo = Math.min(...v, o.floor == null ? Infinity : o.floor), hi = Math.max(...v);
@@ -203,7 +203,7 @@
     const ends = series.map((x, i) => [i, Y(x.pts[x.pts.length - 1][1])]).sort((a, b) => a[1] - b[1]);
     ends.forEach((e, i) => { if (i && e[1] - ends[i - 1][1] < 14) e[1] = ends[i - 1][1] + 14; });
     series.slice().reverse().forEach((x) => { s += `<path d="M${x.pts.map((p) => X(p[0]).toFixed(1) + "," + Y(p[1]).toFixed(1)).join("L")}" fill="none" stroke="${x.color}" stroke-width="1.8" stroke-linejoin="round"/>`; });
-    if (m.r > 12) ends.forEach(([i, y]) => { s += txt(W - m.r + 8, y + 4, esc(tag[i]), series[i].color, 'font-weight="600" style="font-size:11px"'); });
+    if (m.r > 12) ends.forEach(([i, y]) => { s += txt(W - m.r + 8, y + 4, esc(tag[i]), series[i].color, 'font-weight="600" style="font-size:12px"'); });
     host.innerHTML = s + `<g id="ln-on"></g></svg><div class="tip"></div>`;
     const tip = host.querySelector(".tip"), on = host.querySelector("#ln-on");
     const move = (ev) => {

@@ -16,8 +16,8 @@ PAGES = ("index.html", "faq.html", "about.html", "privacy.html", "terms.html", "
 
 # workspace route, page name, icon, group
 FEATURES = [
-    ("overview", "stock-market-sentiment", "layout-dashboard", "main"),
     ("screener", "buy-sell-signals", "target", "main"),
+    ("overview", "stock-market-sentiment", "layout-dashboard", "main"),
     ("patterns", "chart-patterns", "chart-line", "main"),
     ("mine", "stock-alerts", "star", "main"),
     ("indicators", "market-indicators", "activity", "market"),

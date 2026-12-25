@@ -79,11 +79,11 @@
     const C = A().chartInk(), W = Math.max(280, host.clientWidth || 560), H = 300, m = { l: 38, r: 8, t: 12, b: 24 }, hi = Math.max(...pts.map((p) => p[1])) * 1.08;
     const bw = (W - m.l - m.r) / pts.length, X = (i) => m.l + i * bw, Y = (v) => m.t + (1 - v / hi) * (H - m.t - m.b);
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("ins.share"))}">` + ZN.mark(m.l, W - m.r, m.t, H - m.b);
-    for (let v = 0; v < hi; v += 20) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.grid}" stroke-dasharray="1 4"/><text x="${m.l - 6}" y="${Y(v) + 3.5}" font-size="10.5" fill="${C.axis}" text-anchor="end">${v}%</text>`;
+    for (let v = 0; v < hi; v += 20) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.grid}" stroke-dasharray="1 4"/><text x="${m.l - 6}" y="${Y(v) + 3.5}" font-size="11.5" fill="${C.axis}" text-anchor="end">${v}%</text>`;
     const mid = pts.map((p) => p[1]).sort((a, b) => a - b)[pts.length >> 1];
     pts.forEach((p, i) => {
       s += `<rect x="${(X(i) + bw * .12).toFixed(1)}" y="${Y(p[1]).toFixed(1)}" width="${(bw * .76).toFixed(1)}" height="${(H - m.b - Y(p[1])).toFixed(1)}" fill="${C.alt}" opacity="${p[1] > mid * 1.35 ? 1 : .45}"/>`;
-      if (p[0].slice(5) === "01" && (W > 420 || +p[0].slice(0, 4) % 2 === 0)) s += `<text x="${X(i).toFixed(1)}" y="${H - 6}" font-size="10.5" fill="${C.axis}">${p[0].slice(0, 4)}</text>`;
+      if (p[0].slice(5) === "01" && (W > 420 || +p[0].slice(0, 4) % 2 === 0)) s += `<text x="${X(i).toFixed(1)}" y="${H - 6}" font-size="11.5" fill="${C.axis}">${p[0].slice(0, 4)}</text>`;
     });
     host.innerHTML = s + `<rect id="ins-on" y="${m.t}" height="${H - m.t - m.b}" width="${bw}" fill="${C.ink}" opacity="0"/></svg><div class="tip"></div>`;
     hover(host, W, (x) => {
@@ -147,7 +147,7 @@
       if (r[k] != null) s += `<rect data-b="${i}" x="${(i * bw + bw * .14).toFixed(1)}" y="${Math.min(Y(0), Y(r[k])).toFixed(1)}" width="${(bw * .72).toFixed(1)}" height="${Math.max(1, Math.abs(Y(0) - Y(r[k]))).toFixed(1)}" fill="${C.alt}" opacity="${i === rows.length - 1 ? 1 : .45}"/>`;
     });
     s += `<line x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="${C.axis}" stroke-width=".8"/>` +
-      `<text x="0" y="${H - 4}" font-size="10.5" fill="${C.axis}">${name(rows[0][0])}</text><text x="${W}" y="${H - 4}" font-size="10.5" fill="${C.axis}" text-anchor="end">${name(rows[rows.length - 1][0])}</text>`;
+      `<text x="0" y="${H - 4}" font-size="11.5" fill="${C.axis}">${name(rows[0][0])}</text><text x="${W}" y="${H - 4}" font-size="11.5" fill="${C.axis}" text-anchor="end">${name(rows[rows.length - 1][0])}</text>`;
     host.innerHTML = s + `</svg><div class="tip"></div>`;
     hover(host, W, (x) => {
       const i = Math.floor(x / bw), r = rows[i];
