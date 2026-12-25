@@ -59,7 +59,7 @@ def pages(ok, bad):
     miss = [f"{n} 缺少 {x}" for n, xs in need.items() for x in xs if x not in html[n]]
     lost = [f"{n} 引用了不存在的 {ref}" for n, h in html.items()
             for ref in re.findall(r'(?:src|href)="([^"#?:]+\.(?:js|css|html|svg|png|webp|ico))', h)
-            if not ref.startswith(BUILT) and not os.path.exists(os.path.join(SITE, ref.lstrip("/")))]
+            if not ref.lstrip("/").startswith(BUILT) and not os.path.exists(os.path.join(SITE, ref.lstrip("/")))]
     if miss or lost:
         bad("站点结构", "; ".join((miss + lost)[:6]))
     else:
