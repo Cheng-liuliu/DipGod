@@ -137,8 +137,8 @@
       btn.setAttribute("aria-expanded", String(on));
       burger.setAttribute("aria-expanded", String(on));
       document.body.style.overflow = on && phone.matches ? "hidden" : "";
-      // on the homepage a strip runs above the bar: the menu starts where the bar is now
-      if (on) bar.style.setProperty("--nav-top", Math.round(bar.getBoundingClientRect().top + bar.firstElementChild.offsetHeight) + "px");
+      // on phones the menu starts under the strip and the bar
+      if (on) bar.style.setProperty("--nav-top", Math.round(bar.querySelector(".lp-nav-in").getBoundingClientRect().bottom) + "px");
     }
     var hover = function (el, type, fn) {
       el.addEventListener(type, function (e) { if (e.pointerType === "mouse" && !phone.matches) fn(); });
@@ -179,7 +179,7 @@
     if (!rows.length) { el.hidden = true; return; }
     var row = function (copy) {
       return '<div' + (copy ? ' aria-hidden="true"' : "") + ">" + rows.map(function (r) {
-        return '<a href="' + app + "#/overview?s=" + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"' + (copy ? ' tabindex="-1"' : "") + "><b>" + esc(r[0]) + '</b><i class="' + (r[2] > 0 ? "up" : "down") + '">' + (r[2] > 0 ? "+" : "−") + Math.abs(r[2]) + "%</i><span>" +
+        return '<a href="' + app + "#/overview?s=" + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"' + (copy ? ' tabindex="-1"' : "") + '><em class="' + r[1] + '" aria-hidden="true">' + (r[1] === "buy" ? "B" : "S") + "</em><b>" + esc(r[0]) + '</b><i class="' + (r[2] > 0 ? "up" : "down") + '">' + (r[2] > 0 ? "+" : "−") + Math.abs(r[2]) + "%</i><span>" +
           esc(T("after " + r[1] + " signal")) + "</span></a>";
       }).join("") + "</div>";
     };

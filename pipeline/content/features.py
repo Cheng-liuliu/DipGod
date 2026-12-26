@@ -134,7 +134,7 @@ COPY = {
         "title": "Stock Market Indicators and Economic Data Charts",
         "desc": "Track the VIX, yield curve, inflation, jobs, credit and market breadth in one place. More than 100 indicators with decades of history and clear warning zones.",
         "h1": "Stock market and economic indicators",
-        "sub": "{{indicators}} charts of rates, inflation, jobs, volatility, credit and market breadth, with decades of history.",
+        "sub": "We watch {{indicators}} indicators of inflation, rates, jobs, credit and volatility, and show which ones are unusually high or low today.",
         "cta": "Explore the indicators",
         "block": "indicators",
         "points": [
@@ -143,10 +143,11 @@ COPY = {
             ("What the S&P 500 did next", "See what the S&P 500 did after similar readings in the past."),
         ],
         "more": [
-            ("The indicators investors watch most", "", "key_indicators"),
-            ("VIX chart since 1990", "Readings above 30 mean high fear.", "vix_chart"),
+            ("The VIX jumps when investors panic", "Above 30 means high fear. It closed above 80 in 2008 and in 2020.", "vix_chart"),
             ("The S&P 500 after each VIX level", "Typical gain over the next 12 months.", "vix_after"),
-            ("Yield curve and recessions", "The curve turned negative before recent US recessions, shaded here.", "curve_chart"),
+            ("The yield curve warns of recessions", "It turned negative before each of the last six US recessions, shaded here.", "curve_chart"),
+            ("Tight credit comes with a crisis", "Above zero, borrowing is harder than usual. This index peaked in 1974, 1980 and 2008.", "nfci_chart"),
+            ("The indicators investors watch most", "", "key_indicators"),
             ("All {{indicators}} indicators", "", "all_indicators"),
         ],
         "faq": [
@@ -249,7 +250,7 @@ COPY = {
         "title": "13F Holdings: Warren Buffett and Top Hedge Funds",
         "desc": "See what Warren Buffett, Cathie Wood, Bill Ackman and dozens of funds own, what they bought and what they sold last quarter. From SEC 13F filings, free.",
         "h1": "13F holdings of top investors",
-        "sub": "Portfolios of {{filers}} famous investors and institutions, taken from their SEC filings. {{quarter}} is in.",
+        "sub": "See what Warren Buffett, Bill Ackman and {{filers_more}} other investors bought and sold. {{quarter}} filings are in.",
         "cta": "Open the portfolios",
         "block": "holdings",
         "points": [
@@ -258,9 +259,9 @@ COPY = {
             ("Warren Buffett, hedge funds and more", "Star investors, hedge funds, banks, foundations and Norway's oil fund in one place."),
         ],
         "more": [
+            ("What happened after they bought", "Share price in the year after the filing that showed the new position.", "fund_cases"),
             ("Most bought and sold stocks", "What they did last quarter", "flows"),
             ("Warren Buffett's portfolio", "Berkshire Hathaway holds {{buffett_count}} stocks worth {{buffett_value}}.", "berkshire"),
-            ("What Buffett bought and sold", "", "berkshire_moves"),
             ("The stocks top investors own most", "", "owned"),
             ("All {{filers}} investors", "", "investors"),
         ],
@@ -277,20 +278,22 @@ COPY = {
     },
     "insiders": {
         "title": "Insider Trading Tracker: Insider Buying and Selling",
-        "desc": "See when CEOs, directors and major owners buy or sell shares in their own company. The latest SEC Form 4 insider trades for thousands of US stocks, free.",
+        "desc": "We check SEC Form 4 filings every trading day. See which CEOs and directors are buying or selling their own stock, and what the price did next. Free.",
         "h1": "Insider trading tracker",
-        "sub": "See which executives and directors bought or sold shares in their own company. They must report trades within two business days.",
+        "sub": "We check SEC filings every trading day to show you which CEOs and directors are buying or selling their own stock.",
         "cta": "See insider trades",
         "block": "insiders",
         "points": [
-            ("Largest insider purchases", "Who put their own money in, how much, and when."),
+            ("New trades every trading day", "Insiders must report within two business days. You see the name, the job, the amount and the date."),
             ("Stocks with several insider buyers", "Several insiders buying the same stock says more than one. Filter for companies where two, three or more bought."),
             ("Open market trades only", "Stock grants and options are left out. You see shares bought and sold on the market."),
         ],
         "more": [
-            ("When insiders bought the most", "CEOs and directors bought heavily in the 2020 crash.", "ins_zones"),
+            ("What happened after insiders bought", "Share price in the six months after the purchase was reported.", "ins_bought"),
+            ("What happened after insiders sold", "Share price in the six months after the sale was reported.", "ins_sold"),
             ("Several insiders buying the same stock", "", "clusters"),
-            ("Insider buying by sector", "", "ins_sectors"),
+            ("Largest insider sales", "", "ins_sales"),
+            ("When insiders bought the most", "CEOs and directors bought heavily in the 2020 crash.", "ins_zones"),
         ],
         "faq": [
             ("Is this kind of insider trading legal?", "Yes. Insiders may trade their own company's shares as long as they do not act on secret information, and they have to report it to the SEC."),

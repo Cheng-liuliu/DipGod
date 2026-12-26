@@ -254,7 +254,7 @@
 /* FAQ, and the FAQ / About / 404 pages */
 .lp-faq { border-top: 1px solid var(--line); }
 #faq .lp-faq { max-width: 760px; margin: 48px auto 0; }
-.lp-faq details { border-bottom: 1px solid var(--line); scroll-margin-top: 80px; }
+.lp-faq details { border-bottom: 1px solid var(--line); scroll-margin-top: 116px; }
 .lp-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0; font-size: 18px; font-weight: 600; line-height: 1.4; color: var(--ink); cursor: pointer; list-style: none; }
 .lp-faq summary::-webkit-details-marker { display: none; }
 .lp-faq summary .i { flex: none; color: var(--muted); transition: transform .15s ease-out; }
@@ -326,11 +326,16 @@
 @keyframes lp-pop { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 360px) { .lp-open::after { display: none; } }
 
-/* the running line of past signals: one thin black strip in both themes */
-.tape { display: flex; overflow: hidden; height: 34px; background: #0b0b0b; font-size: 14px; }
+/* the running line of past signals: one thin black strip in both themes, at the top of every page */
+.tape { position: relative; display: flex; overflow: hidden; height: 36px; background: #0b0b0b; font-size: 14px; }
+.tape::before, .tape::after { content: ""; position: absolute; inset-block: 0; z-index: 1; width: 56px; pointer-events: none; }
+.tape::before { left: 0; background: linear-gradient(90deg, #0b0b0b, transparent); }
+.tape::after { right: 0; background: linear-gradient(-90deg, #0b0b0b, transparent); }
+.tape em { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #00d605; color: #0b0b0b; font-size: 11px; font-style: normal; font-weight: 700; line-height: 1; }
+.tape em.sell { background: #ff6a33; }
 .tape > div { display: flex; flex: none; align-items: center; animation: lp-tape 120s linear infinite; }
 .tape:hover > div, .tape:focus-within > div { animation-play-state: paused; }
-.tape a { display: flex; align-items: center; gap: 7px; height: 100%; padding: 0 18px; color: #fff; white-space: nowrap; }
+.tape a { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 20px; color: #fff; white-space: nowrap; }
 .tape a:hover { background: #232326; text-decoration: none; }
 .tape a:focus-visible { outline-offset: -2px; }
 .tape b { font-weight: 650; }
@@ -339,6 +344,7 @@
 .tape .up { color: #00d605; }
 .tape .down { color: #ff6a33; }
 [data-theme="dark"] .tape { box-shadow: inset 0 -1px var(--line), inset 0 1px var(--line); }
+@media (max-width: 640px) { .tape { height: 32px; font-size: 13px; } .tape::before, .tape::after { width: 24px; } .tape a { gap: 6px; padding: 0 12px; } .tape em { width: 16px; height: 16px; font-size: 10px; } .tape span { position: absolute; clip-path: inset(50%); } }
 @keyframes lp-tape { to { transform: translateX(-100%); } }
 @media (prefers-reduced-motion: reduce) { .tape { overflow-x: auto; scrollbar-width: none; } .tape > div { animation: none; } .tape > div + div { display: none; } }
 
