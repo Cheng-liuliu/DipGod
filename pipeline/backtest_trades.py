@@ -31,7 +31,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
-import signal_rules as sr  # noqa: E402
+import signal_log  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PX = os.path.join(ROOT, "site", "data", "px")
@@ -93,7 +93,7 @@ def main():
         if min(c) <= 0:
             continue
         n = len(c)
-        h = sr.signals(c)
+        h = signal_log.rule(dates, c)
         # known at one close, traded at the next
         buys = [i + 1 for i in h["buy"] if i + 1 < n]
         sells = [i + 1 for i in h["sell"] if i + 1 < n]
