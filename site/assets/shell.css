@@ -378,12 +378,12 @@ html[data-theme="dark"] :is(.cmd-q, .cmd-list) { border: 1px solid var(--line); 
 
 
 /* every card that opens something carries the same arrow in its top corner */
-:is(.lp-card, .mac-grid a, .win, .ct-feats a, .ct-arts a, .ct-shapes > a, .ct-case, .tl-cards a, .card, .pat-card, a.cell, button.cell) { position: relative; }
-:is(.lp-card, .mac-grid a, .win, .ct-feats a, .ct-arts a, .ct-shapes > a, .ct-case, .tl-cards a, .card, a.cell, button.cell)::after, .pat-h::after {
+:is(.lp-card, .mac-grid a, .win, .ct-feats a, .ct-arts a, .ct-shapes > a, .ct-case, .tl-cards a, .ct-sigs a, .card, .pat-card, a.cell, button.cell) { position: relative; }
+:is(.lp-card, .mac-grid a, .win, .ct-feats a, .ct-arts a, .ct-shapes > a, .ct-case, .tl-cards a, .ct-sigs a, .card, a.cell, button.cell)::after, .pat-h::after {
   content: ""; position: absolute; top: 20px; inset-inline-end: 20px; width: 16px; height: 16px; background: var(--muted); pointer-events: none;
   -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat; transition: transform .18s ease-out, background .18s ease-out;
 }
-:is(.lp-card, .mac-grid a, .win, .ct-feats a, .ct-arts a, .ct-shapes > a, .ct-case, .tl-cards a, .card, a.cell, button.cell):hover::after, .pat-card:hover .pat-h::after { background: var(--ink); transform: translateX(3px); }
+:is(.lp-card, .mac-grid a, .win, .ct-feats a, .ct-arts a, .ct-shapes > a, .ct-case, .tl-cards a, .ct-sigs a, .card, a.cell, button.cell):hover::after, .pat-card:hover .pat-h::after { background: var(--ink); transform: translateX(3px); }
 :is(.card, a.cell, button.cell)::after, .pat-h::after { top: 15px; inset-inline-end: 14px; width: 13px; height: 13px; }
 :is(a.cell, button.cell) .cell-k, .card-name { padding-inline-end: 18px; }
 .pat-h::after { position: static; flex: none; margin-inline-start: -2px; }

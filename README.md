@@ -95,6 +95,7 @@ site/
   assets/site.js     公开页面共用：Features 菜单、语言与主题的应用、回到顶部
   assets/content.css content.js   功能落地页与文章的样式、图表悬停
   assets/landing.css 落地页样式
+  assets/modules.js  首页和功能页共用的模块：信号走势图 calls、战绩网格 wins（轮流刷新）、logo 墙 wall，元素写 data-mod 即可
   assets/landing.js  落地页文案（8 种语言）、图表、各模块预览
   assets/zones.js    指标的过高 / 过低区间：阈值、名称、着色（落地页与工作台共用）
   assets/icons.js    Phosphor 实心图标 sprite（MIT 许可）
@@ -159,7 +160,7 @@ data/raw/            原始数据缓存（可删除后重下）
 - `assets/landing.css` — 落地页布局
 - `assets/icons.js` — Phosphor 实心图标 sprite（MIT 许可），用 `<svg class="i"><use href="#i-xxx"/></svg>` 引用
 - `assets/shell.js` — 抽屉、设置页（语言 / 显示模式）
-- `assets/landing.js` — 落地页文案（8 种语言，与工作台共用语言设置）、`plot()` 画图表、`previews()` 画各模块预览；信号、持仓、跌幅来自 `data/landing.js`，避免首页加载 2 MB 的信号数据；`results()` 画成绩网格，`watch()` 画按市值排的 logo 墙
+- `assets/landing.js` — 落地页文案（8 种语言，与工作台共用语言设置）、`previews()` 画各模块预览；信号、持仓、跌幅来自 `data/landing.js`，避免首页加载 2 MB 的信号数据；走势图、成绩网格和 logo 墙在 `assets/modules.js`
 
 **视觉规则**（2026-12-24 起以 Tradytics 的界面为参考，只借鉴布局与交互，不用它的标志、字体和图形）：
 - 灰底放导航，白色面板贴满其余区域。区块之间只用一条贯穿到边缘的细线，不给内容套框；数字用细线网格排列（`.cells`）。

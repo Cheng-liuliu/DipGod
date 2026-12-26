@@ -89,12 +89,12 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
 <section class="lp-stage" id="signals">
   <div class="lp-wrap">
-    <div class="lw">
+    <div class="lw" data-mod="calls">
       <div class="lw-main">
-        <div class="lw-list" id="sigList"></div>
+        <div class="lw-list"></div>
         <div class="lw-chart">
-          <div class="lw-head" id="sigHead"></div>
-          <div class="plot" id="sigChart"></div>
+          <div class="lw-head"></div>
+          <div class="plot"></div>
         </div>
       </div>
       <div class="lw-more"><a class="btn btn-lg" href="app.html#/screener" data-l="cta.all">All signals</a></div>
@@ -111,7 +111,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <section class="lp-sec grey" id="results">
   <div class="lp-wrap">
     <h2 data-l="res.h">Some of our calls</h2>
-    <div class="lp-wins" id="resGrid"></div>
+    <div class="lp-wins" data-mod="wins"></div>
   </div>
 </section>
 
@@ -134,7 +134,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <section class="lp-sec grey" id="watch">
   <div class="lp-wrap">
     <h2 data-l="wt.h">We scan thousands of stocks and ETFs every trading day</h2>
-    <div class="lp-wall" id="wtWall" aria-hidden="true"></div>
+    <div class="lp-wall" data-mod="wall" aria-hidden="true"></div>
     <p class="lp-more"><a class="btn btn-lg" href="app.html#/screener" data-l="cta.all">All signals</a></p>
   </div>
 </section>
@@ -269,6 +269,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="assets/i18n-site.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/zones.js"></script>
+<script src="assets/modules.js"></script>
 <script src="assets/landing.js"></script>
 </body>
 </html>

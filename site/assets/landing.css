@@ -297,8 +297,8 @@
 
 /* the line of a newly chosen stock draws itself, then its signals appear */
 @media (prefers-reduced-motion: no-preference) {
-  #sigChart .ln { stroke-dasharray: 1; animation: lp-draw 1.1s ease-out both; }
-  #sigChart .mk { animation: lp-pop .3s ease-out .8s both; }
+  .lw .plot .ln { stroke-dasharray: 1; animation: lp-draw 1.1s ease-out both; }
+  .lw .plot .mk { animation: lp-pop .3s ease-out .8s both; }
 }
 @keyframes lp-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes lp-pop { from { opacity: 0; } to { opacity: 1; } }
@@ -353,9 +353,9 @@
 
 /* company logos as a wall without edges; a scan lights them column by column */
 .lp-wall { --cols: 20; --rows: 7; --d: 46px; display: grid; grid-template-columns: repeat(var(--cols), var(--d)); grid-auto-rows: var(--d); gap: 14px; justify-content: center; overflow: hidden; height: calc(var(--d) * var(--rows) + 14px * (var(--rows) - 1)); margin-top: 48px; -webkit-mask: radial-gradient(ellipse 54% 62% at center, #000 45%, transparent 100%); mask: radial-gradient(ellipse 54% 62% at center, #000 45%, transparent 100%); }
-#watch { overflow: hidden; }
-#watch h2 { max-width: 30ch; }
-#watch .lp-wall { width: 100vw; margin-inline: calc(50% - 50vw); }
+.lp-sec:has(.lp-wall) { overflow: hidden; }
+.lp-sec:has(.lp-wall) h2 { max-width: 30ch; }
+.lp-sec .lp-wall { width: 100vw; margin-inline: calc(50% - 50vw); }
 .lp-wall .logo { width: 100%; height: 100%; border-radius: 9px; box-shadow: 0 0 0 1px var(--line); font-size: 17px; }
 @media (min-width: 1280px) { .lp-wall { --cols: 24; } }
 @media (prefers-reduced-motion: no-preference) {

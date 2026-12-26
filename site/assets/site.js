@@ -42,6 +42,7 @@
     if (h) document.title = h.textContent + (h.textContent.indexOf("DipGod") < 0 ? " | DipGod" : "");
     document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
     document.querySelectorAll("[data-wins]").forEach(tape);
+    if (window.DIPGOD_MODULES) window.DIPGOD_MODULES.paint();
     if (onPaint) onPaint();
   }
 

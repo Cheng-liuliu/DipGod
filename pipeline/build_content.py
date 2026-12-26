@@ -12,6 +12,7 @@ the last with the first row as its head) with three additions:
 
 Usage: python3 pipeline/build_content.py       lint() needs no data and runs on every pull request
 """
+import bisect
 import datetime as dt
 import glob
 import html
@@ -26,6 +27,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore
 import signal_coverage
+from content.indicators import NAMES as IND_NAMES
 import site_shell as shell  # noqa: E402
 from content.features import COPY  # noqa: E402
 from content.tools import COPY as TOOL_COPY  # noqa: E402
@@ -145,10 +147,11 @@ NBER = [("1980-01", "1980-07"), ("1981-07", "1982-11"), ("1990-07", "1991-03"), 
         ("2007-12", "2009-06"), ("2020-02", "2020-04")]
 
 
-def plot(pts, name, unit="", dec=1, zones=(), recessions=False, base=None, lo=None, hi=None, caption="", steps=600, marks=()):
+def plot(pts, name, unit="", dec=1, zones=(), recessions=False, base=None, lo=None, hi=None, caption="", steps=600, marks=(), bands=(), cols=(), notes=()):
     """A line over time. zones: (from, to, class) bands in which the line changes colour. Axis labels are
     HTML, so they keep their size when the drawing is stretched to the width of the page.
-    marks: (day, "buy" or "sell") on days that are in pts."""
+    marks: (day, "buy" or "sell") on days that are in pts. bands: (first day, last day, big, small) stretches of time
+    drawn in green with a label above. cols: (day, height 0 to 1) bars along the bottom. notes: (day, text) under the line."""
     if len(pts) > steps * 2 + 200:                       # the low and the high of each step keep every spike
         k, thin = math.ceil(len(pts) / steps), []
         for i in range(0, len(pts), k):
@@ -183,6 +186,19 @@ def plot(pts, name, unit="", dec=1, zones=(), recessions=False, base=None, lo=No
     if base is not None:
         y = Y(base)
         under += (f'<path class="area" d="{line}L1000,{y:.1f}L0,{y:.1f}Z"/>' if not zones else "") + f'<line class="base" x1="0" x2="1000" y1="{y:.1f}" y2="{y:.1f}"/>'
+    signs = ""
+    num = lambda d: min(xs[-1], max(xs[0], dt.date.fromisoformat(d).toordinal()))  # noqa: E731
+    for a, b, big, small in bands:
+        x0, x1 = X(num(a)), X(num(b))
+        x1 = max(x1, x0 + 7)
+        under += f'<rect class="z up" x="{x0:.1f}" y="0" width="{x1 - x0:.1f}" height="300"/>'
+        if big:
+            signs += f'<em class="ct-band" style="left:{(x0 + x1) / 20:.1f}%"><b>{big}</b>{small}</em>'
+    if bands:
+        over += f'<clipPath id="{uid}b">{re.sub(" class=.z up.", "", "".join(re.findall("<rect class=.z up.[^>]*>", under)))}</clipPath><path class="ln up" clip-path="url(#{uid}b)" d="{line}"/>'
+    if cols:
+        w = 1000 / (xs[-1] - xs[0]) * 24
+        under += '<g class="cols">' + "".join(f'<rect x="{X(num(d)):.1f}" y="{300 - h * 90:.1f}" width="{w:.1f}" height="{h * 90:.1f}"/>' for d, h in cols) + "</g>"
     grid = labels = ""
     for v in ticks(lo, hi):
         grid += f'<line x1="0" x2="1000" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>'
@@ -197,9 +213,12 @@ def plot(pts, name, unit="", dec=1, zones=(), recessions=False, base=None, lo=No
         if y % step == 0 and 3 < x < 97:
             years += f'<span style="left:{x:.1f}%">{y}</span>'
     at = dict(zip((p[0] for p in pts), zip(xs, ys)))
-    signs = "".join(f'<i class="ct-mark {side}" style="left:{X(at[d][0]) / 10:.2f}%;top:{Y(at[d][1]) / 3:.2f}%">{"B" if side == "buy" else "S"}</i>' for d, side in marks)
+    signs += "".join(f'<i class="ct-mark {side}" style="left:{X(at[d][0]) / 10:.2f}%;top:{Y(at[d][1]) / 3:.2f}%">{"B" if side == "buy" else "S"}</i>' for d, side in marks)
+    for d, text in notes:
+        k = min(range(len(xs)), key=lambda i: abs(xs[i] - num(d)))
+        signs += f'<em class="ct-note" style="left:{X(xs[k]) / 10:.1f}%;top:{Y(ys[k]) / 3:.1f}%">{text}</em>'
     data = json.dumps([[x - xs[0] for x in xs], [round(y, dec + 1) for y in ys]], separators=(",", ":"))
-    return (f'<figure class="ct-plot" data-from="{pts[0][0]}" data-unit="{unit}" data-dec="{dec}" data-lo="{lo:.4f}" data-hi="{hi:.4f}">'
+    return (f'<figure class="ct-plot{" bands" if bands else ""}" data-from="{pts[0][0]}" data-unit="{unit}" data-dec="{dec}" data-lo="{lo:.4f}" data-hi="{hi:.4f}">'
             f'<div class="ct-in"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="{esc(name)}">'
             f'<g class="grid">{grid}</g>{under}<path class="ln" d="{line}"/>{over}</svg><b class="wm">DipGod.com</b>{signs}<div class="ct-y">{labels}</div></div>'
             f'<div class="ct-x">{years}</div><script type="application/json">{data}</script>'
@@ -263,19 +282,22 @@ CORP = r"(,? (Inc|Corporation|Company|Limited|Ltd|plc|PLC|N\.V|S\.A|AG|SE|Holdin
 
 def tidy(name):
     """A company or fund name without the exchange's paperwork."""
-    name = re.sub(r"^State Street (SPDR )?|Morningstar | Unit$|Trust Unit$", "", name)
+    name = re.sub(r"^State Street (SPDR )?|Morningstar | Unit$|Trust Unit$|^(iShares (Inc|Trust)|KraneShares Trust) (?=iShares|KraneShares)", "", name)
     return re.sub(r"( \(The\)| Sponsored| Unsponsored| Registered| New York Registry| Class [A-C]( .*)?| +SE ADS| Subordinate Voting)+$", "", name).strip()
 
 
-def signal_rows(tickers, names_, number=False):
-    last, count = load("last_signals")["rows"], load("signal_coverage")["n"]
-    rows = []
-    for k, t in enumerate((t for t in tickers if t in last), 1):
-        d, side, px, ch = last[t]
-        rows.append([(f'<span class="ct-no">{k}</span>' if number else "") + stock(t, tidy(names_[t])),
-                     f'<em class="sig-tag {"up" if side == "buy" else "down"}">{side.capitalize()}</em><small class="ct-when">{day(d)}</small>',
-                     f"{px:,.2f}", later(ch), str(sum(count.get(t, (0, 0))))])
-    return rows
+def cards(tickers, names_, n=48):
+    """The last signal of each stock or fund, one small card each."""
+    last, out = load("last_signals")["rows"], ""
+    for t in [t for t in tickers if t in last][:n]:
+        d, side = last[t][:2]
+        out += (f'<a href="{stock_href(t)}">{logo(t)}<span><b>{esc(t)}</b><small>{esc(short(names_[t]))}</small></span>'
+                f'<span><em class="sig-tag {"up" if side == "buy" else "down"}">{side.capitalize()}</em><small>{day(d)}</small></span></a>')
+    return f'<div class="ct-sigs">{out}</div>'
+
+
+def to_app(route, words):
+    return f'<p class="lp-more"><a class="btn btn-lg" href="../app.html#/{route}">{words}</a></p>'
 
 
 def first_year():
@@ -283,24 +305,40 @@ def first_year():
     return min(load("signal_coverage")["months"])[:4]
 
 
-def signal_table(first, rows):
-    return table([first, "Last signal", "*Price then", "Since", f"*Signals since {first_year()}"], rows)
+def short(name):
+    return re.sub(r"[ ,]+(&( Co\.?)?|and)$", "", re.sub(CORP, "", tidy(name)))
 
 
-def b_top100():
-    """The last signal of the 100 largest companies; the first 20 show until the reader asks for all."""
-    top = [s["t"] for s in signal_coverage.largest(load("screener")["stocks"])]
-    rows = signal_rows(top, names(), number=True)
-    return (f'<div class="ct-fold"><input type="checkbox" id="all100">{signal_table("Stock", rows)}'
-            f'<p class="lp-more"><label class="btn btn-lg" for="all100">Show all {len(rows)}</label></p></div>')
+def b_stock_signals():
+    """The largest companies with their last signal; the whole list is in the workspace."""
+    return cards([s["t"] for s in signal_coverage.largest(load("screener")["stocks"])], names()) + to_app("screener", "Show all signals")
 
 
-FUNDS = "SPY QQQ IWM DIA VTI SMH XLK XLF XLE XLV XBI KRE ARKK EEM FXI GLD SLV TLT TQQQ SOXL".split()
+def funds():
+    return {r["t"]: r["n"] for r in load("extra_rows")["rows"]}
 
 
-def b_fund_signals():
-    known = {r["t"]: r["n"] for r in load("extra_rows")["rows"]}
-    return signal_table("ETF", signal_rows([t for t in FUNDS if t in known], known))
+FUNDS = "SPY QQQ VOO VTI IWM DIA SMH SOXX XLK XLF XLE XLV ARKK GLD SLV TLT TQQQ SOXL".split()
+SECTOR_FUNDS = "XLK XLC XLY XLP XLE XLF XLV XLI XLB XLRE XLU SMH XBI KRE ITB".split()
+COUNTRY_FUNDS = "EWJ EWG EWU EZU FXI MCHI KWEB INDA EWZ EEM VWO EFA VEA VGK ACWI".split()
+
+
+def b_calls():
+    """The homepage's chart of past signals: modules.js fills it."""
+    return ('<div class="lw" data-mod="calls"><div class="lw-main"><div class="lw-list"></div><div class="lw-chart"><div class="lw-head"></div><div class="plot"></div></div></div>'
+            '<div class="lw-more"><a class="btn btn-lg" href="../app.html#/screener">All signals</a></div></div>')
+
+
+def b_wall():
+    return '<div class="lp-wall" data-mod="wall" aria-hidden="true"></div>'
+
+
+def b_dots():
+    """65 of 100 against 28 of 100, as dots."""
+    near = load("signal_coverage")["near"]["big"]
+    side = lambda v, title, cls: (f'<div class="{cls}"><b>{v}%</b><span>{title}</span><div role="img" aria-label="{v} of 100">'  # noqa: E731
+                                  + "".join(f'<i{" class=on" if k < v else ""}></i>' for k in range(100)) + "</div></div>")
+    return f'<div class="ct-dots">{side(near[0], "of our buy signals", "up")}{side(near[1], "of ordinary days", "")}</div>'
 
 
 def b_near():
@@ -312,67 +350,46 @@ def b_near():
             f'<div><span>{name}</span><span class="two">{bar(near[g][k], 100, cls=cls)}{bar(near[g][k + 1], 100, cls="ink")}</span>'
             f'<span class="two"><b>{near[g][k]}%</b><small>{near[g][k + 1]}%</small></span></div>'
             for g, name in (("big", "100 largest companies"), ("sp500", "S&amp;P 500 stocks"), ("all", "All stocks and ETFs")))
-    return window("Signals against any other day", '<b class="ct-key">Any day</b>', f'<div class="ct-near">{out}</div>')
+    return window("Signals against any other day", '<b class="ct-leg">Any day</b>', f'<div class="ct-near">{out}</div>')
 
 
-def month_name(m):
-    return f"{dt.date.fromisoformat(m + '-01'):%B %Y}"
+def stretches(months, n=10, gap=4):
+    """The n months with the highest counts, joined when they are at most gap months apart: [(first, last, count of everything between)]."""
+    at = lambda m: int(m[:4]) * 12 + int(m[5:]) - 1  # noqa: E731
+    out = []
+    for m in sorted(sorted(months, key=lambda m: -months[m])[:n]):
+        if out and at(m) - at(out[-1][1]) <= gap:
+            out[-1][1] = m
+        else:
+            out.append([m, m])
+    return [(a, b, sum(v for m, v in months.items() if a <= m <= b)) for a, b in out]
 
 
-def busiest(n=10):
-    """The months with the most buy signals: [(month, signals, S&P 500 low against its high of the year before, 12 months later)]."""
-    px, out = [p for p in spx() if p[0] >= "2015"], []
-    for m, k in sorted(load("signal_coverage")["months"].items(), key=lambda x: -x[1])[:n]:
-        inside = [i for i, p in enumerate(px) if p[0][:7] == m]
-        if not inside:
-            continue
-        low = min(px[i][1] for i in inside)
-        peak = max(p[1] for p in px[max(0, inside[0] - 252):inside[-1] + 1])
-        end = px[inside[-1]]
-        year = str(int(end[0][:4]) + 1) + end[0][4:7]
-        after = [p for p in px if p[0][:7] == year]
-        out.append((m, k, (low / peak - 1) * 100, (after[-1][1] / end[1] - 1) * 100 if after and px[-1][0][:7] > year else None))
+def month_bands(months, noun="", **kw):
+    out = []
+    for a, b, k in stretches(months, **kw):
+        x, y = dt.date.fromisoformat(a + "-01"), dt.date.fromisoformat(b + "-01")
+        name = f"{y:%b %Y}" if a == b else f"{x:%b}–{y:%b %Y}" if a[:4] == b[:4] else f"{x:%b %Y}–{y:%b %Y}"
+        out.append((a + "-01", (y + dt.timedelta(31)).replace(day=1).isoformat(), name, f"{k:,} {noun}" if noun else ""))
     return out
 
 
-def b_lows():
-    """Buy signals per month under the S&P 500, then the busiest months."""
+def b_zones():
+    """The S&P 500 with the stretches in which most buy signals came."""
     months = load("signal_coverage")["months"]
     pts = [p for p in spx() if p[0] >= first_year()]
-    a, b = (dt.date.fromisoformat(pts[k][0]).toordinal() for k in (0, -1))
     top = max(months.values())
-    cols = "".join(f'<rect x="{(dt.date.fromisoformat(m + "-01").toordinal() - a) / (b - a) * 1000:.1f}" y="{100 - n / top * 100:.1f}" width="6" height="{n / top * 100:.1f}"/>'
-                   for m, n in months.items() if a <= dt.date.fromisoformat(m + "-01").toordinal() < b)
-    chart = plot(pts, "S&P 500", dec=0, steps=500).replace(
-        '<div class="ct-x">', f'<svg class="ct-months" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Buy signals per month">{cols}</svg><div class="ct-x">', 1)
-    rows = [[month_name(m), f"{k:,}", pct(low, 0), later(ch)] for m, k, low, ch in busiest()]
-    return (f'<div class="ct-two-up">{window("S&amp;P 500", "Bars: buy signals per month", chart)}'
-            f'{table(["Month", "Buy signals", "S&amp;P 500 at its low", "12 months later"], rows)}</div>')
-
-
-SECTORS = {"Finance": "Financials", "Telecommunications": "Telecom", "Basic Materials": "Materials"}
-
-
-def b_coverage():
-    """What is scanned, sector by sector, with the signals of the past month."""
-    stocks, extra, recent, n = load("screener")["stocks"], load("extra_rows")["rows"], load("recent")["rows"], load("signal_coverage")["n"]
-    groups = {}
-    for s in stocks:
-        groups.setdefault("Other" if s["s"] in ("", "Miscellaneous") else SECTORS.get(s["s"], s["s"]), []).append(s["t"])
-    other = groups.pop("Other", []) + [r["t"] for r in extra if "etf" not in (r.get("g") or [])]
-    rows = sorted(groups.items(), key=lambda x: -len(x[1])) + [("ETFs", [r["t"] for r in extra if "etf" in (r.get("g") or [])]), ("Other", other)]
-    side = lambda ts, k: sum(t in recent and recent[t][1] == k for t in ts)  # noqa: E731
-    line = lambda name, ts: [name, f"{len(ts):,}", f'<span class="up">{side(ts, "buy")}</span>', f'<span class="down">{side(ts, "sell")}</span>',  # noqa: E731
-                             f"{sum(sum(n.get(t, (0, 0))) for t in ts):,}"]
-    everything = [t for _, ts in rows for t in ts]
-    return table(["Sector", "Scanned", "Buys, past month", "*Sells, past month", f"Signals since {first_year()}"], [line(*r) for r in rows] + [line("<b>Total</b>", everything)])
+    lo, hi = min(p[1] for p in pts), max(p[1] for p in pts)
+    return window("S&amp;P 500", '<b class="ct-leg up">Most buy signals</b>', plot(
+        pts, "S&P 500 with the months of most buy signals", dec=0, lo=lo - (hi - lo) * .32, hi=hi * 1.1, steps=500,
+        bands=month_bands(months, "buys"), cols=[(m + "-01", v / top) for m, v in months.items()]))
 
 
 def b_wins():
     tiles = "".join(
         f'<a class="win {tone(r[2])}" href="{stock_href(r[0])}" title="{r[3]} → {r[4]}"><div><span>{logo(r[0])}<strong>{esc(r[0])}</strong></span>'
         f'<b>{"+" if r[2] > 0 else "−"}{abs(r[2])}%</b><small>after {r[1]} signal</small></div></a>' for r in load("wins")[:12])
-    return f'<div class="lp-wins">{tiles}</div>'
+    return f'<div class="lp-wins" data-mod="wins">{tiles}</div>'
 
 
 def b_patterns():
@@ -672,18 +689,41 @@ def case_svg(r, up):
             f'{flat(r["goal"], "g", "Target", up)}{flat(r["fail"], "s", "Stop", not up)}<circle cx="{x0:.1f}" cy="{Y(v[cut]):.1f}" r="3.2"/></svg>')
 
 
+def case_card(r, k, kind=False):
+    now, goal = r["c"][r["x"][-1]], r["goal"]
+    won, days = r["hit"]
+    text = f"Target {pct((goal / now - 1) * 100, 0)} hit in {days} days" if won == 1 else f"Stopped out after {days} days"
+    return (f'<a class="ct-case" href="{stock_href(r["t"])}"><span class="ct-stock">{logo(r["t"])}<span><b>{r["t"]}</b><small>{KINDS[k] if kind else esc(names().get(r["t"], ""))}</small></span></span>'
+            f'{case_svg(r, k in BULL)}<span class="ct-case-f"><span>{day(r["d"])}<br>{text}</span><span><b class="{tone(r["end"])}">{pct(r["end"], 0)}</b><small>60 days later</small></span></span></a>')
+
+
 def b_cases(k):
-    n, out, up = names(), "", k in BULL
-    for r in cases("patterns")[k]:
-        now, goal = r["c"][r["x"][-1]], r["goal"]
-        won, days = r["hit"]
-        text = f"Target {pct((goal / now - 1) * 100, 0)} hit in {days} days" if won == 1 else f"Stopped out after {days} days"
-        out += (f'<a class="ct-case" href="{stock_href(r["t"])}"><span class="ct-stock">{logo(r["t"])}<span><b>{r["t"]}</b><small>{esc(n.get(r["t"], ""))}</small></span></span>'
-                f'{case_svg(r, up)}<span class="ct-case-f"><span>{day(r["d"])}<br>{text}</span><span><b class="{tone(r["end"])}">{pct(r["end"], 0)}</b><small>60 days later</small></span></span></a>')
+    up, out = k in BULL, "".join(case_card(r, k) for r in cases("patterns")[k])
     live = sum(r["k"] == k for r in load("patterns")["rows"])
     name = KINDS[k][0].lower() + KINDS[k][1:]
     label = f'See {live} {"stock" if live == 1 else "stocks"} breaking {"out of" if up else "down from"} {"an" if name[0] in "ai" else "a"} {name}' if live else f"See the latest {name} breakouts"
     return f'<div class="ct-cases">{out}</div><p class="ct-go"><a class="btn arrow" href="../app.html#/patterns?k={k}">{label}</a></p>'
+
+
+def b_pattern_wins():
+    """Nine famous breakouts that reached their target: the best of each pattern, then the best of the rest."""
+    won = {k: sorted((r for r in cases("patterns")[k] if r["hit"][0] == 1), key=lambda r: -abs(r["end"])) for k in KINDS}
+    first = [(won[k][0], k) for k in KINDS if won[k]]
+    rest = sorted(((r, k) for k in KINDS for r in won[k][1:]), key=lambda x: -abs(x[0]["end"]))
+    return f'<div class="ct-cases nine">{"".join(case_card(r, k, True) for r, k in sorted(first + rest[:9 - len(first)], key=lambda x: -x[0]["end"]))}</div>'
+
+
+def b_targets():
+    """Breakouts of the past 60 trading days that have already reached their target, largest companies first."""
+    n, cap = names(), {s["t"]: s["cap"] or 0 for s in load("screener")["stocks"]}
+    won = sorted((r for r in load("patterns")["done"] if r["hit"][0] == 1 and r["t"] in n), key=lambda r: -cap.get(r["t"], 0))[:10]
+    rows = [[stock(r["t"], short(n[r["t"]])), KINDS[r["k"]], day(r["d"]), f'{r["goal"]:,.2f}', f'{r["hit"][1]} days'] for r in won]
+    return table(["Stock", "*Pattern", "*Breakout", "Target", "Hit in"], rows)
+
+
+def b_pattern_rules():
+    rows = [[f'<a href="../learn/chart-patterns.html#{anchor(KINDS[k])}">{KINDS[k]}</a>', f'<em class="sig-tag {"up" if k in BULL else "down"}">{"Buy" if k in BULL else "Sell"}</em>', RULES[k][0], RULES[k][1]] for k in KINDS]
+    return table(["Pattern", "Signal", "When", "*Target"], rows, "words")
 
 
 def b_pattern_sheet():
@@ -860,6 +900,210 @@ def b_clusters():
     return window("Several insiders buying", "past month", table(["Stock", "Insiders", "Bought"], [[stock(t, n[t]), str(k), money(v)] for k, v, t in top]))
 
 
+# ------------------------------------------------------------------ blocks of the other feature pages
+def cols(rows, dec=0, labels=True, name=""):
+    """Columns up and down from a zero line: (label, value)."""
+    top, low = max(0, max(v for _, v in rows)), min(0, min(v for _, v in rows))
+    span = (top - low) or 1
+    body = "".join(f'<div title="{k}: {pct(v, dec)}"><i class="{tone(v)}" style="top:{(top - max(v, 0)) / span * 100:.1f}%;height:{abs(v) / span * 100:.1f}%"></i>'
+                   + (f'<b style="top:{(top - max(v, 0)) / span * 100:.1f}%">{pct(v, dec)[:-1]}<s>%</s></b><span>{k}</span>' if labels else "") + "</div>" for k, v in rows)
+    return f'<div class="ct-updown{" named" if labels else ""}" role="img" aria-label="{esc(name)}">{body}<u style="top:{top / span * 100:.1f}%"></u></div>'
+
+
+LOWS = (("1982-02", "1982"), ("1990-10", "1990"), ("2002-09", "Dot-com"), ("2009-02", "2008 crisis"), ("2020-03", "Covid"))
+
+
+def b_score_long():
+    c = [p for p in load("catalog")["composite"]["series"]]
+    notes = []
+    for m, text in LOWS:                                  # the lowest reading within six months of the date
+        mid = dt.date.fromisoformat(m + "-15")
+        near = [p for p in c if abs((dt.date.fromisoformat(p[0]) - mid).days) < 190]
+        if near:
+            notes.append((min(near, key=lambda p: p[1])[0], text))
+    return window("Market score", "since 1975", plot(c, "Market score since 1975", dec=0, lo=0, hi=100, zones=((0, 30, "cold"), (80, 100, "hot")), notes=notes))
+
+
+def b_score_after():
+    """The S&P 500 a year after each level of the score, month ends since 1975."""
+    px = spx()
+    days = [p[0] for p in px]
+    at = lambda d: px[bisect.bisect_right(days, d) - 1][1]  # noqa: E731
+    month = {}
+    for d, v in load("catalog")["composite"]["series"]:
+        month[d[:7]] = (d, v)
+    rows = []
+    for lo, hi, name in ((0, 25, "Below 25"), (25, 35, "25 to 35"), (35, 50, "35 to 50"), (50, 65, "50 to 65"), (65, 101, "Above 65")):
+        got = []
+        for d, v in month.values():
+            end = str(int(d[:4]) + 1) + d[4:]
+            if lo <= v < hi and end <= days[-1]:
+                got.append((at(end) / at(d) - 1) * 100)
+        if len(got) > 5:
+            rows.append((name, statistics.median(got)))
+    return cols(rows, 0, name="S&P 500 twelve months after each market score")
+
+
+def ind_name(i):
+    return IND_NAMES[i][0]
+
+
+def ind_card(i):
+    x = ind(i)
+    return f'<a href="../indicators/{i}.html"><span>{esc(ind_name(i))}</span><strong>{reading(i)}</strong>{spark(x["spark"])}</a>'
+
+
+def ind_grid(ids):
+    return f'<div class="mac-grid">{"".join(ind_card(i) for i in ids if ind(i) and i in IND_NAMES)}</div>'
+
+
+KEY = "cpi_yoy fedfunds dgs10 t10y2y unrate icsa gdpnow home_price_yoy vix hy_oas cape margin_debt".split()
+COINS = "btc eth btc_dominance crypto_mcap btc_mvrv_z btc_nupl btc_puell btc_mayer btc_ahr999 alt_season stable_supply btc_funding".split()
+
+
+def b_score_parts():
+    out = ""
+    for k, p in load("catalog")["composite"]["subs"].items():
+        items = "".join(f'<li><a href="../indicators/{x["id"]}.html">{esc(ind_name(x["id"]))}</a></li>' for x in p["parts"] if x["id"] in IND_NAMES)
+        out += f'<div><h3>{PARTS[k]}</h3><b>{p["score"]:.0f}</b>{bar(p["score"], 100, cls="ink")}<ul>{items}</ul></div>'
+    return f'<div class="ct-five">{out}</div>'
+
+
+CATS = {"trend": "Price trend", "breadth": "Market breadth", "vol": "Volatility", "sentiment": "Sentiment", "rates": "Interest rates", "credit": "Credit",
+        "liquidity": "Liquidity", "growth": "Growth and jobs", "inflation": "Inflation", "crypto": "Crypto"}
+
+
+def b_all_indicators():
+    """Every indicator page, by category."""
+    out = ""
+    for c in load("catalog")["categories"]:
+        items = [i["id"] for i in load("catalog")["indicators"] if i["cat"] == c["id"] and i["id"] in IND_NAMES]
+        out += f'<div><h3>{CATS.get(c["id"], c["id"].title())}</h3><ul>' + "".join(f'<li><a href="../indicators/{i}.html">{esc(ind_name(i))}</a></li>' for i in items) + "</ul></div>"
+    return f'<div class="ct-index">{out}</div>'
+
+
+def b_steps():
+    out = "".join(f"<li><h3>{h}</h3><p>{p}</p></li>" for h, p in (
+        ("Star your stocks", "Pick from {n} stocks and ETFs.".format(n=f'{load("site_stats")["instruments"]:,}')),
+        ("Turn on alerts", "Sign in with Google and switch them on."),
+        ("Get the email", "It comes after the US market closes, on days with a new signal.")))
+    return f'<ol class="ct-steps">{out}</ol>'
+
+
+def b_rotation():
+    """Sectors by their lead over the S&P 500: three months across, one month up."""
+    s = [x for x in load("sectors")["sectors"] if x["rel"]["m3"] is not None and x["rel"]["m"] is not None]
+    mx, my = (max(abs(x["rel"][k]) for x in s) * 1.18 for k in ("m3", "m"))
+    X, Y = (lambda v: 50 + v / mx * 50), (lambda v: 50 - v / my * 50)
+    taken = [(X(x["rel"]["m3"]) - 1, Y(x["rel"]["m"]) - 2, X(x["rel"]["m3"]) + 1, Y(x["rel"]["m"]) + 2) for x in s]
+    dots = ""
+    for x in s:                                           # the first side of the dot where the name covers nothing
+        px, py, w = X(x["rel"]["m3"]), Y(x["rel"]["m"]), len(x["name"]) * .82
+        side = {"": (px + 1.5, py - 2, px + 1.5 + w, py + 2), "left": (px - 1.5 - w, py - 2, px - 1.5, py + 2),
+                "over": (px - w / 2, py - 6.5, px + w / 2, py - 2.5), "under": (px - w / 2, py + 2.5, px + w / 2, py + 6.5)}
+        free = [k for k, b in side.items() if b[0] > 0 and b[2] < 100 and not any(b[0] < t[2] and t[0] < b[2] and b[1] < t[3] and t[1] < b[3] for t in taken)]
+        k = free[0] if free else ""
+        taken.append(side[k])
+        dots += f'<span class="{k}" style="left:{px:.1f}%;top:{py:.1f}%"><i class="{tone(x["rel"]["m"])}"></i><b>{esc(x["name"])}</b><b>{x["etf"]}</b></span>'
+    return window("Sector rotation", "against the S&amp;P 500", f'<div class="ct-rot"><div><em>Improving</em><em>Leading</em><em>Lagging</em><em>Weakening</em>{dots}</div></div>')
+
+
+def b_markets10():
+    """Ten-year gain of each index in its own currency."""
+    rows = []
+    for m in load("global")["markets"]:
+        rows.append((m, (m["px"] / m["series"][0][1] - 1) * 100))
+    rows.sort(key=lambda x: -x[1])
+    top = rows[0][1]
+    years = dt.date.fromisoformat(rows[0][0]["date"]).year - int(rows[0][0]["series"][0][0][:4])
+    return window("Stock market returns", f"{years} years", '<div class="ct-parts wide">' + "".join(
+        f'<div><span><img class="flag" src="../assets/flags/{m["id"]}.svg" alt="" width="21" height="14">{esc(m["name"])}</span>{bar(v, top)}<b class="{tone(v)}">{pct(v, 0)}</b></div>' for m, v in rows) + "</div>")
+
+
+def b_market_grid():
+    out = "".join(f'<a href="../app.html#/global"><span>{esc(m["index"])}</span><strong>{m["px"]:,.0f}</strong>{spark(m["series"][::max(1, len(m["series"]) // 90)])}</a>' for m in load("global")["markets"])
+    return f'<div class="mac-grid">{out}</div>'
+
+
+def b_fx():
+    out = "".join(f'<a href="../app.html#/global"><span>{esc(m["name"])}</span><strong>{m["px"]:,.4g}</strong>{spark(m["series"][::max(1, len(m["series"]) // 90)])}</a>' for m in load("global")["fx"])
+    return f'<div class="mac-grid three">{out}</div>'
+
+
+def b_btc_fear():
+    """Bitcoin with its stretches of extreme fear: a reading below 25, joined over gaps of up to three weeks."""
+    c, runs = load("crypto"), []
+    for d, v in c["fng_series"]:
+        if v < 25:
+            if runs and (dt.date.fromisoformat(d) - dt.date.fromisoformat(runs[-1][1])).days <= 21:
+                runs[-1][1] = d
+            else:
+                runs.append([d, d])
+    runs = [r for r in runs if (dt.date.fromisoformat(r[1]) - dt.date.fromisoformat(r[0])).days >= 14]
+    return window("Bitcoin price", '<b class="ct-leg up">Extreme fear</b>', plot(c["btc_series"], "Bitcoin price with days of extreme fear", dec=0, bands=[(a, b, "", "") for a, b in runs]))
+
+
+def b_owned():
+    h = load("holdings")
+    top = len(h["most"][0]["by"])
+    return window("Most owned stocks", f'{len(h["filers"])} investors', table(["Stock", "~", "Investors"], [[stock(r["t"], tidy(r["n"])), bar(len(r["by"]), top, cls="ink"), str(len(r["by"]))] for r in h["most"]]))
+
+
+def b_investors():
+    out = "".join(f'<a href="../app.html#/holdings?f={f["id"]}">{face(f)}<span><b>{esc(f["person"] or f["name"])}</b><small>{esc(f["name"]) if f["person"] else format(f["count"], ",") + " stocks"}</small></span><span><b>{money(f["value"])}</b></span></a>'
+                  for f in sorted(load("holdings")["filers"], key=lambda f: (f["kind"] != "investor", -f["value"])))
+    return f'<div class="ct-sigs">{out}</div>'
+
+
+def b_ins_sectors():
+    """Companies with insider buying in the past three months, by sector."""
+    sector, n = {s["t"]: s["s"] for s in load("screener")["stocks"]}, {}
+    for t, v in load("insiders")["win"]["q"].items():
+        k = sector.get(t)
+        if v[0] and k and k != "Miscellaneous":
+            n[k] = n.get(k, 0) + 1
+    rows = sorted(n.items(), key=lambda x: -x[1])
+    return window("Companies with insider buying", "3 months", '<div class="ct-parts wide">' + "".join(
+        f'<div><span>{ {"Finance": "Financials", "Telecommunications": "Telecom", "Basic Materials": "Materials"}.get(k, k)}</span>{bar(v, rows[0][1], cls="up")}<b>{v}</b></div>' for k, v in rows) + "</div>")
+
+
+def b_ins_zones():
+    """The S&P 500 with the months in which insiders bought at the most companies."""
+    months = {m: b for m, b, _ in load("insiders")["months"]}
+    pts = [p for p in spx() if p[0] >= min(months)]
+    lo, hi, top = min(p[1] for p in pts), max(p[1] for p in pts), max(months.values())
+    return window("S&amp;P 500", '<b class="ct-leg up">Most insider buying</b>', plot(
+        pts, "S&P 500 with the months of most insider buying", dec=0, lo=lo - (hi - lo) * .32, hi=hi * 1.1, steps=500,
+        bands=month_bands(months, n=5, gap=2), cols=[(m + "-01", v / top) for m, v in months.items()]))
+
+
+def full_years():
+    m = load("history")["markets"][0]
+    return [x for x in m["years"] if m["as_of"][:4] > str(x[0]) or m["as_of"][5:] >= "12-29"]
+
+
+def b_after_falls():
+    e = {x["k"]: x for x in load("history")["markets"][0]["events"]}
+    return cols([(name, e[k]["fwd"]["12m"][0]) for k, name in (("any", "Any day"), ("drop3", "Down 3% in a day"), ("off10", "Down 10%"), ("vix30", "VIX above 30"), ("off20", "Down 20%"))],
+                name="Average S&P 500 return over the 12 months after each event")
+
+
+def b_vix_after():
+    b = next(x for x in load("research")["base"] if x["id"] == "vix")["buckets"]
+    return cols([(f'Below {x["hi"]:.0f}' if x["lo"] is None else f'Above {x["lo"]:.0f}' if x["hi"] is None else f'{x["lo"]:.0f}–{x["hi"]:.0f}', x["fwd"]["12m"]["med"]) for x in b[::1]],
+                name="S&P 500 return over the 12 months after each VIX level")
+
+
+def b_years():
+    y = full_years()
+    ends = "".join(f'<span style="left:{(k + .5) / len(y) * 100:.1f}%">{r[0]}</span>' for k, r in enumerate(y) if r[0] % 10 == 0)
+    return f'{cols([(r[0], r[1]) for r in y], 1, False, "S&P 500 return of every year")}<div class="ct-x years">{ends}</div>'
+
+
+def b_seasons():
+    return cols([(f"{dt.date(2000, x['m'], 1):%b}", x["avg"]) for x in load("research")["seasonality"]], 1, name="Average S&P 500 return of each month")
+
+
 BLOCKS = {      # name in the text -> what it draws
     "score": b_score, "signals": b_signals, "wins": b_wins, "patterns": b_patterns, "shapes": b_shapes, "odds": b_odds, "mail": b_mail,
     "indicators": b_indicators, "sectors": b_sectors, "industries": b_industries, "global": b_global, "fear": b_fear, "share": b_share,
@@ -867,7 +1111,12 @@ BLOCKS = {      # name in the text -> what it draws
     "recent_falls": b_recent_falls, "drawdown": b_drawdown,
     "events_dip": lambda: events(("any", "off10", "off20", "drop3", "vix30")),
     "events_fall": lambda: events(("any", "off10", "off20")),
-    "top100": b_top100, "fund_signals": b_fund_signals, "lows": b_lows, "coverage": b_coverage, "near": b_near, "marked_amzn": lambda: marked("AMZN", "2021-09"), "marked_intc": lambda: marked("INTC", "2022-01"),
+    "calls": b_calls, "wall": b_wall, "dots": b_dots, "zones": b_zones, "stock_signals": b_stock_signals, "near": b_near,
+    "fund_signals": lambda: cards(FUNDS, funds()), "sector_signals": lambda: cards(SECTOR_FUNDS, funds()), "country_signals": lambda: cards(COUNTRY_FUNDS, funds()),
+    "score_long": b_score_long, "score_after": b_score_after, "score_parts": b_score_parts, "pattern_wins": b_pattern_wins, "pattern_rules": b_pattern_rules, "targets": b_targets,
+    "steps": b_steps, "all_indicators": b_all_indicators, "key_indicators": lambda: ind_grid(KEY), "rotation": b_rotation, "markets10": b_markets10, "market_grid": b_market_grid, "fx": b_fx,
+    "btc_fear": b_btc_fear, "crypto_grid": lambda: ind_grid(COINS), "owned": b_owned, "investors": b_investors, "ins_sectors": b_ins_sectors, "ins_zones": b_ins_zones,
+    "years": b_years, "after_falls": b_after_falls, "vix_after": b_vix_after, "seasons": b_seasons, "marked_amzn": lambda: marked("AMZN", "2021-09"), "marked_intc": lambda: marked("INTC", "2022-01"),
     "marked_pypl": lambda: marked("PYPL", "2021-06"),
     "falls_table": b_falls, "sheet": b_pattern_sheet, "dips": b_dips, "bears": b_bears, "spikes": b_spikes, "stock_falls": b_stock_falls, "inversions": b_inversions,
     "sector_years": b_sector_years, "panics": b_panics, "berkshire_moves": b_berkshire_moves, "filer_moves": b_filer_moves,
@@ -902,14 +1151,19 @@ def values():
     vd = daily("vix")
     high, low = max(vd, key=lambda x: x[1]), min(vd, key=lambda x: x[1])
     cover = load("signal_coverage")
-    near, busy = cover["near"], busiest(3)
+    near = cover["near"]
     fresh = [s["t"] for s in signal_coverage.largest(load("screener")["stocks"]) if load("recent")["rows"].get(s["t"], ("", ""))[1] == "buy"]
+    best = max(load("global")["markets"], key=lambda m: m["px"] / m["series"][0][1])
     v = {
         "near_buy": near["all"][0], "near_any": near["all"][1], "near_sell": near["all"][2], "near_any_high": near["all"][3],
         "big_buy": near["big"][0], "big_any": near["big"][1], "signals_from": first_year(), "signals_all": f'{cover["total"]:,}',
-        "busy": f"{month_name(busy[0][0])}, {month_name(busy[1][0])} and {month_name(busy[2][0])}",
-        "fresh_n": len(fresh) or "None", "fresh": ", ".join(f'{re.sub(CORP, "", tidy(names()[t]))} ({t})' for t in fresh[:8]) or "none",
+        "fresh_n": len(fresh) or "None", "fresh": ", ".join(f'{short(names()[t])} ({t})' for t in fresh[:8]) or "none",
         "sp500_n": sum("sp500" in s["g"] for s in load("screener")["stocks"]), "etf_n": sum("etf" in (r.get("g") or []) for r in load("extra_rows")["rows"]),
+        "years_up": sum(x[1] > 0 for x in full_years()), "years_n": len(full_years()),
+        "best_month": f'{dt.date(2000, max(load("research")["seasonality"], key=lambda x: x["avg"])["m"], 1):%B}', "worst_month": f'{dt.date(2000, min(load("research")["seasonality"], key=lambda x: x["avg"])["m"], 1):%B}',
+        "sector_best": max(load("sectors")["sectors"], key=lambda x: x["ret"]["m"] or -99)["name"], "sector_best_y": max(load("sectors")["sectors"], key=lambda x: x["ret"]["y1"] or -99)["name"],
+        "market_best": best["name"], "market_best_v": f'{best["px"] / best["series"][0][1] * 100 - 100:.0f}%',
+        "most_owned": h["most"][0]["n"], "most_owned_n": len(h["most"][0]["by"]), "targets_n": sum(r["hit"][0] == 1 for r in o["done"]),
         "stocks": f'{st["instruments"]:,}', "equities": f'{st["equities"]:,}', "indicators": st["indicators"], "filers": len(h["filers"]),
         "signals_month": len(load("recent")["rows"]), "score": f'{load("catalog")["composite"]["score"]:.0f}',
         "falls": p["stats"]["n"], "falls20": p["stats"]["worst20"], "fall_mid": f'{-p["stats"]["medDepth"]:.0f}%', "fall_days": p["stats"]["medDays"],
@@ -1036,6 +1290,10 @@ def write(path, title, desc, main, data, kind="website", script=""):
     out = os.path.join(SITE, path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     doc = shell.document(path, title, desc, main, css=("content",), ld=data, kind=kind)
+    mods = set(re.findall(r'data-mod="(\w+)"', main))
+    if mods:
+        need = (["data/landing.js"] if mods & {"calls", "wall"} else []) + (["assets/zones.js"] if "calls" in mods else []) + ["assets/modules.js"]
+        doc = doc.replace("<script>Site.start();</script>", "".join(f'<script src="../{x}"></script>\n' for x in need) + "<script>Site.start();</script>")
     with open(out, "w", encoding="utf-8") as f:
         f.write(doc.replace('<script>Site.start();</script>', '<script src="../assets/content.js"></script>\n'
                             + (f'<script src="../assets/{script}.js"></script>\n' if script else "") + '<script>Site.start();</script>'))
@@ -1074,9 +1332,10 @@ def feature_page(route, slug, vals, arts):
     c = COPY[route]
     path = f"features/{slug}.html"
     txt = lambda s: inline(s, vals, [])  # noqa: E731
-    points = "".join(f"<div><h3>{txt(h)}</h3><p>{txt(p)}</p></div>" for h, p in c["points"])
+    points = '<div class="ct-points">' + "".join(f"<div><h3>{txt(h)}</h3><p>{txt(p)}</p></div>" for h, p in c["points"]) + "</div>"
+    results = c["more"][0][2] == "wins"            # past calls first: the reasons go under them
     more = "".join(f'<section class="lp-sec{" grey" if k % 2 else ""}"><div class="lp-wrap"><h2>{txt(h)}</h2>'
-                   + (f'<p class="lp-sub">{txt(p)}</p>' if p else "") + f"{BLOCKS[b]()}</div></section>" for k, (h, p, b) in enumerate(c.get("more", ()), 1))
+                   + (f'<p class="lp-sub">{txt(p)}</p>' if p else "") + f"{BLOCKS[b]()}{points if results and k == 1 else str()}</div></section>" for k, (h, p, b) in enumerate(c.get("more", ()), 1))
     faq = "".join(f'<details{" open" if not k else ""}><summary><span>{txt(q)}</span>{shell.icon("chevron-down")}</summary><p>{txt(a)}</p></details>' for k, (q, a) in enumerate(c["faq"]))
     read = [a for a in arts if route in a["features"]][:3]
     others = [r for g in shell.GROUPS for r, _, _, gg in shell.FEATURES if gg == g and r in c["next"]]
@@ -1088,7 +1347,7 @@ def feature_page(route, slug, vals, arts):
 <div class="lp-cta"><a class="btn btn-primary btn-lg" href="../app.html#/{route}">{esc(c["cta"])}</a></div>
 </div></section>
 <section class="lp-stage ct-stage"><div class="lp-wrap">{BLOCKS[c["block"]]()}
-<div class="ct-points">{points}</div></div></section>
+{"" if results else points}</div></section>
 {more}
 <section class="lp-sec{"" if odd else " grey"}" id="faq"><div class="lp-wrap"><h2>Common questions</h2><div class="lp-faq">{faq}</div></div></section>
 <section class="lp-sec{" grey" if odd else ""}"><div class="lp-wrap"><h2>Keep going</h2>{article_cards(read)}{tool_cards([t[0] for t in shell.TOOLS if route in t[3]])}{feature_cards(others)}</div></section>
