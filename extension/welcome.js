@@ -9,7 +9,7 @@
     const on = (await chrome.action.getUserSettings()).isOnToolbar;
     $("hint").hidden = on;
     $("pin").classList.toggle("done", on);
-    const text = on ? "Pinned" : "Not pinned yet", el = $("pin").lastElementChild;
+    const text = C.t(on ? "pinned" : "notPinned"), el = $("pin").lastElementChild;
     if (el.textContent !== text) el.textContent = text;
   }
   pin();
@@ -26,9 +26,9 @@
   C.ask({ type: "list" }).then((d) => {
     const all = KNOWN.concat(Object.keys(d.names)).filter((t) => d.names[t]), hot = (side) => all.find((t) => d.signals[t] && d.signals[t].hot && d.signals[t].side === side);
     const buy = hot("buy"), sell = hot("sell"), none = all.find((t) => !(d.signals[t] && d.signals[t].hot));
-    $("demo").textContent = [buy && `Is $${buy} a buy after this dip?`, sell && `$${sell} looks stretched to me.`, `Also watching $${none}.`].filter(Boolean).join(" ");
+    $("demo").textContent = [buy && C.t("demoBuy", buy), sell && C.t("demoSell", sell), C.t("demoNone", none)].filter(Boolean).join(" ");
     $("side").append(...[buy, sell, none].filter((t) => t && d.signals[t]).map((t) => C.el("div", "", C.logo(t), C.el("b", "", t), C.signal(d.signals[t]))));
-  }, () => { $("demo").textContent = "Is $NVDA a buy after this dip? Also watching $AAPL."; }).finally(() => {
+  }, () => { $("demo").textContent = C.t("demoBuy", "NVDA") + " " + C.t("demoNone", "AAPL"); }).finally(() => {
     document.body.append(Object.assign(document.createElement("script"), { src: "content.js" }));
   });
 })();

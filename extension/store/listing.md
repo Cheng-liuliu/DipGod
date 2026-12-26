@@ -8,7 +8,7 @@
 
 ## Store listing
 
-**Title、Summary**：自动取自 `manifest.json`，不用填。
+**Title、Summary**：自动取自 `_locales/` 里各语言的 `name` 和 `about`，不用填。
 
 **Description**
 
@@ -16,7 +16,7 @@
 DipGod shows you the latest buy or sell signal of the stocks you are reading about, right on the page.
 
 ON THE PAGE
-Tickers get a small badge as you read: green for a buy signal in the past month, orange for a sell signal. Click it, or point at the ticker, to see its price, its latest signal, how far it has moved since, and a one-year chart with every signal marked.
+Tickers get a small badge as you read: a green B for a buy signal in the past month, an orange S for a sell signal. Click it, or point at the ticker, to see its price, its latest signal, how far it has moved since, and a one-year chart with every signal marked.
 
 ON THE ICON
 A number tells you how many stocks on the page had a recent signal. Pin DipGod to your toolbar so you see it.
@@ -34,7 +34,7 @@ Signals are calculated from daily closing prices and updated every trading day b
 ```
 
 - **Category**：Tools（若有 Finance 类的选项，以后台显示的为准）
-- **Language**：English
+- **Language**：English 为默认，另有 7 种语言，介绍见 `listing-languages.md`
 - **Store icon**：`extension/icons/128.png`
 - **Screenshots**：`extension/store/1-hover.png`、`2-panel.png`、`3-badge.png`、`4-history.png`（1280×800）
 - **Small promo tile**：`extension/store/promo-440x280.png`

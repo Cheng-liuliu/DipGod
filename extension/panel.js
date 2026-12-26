@@ -2,7 +2,7 @@
    It holds a line open to the page's script, so the list follows the page. */
 (function () {
   "use strict";
-  const C = globalThis.DipGodCard, D = globalThis.DipGodDetect, $ = (id) => document.getElementById(id);
+  const C = globalThis.DipGodCard, T = C.t, D = globalThis.DipGodDetect, $ = (id) => document.getElementById(id);
   const main = $("main"), back = $("back"), q = $("q"), more = $("more");
 
   let data = null;            // {names, signals}
@@ -11,9 +11,9 @@
 
   /* ---- rows ---- */
   function last(s) {
-    if (s === null) return [C.el("span", "old", C.el("b", "", "No signal yet")), C.el("span")];
+    if (s === null) return [C.el("span", "old", C.el("b", "", T("noSignal"))), C.el("span")];
     const when = C.el("span", "", C.date(s.day));
-    if (s.since === null) when.append(" · New");
+    if (s.since === null) when.append(" · " + T("fresh"));
     else if (s.since !== undefined) when.append(" · ", C.el("span", C.tone(s.since), C.pct(s.since)));
     return [C.signal(s), when];
   }
@@ -49,7 +49,7 @@
 
   /* ---- views ---- */
   function latest() {
-    return [C.el("h2", "", "Latest signals"), ...Object.keys(data.signals).filter((t) => data.signals[t] && data.signals[t].hot && data.names[t]).sort(newest).slice(0, 20).map(row)];
+    return [C.el("h2", "", T("latest")), ...Object.keys(data.signals).filter((t) => data.signals[t] && data.signals[t].hot && data.names[t]).sort(newest).slice(0, 20).map(row)];
   }
 
   function search(text) {
@@ -69,18 +69,18 @@
     back.hidden = true;
     more.hidden = false;
     const text = q.value.trim();
-    if (!data) return main.replaceChildren(C.el("p", "msg", "Loading…"));
+    if (!data) return main.replaceChildren(C.el("p", "msg", T("loading")));
     if (text) {
       const hits = search(text);
-      return main.replaceChildren(...(hits.length ? hits.map(row) : [C.el("p", "msg", `No stock matches “${text}”.`)]));
+      return main.replaceChildren(...(hits.length ? hits.map(row) : [C.el("p", "msg", T("noMatch", text))]));
     }
-    if (page.state === "wait") return main.replaceChildren(C.el("p", "msg", "Reading this page…"));
+    if (page.state === "wait") return main.replaceChildren(C.el("p", "msg", T("reading")));
     if (page.tickers.length) {
       const list = page.tickers.slice().sort((a, b) => (b === page.on) - (a === page.on) || newest(a, b));
-      main.replaceChildren(C.el("h2", "", "On this page"), ...list.map(row));
+      main.replaceChildren(C.el("h2", "", T("onPage")), ...list.map(row));
     } else {
-      main.replaceChildren(C.el("p", "msg", page.state === "locked" ? "Click the DipGod icon in the toolbar to read this page." :
-        page.state === "closed" ? "Your browser does not let extensions read this page." : "No stocks on this page."), ...latest());
+      main.replaceChildren(C.el("p", "msg", page.state === "locked" ? T("locked") :
+        page.state === "closed" ? T("closed") : T("noStocks")), ...latest());
     }
     main.scrollTop = scroll;
   }
@@ -98,6 +98,7 @@
   function leave() { open = null; draw(); }
 
   back.onclick = leave;
+  more.firstElementChild.href = C.app("screener");
   $("settings").onclick = () => chrome.runtime.openOptionsPage();
   q.oninput = () => { open = null; if (!q.value.trim()) scroll = 0; draw(); if (q.value.trim()) main.scrollTop = 0; };
   q.onkeydown = (e) => { if (e.key === "Enter" && data && !open) { const t = search(q.value.trim())[0]; if (q.value.trim() && t) show(t); } };
@@ -142,9 +143,9 @@
   }
   function load() {
     C.ask({ type: "list" }).then((d) => { data = d; draw(); }, () => {
-      const again = C.el("button", "open", "Try again");
+      const again = C.el("button", "open", T("retry"));
       again.onclick = () => { draw(); load(); };
-      main.replaceChildren(C.el("div", "card", C.el("div", "note", "Could not reach DipGod."), again));
+      main.replaceChildren(C.el("div", "card", C.el("div", "note", T("offline")), again));
     });
   }
   start();

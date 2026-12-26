@@ -33,7 +33,7 @@
   const END = "(?![\\w@&]|[.\\-/][A-Z0-9])";
   const CASH = new RegExp("(^|[^\\w$])\\$" + SYMBOL + END, "g");
   const LISTED = new RegExp("\\b(?:" + EXCHANGE + ")\\s?:\\s?\\$?" + SYMBOL + END, "gi");
-  const PAREN = new RegExp("\\(" + SYMBOL + "\\)", "g");
+  const PAREN = new RegExp("[(（]" + SYMBOL + "[)）]", "g");
   const BARE = /(^|[^\w$@.&\-'’])([A-Z]{3,5}(?:[.\-/][A-Z])?)(?![\w@&]|[.\-][A-Za-z0-9])/g;
 
   /* BRK.B and BRK/B are BRK-B here; null when DipGod does not follow it */
@@ -73,7 +73,7 @@
         if (m[1] === m[1].toUpperCase()) add(m[1], m.index + m[0].length - m[1].length, m[1].length);
       }
     }
-    if (text.includes("(")) {
+    if (/[(（]/.test(text)) {
       PAREN.lastIndex = 0;
       while ((m = PAREN.exec(text))) {
         const t = m[1] === m[1].toUpperCase() && resolve(m[1], names);

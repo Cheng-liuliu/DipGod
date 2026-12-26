@@ -37,10 +37,11 @@ svg { width: 20px; height: 20px; fill: currentColor; }
 .badge b { position: absolute; right: -8px; bottom: -7px; min-width: 18px; padding: 0 4px; border-radius: 4px; background: #d92d20; color: #fff; font-size: 12px; line-height: 17px; text-align: center; }
 
 .key { margin: 16px 0 0; padding: 0; font-size: 16px; line-height: 2.1; list-style: none; }
-.bdg { display: inline-block; width: 18px; height: 18px; margin-right: 10px; border-radius: 50%; background: #85858f center / 72% no-repeat; vertical-align: -4px; }
-.bdg.buy { background-color: #00a510; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 2.8L9.6 8.6H2.4Z' fill='white'/%3E%3C/svg%3E"); }
-.bdg.sell { background-color: #f74d05; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 9.2L9.6 3.4H2.4Z' fill='white'/%3E%3C/svg%3E"); }
-.bdg.none { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.8 8.6L4.6 5.2 6.8 7 10.2 3.4' fill='none' stroke='white' stroke-width='1.9'/%3E%3C/svg%3E"); }
+.key li { display: flex; align-items: center; }
+.key .bdg { display: grid; place-items: center; width: 20px; height: 20px; margin-right: 10px; border-radius: 50%; background: #85858f center / 100% no-repeat; color: #fff; font-size: 13px; font-weight: 700; font-style: normal; line-height: 1; }
+.bdg.buy { background-color: #00871c; }
+.bdg.sell { background-color: #d93a00; }
+.bdg.none { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 7.9L5 5.4 6.6 6.7 9 4.1' fill='none' stroke='white' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .post { display: flex; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); }
 .post p { color: var(--ink); font-size: 18px; line-height: 1.6; }
 

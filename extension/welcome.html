@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Welcome to DipGod</title>
+<title data-t="welcome">Welcome to DipGod</title>
 <link rel="icon" href="icons/32.png">
 <link rel="stylesheet" href="content.css">
 <link rel="stylesheet" href="welcome.css">
@@ -11,19 +11,19 @@
 <body>
 <aside id="hint" hidden>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg>
-  <b>Click here to pin</b>
+  <b data-t="pinHere">Click here to pin</b>
 </aside>
 
 <main>
   <header>
     <img src="icons/128.png" alt="" width="44" height="44">
-    <h1>Start in 3 steps</h1>
+    <h1 data-t="steps">Start in 3 steps</h1>
   </header>
 
   <section>
     <div class="text">
-      <h2><span class="n">1</span>Pin DipGod so you never miss a buy or sell signal</h2>
-      <p id="pin" class="state" role="status"><i class="dot"></i><span>Not pinned yet</span></p>
+      <h2><span class="n">1</span><span data-t="step1">Pin DipGod so you never miss a buy or sell signal</span></h2>
+      <p id="pin" class="state" role="status"><i class="dot"></i><span data-t="notPinned">Not pinned yet</span></p>
     </div>
     <div class="art" aria-hidden="true">
       <div class="bar">
@@ -32,7 +32,7 @@
         <span class="face"></span>
       </div>
       <div class="menu">
-        <span class="title">Extensions</span>
+        <span class="title" data-t="extensions">Extensions</span>
         <span class="item"><img src="icons/48.png" alt="" width="20" height="20">DipGod<span class="ico ring"><svg viewBox="0 0 24 24"><path d="M16 9V4h1a1 1 0 0 0 0-2H7a1 1 0 0 0 0 2h1v5a3 3 0 0 1-3 3v2h5.97v7l1 1 1-1v-7H19v-2a3 3 0 0 1-3-3z"/></svg></span></span>
       </div>
     </div>
@@ -40,20 +40,20 @@
 
   <section>
     <div class="text">
-      <h2><span class="n">2</span>Click a badge</h2>
+      <h2><span class="n">2</span><span data-t="step2">Click a badge</span></h2>
       <ul class="key">
-        <li><i class="bdg buy"></i>Buy signal</li>
-        <li><i class="bdg sell"></i>Sell signal</li>
-        <li><i class="bdg none"></i>No recent signal</li>
+        <li><i class="bdg buy">B</i><span data-t="buy">Buy signal</span></li>
+        <li><i class="bdg sell">S</i><span data-t="sell">Sell signal</span></li>
+        <li><i class="bdg none"></i><span data-t="noRecent">No recent signal</span></li>
       </ul>
     </div>
-    <div class="art"><span class="try">Try it</span><div class="post"><span class="face"></span><p id="demo">Loading…</p></div></div>
+    <div class="art"><span class="try" data-t="tryIt">Try it</span><div class="post"><span class="face"></span><p id="demo" data-t="loading">Loading…</p></div></div>
   </section>
 
   <section>
     <div class="text">
-      <h2><span class="n">3</span>Click the icon to see every stock on the page</h2>
-      <button id="open">Open side panel</button>
+      <h2><span class="n">3</span><span data-t="step3">Click the icon to see every stock on the page</span></h2>
+      <button id="open" data-t="openPanel">Open side panel</button>
     </div>
     <div class="art" aria-hidden="true">
       <div class="bar"><span class="url"></span><span class="badge"><img src="icons/48.png" alt="" width="26" height="26"><b>3</b></span><span class="face"></span></div>
@@ -65,7 +65,7 @@
   </section>
 
   <section id="access">
-    <h2>Use DipGod on all sites</h2>
+    <h2 data-t="allSites">Use DipGod on all sites</h2>
     <div class="act"><p class="state" role="status"><i class="dot"></i><span></span></p><button></button></div>
   </section>
 </main>

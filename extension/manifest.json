@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "DipGod: Buy and Sell Signals for Stocks",
+  "name": "__MSG_name__",
   "short_name": "DipGod",
-  "version": "0.3.1",
-  "description": "See the latest buy or sell signals of the US stocks on the page you are reading.",
+  "version": "0.4.0",
+  "description": "__MSG_about__",
+  "default_locale": "en",
   "homepage_url": "https://dipgod.com/",
   "minimum_chrome_version": "116",
   "icons": {
