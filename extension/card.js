@@ -3,7 +3,15 @@
 (function (root) {
   "use strict";
   const SVG = "http://www.w3.org/2000/svg", W = 300, H = 142, PAD = 30, R = 8;      // PAD leaves room for a marker above and below
-  const LABEL = { buy: "Buy signal", sell: "Sell signal" };
+
+  /* the words of the interface, from _locales, in the browser's language. The ones a
+     page needs after an update has cut it off are read while they still can be. */
+  const kept = {};
+  function t(key, ...fill) {
+    const s = kept[key] || chrome.i18n.getMessage(key);
+    return fill.length ? s.replace(/\{(\d)\}/g, (all, i) => fill[i]) : s;
+  }
+  ["lang", "buy", "sell", "loading", "updated"].forEach((k) => { kept[k] = t(k); });
 
   function el(tag, cls, ...kids) {
     const n = document.createElement(tag);
@@ -22,14 +30,14 @@
   const tone = (v) => (Math.abs(v) < 0.005 ? "" : v > 0 ? "up" : "down");
   function date(day) {
     const year = day.slice(0, 4) === String(new Date().getFullYear()) ? undefined : "numeric";
-    return new Date(day + "T00:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: year });
+    return new Date(day + "T00:00:00Z").toLocaleDateString(t("lang"), { timeZone: "UTC", month: "short", day: "numeric", year: year });
   }
   const link = (t) => "https://dipgod.com/app.html#/overview?s=" + encodeURIComponent(t);
 
   function chart(s) {
     const lo = Math.min(...s.line), hi = Math.max(...s.line), n = s.line.length;
     const x = (i) => R + 2 + (i / Math.max(1, n - 1)) * (W - R * 2 - 4), y = (v) => H - PAD - ((v - lo) / (hi - lo || 1)) * (H - PAD * 2);
-    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": `${s.t} price over the past year with buy and sell signals` });
+    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": t("chart", s.t) });
     g.append(svg("path", { d: s.line.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join(""), class: "line" }));
     g.append(...pins(s.marks.map((m) => ({ x: x(m.i), y: y(s.line[m.i]), side: m.side }))));
     return g;
@@ -55,7 +63,7 @@
 
   /* the dot pulses while the signal is from the past month */
   function signal(s) {
-    return el("span", "signal " + (s.hot ? s.side : "old"), el("i", "dot"), el("b", "", LABEL[s.side]));
+    return el("span", "signal " + (s.hot ? s.side : "old"), el("i", "dot"), el("b", "", t(s.side)));
   }
 
   /* company logos come from dipgod.com; only the panel shows them, sites such as X block them */
@@ -67,8 +75,8 @@
     return box;
   }
 
-  function head(t, name) {
-    return el("div", "head", el("b", "", t), el("span", "name", name || ""));
+  function head(ticker, name) {
+    return el("div", "head", el("b", "", ticker), el("span", "name", name || ""));
   }
 
   function card(s, name, known) {
@@ -76,11 +84,11 @@
     box.append(el("div", "price", el("b", "", price(s.px)),
       s.chg == null ? null : el("span", tone(s.chg), pct(s.chg)), el("span", "day", date(s.day))));
     if (s.sig) {
-      box.append(el("div", "sig", signal({ side: s.sig.side, hot: !!known && known.hot && known.day === s.sig.day }), el("span", "", `${date(s.sig.day)} at ${price(s.sig.px)}`),
-        s.sig.since == null ? el("span", "since", "New") : el("span", "since " + tone(s.sig.since), pct(s.sig.since) + " since")));
-    } else box.append(el("div", "sig", el("span", "", "No signal yet")));
+      box.append(el("div", "sig", signal({ side: s.sig.side, hot: !!known && known.hot && known.day === s.sig.day }), el("span", "", t("at", date(s.sig.day), price(s.sig.px))),
+        s.sig.since == null ? el("span", "since", t("fresh")) : el("span", "since " + tone(s.sig.since), t("since", pct(s.sig.since)))));
+    } else box.append(el("div", "sig", el("span", "", t("noSignal"))));
     if (s.line.length > 1) box.append(chart(s), el("div", "axis", el("span", "", date(s.from)), el("span", "", date(s.day))));
-    const a = el("a", "open", "Details in DipGod");
+    const a = el("a", "open", t("details"));
     a.href = link(s.t);
     a.target = "_blank";
     a.rel = "noopener";
@@ -88,16 +96,16 @@
     return box;
   }
 
-  function note(t, name, text) {
-    return el("div", "card", head(t, name), el("div", "note", text));
+  function note(ticker, name, text) {
+    return el("div", "card", head(ticker, name), el("div", "note", text));
   }
 
-  const wait = (t, name) => { const n = note(t, name, "Loading…"); n.classList.add("wait"); return n; };
+  const wait = (ticker, name) => { const n = note(ticker, name, t("loading")); n.classList.add("wait"); return n; };
 
-  async function load(t, name, known) {
-    try { return card(await ask({ type: "stock", t: t }), name, known); }
+  async function load(ticker, name, known) {
+    try { return card(await ask({ type: "stock", t: ticker }), name, known); }
     catch (e) {      // an update of the extension cuts off the pages that were open
-      return note(t, name, chrome.runtime?.id ? "Could not load this stock. Please try again later." : "DipGod was updated. Please refresh this page.");
+      return note(ticker, name, t(chrome.runtime?.id ? "failed" : "updated"));
     }
   }
 
@@ -151,5 +159,5 @@
     return s;
   }
 
-  root.DipGodCard = { el: el, card: card, wait: wait, load: load, signal: signal, logo: logo, ask: ask, date: date, pct: pct, tone: tone, sheet: sheet, CSS: CSS, LIGHT: LIGHT, DARK: DARK };
+  root.DipGodCard = { t: t, el: el, card: card, wait: wait, load: load, signal: signal, logo: logo, ask: ask, date: date, pct: pct, tone: tone, sheet: sheet, CSS: CSS, LIGHT: LIGHT, DARK: DARK };
 })(globalThis);

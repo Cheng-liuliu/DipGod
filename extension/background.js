@@ -92,7 +92,7 @@ chrome.action.onClicked.addListener(async (tab) => {
    clears it when the tab goes to another page */
 function badge(tabId, n) {
   chrome.action.setBadgeText({ tabId: tabId, text: n > 99 ? "99+" : n ? String(n) : "" }).catch(() => {});
-  chrome.action.setTitle({ tabId: tabId, title: n ? `DipGod: ${n} ${n === 1 ? "stock" : "stocks"} on this page with a recent signal` : "DipGod" }).catch(() => {});
+  chrome.action.setTitle({ tabId: tabId, title: n ? chrome.i18n.getMessage("count").replace("{0}", n) : "DipGod" }).catch(() => {});
 }
 chrome.action.setBadgeBackgroundColor({ color: "#d92d20" });
 chrome.action.setBadgeTextColor({ color: "#ffffff" });

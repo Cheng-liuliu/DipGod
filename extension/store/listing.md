@@ -8,7 +8,7 @@
 
 ## Store listing
 
-**Title、Summary**：自动取自 `manifest.json`，不用填。
+**Title、Summary**：自动取自 `_locales/` 里各语言的 `name` 和 `about`，不用填。
 
 **Description**
 
@@ -34,7 +34,7 @@ Signals are calculated from daily closing prices and updated every trading day b
 ```
 
 - **Category**：Tools（若有 Finance 类的选项，以后台显示的为准）
-- **Language**：English
+- **Language**：English 为默认，另有 7 种语言，介绍见 `listing-languages.md`
 - **Store icon**：`extension/icons/128.png`
 - **Screenshots**：`extension/store/1-hover.png`、`2-panel.png`、`3-badge.png`、`4-history.png`（1280×800）
 - **Small promo tile**：`extension/store/promo-440x280.png`
