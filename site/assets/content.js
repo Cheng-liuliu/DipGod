@@ -18,7 +18,7 @@
       tip.classList.toggle("left", xs[k] / end > .6);
       tip.children[1].style.top = (hi - ys[k]) / (hi - lo) * 100 + "%";
       tip.querySelector("b").textContent = ys[k].toFixed(+o.dec).replace("-", "−") + o.unit;
-      tip.querySelector("small").textContent = day.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+      tip.querySelector("small").textContent = day.toLocaleDateString(document.documentElement.lang, { year: "numeric", month: "short", day: "numeric" });
     }
     box.addEventListener("pointermove", show);
     box.addEventListener("pointerdown", show);

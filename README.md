@@ -220,6 +220,11 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
 2. `content/features.py` 加文案，需要示意图时在 `build_content.py` 的 `BLOCKS` 加一块；
 3. 运行 `python3 pipeline/site_shell.py`，菜单、页脚、功能总页和站点地图会一起更新。侧栏有模块而没有落地页时 `verify_code.py` 报错。
 
+**多语言页面**（`site/ja/`、`site/de/` 等 7 种语言，生成物不进 git）：`localize.py` 在构建时把首页、FAQ、关于、功能页和工具页译成独立网址，
+带 `hreflang`、canonical 并写入站点地图。译文在 `content/locales/<语言>.json`，键是英文原句，数字和日期写成 `{0}`、`{1}`，链接写成 `<1>…</1>`。
+改了英文文案就要同时改 7 个文件：`verify_code.py` 会指出漏译，`build_pages.py` 末尾列出还是英文的句子。
+漏译不会中断每日更新，那一句先显示英文。文章、隐私、条款、数据来源和 404 只有英文。
+
 **文章**（`site/learn/`）：`content/learn/*.md`，一篇一个文件，开头写标题、描述、相关功能与文章、参考来源。至少 4 个参考来源、
 5 个站内链接，数字尽量用 `{…}` 从当天数据取；写死的结论用 `holds` 声明，数据不再支持时构建会提示。
 

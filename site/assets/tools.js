@@ -1,6 +1,6 @@
 /* The free tools (pipeline/build_tools.py): tabs, folded tables and the check of a single stock. */
 (function () {
-  var main = document.getElementById("main"), day = main.dataset.day;
+  var main = document.getElementById("main"), day = main.dataset.day, root = new URL("../", document.currentScript.src).href;
   function $(s, el) { return (el || main).querySelector(s); }
   function all(s, el) { return [].slice.call((el || main).querySelectorAll(s)); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -41,7 +41,7 @@
     $(".tl-none", list).hidden = n > 0;
     $(".ct-table", list).hidden = !n;
     btn.hidden = open || n <= size;
-    btn.textContent = "Show all " + n;
+    btn.textContent = T("Show all {0}", n);
   }
   draw = function () { open = false; show(); };
   btn.addEventListener("click", function () { open = true; show(); });
@@ -60,7 +60,7 @@
   }
   function need() {
     if (!names) {
-      names = script("../data/tool_names.js").then(function () { return window.DIPGOD_NAMES; });
+      names = script(root + "data/tool_names.js").then(function () { return window.DIPGOD_NAMES; });
       names.catch(function () { names = null; });
     }
     return names;
@@ -116,12 +116,12 @@
     if (!q.trim()) return input.focus();
     need().then(function (list) {
       var r = search(list, q)[0];
-      if (r) go(r[0]); else say('Nothing found for "' + esc(q.trim()) + '".');
+      if (r) go(r[0]); else say(T("Nothing found for “{0}”.", esc(q.trim())));
     }, failed);
   });
   $(".tl-quick").addEventListener("click", function (e) { if (e.target.dataset.t) go(e.target.dataset.t); });
   function say(html) { asked++; close(); res.hidden = false; res.innerHTML = '<p class="tl-none">' + html + "</p>"; }
-  function failed() { say("Could not load the prices. Please try again."); }
+  function failed() { say(T("Could not load the prices. Please try again.")); }
 
   // Wilder's RSI over 14 days, as in pipeline/backtest_screener.py
   function rsi(c) {
@@ -141,10 +141,10 @@
     close();
     input.value = t;
     input.blur();
-    Promise.all([need(), (window.DIPGOD_PX || {})[t] ? 0 : script("../data/px/" + encodeURIComponent(t) + ".js")]).then(function (r) {
+    Promise.all([need(), (window.DIPGOD_PX || {})[t] ? 0 : script(root + "data/px/" + encodeURIComponent(t) + ".js")]).then(function (r) {
       if (mine !== asked) return;
       var row = r[0].filter(function (x) { return x[0] === t; })[0];
-      if (!row) return say('Nothing found for "' + esc(t) + '".');
+      if (!row) return say(T("Nothing found for “{0}”.", esc(t)));
       result(t, row[1], window.DIPGOD_PX[t]);
       history.replaceState(null, "", "?s=" + encodeURIComponent(t));
     }).catch(function () { if (mine === asked) failed(); });
@@ -152,9 +152,9 @@
 
   function result(t, name, px) {
     var c = px.c, r = rsi(c), last = c.length - 1, v = r[last], start = new Date(px.b + "T12:00:00");
-    if (v === undefined) return say(esc(t) + " has not traded long enough to have an RSI.");
+    if (v === undefined) return say(T("{0} has not traded long enough to have an RSI.", esc(t)));
     function date(i) { var d = new Date(start); d.setDate(d.getDate() + px.d[i]); return d; }
-    function text(i) { return date(i).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }); }
+    function text(i) { return date(i).toLocaleDateString(document.documentElement.lang, { year: "numeric", month: "short", day: "numeric" }); }
     // an RSI of 29.96 is oversold, so it must not read as 30.0
     var word = v < 30 ? "oversold" : v > 70 ? "overbought" : "", num = (v < 30 ? Math.min(v, 29.9) : v > 70 ? Math.max(v, 70.1) : v).toFixed(1);
     var side = v > 50 ? "high" : "low", hot = side === "high", turns = [];
@@ -167,19 +167,19 @@
         '<clipPath id="tl' + cls + '"><rect x="0" y="' + y + '" width="1000" height="' + h + '"/></clipPath><path class="ln ' + cls + '" clip-path="url(#tl' + cls + ')" d="' + path + '"/>'];
     }
     var a = band("hot", 0, 90), b = band("cold", 210, 90), labels = [30, 50, 70], f = date(from), iso = f.toISOString().slice(0, 10);
-    var plot = '<figure class="ct-plot" data-from="' + iso + '" data-unit="" data-dec="1" data-lo="0" data-hi="100"><div class="ct-in"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="' + esc(t) + ' RSI, past year">' +
+    var plot = '<figure class="ct-plot" data-from="' + iso + '" data-unit="" data-dec="1" data-lo="0" data-hi="100"><div class="ct-in"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="' + esc(T("{0} RSI, past year", t)) + '">' +
       labels.map(function (y) { return '<line x1="0" x2="1000" y1="' + (100 - y) * 3 + '" y2="' + (100 - y) * 3 + '"/>'; }).join("") + a[0] + b[0] + '<path class="ln" d="' + path + '"/>' + a[1] + b[1] +
       '</svg><b class="wm">DipGod.com</b><div class="ct-y">' + labels.map(function (y) { return '<span style="top:' + (100 - y) + '%">' + y + "</span>"; }).join("") + '</div></div><script type="application/json">' + JSON.stringify([xs, ys]) + "<\/script></figure>";
     var past = turns.slice(-6).reverse().map(function (i) {
       function after(n) { return i + n <= last ? pct((c[i + n] / c[i] - 1) * 100) : "–"; }
       return '<tr><th scope="row">' + text(i) + '</th><td class="opt">' + c[i].toFixed(2) + "</td><td>" + after(21) + "</td><td>" + after(63) + '</td><td class="opt-s">' + after(252) + "</td></tr>";
     }).join("");
-    var ans = word ? "Yes, " + t + " is " + word : t + " is not " + (hot ? "overbought" : "oversold");
+    var ans = T(word ? "Yes, {0} is " + word : "{0} is not " + (hot ? "overbought" : "oversold"), t);
     res.hidden = false;
     res.innerHTML = '<div class="ct-win"><div class="ct-h"><strong>' + esc(name) + "</strong><span>" + text(last) + '</span></div><div class="tl-ans"><div><h2>' + esc(ans) + '</h2><p>' +
       c[last].toFixed(2) + " " + (last ? pct((c[last] / c[last - 1] - 1) * 100) : "") + '</p></div><div class="tl-rsi ' + (v < 30 ? "cold" : v > 70 ? "hot" : "") + '"><b>' + num + "</b><small>RSI</small></div></div>" + plot +
-      (past ? '<h3>After it last turned ' + (hot ? "overbought" : "oversold") + '</h3><div class="ct-table"><table><thead><tr><th scope="col">Date</th><th scope="col" class="opt">Price</th><th scope="col">1 month</th><th scope="col">3 months</th><th scope="col" class="opt-s">12 months</th></tr></thead><tbody>' + past + "</tbody></table></div>" : "") +
-      '<p class="tl-go"><a class="btn btn-primary btn-lg" href="../app.html#/overview?s=' + encodeURIComponent(t) + '">See buy and sell signals for ' + esc(t) + "</a></p></div>";
+      (past ? '<h3>' + T("After it last turned " + (hot ? "overbought" : "oversold")) + '</h3><div class="ct-table"><table><thead><tr><th scope="col">' + T("Date") + '</th><th scope="col" class="opt">' + T("Price") + '</th><th scope="col">' + T("1 month") + '</th><th scope="col">' + T("3 months") + '</th><th scope="col" class="opt-s">' + T("12 months") + '</th></tr></thead><tbody>' + past + "</tbody></table></div>" : "") +
+      '<p class="tl-go"><a class="btn btn-primary btn-lg" href="' + root + 'app.html#/overview?s=' + encodeURIComponent(t) + '">' + T("See buy and sell signals for {0}", esc(t)) + "</a></p></div>";
     window.ctHover($(".ct-plot", res));
     var box = res.getBoundingClientRect();
     if (box.top < 60 || box.top > innerHeight * .6) res.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

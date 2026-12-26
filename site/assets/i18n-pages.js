@@ -25,7 +25,7 @@ Target|Fails at`,
 著名投資家と機関の保有銘柄|上位銘柄|すべて|著名投資家|ヘッジファンド|アクティビスト|政府系・公的ファンド|資産運用会社|事業会社|保有者が多い|買い越しが多い|売り越しが多い|名前またはティッカー|保有者一覧
 セクター|セクター|業種とテーマ|業種
 目標|失敗ライン`,
-    ko: `차트 패턴|전체|상승형|하락형|컵 앤 핸들|역헤드앤숄더|이중 바닥|상승 삼각형|상승 깃발형|헤드앤숄더|이중 천장|하락 삼각형|임의의 날|돌파일|현재 해당하는 종목이 없습니다.
+    ko: `차트 패턴|전체|상승형|하락형|컵 앤 핸들|역헤드앤숄더|쌍바닥|상승 삼각형|상승 깃발형|헤드앤숄더|쌍봉|하락 삼각형|임의의 날|돌파일|현재 해당하는 종목이 없습니다.
 돌파 후 60거래일|패턴|과거 사례|상승 비율|S&P 500 초과 비율|S&P 500 대비 평균
 가격 기록이 없습니다.|거래 횟수|평균 수익률|S&P 500 대비|수익률|보유 중|보유 기관|같은 업종 종목|보유자|포트폴리오 비중|분기 변동
 유명 투자자와 기관의 보유 종목|상위 보유 종목|전체|유명 투자자|헤지펀드|행동주의|국부·공적 기금|자산운용사|기업|가장 많이 보유|가장 많이 매수|가장 많이 매도|이름 또는 종목 코드|전체 보유자
@@ -43,7 +43,7 @@ Aucun historique de cours.|Trades|Résultat moyen|vs S&P 500|Résultat|En cours|
 Qui détient quoi|Principales positions|Tous|Investisseurs célèbres|Hedge funds|Activistes|Fonds souverains et publics|Sociétés de gestion|Entreprises|Les plus détenues|Les plus achetées|Les plus vendues|Nom ou symbole|Tous les détenteurs
 Secteurs|Secteurs|Industries et thèmes|Industrie
 Objectif|Échec à`,
-    nl: `Grafiekpatronen|Alle|Stijgend|Dalend|Kop-en-schotel met oor|Omgekeerde hoofd-schouders|Dubbele bodem|Stijgende driehoek|Bullvlag|Hoofd-schouders|Dubbele top|Dalende driehoek|Willekeurige dag|Uitbraak|Op dit moment past geen aandeel.
+    nl: `Grafiekpatronen|Alle|Stijgend|Dalend|Cup and handle|Omgekeerd kop-schouderpatroon|Dubbele bodem|Stijgende driehoek|Bullflag|Kop-schouderpatroon|Dubbele top|Dalende driehoek|Willekeurige dag|Uitbraak|Op dit moment past geen aandeel.
 60 handelsdagen na de uitbraak|Patroon|Eerdere gevallen|Gestegen|Beter dan S&P 500|Gemiddeld vs S&P 500
 Geen koersgeschiedenis.|Trades|Gemiddeld resultaat|vs S&P 500|Resultaat|Nog open|In bezit van|Aandelen uit dezelfde branche|Houder|Aandeel in portefeuille|Kwartaalmutatie
 Wie bezit wat|Grootste posities|Alle|Bekende beleggers|Hedgefondsen|Activisten|Staats- en pensioenfondsen|Vermogensbeheerders|Bedrijven|Meest in bezit|Meest gekocht|Meest verkocht|Naam of ticker|Alle houders

@@ -1,5 +1,10 @@
 /* Landing page. Tokens and controls come from styles.css and shell.css. */
 
+/* line breaks between words, not inside them */
+:lang(ko) body { word-break: keep-all; overflow-wrap: anywhere; }
+:lang(ja) :is(h1, h2, h3) { word-break: auto-phrase; }
+@media (max-width: 640px) { :is(:lang(de), :lang(nl)) :is(h1, h2, h3, main td, main th) { hyphens: auto; hyphenate-limit-chars: 14 6 6; } }
+
 .lp-wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
 
 .lp-nav { position: sticky; top: 0; z-index: 100; background: var(--bg); border-bottom: 1px solid transparent; animation: lp-rule linear both; animation-timeline: scroll(); animation-range: 0 80px; }
@@ -11,6 +16,13 @@
 .lp-brand b { font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
 .lp-nav-right { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .lp-open { margin-inline-start: 6px; padding: 0 14px; }
+.lp-lang { position: relative; }
+.lp-lang summary { list-style: none; }
+.lp-lang summary::-webkit-details-marker { display: none; }
+.lp-lang > div { position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 1; min-width: 176px; padding: 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+.lp-lang > div a { display: block; padding: 8px 12px; border-radius: 3px; color: var(--muted); font-size: 15px; }
+.lp-lang > div a:hover { background: var(--hover); color: var(--ink); text-decoration: none; }
+.lp-lang > div a[aria-current] { color: var(--ink); font-weight: 600; }
 
 .lp-hero { padding: 88px 0 56px; text-align: center; }
 .lp-hero h1 { max-width: 19ch; margin: 0 auto; font-size: clamp(36px, 5.6vw, 68px); font-weight: 650; letter-spacing: -.04em; line-height: 1.04; text-wrap: balance; }
@@ -47,6 +59,10 @@
 @media (max-width: 940px) {
   .lp-nav-in { grid-template-columns: 1fr auto; gap: 12px; }
   .lp-links, .lp-signin, .nav-intro, .nav-scrim { display: none; }
+  .lp-lang { position: static; }
+  .lp-lang > div { top: 60px; inset-inline-end: 24px; }
+  .lp-lang summary { width: 40px; height: 40px; }
+  .lp-lang > div a { padding: 11px 12px; font-size: 16px; }
   .lp-burger { display: inline-flex; width: 40px; height: 40px; margin-inline-end: -8px; }
   .lp-burger .i { width: 20px; height: 20px; }
   .lp-nav:not(.open) .lp-burger .i + .i, .lp-nav.open .lp-burger .i:first-child { display: none; }

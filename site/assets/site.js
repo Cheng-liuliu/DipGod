@@ -1,26 +1,23 @@
-/* Copy, menu and moving parts of the pages outside the workspace. Language and theme are chosen in the
-   workspace settings; these pages follow them. */
+/* Menu and moving parts of the pages outside the workspace. Every language has its own pages
+   (pipeline/localize.py), so the text is in the HTML; T() gives the few words that scripts write. */
 (function () {
   "use strict";
   var LANG_KEY = "dipgod.lang", THEME_KEY = "dipgod.theme";
-  var PACK = window.DIPGOD_SITE;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (v) { return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
-  var lang = "en", onPaint = null, app = new URL("../app.html", document.currentScript.src).href;
-  try { lang = localStorage.getItem(LANG_KEY) || "en"; } catch (e) {}
-  if (!PACK[lang]) lang = "en";
+  var lang = document.documentElement.lang, app = new URL("../app.html", document.currentScript.src).href;
+  var WORDS = window.DIPGOD_WORDS || {};
 
-  /* a page with more copy than the shared pack sets Site.copy(key, lang) */
-  var Site = window.Site = {
-    copy: null,
-    lang: function () { return lang; },
-    t: function (key) {
-      var find = function (l) { return (Site.copy && Site.copy(key, l)) || PACK[l][key]; };
-      return find(lang) || find("en") || key;
-    },
+  /* the English text, or its translation on a page in another language; {0} is the first figure */
+  window.T = function (text) {
+    var a = arguments;
+    return (WORDS[text] || text).replace(/\{(\d)\}/g, function (m, i) { return a[+i + 1]; });
+  };
+
+  window.Site = {
     start: function (fn) {
-      onPaint = fn;
       menu();
+      language();
       applyTheme(themePref());
       if (window.matchMedia) {
         try {
@@ -29,21 +26,25 @@
           });
         } catch (e) { /* older engines */ }
       }
-      paint();
+      document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+      document.querySelectorAll("[data-wins]").forEach(tape);
+      if (window.DIPGOD_MODULES) window.DIPGOD_MODULES.paint();
+      if (fn) fn();
       document.querySelectorAll(".lp-wave").forEach(wave);
       document.querySelectorAll(".lp-badges").forEach(badges);
     }
   };
 
-  function paint() {
-    document.documentElement.lang = lang;
-    document.querySelectorAll("[data-l]").forEach(function (el) { el.textContent = Site.t(el.getAttribute("data-l")); });
-    var h = document.querySelector(".lp-doc h1[data-l]");
-    if (h) document.title = h.textContent + (h.textContent.indexOf("DipGod") < 0 ? " | DipGod" : "");
-    document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
-    document.querySelectorAll("[data-wins]").forEach(tape);
-    if (window.DIPGOD_MODULES) window.DIPGOD_MODULES.paint();
-    if (onPaint) onPaint();
+  /* The workspace opens in the language chosen here. Someone who has never chosen gets the
+     language of the page they came in on; nobody is sent to another page. */
+  function language() {
+    var box = document.querySelector(".lp-lang");
+    var save = function (l) { try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* private mode */ } };
+    try { if (lang !== "en" && !localStorage.getItem(LANG_KEY)) save(lang); } catch (e) { /* private mode */ }
+    if (!box) return;
+    box.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) save(a.lang); });
+    document.addEventListener("click", function (e) { if (!box.contains(e.target)) box.open = false; });
+    box.addEventListener("keydown", function (e) { if (e.key === "Escape") { box.open = false; box.firstElementChild.focus(); } });
   }
 
   /* Features opens a full-width panel under the bar: on hover with a short delay before it closes, on
@@ -105,7 +106,7 @@
     var row = function (copy) {
       return '<div' + (copy ? ' aria-hidden="true"' : "") + ">" + rows.map(function (r) {
         return '<a href="' + app + "#/overview?s=" + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"' + (copy ? ' tabindex="-1"' : "") + "><b>" + esc(r[0]) + '</b><i class="' + (r[2] > 0 ? "up" : "down") + '">' + (r[2] > 0 ? "+" : "−") + Math.abs(r[2]) + "%</i><span>" +
-          esc(Site.t("w." + r[1])) + "</span></a>";
+          esc(T("after " + r[1] + " signal")) + "</span></a>";
       }).join("") + "</div>";
     };
     el.innerHTML = row(false) + row(true);

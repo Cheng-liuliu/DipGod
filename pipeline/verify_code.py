@@ -17,12 +17,14 @@ from concurrent.futures import ThreadPoolExecutor
 from html import unescape
 
 import build_content
+import localize
 import site_shell
 from content.features import COPY
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
-BUILT = ("data/", "indicators/", "features/", "learn/", "tools/")   # made by update.sh, not in git
+# made by update.sh, not in git
+BUILT = ("data/", "indicators/", "features/", "learn/", "tools/", "ja/", "ko/", "de/", "fr/", "nl/", "es/", "zh-tw/")
 SAME_EVERYWHERE = {"scr.col.chg"}                # "1D": the English text serves every language
 
 I18N_JS = """
@@ -57,7 +59,7 @@ def pages(ok, bad):
         "app.html": ["assets/app.js", "assets/styles.css", "assets/shell.css", "assets/shell.js", "assets/zones.js",
                      "assets/research.js", "assets/i18n-panic.js", "data/catalog.js", 'id="gauge"', 'id="sections"',
                      'id="modal"', 'id="res-body"', 'class="sidebar"', 'class="tabbar"', 'id="view-overview"', 'id="view-screener"'],
-        "index.html": ["assets/landing.js", "assets/landing.css", "assets/site.js", "assets/zones.js", "data/catalog.js", "data/landing.js",
+        "index.html": ["assets/landing.js", "assets/landing.css", "assets/site.js", "assets/zones.js", "data/catalog.js", "data/landing.js", "data/words/en.js",
                        "data/wins.js", "data/site_stats.js", 'class="lp-nav"', 'class="lp-hero"', 'id="signals"', 'id="results"', 'id="watch"'],
     }
     miss = [f"{n} 缺少 {x}" for n, xs in need.items() for x in xs if x not in html[n]]
@@ -138,24 +140,34 @@ console.log(JSON.stringify(window.DIPGOD_SITE));
 def help_pages(ok, bad):
     """FAQ, About, 404 and the landing page carry the English copy in their HTML for search engines
     and for visitors without scripts; it has to be the text site.js would put there."""
-    files = [os.path.join(SITE, "assets", f"i18n-{n}.js") for n in ("site", "help")]
+    files = [os.path.join(SITE, "assets", f"i18n-{n}.js") for n in ("site", "help", "home")]
     r = subprocess.run(["node", "-e", SITE_JS, json.dumps(files)], capture_output=True, text=True)
     if r.returncode:
         return bad("帮助页文案", f"文案文件无法加载：{r.stderr.strip()[:200]}")
     pack, wrong, used = json.loads(r.stdout), [], set()
     for name in ("faq.html", "about.html", "404.html", "privacy.html", "terms.html", "index.html"):
-        for key, text in re.findall(r'data-l="([\w.-]+)"[^>]*>([^<]*)<', read(name)):
+        # landing.js fills the figures, so a line with {n} in it reads differently until then
+        for _, key, text in re.findall(r'<(\w+)\b[^>]*data-l="([\w.-]+)"[^>]*>(.*?)</\1>', read(name), re.S):
             used.add(key)
-            if key in pack["en"] and unescape(text) != pack["en"][key]:
+            if key in pack["en"] and "{" not in pack["en"][key] and unescape(re.sub(r"<[^>]+>", "", text)) != pack["en"][key]:
                 wrong.append(f"{name} {key}")
             elif key not in pack["en"] and name != "index.html":
                 wrong.append(f"{name} 用到未定义的 {key}")
-    idle = sorted(set(pack["en"]) - used - {"w.buy", "w.sell"})
+    idle = sorted(set(pack["en"]) - used - {"w.buy", "w.sell", "em.new", "top"})
     empty = [f"{c} {k}" for c, v in pack.items() for k, x in v.items() if not x.strip()]
     if wrong or idle or empty or len(pack) != 8:
         bad("帮助页文案", f"与文案不一致 {wrong[:4]}，没用到 {idle[:4]}，空白 {empty[:4]}，语言 {sorted(pack)}")
     else:
         ok("帮助页文案", f"{len(pack['en'])} 条 × {len(pack)} 种语言齐全，网页里的英文与文案一致")
+
+
+def languages(ok, bad):
+    """The seven other languages of the public pages: every sentence is there, with its figures and links."""
+    wrong = localize.lint()
+    if wrong:
+        bad("多语言页面文案", f"{len(wrong)} 处：" + "; ".join(wrong[:5]))
+    else:
+        ok("多语言页面文案", f"{len(site_shell.LANGS) - 1} 种语言的译文齐全，英文文案都有对应翻译")
 
 
 def shared_shell(ok, bad):
@@ -195,7 +207,7 @@ def wording(ok, bad):
 
 
 def run(ok, bad):
-    for check in (syntax, pages, time_axis, translations, help_pages, shared_shell, content, wording):
+    for check in (syntax, pages, time_axis, translations, help_pages, languages, shared_shell, content, wording):
         try:
             check(ok, bad)
         except Exception as e:  # noqa: BLE001  one broken check must not hide the others
