@@ -1103,7 +1103,8 @@ def b_movers():
 def example():
     """A buy signal of a well-known stock and the year after it, from the close of the next day."""
     if "example" not in CACHE:
-        for t, since, until in (("AMD", "2025-04", "2025-05"), ("AAPL", "2025-04", "2025-05"), ("META", "2022-10", "2022-12"), ("NVDA", "2022-09", "2022-10")):
+        picks = [("AMD", "2025-04", "2025-05"), ("AAPL", "2025-04", "2025-05"), ("META", "2022-10", "2022-12")]
+        for t, since, until in picks + [(r[0], r[3], r[3] + "z") for r in load("wins") if r[1] == "buy"]:
             rows, sides = signs_of(t)
             i = next((i for i in sides[0] if since <= rows[i][0] < until), None)
             if i is not None and i + 253 < len(rows) and rows[i + 253][1] > rows[i + 1][1]:
