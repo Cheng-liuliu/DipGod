@@ -23,6 +23,13 @@
 .lp-lang > div a { display: block; padding: 8px 12px; border-radius: 3px; color: var(--muted); font-size: 15px; }
 .lp-lang > div a:hover { background: var(--hover); color: var(--ink); text-decoration: none; }
 .lp-lang > div a[aria-current] { color: var(--ink); font-weight: 600; }
+.lp-nav-right { position: relative; }
+.lang-tip { position: absolute; top: calc(100% + 12px); inset-inline-end: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: max-content; max-width: min(320px, calc(100vw - 32px)); padding: 14px 16px 16px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .3); animation: tip-in .25s ease-out .6s both; }
+.lang-tip::before { content: ""; position: absolute; top: -7px; right: calc(var(--at, 24px) - 7px); width: 12px; height: 12px; border: solid var(--line); border-width: 1px 0 0 1px; background: var(--bg); transform: rotate(45deg); }
+.lang-tip p { flex: 1 1 100%; margin: 0; padding-inline-end: 28px; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.lang-tip .btn-icon { position: absolute; top: 6px; inset-inline-end: 6px; }
+@keyframes tip-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .lang-tip { animation: none; } }
 
 .lp-hero { padding: 88px 0 56px; text-align: center; }
 .lp-hero h1 { max-width: 19ch; margin: 0 auto; font-size: clamp(36px, 5.6vw, 68px); font-weight: 650; letter-spacing: -.04em; line-height: 1.04; text-wrap: balance; }
@@ -127,7 +134,6 @@
 .plot svg { display: block; overflow: visible; }
 .plot .ln { fill: none; stroke-width: 2; stroke-linejoin: round; }
 .plot .rule { stroke: var(--border-strong); stroke-dasharray: 1 4; }
-.plot .mk { stroke: var(--bg); stroke-width: 1.4; }
 .plot text { font-size: 12px; fill: var(--muted); }
 .plot .tg { font-weight: 600; fill: var(--bg); }
 .plot .hv line { stroke: var(--muted); }

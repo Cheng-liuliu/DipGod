@@ -384,7 +384,7 @@
 .ct-hub .ct-feats a::after { top: 26px; }
 
 /* buy and sell signals on a price line */
-.ct-mark { position: absolute; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 11px; font-style: normal; font-weight: 700; line-height: 1; pointer-events: none; }
+.ct-mark { position: absolute; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; font-size: 12px; font-style: normal; font-weight: 700; line-height: 1; box-shadow: 0 0 0 2px var(--bg); pointer-events: none; }
 .ct-mark.buy { background: var(--bull); transform: translate(-50%, 45%); }
 .ct-mark.sell { background: var(--bear); transform: translate(-50%, -145%); }
 [data-theme="dark"] .ct-mark { color: #0b0b0b; }

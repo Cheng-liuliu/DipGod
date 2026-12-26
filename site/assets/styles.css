@@ -18,7 +18,7 @@
   --active: #ededee;
   --border-strong: #cdcdd2;
   /* text, then the brighter tone for lines, bars and areas */
-  --bull: #00871c;  --bull-fill: #00b812;  --bull-bg: #dcf8df;
+  --pin: #fff;  --bull: #00871c;  --bull-fill: #00b812;  --bull-bg: #dcf8df;
   --bear: #d93a00;  --bear-fill: #f74d05;  --bear-bg: #ffe6da;
   /* temperature of a reading: too high is red, too low is blue */
   --hot: #d93a00;   --hot-fill: #f74d05;   --hot-bg: #ffe6da;
@@ -46,7 +46,7 @@ html[data-theme="dark"] {
   --hover: #1c1c1c;
   --active: #272727;
   --border-strong: #444444;
-  --bull: #1fd13a;  --bull-fill: #1fd13a;  --bull-bg: #0d3214;
+  --pin: #0b0b0b;  --bull: #1fd13a;  --bull-fill: #1fd13a;  --bull-bg: #0d3214;
   --bear: #ff6a2b;  --bear-fill: #ff5a1f;  --bear-bg: #40190a;
   --hot: #ff6a2b;   --hot-fill: #ff5a1f;   --hot-bg: #40190a;
   --cold: #5aa9ff;  --cold-fill: #3d9dff;  --cold-bg: #0e2a49;

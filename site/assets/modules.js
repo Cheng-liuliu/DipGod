@@ -48,7 +48,7 @@
     var W = Math.max(240, host.clientWidth), H = o.h, T = 14, B = 24, R = 58, n = o.v.length;
     drawn = drawn.filter(function (x) { return x.host !== host; }).concat({ host: host, o: o, w: host.clientWidth });
     var zs = o.zones || [], all = o.v;
-    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * .08 || 1, r = Z.reach(zs, lo - pad, hi + pad);
+    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * Math.max(.08, (o.marks || []).length ? Z.ROOM / Math.max(80, H - T - B - Z.ROOM * 2) : 0) || 1, r = Z.reach(zs, lo - pad, hi + pad);
     lo = o.lo == null ? r[0] : o.lo; hi = o.hi == null ? r[1] : o.hi;
     var ms = o.d.map(function (x) { return Date.parse(x + "T00:00:00Z"); }), t0 = ms[0], t1 = ms[n - 1];
     var X = function (k) { return (ms[k] - t0) / (t1 - t0) * (W - R); }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
@@ -81,10 +81,7 @@
     }
     if (!zs.length) s += '<path d="' + d + "L" + (W - R) + "," + (H - B) + "L0," + (H - B) + 'Z" fill="' + stroke + '" opacity=".1"/>';
     s += '<path class="ln" pathLength="1" d="' + d + '" stroke="' + stroke + '"/>' + zp.over + Z.labels(zs, box);
-    (o.marks || []).forEach(function (m) {
-      var up = m[1] === "buy", a = X(m[0]), b = Y(o.v[m[0]]) + (up ? 8 : -8), c = up ? 11 : -11;
-      s += '<path class="mk" d="M' + a.toFixed(1) + "," + b.toFixed(1) + "l-6.5," + c + 'h13z" fill="var(--' + (up ? "bull" : "bear") + '-fill)"/>';
-    });
+    if ((o.marks || []).length) s += Z.pins(o.marks.map(function (m) { return { x: X(m[0]), y: Y(o.v[m[0]]), side: m[1] }; }), box);
     s += '<circle cx="' + (W - R) + '" cy="' + Y(last).toFixed(1) + '" r="4" fill="' + ink + '"/>' + tag(Y(last), f(last), ink) + '<g class="hv"></g></svg>';
     host.innerHTML = s;
     function tag(y, txt, c) {
