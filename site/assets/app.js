@@ -32,6 +32,9 @@
     try {
       const saved = localStorage.getItem(STORE);
       if (saved && LOCALES.some((l) => l.code === saved)) return saved;
+      // the browser extension passes its own language to people who have not chosen one here
+      const given = new URLSearchParams(location.search).get("lang");
+      if (given && LOCALES.some((l) => l.code === given)) { localStorage.setItem(STORE, given); return given; }
     } catch (e) { /* private mode */ }
     // English is the product default; the browser locale is not used so that
     // every visitor sees the same first-run experience.

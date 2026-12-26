@@ -32,7 +32,8 @@
     const year = day.slice(0, 4) === String(new Date().getFullYear()) ? undefined : "numeric";
     return new Date(day + "T00:00:00Z").toLocaleDateString(t("lang"), { timeZone: "UTC", month: "short", day: "numeric", year: year });
   }
-  const link = (t) => "https://dipgod.com/app.html#/overview?s=" + encodeURIComponent(t);
+  /* a page of the workspace, in the language of the extension; a language chosen on the site stays */
+  const app = (route) => "https://dipgod.com/app.html" + (t("lang") === "en" ? "" : "?lang=" + t("lang")) + "#/" + route;
 
   function chart(s) {
     const lo = Math.min(...s.line), hi = Math.max(...s.line), n = s.line.length;
@@ -89,7 +90,7 @@
     } else box.append(el("div", "sig", el("span", "", t("noSignal"))));
     if (s.line.length > 1) box.append(chart(s), el("div", "axis", el("span", "", date(s.from)), el("span", "", date(s.day))));
     const a = el("a", "open", t("details"));
-    a.href = link(s.t);
+    a.href = app("overview?s=" + encodeURIComponent(s.t));
     a.target = "_blank";
     a.rel = "noopener";
     box.append(a);
@@ -159,5 +160,5 @@
     return s;
   }
 
-  root.DipGodCard = { t: t, el: el, card: card, wait: wait, load: load, signal: signal, logo: logo, ask: ask, date: date, pct: pct, tone: tone, sheet: sheet, CSS: CSS, LIGHT: LIGHT, DARK: DARK };
+  root.DipGodCard = { t: t, app: app, el: el, card: card, wait: wait, load: load, signal: signal, logo: logo, ask: ask, date: date, pct: pct, tone: tone, sheet: sheet, CSS: CSS, LIGHT: LIGHT, DARK: DARK };
 })(globalThis);

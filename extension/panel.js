@@ -98,6 +98,7 @@
   function leave() { open = null; draw(); }
 
   back.onclick = leave;
+  more.firstElementChild.href = C.app("screener");
   $("settings").onclick = () => chrome.runtime.openOptionsPage();
   q.oninput = () => { open = null; if (!q.value.trim()) scroll = 0; draw(); if (q.value.trim()) main.scrollTop = 0; };
   q.onkeydown = (e) => { if (e.key === "Enter" && data && !open) { const t = search(q.value.trim())[0]; if (q.value.trim() && t) show(t); } };
