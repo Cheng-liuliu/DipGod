@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import readings  # noqa: E402
 import web_data  # noqa: E402
-from common import (RAW, SITE_DATA, add_days, asof, compact, downsample, save_json,
+from common import (RAW, SITE_DATA, add_days, asof, compact, record, downsample, save_json,
                     sma, stdev)
 from build import stats, tone  # reuse the same stat/tone logic
 from sector_funds import ALL_ETFS, INDUSTRIES, SECTORS
@@ -836,7 +836,7 @@ def main():
         sid = item[0]
         pts = item[13] if len(item) > 13 else item[2]
         if pts:
-            obj = {"id": sid, "unit": item[3], "dec": item[4], "points": compact(pts, 5),
+            obj = {"id": sid, "unit": item[3], "dec": item[4], "points": compact(pts, 5), "rec": record(pts),
                    **(readings.study(sid, pts, chg[sid], 0, btc, readings.BITCOIN) if btc and sid in chg else {})}
             save_json(os.path.join(SITE_DATA, "series", f"{sid}.json"), obj)
             with open(os.path.join(SITE_DATA, "series", f"{sid}.js"), "w", encoding="utf-8") as f:

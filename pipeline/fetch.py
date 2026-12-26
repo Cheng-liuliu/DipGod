@@ -6,6 +6,8 @@ Sources (all free; only FRED uses a key, and it is optional):
                     misses, https://fred.stlouisfed.org/graph/fredgraph.csv?id=XXX
   * Cboe          - https://cdn.cboe.com/api/global/us_indices/daily_prices/
   * Yahoo Finance - https://query1.finance.yahoo.com/v8/finance/chart/
+  * Robert Shiller - monthly S&P 500 earnings and CAPE, shillerdata.com (.xls)
+  * FINRA         - monthly margin debt (.xlsx)
   * CFTC          - https://publicreporting.cftc.gov/resource/6dca-aqww.json
   * Wikipedia     - S&P 500 constituent list (for breadth calculation)
 
@@ -20,6 +22,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
+import xls
 from common import MAX_AGE, RAW, cached_get, http_get, is_fresh, keep_last_good
 
 REFRESH = "--refresh" in sys.argv
@@ -59,7 +62,14 @@ FRED_SERIES = [
     # additions: term premium, recession odds, housing, capex, consumer credit, valuation
     "THREEFYTP10", "RECPROUSM156N", "MICH", "NEWORDER", "HOUST", "DRCCLACBS",
     "NCBEILQ027S", "GDP",
+    # headline growth, factories, housing, household budgets, lending, debt
+    "A191RL1Q225SBEA", "GDPNOW", "U6RATE", "PSAVERT", "DGORDER", "TCU",
+    "GACDISA066MSFRBNY", "GACDFSA066MSFRBPHI", "PERMIT", "HSN1F", "HPIPONM226S",
+    "CP", "CPIUFDSL", "GASREGW", "SOFR", "DRTSCILM", "DCOILBRENTEU", "GFDEGDQ188S",
 ]
+
+SHILLER_PAGE = "https://shillerdata.com/"           # links to the workbook; its address changes with every update
+FINRA_XLSX = "https://www.finra.org/sites/default/files/2021-03/margin-statistics.xlsx"   # updated in place
 
 CBOE_SERIES = ["VIX", "VIX3M", "VIX9D", "VIX1D", "VVIX", "SKEW", "SPX"]
 
@@ -166,7 +176,7 @@ def fetch_fred_all(rounds: int = FRED_ROUNDS, budget: float = FRED_BUDGET, pause
 
     todo = sorted(dict.fromkeys(FRED_SERIES), key=age_key)
     if key:
-        # 59 requests in total, well under the API's limit of 120 a minute
+        # about 75 requests in total, well under the API's limit of 120 a minute
         with ThreadPoolExecutor(max_workers=2) as ex:
             done = list(ex.map(lambda sid: one(sid, api=True), todo))
         out += [(sid, True) for sid, ok in zip(todo, done) if ok]
@@ -250,6 +260,30 @@ def fetch_cftc(key: str, code: str):
         return key, f"ERR {e}"
 
 
+def workbook(name: str, get, read):
+    """A small spreadsheet kept as it came; one that no longer reads as expected is not accepted."""
+    path = os.path.join(RAW, "books", name)
+
+    def valid(data):
+        try:
+            return len(read(data)) > 300
+        except Exception:  # noqa: BLE001  any damage means "not usable"
+            return False
+    try:
+        cached_get("", path, REFRESH, max_age=MAX_AGE, valid=valid, tries=1, get=get)
+        return name, True
+    except Exception as e:  # noqa: BLE001
+        return failed(name, path, valid, e)
+
+
+def shiller_book() -> bytes:
+    page = http_get(SHILLER_PAGE, ua="Mozilla/5.0").decode("utf-8", "ignore")
+    link = re.search(r"(?:https:)?//img1\.wsimg\.com/[^\"'\\\s]*/ie_data\.xls[^\"'\\\s]*", page)
+    if not link:
+        raise RuntimeError("no link to ie_data.xls on shillerdata.com")
+    return http_get("https:" + link[0].removeprefix("https:"), ua="Mozilla/5.0", timeout=60)
+
+
 def fetch_universe():
     """S&P 500 tickers from Wikipedia (for breadth proxies)."""
     path = os.path.join(RAW, "universe.json")
@@ -290,6 +324,8 @@ def main():
         futs += [ex.submit(fetch_yahoo, s) for s in YAHOO_SYMBOLS]
         futs += [ex.submit(fetch_cftc, k, v) for k, v in CFTC_MARKETS.items()]
         futs.append(ex.submit(fetch_universe))
+        futs.append(ex.submit(workbook, "shiller.xls", shiller_book, lambda b: xls.shiller(b)["cape"]))
+        futs.append(ex.submit(workbook, "margin.xlsx", lambda: http_get(FINRA_XLSX, ua="Mozilla/5.0"), xls.margin_debt))
         for f in as_completed(futs):
             k, ok = f.result()
             if k == "universe" and isinstance(ok, str) and ok.endswith(" tickers"):

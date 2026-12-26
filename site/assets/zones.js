@@ -13,15 +13,15 @@
     cot_es_z: [2, "long", -2, "short"],
     t10y2y: [null, null, 0, "inv"], t10y3m: [null, null, 0, "inv"],
     recession_prob: [30, "rec", null, null], sahm: [.5, "rec", null, null], cfnai: [null, null, -.35, "rec"],
-    gdp_yoy: [null, null, 0, "weak"], indpro_yoy: [null, null, 0, "weak"], rsafs_yoy: [null, null, 0, "weak"], pce_real_yoy: [null, null, 1, "weak"],
+    gdp_yoy: [null, null, 0, "weak"], gdp_qoq: [null, null, 0, "weak"], gdpnow: [null, null, 0, "weak"], empire_mfg: [null, null, 0, "weak"], philly_mfg: [null, null, 0, "weak"], indpro_yoy: [null, null, 0, "weak"], rsafs_yoy: [null, null, 0, "weak"], pce_real_yoy: [null, null, 1, "weak"],
     nfp_chg: [null, null, 50, "weak"], icsa: [300000, "high", null, null], nfci: [0, "tight", null, null], stlfsi: [1, "stress", null, null],
-    buffett: [150, "rich", 80, "cheap"],
+    buffett: [150, "rich", 80, "cheap"], cape: [30, "rich", 15, "cheap"], spx_pe: [25, "rich", 12, "cheap"], lending_standards: [20, "tight", null, null],
     crypto_fng: [75, "fng.extreme_greed", 25, "fng.extreme_fear"], btc_nupl: [75, "rich", 0, "cheap"], btc_mvrv_z: [7, "rich", 0, "cheap"],
     btc_puell: [4, "rich", .5, "cheap"], btc_mayer: [2.4, "rich", .8, "cheap"], btc_ahr999: [5, "rich", .45, "cheap"],
     btc_sth_profit: [90, "hot", 10, "cold"], btc_funding: [20, "long", 0, "short"], btc_vol: [60, "stress", null, null]
   };
   /* no agreed level: the top and bottom tenth of the series' own history */
-  var OWN = ("rv20 vvix vix9d vix1d vol_premium hy_oas ig_oas bbb_oas hy_ig cc_delinq ad_net nh_nl umcsent " +
+  var OWN = ("rv20 vvix vix9d vix1d vol_premium hy_oas ig_oas bbb_oas hy_ig cc_delinq u6rate savings_rate ad_net nh_nl umcsent " +
     "cot_es_net cot_nq_net cot_vix_net cot_zn_net").split(" ");
   var KEYS = "stress calm hot cold weak rich cheap rec inv bearm long short tight high low".split(" ");
   var NAMES = {

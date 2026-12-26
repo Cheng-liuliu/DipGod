@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DipGod: know when to buy and when to sell</title>
-<meta name="description" content="Daily buy and sell signals for 3,000+ stocks and ETFs, with a 0 to 100 market score, 118 indicators, sectors, global markets, crypto and 13F holdings. Free to use.">
+<title>DipGod: Free Stock Buy and Sell Signals, Updated Daily</title>
+<meta name="description" content="Free buy and sell signals for 3,000+ US stocks and ETFs, marked on the chart every trading day. Plus more than 130 economic and market indicators in one place.">
+<link rel="canonical" href="https://dipgod.com/">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
 <script>
@@ -14,8 +15,9 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DipGod">
-<meta property="og:title" content="DipGod: know when to buy and when to sell">
-<meta property="og:description" content="Daily buy and sell signals for 3,000+ stocks and ETFs, with a 0 to 100 market score, 118 indicators, sectors, global markets, crypto and 13F holdings. Free to use.">
+<meta property="og:title" content="DipGod: Free Stock Buy and Sell Signals, Updated Daily">
+<meta property="og:url" content="https://dipgod.com/">
+<meta property="og:description" content="Free buy and sell signals for 3,000+ US stocks and ETFs, marked on the chart every trading day. Plus more than 130 economic and market indicators in one place.">
 <meta property="og:image" content="https://dipgod.com/assets/share.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="assets/touch-icon.png">
@@ -23,6 +25,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <link rel="stylesheet" href="assets/shell.css">
 <link rel="stylesheet" href="assets/landing.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M0 0h40v40H0z' fill='%2316171a'/><path d='M7 11l11 17' stroke='%23fff' stroke-width='4.4'/><path d='M16.2 30L33 10' stroke='%2300c104' stroke-width='4.4'/></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://dipgod.com/#org","name":"DipGod","url":"https://dipgod.com/","logo":"https://dipgod.com/assets/touch-icon.png","email":"contact@dipgod.com","description":"Buy and sell signals for US stocks and ETFs, and the economic indicators that move the market."},{"@type":"WebSite","@id":"https://dipgod.com/#site","name":"DipGod","url":"https://dipgod.com/","publisher":{"@id":"https://dipgod.com/#org"}},{"@type":"WebApplication","name":"DipGod","url":"https://dipgod.com/app.html","applicationCategory":"FinanceApplication","operatingSystem":"Any","publisher":{"@id":"https://dipgod.com/#org"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Marks buy and sell signals on the charts of about 3,000 US stocks and ETFs every trading day.","featureList":["Stock buy and sell signals","Email alerts for followed stocks","Chart pattern screener","Economic and market indicators","13F holdings and insider trades"]}]}</script>
 <script async src="assets/analytics.js"></script>
 </head>
 <body class="lp">
@@ -86,19 +89,19 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
 <section class="lp-stage" id="signals">
   <div class="lp-wrap">
-    <div class="lw">
+    <div class="lw" data-mod="calls">
       <div class="lw-main">
-        <div class="lw-list" id="sigList"></div>
+        <div class="lw-list"></div>
         <div class="lw-chart">
-          <div class="lw-head" id="sigHead"></div>
-          <div class="plot" id="sigChart"></div>
+          <div class="lw-head"></div>
+          <div class="plot"></div>
         </div>
       </div>
       <div class="lw-more"><a class="btn btn-lg" href="app.html#/screener" data-l="cta.all">All signals</a></div>
     </div>
     <ul class="lp-stats">
       <li><b data-stat="instruments">3,007</b> <span data-l="search.stocks">Stocks and ETFs</span></li>
-      <li><b data-stat="indicators">118</b> <span data-l="nav.indicators">Indicators</span></li>
+      <li><b data-stat="indicators">139</b> <span data-l="nav.indicators">Indicators</span></li>
       <li><b data-stat="holders">18</b> <span data-l="st.hold">Institutions tracked</span></li>
       <li><b>1975</b> <span data-l="st.day">Market history since</span></li>
     </ul>
@@ -108,19 +111,11 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <section class="lp-sec grey" id="results">
   <div class="lp-wrap">
     <h2 data-l="res.h">Some of our calls</h2>
-    <div class="lp-wins" id="resGrid"></div>
+    <div class="lp-wins" data-mod="wins"></div>
   </div>
 </section>
 
-<section class="lp-sec" id="watch">
-  <div class="lp-wrap">
-    <h2 data-l="wt.h">Every trading day we scan thousands of stocks and ETFs across the market</h2>
-    <div class="lp-wall" id="wtWall" aria-hidden="true"></div>
-    <p class="lp-more"><a class="btn btn-lg" href="app.html#/screener" data-l="cta.all">All signals</a></p>
-  </div>
-</section>
-
-<section class="lp-sec grey" id="alerts">
+<section class="lp-sec" id="alerts">
   <div class="lp-wrap lp-split">
     <div>
       <h2 data-l="al.h">Follow your stocks. Get one email when they signal.</h2>
@@ -136,10 +131,45 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   </div>
 </section>
 
-<section class="lp-sec" id="tools">
+<section class="lp-sec grey" id="watch">
+  <div class="lp-wrap">
+    <h2 data-l="wt.h">We scan thousands of stocks and ETFs every trading day</h2>
+    <div class="lp-wall" data-mod="wall" aria-hidden="true"></div>
+    <p class="lp-more"><a class="btn btn-lg" href="app.html#/screener" data-l="cta.all">All signals</a></p>
+  </div>
+</section>
+
+<section class="lp-sec" id="macro">
+  <div class="lp-wrap">
+    <h2 data-l="mac.h">Indicators that move the market</h2>
+    <p class="lp-sub" data-l="mac.sub">Inflation, rates, jobs, housing, credit and valuation, with decades of history.</p>
+    <div class="mac-grid">
+      <a href="indicators/cpi_yoy.html" data-ind="cpi_yoy"><span>US Inflation Rate (CPI)</span></a>
+      <a href="indicators/fedfunds.html" data-ind="fedfunds"><span>Fed Funds Rate</span></a>
+      <a href="indicators/dgs10.html" data-ind="dgs10"><span>10-Year Treasury Yield</span></a>
+      <a href="indicators/t10y2y.html" data-ind="t10y2y"><span>10-Year Minus 2-Year Treasury Spread</span></a>
+      <a href="indicators/unrate.html" data-ind="unrate"><span>US Unemployment Rate</span></a>
+      <a href="indicators/icsa.html" data-ind="icsa"><span>Initial Jobless Claims</span></a>
+      <a href="indicators/gdpnow.html" data-ind="gdpnow"><span>GDPNow: Atlanta Fed GDP Forecast</span></a>
+      <a href="indicators/home_price_yoy.html" data-ind="home_price_yoy"><span>US Home Price Growth (FHFA)</span></a>
+      <a href="indicators/vix.html" data-ind="vix"><span>VIX Index</span></a>
+      <a href="indicators/hy_oas.html" data-ind="hy_oas"><span>High-Yield Bond Spread</span></a>
+      <a href="indicators/cape.html" data-ind="cape"><span>Shiller PE Ratio (CAPE)</span></a>
+      <a href="indicators/margin_debt.html" data-ind="margin_debt"><span>Margin Debt (FINRA)</span></a>
+    </div>
+    <nav class="mac-cats" id="macCats" aria-label="Indicators"></nav>
+    <p class="lp-more"><a class="btn btn-lg" href="indicators/index.html" data-l="mac.all">All indicators</a></p>
+  </div>
+</section>
+
+<section class="lp-sec grey" id="tools">
   <div class="lp-wrap">
     <h2 data-l="mod.h">More stock and market data</h2>
     <div class="lp-cards">
+      <a class="lp-card" href="features/stock-market-sentiment.html">
+        <h3 data-l="n.overview">Overview</h3><p data-l="d.overview">The whole market in one score</p>
+        <div class="pv" id="pvScore"></div>
+      </a>
       <a class="lp-card" href="features/chart-patterns.html">
         <h3 data-l="nav.patterns">Chart patterns</h3><p data-l="d.patterns">Breakouts with a price target</p>
         <div class="pv" id="pvPatterns"></div>
@@ -172,16 +202,12 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <h3 data-l="nav.research">Research</h3><p data-l="d.research">Every market crash since 1928</p>
         <div class="pv" id="pvResearch"></div>
       </a>
-      <a class="lp-card" href="features/market-indicators.html">
-        <h3 data-l="nav.indicators">Indicators</h3><p data-l="d.indicators">Rates, inflation, jobs and volatility</p>
-        <div class="pv" id="pvIndicators"></div>
-      </a>
     </div>
     <p class="lp-more"><a class="btn btn-lg" href="features/index.html" data-l="n.all">All features</a></p>
   </div>
 </section>
 
-<section class="lp-sec grey" id="faq">
+<section class="lp-sec" id="faq">
   <div class="lp-wrap">
     <h2 data-l="faq.short">Common questions</h2>
     <div class="lp-faq">
@@ -243,6 +269,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="assets/i18n-site.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/zones.js"></script>
+<script src="assets/modules.js"></script>
 <script src="assets/landing.js"></script>
 </body>
 </html>

@@ -354,6 +354,11 @@ def downsample(points: list, max_points: int = 120):
     return out
 
 
+def record(points):
+    """[lowest, highest] reading of the full history; compact() may drop those days."""
+    return [min(points, key=lambda p: p[1]), max(points, key=lambda p: p[1])]
+
+
 def compact(points: list, recent_years: float = 5.0, max_points: int = 4000):
     """Keep daily detail for recent years, monthly sampling for older history."""
     if not points:

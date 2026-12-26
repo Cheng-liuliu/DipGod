@@ -14,18 +14,12 @@
   var Site = window.Site;
 
   var $ = function (id) { return document.getElementById(id); };
-  var esc = function (v) {
-    return String(v == null ? "" : v).replace(/[&<>"]/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
-    });
-  };
-  var signed = function (v, d) {
-    return v == null ? "—" : "\u200e" + (v > 0 ? "+" : "") + v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-  };
+  /* helpers shared with the feature pages: modules.js */
+  var M = window.DIPGOD_MODULES, esc = M.esc, signed = M.signed, logo = M.logo, longDay = M.longDay, line = M.line, dir = M.dir, toneOf = M.toneOf, money = M.money, Z = window.DIPGOD_ZONES;
 
   /* ------------------------------------------------------------------ copy */
   /* {i} indicators, {n} instruments and {h} institutions are filled from the data */
-  var KEYS = ("hero.h hero.sub cta.signals st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h end.h cta.all res.h wt.h em.new top").split(" ");
+  var KEYS = ("hero.h hero.sub cta.signals st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h end.h cta.all res.h wt.h em.new top mac.h mac.sub mac.all").split(" ");
   var COPY = {
     "en": [
       "Know when to buy and when to sell",
@@ -43,9 +37,12 @@
       "Don’t miss the next turn",
       "All signals",
       "Some of our calls",
-      "Every trading day we scan {n} stocks and ETFs across the market",
+      "We scan {n} stocks and ETFs every trading day",
       "New signals",
-      "Back to top"
+      "Back to top",
+      "{i} indicators that move the market",
+      "Inflation, rates, jobs, housing, credit and valuation, with decades of history.",
+      "All indicators"
     ],
     "zh-TW": [
       "買點賣點，一眼看清",
@@ -63,9 +60,12 @@
       "別錯過下一次轉折",
       "全部訊號",
       "我們抓到的一些買賣點",
-      "每個交易日，我們掃描市場上 {n} 檔股票和 ETF",
+      "每個交易日掃描 {n} 檔股票和 ETF",
       "新訊號",
-      "回到頂部"
+      "回到頂部",
+      "影響大盤的 {i} 個指標",
+      "通膨、利率、就業、房市、信用與估值，附數十年歷史走勢。",
+      "全部指標"
     ],
     "ja": [
       "買い時も売り時も、ひと目でわかる",
@@ -83,9 +83,12 @@
       "次の転換点を逃さない",
       "すべてのシグナル",
       "これまでのシグナルの一例",
-      "取引日ごとに、市場の {n} 銘柄をスキャン",
+      "取引日ごとに {n} 銘柄をスキャン",
       "新しいシグナル",
-      "トップへ戻る"
+      "トップへ戻る",
+      "相場を動かす {i} の指標",
+      "物価、金利、雇用、住宅、信用、バリュエーション。数十年分の推移を見られます。",
+      "すべての指標"
     ],
     "ko": [
       "언제 사고 언제 팔지, 한눈에",
@@ -103,9 +106,12 @@
       "다음 전환점을 놓치지 마세요",
       "모든 신호",
       "우리가 포착한 신호들",
-      "거래일마다 시장의 주식과 ETF {n}개를 스캔합니다",
+      "거래일마다 주식과 ETF {n}개를 스캔합니다",
       "새 신호",
-      "맨 위로"
+      "맨 위로",
+      "시장을 움직이는 {i}개 지표",
+      "물가, 금리, 고용, 주택, 신용, 밸류에이션을 수십 년 기록과 함께 봅니다.",
+      "모든 지표"
     ],
     "de": [
       "Wissen, wann kaufen und wann verkaufen",
@@ -123,9 +129,12 @@
       "Verpasse die nächste Wende nicht",
       "Alle Signale",
       "Einige unserer Signale",
-      "An jedem Handelstag scannen wir {n} Aktien und ETFs am Markt",
+      "Wir scannen {n} Aktien und ETFs an jedem Handelstag",
       "Neue Signale",
-      "Nach oben"
+      "Nach oben",
+      "{i} Indikatoren, die den Markt bewegen",
+      "Inflation, Zinsen, Arbeitsmarkt, Immobilien, Kredit und Bewertung, mit Jahrzehnten an Daten.",
+      "Alle Indikatoren"
     ],
     "fr": [
       "Savoir quand acheter et quand vendre",
@@ -143,9 +152,12 @@
       "Ne manquez pas le prochain retournement",
       "Tous les signaux",
       "Quelques-uns de nos signaux",
-      "Chaque jour de bourse, nous scannons {n} actions et ETF du marché",
+      "Nous scannons {n} actions et ETF chaque jour de bourse",
       "Nouveaux signaux",
-      "Haut de page"
+      "Haut de page",
+      "{i} indicateurs qui font bouger le marché",
+      "Inflation, taux, emploi, immobilier, crédit et valorisation, avec des décennies d'historique.",
+      "Tous les indicateurs"
     ],
     "nl": [
       "Weet wanneer je koopt en wanneer je verkoopt",
@@ -163,9 +175,12 @@
       "Mis de volgende omslag niet",
       "Alle signalen",
       "Enkele van onze signalen",
-      "Elke handelsdag scannen we {n} aandelen en ETF's op de markt",
+      "We scannen elke handelsdag {n} aandelen en ETF's",
       "Nieuwe signalen",
-      "Naar boven"
+      "Naar boven",
+      "{i} indicatoren die de markt bewegen",
+      "Inflatie, rente, banen, huizenmarkt, krediet en waardering, met tientallen jaren historie.",
+      "Alle indicatoren"
     ],
     "es": [
       "Sepa cuándo comprar y cuándo vender",
@@ -183,9 +198,12 @@
       "No te pierdas el próximo giro",
       "Todas las señales",
       "Algunas de nuestras señales",
-      "Cada día de bolsa escaneamos {n} acciones y ETF del mercado",
+      "Escaneamos {n} acciones y ETF cada día de bolsa",
       "Nuevas señales",
-      "Volver arriba"
+      "Volver arriba",
+      "{i} indicadores que mueven el mercado",
+      "Inflación, tipos, empleo, vivienda, crédito y valoración, con décadas de historia.",
+      "Todos los indicadores"
     ]
   };
 
@@ -201,9 +219,6 @@
     return str.replace(/\{i\}/g, num(STATS.indicators)).replace(/\{n\}/g, num(STATS.instruments)).replace(/\{h\}/g, num(STATS.holders));
   }
 
-  function longDay(d) {
-    return new Intl.DateTimeFormat(lang, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(d + "T00:00:00Z"));
-  }
   function indName(i) {
     return (NAMES[lang] || {})[i.id] || (NAMES.en || {})[i.id] || i.name;
   }
@@ -220,12 +235,10 @@
     lang = Site.lang();
     applyStats();
     headline();
-    signals();
     $("toTop").setAttribute("aria-label", t("top"));
     $("toTop").title = t("top");
-    results();
-    watch();
     mail();
+    macro();
     previews();
   }
 
@@ -234,153 +247,6 @@
   function headline() {
     var w = SIDES[lang] || SIDES.en, h = document.querySelector("h1[data-l]");
     h.innerHTML = esc(h.textContent).replace(w[0], '<span class="up">' + w[0] + "</span>").replace(w[1], '<span class="down">' + w[1] + "</span>");
-  }
-
-  /* a company's logo over the first letter, which stays when there is no image */
-  var logo = function (x) {
-    return '<i class="logo" aria-hidden="true">' + esc(x.charAt(0)) + '<img src="assets/logos/' + encodeURIComponent(x) + '.webp" alt="" loading="lazy" onerror="this.remove()"></i>';
-  };
-
-  /* ------------------------------------------------------------------ charts */
-  /* `o`: d dates, v values, h height, zones, marks [[index, side]],
-     lo/hi fixed scale, tone "up" or "down", fmt. Redrawn when the width changes. */
-  var Z = window.DIPGOD_ZONES, drawn = [];
-  function plot(id, o) {
-    var host = $(id), W = Math.max(240, host.clientWidth), H = o.h, T = 14, B = 24, R = 58, n = o.v.length;
-    drawn = drawn.filter(function (x) { return x.id !== id; }).concat({ id: id, o: o, w: host.clientWidth });
-    var zs = o.zones || [], all = o.v;
-    var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), pad = (hi - lo) * .08 || 1, r = Z.reach(zs, lo - pad, hi + pad);
-    lo = o.lo == null ? r[0] : o.lo; hi = o.hi == null ? r[1] : o.hi;
-    var ms = o.d.map(function (x) { return Date.parse(x + "T00:00:00Z"); }), t0 = ms[0], t1 = ms[n - 1];
-    var X = function (k) { return (ms[k] - t0) / (t1 - t0) * (W - R); }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
-    var path = function (v) { var on = false; return v.map(function (y, k) { if (y == null) { on = false; return ""; } var s = (on ? "L" : "M") + X(k).toFixed(1) + "," + Y(y).toFixed(1); on = true; return s; }).join(""); };
-    var d = path(o.v), f = o.fmt || function (v) { return v.toFixed(0); }, box = { d: d, Y: Y, x0: 0, x1: W - R, top: T, bottom: H - B, loc: lang, fmt: function (v) { return String(v); } };
-    var zp = Z.paint(zs, box), last = o.v[n - 1], z = Z.hit(zs, last), ink = z ? "var(--" + z.tone + ")" : o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + ")" : "var(--ink)";
-    var stroke = o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + "-fill)" : "var(--ink)";
-    var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.name) + '">' + Z.mark(0, W - R, T, H - B) + zp.under;
-    for (var i = 0; i < 5; i++) {
-      var v = lo + (hi - lo) * (i + .5) / 5, y = Y(v);
-      if (o.lo != null) { v = lo + (hi - lo) * i / 4; y = Y(v); }
-      s += '<line class="rule" x1="0" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>';
-      if (Math.abs(y - Y(last)) > 15) s += '<text x="' + (W - R + 8) + '" y="' + (y + 4).toFixed(1) + '">' + f(v) + "</text>";
-    }
-    var years = (t1 - t0) / 31557600000, seen = {};
-    if (years > 4) {
-      var step = [1, 2, 5, 10, 20].filter(function (q) { return years / q <= W / 90; })[0] || 20;
-      for (var yr = Math.ceil(new Date(t0).getUTCFullYear() / step) * step; yr <= new Date(t1).getUTCFullYear(); yr += step) {
-        var x = (Date.UTC(yr, 0, 1) - t0) / (t1 - t0) * (W - R);
-        if (x > 14 && x < W - R - 14) s += '<text x="' + x.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + yr + "</text>";
-      }
-    } else {
-      var mf = new Intl.DateTimeFormat(lang, { month: "short", timeZone: "UTC" }), yf = new Intl.DateTimeFormat(lang, { month: "short", year: "numeric", timeZone: "UTC" }), gap = W < 520 ? 4 : 3, shown = 0;
-      o.d.forEach(function (x, k) {
-        var key = x.slice(0, 7);
-        if (seen[key]) return;
-        seen[key] = 1;
-        if (k && (+x.slice(5, 7) - 1) % gap === 0 && X(k) > 26 && X(k) < W - R - 26) s += '<text x="' + X(k).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + (x.slice(5, 7) === "01" || !shown++ ? yf : mf).format(ms[k]) + "</text>";
-      });
-    }
-    if (!zs.length) s += '<path d="' + d + "L" + (W - R) + "," + (H - B) + "L0," + (H - B) + 'Z" fill="' + stroke + '" opacity=".1"/>';
-    s += '<path class="ln" pathLength="1" d="' + d + '" stroke="' + stroke + '"/>' + zp.over + Z.labels(zs, box);
-    (o.marks || []).forEach(function (m) {
-      var up = m[1] === "buy", a = X(m[0]), b = Y(o.v[m[0]]) + (up ? 8 : -8), c = up ? 11 : -11;
-      s += '<path class="mk" d="M' + a.toFixed(1) + "," + b.toFixed(1) + "l-6.5," + c + 'h13z" fill="var(--' + (up ? "bull" : "bear") + '-fill)"/>';
-    });
-    s += '<circle cx="' + (W - R) + '" cy="' + Y(last).toFixed(1) + '" r="4" fill="' + ink + '"/>' + tag(Y(last), f(last), ink) + '<g class="hv"></g></svg>';
-    host.innerHTML = s;
-    function tag(y, txt, c) {
-      return '<rect x="' + (W - R + 4) + '" y="' + (y - 10).toFixed(1) + '" width="' + (R - 4) + '" height="20" rx="2" fill="' + c + '"/><text class="tg" x="' + (W - R / 2 + 2) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="middle">' + txt + "</text>";
-    }
-    var g = host.querySelector(".hv");
-    host.onpointermove = function (e) {
-      var px = e.clientX - host.getBoundingClientRect().left, want = t0 + px / (W - R) * (t1 - t0), a = 0, b = n - 1;
-      if (px > W - R) { g.innerHTML = ""; return; }
-      while (a < b) { var mid = (a + b) >> 1; if (ms[mid] < want) a = mid + 1; else b = mid; }
-      var y = Y(o.v[a]), q = Z.hit(zs, o.v[a]), c = q ? "var(--" + q.tone + ")" : "var(--ink)", dx = Math.max(38, Math.min(W - R - 38, X(a)));
-      g.innerHTML = '<line x1="' + X(a) + '" x2="' + X(a) + '" y1="' + T + '" y2="' + (H - B) + '"/><circle cx="' + X(a) + '" cy="' + y + '" r="4" fill="' + c + '"/>' + tag(y, f(o.v[a]), c) +
-        '<rect x="' + (dx - 38) + '" y="' + (H - 19) + '" width="76" height="19" rx="2" fill="var(--ink)"/><text class="tg" x="' + dx + '" y="' + (H - 5) + '" text-anchor="middle">' + o.d[a] + "</text>";
-    };
-    host.onpointerleave = function () { g.innerHTML = ""; };
-  }
-  var tall = function (a, b) { return window.matchMedia("(max-width: 760px)").matches ? b : a; };
-  var money = function (v) { return v.toLocaleString("en-US", v >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-
-  /* ------------------------------------------------------------------ signals */
-  var at = null;
-  /* past stretches with every signal that fell in them; the figure is the move between two signals */
-  function signals() {
-    var rows = LAND.examples || [], r = rows.filter(function (x) { return x.t === at; })[0] || rows[0];
-    if (!r) return;
-    var move = function (x) { return '<b class="' + toneOf(x.move) + '">' + signed(x.move, 0) + "%</b>"; };
-    $("sigList").innerHTML = rows.map(function (x) {
-      return '<button type="button" data-t="' + esc(x.t) + '" aria-pressed="' + (x === r) + '">' + logo(x.t) + "<span><strong>" + esc(x.t) + "</strong><small>" + esc(x.n) + "</small></span>" +
-        line(x.c.filter(function (v, k) { return k % 9 === 0; }), 90, 26, x.move > 0 ? "up" : "down") + "<span>" + move(x) + "</span></button>";
-    }).join("");
-    $("sigList").querySelectorAll("button").forEach(function (b) { b.onclick = function () { at = b.dataset.t; signals(); }; });
-    $("sigHead").innerHTML = logo(r.t) + "<strong>" + esc(r.t) + "</strong><span>" + esc(r.n) + "</span><small>" + longDay(r.from) + " → " + longDay(r.to) + "</small>" + move(r);
-    var day = Date.parse(r.d0), days = [r.d0].concat(r.gaps.split("").map(function (g) { day += g * 864e5; return new Date(day).toISOString().slice(0, 10); }));
-    plot("sigChart", { name: r.t, d: days, v: r.c, marks: r.m, h: tall(400, 240), fmt: money });
-  }
-
-  /* ------------------------------------------------------------------ results */
-  /* twelve past signals; every so often one shrinks away and another company grows in */
-  var WINS = window.DIPGOD_WINS || [], calm = window.matchMedia("(prefers-reduced-motion: reduce)"), shown = [], hold = false;
-  function tile(r) {
-    var up = r[2] > 0;
-    return '<a class="win ' + (up ? "up" : "down") + '" href="app.html#/overview?s=' + encodeURIComponent(r[0]) + '" title="' + longDay(r[3]) + " → " + longDay(r[4]) + '"><div><span>' + logo(r[0]) + "<strong>" + esc(r[0]) +
-      "</strong></span><b>" + (up ? "+" : "−") + Math.abs(r[2]) + "%</b><small>" + esc(t("w." + r[1])) + "</small></div></a>";
-  }
-  function results() {
-    var box = $("resGrid");
-    if (WINS.length < 12) { $("results").hidden = true; return; }
-    if (!shown.length) {
-      shown = WINS.slice(0, 12);
-      seen(box, function (on) { box.live = on; });
-      ["pointerenter", "focusin"].forEach(function (e) { box.addEventListener(e, function () { hold = true; }); });
-      ["pointerleave", "focusout"].forEach(function (e) { box.addEventListener(e, function () { hold = false; }); });
-      setInterval(swap, 2000);
-    }
-    box.innerHTML = shown.map(tile).join("");
-  }
-  function swap() {
-    var box = $("resGrid"), rest = WINS.filter(function (r) { return shown.indexOf(r) < 0; });
-    if (!box.live || hold || calm.matches || document.hidden || !rest.length) return;
-    var next = rest[Math.floor(Math.random() * rest.length)], old = box.children, k;
-    do { k = Math.floor(Math.random() * 12); } while (k === swap.last);
-    swap.last = k;
-    var img = new Image(), put = function () {
-      if (hold || shown.indexOf(next) >= 0) return;
-      shown[k] = next;
-      old[k].classList.add("out");
-      setTimeout(function () { old[k].outerHTML = tile(shown[k]); old[k].classList.add("in"); }, 220);
-    };
-    img.onload = img.onerror = put;          // the new logo is there when the tile changes
-    img.src = "assets/logos/" + encodeURIComponent(next[0]) + ".webp";
-  }
-  function seen(el, fn) { new IntersectionObserver(function (e) { fn(e[e.length - 1].isIntersecting); }).observe(el); }
-
-  /* ------------------------------------------------------------------ watch */
-  /* a wall of company logos that runs off every edge, the largest in the middle; a scan passes over it */
-  function watch() {
-    var box = $("wtWall"), drawn = 0;
-    function draw() {
-      var css = getComputedStyle(box), cols = +css.getPropertyValue("--cols"), rows = +css.getPropertyValue("--rows");
-      if (cols === drawn) return;
-      drawn = cols;
-      var cells = [];
-      for (var k = 0; k < cols * rows; k++) {
-        // equal steps out from the centre: the wall is wider than high, so a column counts for less than a row
-        var x = (k % cols - (cols - 1) / 2) / (cols / 2), y = (Math.floor(k / cols) - (rows - 1) / 2) / (rows / 2);
-        cells.push([x * x + y * y, k]);
-      }
-      var put = [];
-      cells.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).forEach(function (c, n) { put[c[1]] = (LAND.wall || [])[n]; });
-      box.innerHTML = put.map(function (t, k) { return '<span style="--c:' + k % cols + '">' + (t ? logo(t) : "") + "</span>"; }).join("");
-    }
-    if (box.firstChild) return;
-    draw();
-    addEventListener("resize", draw);
-    seen(box, function (on) { box.classList.toggle("on", on); });
   }
 
   /* ------------------------------------------------------------------ alerts */
@@ -395,20 +261,6 @@
 
   /* ------------------------------------------------------------------ previews */
   /* every card shows the page it opens, drawn from the same day's data */
-  var toneOf = function (v) { return v > 0 ? "up" : v < 0 ? "down" : ""; };
-  var vals = function (pts) { return (pts || []).map(function (p) { return Array.isArray(p) ? p[1] : p; }); };
-
-  var dir = function (pts) { var v = vals(pts); return v[v.length - 1] >= v[0] ? "up" : "down"; };
-  function line(pts, w, h, cls, zs) {
-    var v = vals(pts), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v);
-    if (v.length < 2) return "";
-    var Y = function (y) { return h - 1.5 - (y - lo) / (hi - lo || 1) * (h - 3); };
-    var d = v.map(function (y, k) { return (k ? "L" : "M") + (k / (v.length - 1) * w).toFixed(1) + "," + Y(y).toFixed(1); }).join("");
-    var z = Z.paint(zs || [], { d: d, Y: Y, x0: 0, x1: w, top: 0, bottom: h, spark: true });
-    return '<svg class="sp ' + (cls || "") + '" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" aria-hidden="true">' + z.under +
-      (cls ? '<path class="ar" d="' + d + "L" + w + "," + h + "L0," + h + 'Z"/>' : "") + '<path class="sl" d="' + d + '"/>' + z.over + "</svg>";
-  }
-
   function heat(v) {
     if (v == null || Math.abs(v) < 0.05) return "transparent";
     return "color-mix(in srgb, var(--" + (v >= 0 ? "bull" : "bear") + "-fill) " + Math.round(Math.min(62, Math.abs(v) / 12 * 54 + 7)) + "%, transparent)";
@@ -436,6 +288,36 @@
     }).join("") + "</div>";
   }
 
+  /* twelve indicators, each opening its own page, then every category with its count */
+  function figure(i) {
+    var v = i.latest.value, k = i.unit === "千人" || i.unit === "千套" ? 1000 : 1, usd = /美元$/.test(i.unit || ""), dec = k > 1 ? 0 : i.dec == null ? 2 : i.dec;
+    return (usd ? "$" : "") + (v * k).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (i.unit === "%" ? "%" : i.unit === "十亿美元" ? "B" : i.unit === "万亿美元" ? "T" : "");
+  }
+  function macro() {
+    document.querySelectorAll("[data-ind]").forEach(function (a) {
+      var i = byId(a.dataset.ind);
+      if (!i) { a.hidden = true; return; }
+      a.innerHTML = "<span>" + esc(indName(i)) + "</span><strong>" + figure(i) + "</strong>" + line(i.spark, 200, 44, i.chg === "pct" ? dir(i.spark) : "", Z.of(i.id));
+    });
+    var names = I18N.cats[lang] || I18N.cats.en;
+    $("macCats").innerHTML = (CAT.categories || []).map(function (c) {
+      var n = CAT.indicators.filter(function (i) { return i.cat === c.id; }).length;
+      return '<a href="indicators/index.html#' + c.id + '">' + esc((names[c.id] || [c.name])[0]) + "<b>" + n + "</b></a>";
+    }).join("");
+  }
+
+  /* the 0 to 100 score and what it is made of */
+  function score() {
+    var c = CAT.composite;
+    if (!c) return;
+    var col = function (v) { return "var(--z" + (v <= 20 ? 0 : v <= 40 ? 1 : v < 60 ? 2 : v < 80 ? 3 : 4) + ")"; };
+    $("pvScore").innerHTML = '<div class="pv-h"><strong>' + longDay(c.as_of) + '</strong><b style="color:' + col(c.score) + '">' + Math.round(c.score) + "</b></div>" +
+      line(c.series.slice(-120), 300, 90, "", Z.of("composite")) +
+      bars(["trend", "vol", "sentiment", "macro", "liquidity"].filter(function (k) { return c.subs[k]; }).map(function (k) {
+        return { n: (I18N.subs[lang] || I18N.subs.en)[k], v: c.subs[k].score, c: col(c.subs[k].score), t: Math.round(c.subs[k].score) };
+      }), 100);
+  }
+
   function previews() {
     if (LAND.filer) {
       $("pvHoldings").innerHTML = '<div class="pv-h"><strong>' + esc(LAND.filer.name) + "</strong><small>" + LAND.filer.quarter + "</small></div>" +
@@ -443,9 +325,7 @@
       falls();
     }
 
-    $("pvIndicators").innerHTML = '<div class="pv-tiles">' + ["cpi_yoy", "unrate", "netliq", "hy_oas", "breadth_200", "oil"].map(byId).filter(Boolean).map(function (i) {
-      return "<div><span>" + esc(indName(i)) + "</span><strong>" + value(i) + "</strong>" + line(i.spark, 100, 26, i.chg === "pct" ? dir(i.spark) : "", Z.of(i.id)) + "</div>";
-    }).join("") + "</div>";
+    score();
 
     var secs = (SEC.sectors || []).filter(function (x) { return x.rel && x.rel.m3 != null; }).sort(function (a, b) { return b.rel.m3 - a.rel.m3; });
     $("pvSectors").innerHTML = '<div class="pv-h"><strong>' + esc(t("sectors.vs")) + "</strong></div>" + bars(secs.map(function (x) {
@@ -529,12 +409,7 @@
   /* the way back up appears once the first screen is out of view */
   new IntersectionObserver(function (e) { $("toTop").classList.toggle("on", !e[e.length - 1].isIntersecting); }).observe(document.querySelector(".lp-hero"));
   $("toTop").addEventListener("click", function () {
-    window.scrollTo({ top: 0, behavior: calm.matches ? "auto" : "smooth" });
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     document.querySelector(".lp-brand").focus({ preventScroll: true });
-  });
-  var rz = 0;
-  window.addEventListener("resize", function () {
-    clearTimeout(rz);
-    rz = setTimeout(function () { drawn.slice().forEach(function (x) { if ($(x.id).clientWidth !== x.w) { x.o.h = tall(400, 240); plot(x.id, x.o); } }); }, 140);
   });
 })();

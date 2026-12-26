@@ -259,19 +259,17 @@ global.window={};
 vm.runInThisContext(fs.readFileSync('site/data/catalog.js','utf8'));
 ['i18n.js','i18n-more.js','i18n-data.js','i18n-extra.js','i18n-add.js','i18n-ui.js','i18n-pages.js',
  'i18n-long-1.js','i18n-long-2.js','i18n-long-3.js','i18n-long-4.js','i18n-long-crypto.js',
- 'i18n-deep-1.js','i18n-deep-2.js','i18n-deep-3.js','i18n-deep-4.js','i18n-deep-5.js']
+ 'i18n-deep-1.js','i18n-deep-2.js','i18n-deep-3.js','i18n-deep-4.js','i18n-deep-5.js','i18n-deep-6.js']
   .forEach(f=>vm.runInThisContext(fs.readFileSync('site/assets/'+f,'utf8')));
 const I=window.I18N,N=window.I18N_NAMES,L=window.I18N_LONG||{zh:{},en:{}};
 const locs=I.locales.map(l=>l.code);
 const nameCounts={};locs.forEach(c=>nameCounts[c]=N[c]?Object.keys(N[c]).length:0);
 const ids=window.DIPGOD_CATALOG.indicators.map(i=>i.id);
-const longMissing={zh:ids.filter(id=>!(L.zh[id]&&L.zh[id].d&&L.zh[id].r)).length,
-                   en:ids.filter(id=>!(L.en[id]&&L.en[id].d&&L.en[id].r)).length};
-const avgLen=Math.round(ids.reduce((a,id)=>a+((L.zh[id]?L.zh[id].d.length+L.zh[id].r.length:0)),0)/ids.length);
+const longMissing={en:ids.filter(id=>!(L.en[id]&&L.en[id].d&&L.en[id].r)).length};
+const avgLen=Math.round(ids.reduce((a,id)=>a+((L.en[id]?L.en[id].d.length+L.en[id].r.length:0)),0)/ids.length);
 const DP=window.I18N_DEEP||{zh:{},en:{}};
 const need=['def','calc','read','caveat'];
-const deepMissing={zh:ids.filter(id=>!DP.zh[id]||need.some(k=>!DP.zh[id][k])).length,
-                   en:ids.filter(id=>!DP.en[id]||need.some(k=>!DP.en[id][k])).length};
+const deepMissing={en:ids.filter(id=>!DP.en[id]||need.some(k=>!DP.en[id][k])).length};
 console.log(JSON.stringify({nameCounts,longMissing,avgLen,deepMissing,total:ids.length}));
 """
         r = subprocess.run(["node", "-e", js], capture_output=True, text=True, cwd=ROOT)
@@ -284,15 +282,15 @@ console.log(JSON.stringify({nameCounts,longMissing,avgLen,deepMissing,total:ids.
                ", ".join(f"{k}:{v}" for k, v in info["nameCounts"].items()) +
                "（其余回退英文/中文原文）")
         lm = info.get("longMissing") or {}
-        if lm.get("zh") or lm.get("en"):
-            bad("指标长文案", f"缺失 zh:{lm.get('zh')} en:{lm.get('en')}")
+        if lm.get("en"):
+            bad("指标长文案", f"缺失 {lm['en']} 个")
         else:
-            ok("指标长文案", f"{info['total']} 个指标中英文齐全，平均 {info['avgLen']} 字/条")
+            ok("指标长文案", f"{info['total']} 个指标英文齐全，平均 {info['avgLen']} 字符/条")
         dm = info.get("deepMissing") or {}
-        if dm.get("zh") or dm.get("en"):
-            bad("指标深度文案", f"缺失 zh:{dm.get('zh')} en:{dm.get('en')}")
+        if dm.get("en"):
+            bad("指标深度文案", f"缺失 {dm['en']} 个")
         else:
-            ok("指标深度文案", f"{info['total']} 个指标 × 定义/构造/解读/局限 四段中英文齐全")
+            ok("指标深度文案", f"{info['total']} 个指标 × 定义/构造/解读/局限 四段英文齐全（指标页用）")
     except Exception as e:  # noqa: BLE001
         warn("多语言检查", str(e))
 

@@ -10,27 +10,27 @@ old /stocks/ addresses there.
 Usage: SITE_URL=https://example.com python3 pipeline/build_pages.py
 Everything written here is generated (git-ignored) and rebuilt on every run.
 """
+import datetime as dt
 import html
 import json
 import os
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_content  # noqa: E402
 import build_tools  # noqa: E402
+import readings  # noqa: E402
 import site_shell  # noqa: E402
 from common import ROOT, SITE_DATA  # noqa: E402
+from content.indicators import NAMES  # noqa: E402
 
 SITE = os.path.join(ROOT, "site")
 SITE_URL = (os.environ.get("SITE_URL") or "https://dipgod.com").rstrip("/")
 SITE_NAME = os.environ.get("SITE_NAME") or "DipGod"
-UNITS = {"%": "%", "点": " pts", "指数": "", "倍": "×", "家": " companies", "张": " contracts",
-         "天": " days", "千人": "k people", "人": " people", "千套": "k units",
-         "十亿美元": " bn USD", "美元": " USD", "万亿美元": " tn USD", "σ": " σ",
-         "万枚": " ×10k BTC", "枚": " BTC", "": ""}
 FREQ = {"日": "Daily", "周": "Weekly", "月": "Monthly", "季": "Quarterly"}
 
 esc = html.escape
@@ -53,7 +53,7 @@ def english_copy():
       for (const f of new Set(packs)) vm.runInThisContext(fs.readFileSync("site/" + f, "utf8"));
       process.stdout.write(JSON.stringify({
         cats: Object.fromEntries(Object.entries(I18N.cats.en).map(([k, v]) => [k, v[0]])),
-        names: I18N_NAMES.en, long: I18N_LONG.en, deep: I18N_DEEP.en || {} }));"""
+        deep: I18N_DEEP.en }));"""
     r = subprocess.run(["node", "-e", js], capture_output=True, text=True, cwd=ROOT)
     if r.returncode:
         sys.exit("build_pages: node could not read the i18n files\n" + r.stderr[:400])
@@ -62,7 +62,7 @@ def english_copy():
 
 # --------------------------------------------------------------------- html
 def pct(v, d=1):
-    return "—" if v is None else f"{v:+.{d}f}%"
+    return "—" if v is None else f"{v:+.{d}f}%".replace("-", "−")
 
 
 def cls(v):
@@ -72,20 +72,24 @@ def cls(v):
 ISO_DAY = re.compile(r'(?<![\w"/=-])\d{4}-\d\d-\d\d(?![\w"-])')
 
 
-def page(path, title, desc, body, crumbs):
-    """crumbs: [(label, path or None)]; path is relative to the site root."""
+def page(path, title, desc, body, crumbs, faq=()):
+    """faq: [(question, answer)], also given to search engines. crumbs: [(label, path or None)]; path is relative to the site root."""
     desc, body = (ISO_DAY.sub(lambda m: build_content.day(m.group()), x) for x in (desc, body))   # Dec 23, 2026
     ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": f"{SITE_URL}/{p}"}
         for i, (n, p) in enumerate(crumbs)]}
     trail = " / ".join(f'<a href="../{p or "index.html"}">{esc(n)}</a>' for n, p in crumbs[:-1])
     data = f'<script type="application/ld+json">{json.dumps(ld).replace("<", chr(92) + "u003c")}</script>\n'
+    if faq:
+        asked = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+        data += f'<script type="application/ld+json">{json.dumps(asked, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script>\n'
     main = f'<main id="main" class="pg" lang="en">\n<p class="pg-trail">{trail}</p>\n{body}\n</main>'
     doc = site_shell.document(path, title, desc, main, css=("content", "pages"), ld=data)
     out = os.path.join(SITE, path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
-        f.write(doc)
+        f.write(doc.replace("<script>Site.start();</script>", '<script src="../assets/content.js"></script>\n<script>Site.start();</script>'))
 
 
 def table(head, rows):
@@ -111,45 +115,138 @@ GUIDES = {"vol": "what-is-the-vix", "sentiment": "what-is-the-vix", "rates": "in
           "inflation": "inverted-yield-curve", "liquidity": "buy-the-dip", "crypto": "crypto-fear-and-greed-index"}
 
 
+def shown(ind, v, sign=False):
+    """A figure with its unit: 3.73%, $6,750B, 221,000."""
+    unit = {"%": "%", "十亿美元": "B", "万亿美元": "T", "天": " days"}.get(ind["unit"], "")
+    n, scale = f"{abs(v):,.{ind['dec']}f}", ""
+    if ind["unit"] in ("千人", "千套"):              # published in thousands
+        n, scale = f"{abs(v) * 1000:,.0f}", ""
+    if ind["unit"] == "万枚":                        # published in ten thousands
+        n = f"{abs(v) * 10000:,.0f}"
+    lead = "−" if v < 0 and re.search("[1-9]", n) else "+" if sign and v > 0 else ""
+    return lead + ("$" if ind["unit"].endswith("美元") else "") + n + scale + unit
+
+
+def period(ind, d):
+    x = dt.date.fromisoformat(d)
+    return f"{x:%b %Y}" if ind["freq"] == "月" else f"Q{(x.month + 2) // 3} {x.year}" if ind["freq"] == "季" else build_content.day(d)
+
+
+def said(ind, d):
+    """The same date inside a sentence."""
+    x = dt.date.fromisoformat(d)
+    return (f"in {x:%B %Y}" if ind["freq"] == "月" else f"in the {('first', 'second', 'third', 'fourth')[(x.month - 1) // 3]} quarter of {x.year}"
+            if ind["freq"] == "季" else f"on {x:%B} {x.day}, {x.year}")
+
+
+def recent_table(ind, pts):
+    """The last twelve readings: releases as they come, or month ends for daily and weekly series."""
+    rows = readings.month_ends(pts) if ind["freq"] in "日周" else pts
+    if len(rows) < 6:
+        return ""
+    unit = "pp" if ind["unit"] == "%" else ""
+    out = []
+    for k in range(len(rows) - 1, max(0, len(rows) - 13), -1):
+        (d, v), before = rows[k], rows[k - 1][1]
+        ch = (v / before - 1) * 100 if ind["chg"] == "pct" and before else v - before
+        move = pct(ch) if ind["chg"] == "pct" else (shown({**ind, "unit": "" if unit else ind["unit"]}, ch, True) + (f" {unit}" if unit else ""))
+        out.append([period(ind, d), shown(ind, v), move])
+    return "<h2>Recent readings</h2>" + table(["Date", "Reading", "Change"], out)
+
+
+def year_table(ind, pts, years=12):
+    by = {}
+    for d, v in readings.month_ends(pts) if ind["freq"] in "日周" else pts:
+        by.setdefault(d[:4], []).append(v)
+    if len(by) < 4 or ind["id"] in ("ad_line", "curve_inv"):
+        return ""
+    if ind["freq"] in "日周":            # only month ends are kept that far back, so no true high or low
+        rows = [[y, shown(ind, statistics.mean(by[y])), shown(ind, by[y][-1])] for y in sorted(by, reverse=True)[:years]]
+        return "<h2>By year</h2>" + table(["Year", "Average", "Last reading"], rows)
+    rows = [[y, shown(ind, statistics.mean(by[y])), shown(ind, max(by[y])), shown(ind, min(by[y]))] for y in sorted(by, reverse=True)[:years]]
+    return "<h2>By year</h2>" + table(["Year", "Average", "High", "Low"], rows)
+
+
+def study_table(ind, after):
+    if not after:
+        return ""
+    cells = lambda c: [f"{pct(x[0])} <small>{x[1]}% up</small>" if x else "—" for x in c]  # noqa: E731
+    v, rows = ind["latest"]["value"], []
+    for lo, hi, c in after["rows"]:
+        here = (lo is None or v >= lo) and (hi is None or v < hi)
+        rng = f"below {shown(ind, hi)}" if lo is None else f"above {shown(ind, lo)}" if hi is None else f"{shown(ind, lo)} to {shown(ind, hi)}"
+        rows.append([rng + (" <b>(now)</b>" if here else "")] + cells(c))
+    market = "Bitcoin" if ind["cat"] == "crypto" else "the S&amp;P 500"
+    return (f"<h2>What {market} did after similar readings</h2>"
+            + table(["Reading", "3 months, median", "6 months, median", "12 months, median"], rows + [["Any month"] + cells(after["any"])]))
+
+
+OFTEN = {"日": "Every trading day.", "周": "Once a week.", "月": "Once a month.", "季": "Once a quarter."}
+
+
+def questions(ind, noun, deep, rec):
+    lt, (low, high) = ind["latest"], rec
+    was, start = noun[0].upper() + noun[1:], ind["range"][0][:4]
+    out = [(f"What is {noun} now?", f"{was} was {shown(ind, lt['value'])} {said(ind, lt['date'])}."),
+           (f"What is the highest and lowest level of {noun}?",
+            f"Since {start}, the highest was {shown(ind, high[1])} {said(ind, high[0])} and the lowest was {shown(ind, low[1])} {said(ind, low[0])}.")]
+    if not re.search(r"[Tt]his site|we ", deep["calc"]):
+        out.append((f"How is {noun} measured?", deep["calc"]))
+    # GDPNow is revised after every release although it describes a quarter
+    return out + [("How often is it updated?", "Several times a month, as new data comes out." if ind["id"] == "gdpnow" else OFTEN["日"] if ind["cat"] == "crypto" and ind["freq"] == "日" else OFTEN[ind["freq"]])]
+
+
 def indicator_page(ind, copy, cat_name, near):
-    i, name = ind["id"], copy["names"][ind["id"]]
-    lt, unit = ind["latest"], UNITS[ind["unit"]]
-    val = f"{lt['value']:,.{ind['dec']}f}{unit}"
-    what = (copy["deep"].get(i) or {}).get("def") or copy["long"][i]["d"]
-    path = f"indicators/{i}.html"
+    i, lt = ind["id"], ind["latest"]
+    head, noun = NAMES[i]
+    deep, series = copy["deep"][i], load(f"series/{i}")
+    pts, (low, high), path = series["points"], series["rec"], f"indicators/{i}.html"
+    val, flat = shown(ind, lt["value"]), ind["chg"] != "pct"
 
     def delta(v):
-        if v is None:
-            return "—"
-        if ind["chg"] == "pct":
-            return pct(v, 2)
-        return f"{v:+,.{ind['dec']}f}" + (" pp" if ind["unit"] == "%" else "")
-    rank = f"{lt['pct_5y']:.0f} / 100" if lt.get("pct_5y") is not None else "—"
-    study, after = "", load(f"series/{i}").get("after")
-    if after:
-        num = lambda x: f"{x:,.{ind['dec']}f}"  # noqa: E731
-        cells = lambda c: [f"{pct(x[0])} <small>{x[1]}% up</small>" if x else "—" for x in c]  # noqa: E731
-        rows = []
-        for lo, hi, c in after["rows"]:
-            here = (lo is None or lt["value"] >= lo) and (hi is None or lt["value"] < hi)
-            rng = f"below {num(hi)}" if lo is None else f"above {num(lo)}" if hi is None else f"{num(lo)} to {num(hi)}"
-            rows.append([rng + (" <b>(now)</b>" if here else "")] + cells(c))
-        market = "Bitcoin" if ind["cat"] == "crypto" else "S&amp;P 500"
-        study = (f"<h2>{market} after past readings</h2>"
-                 + table(["Reading", "3 months, median", "6 months, median", "12 months, median"], rows + [["Any month"] + cells(after["any"])]))
-    body = f"""<h1>{esc(name)}</h1>
-<p class="pg-lead"><b>{val}</b> on {lt['date']}. {esc(what)}</p>
-{facts([("1-month change", delta(lt.get('chg_1m'))), ("3-month change", delta(lt.get('chg_3m'))),
-        ("1-year change", delta(lt.get('chg_1y'))), ("5-year percentile", rank),
-        ("History", f"{ind['range'][0]} to {ind['range'][1]}"), ("Updated", FREQ[ind["freq"]]), ("Category", esc(cat_name))])}
-{study}
+        return "—" if v is None else shown({**ind, "unit": "" if ind["unit"] == "%" else ind["unit"]}, v, True) + (" pp" if ind["unit"] == "%" else "") if flat else pct(v, 1)
+    zones = [(level, 1e15, "hot") if up else (-1e15, level, "cold") for level, _, up in readings.zones(i, pts)]
+    years = year_table(ind, pts)
+    faq = questions(ind, noun, deep, series["rec"])
+    body = f"""<h1>{esc(head)}</h1>
+<p class="pg-lead"><b>{val}</b> {said(ind, lt['date'])}. {esc(deep['def'])}</p>
+<div class="ct-block">{build_content.plot(pts, head, unit="%" if ind["unit"] == "%" else "", dec=ind["dec"], zones=zones, steps=350)}</div>
 <p class="pg-cta"><a class="btn btn-primary btn-lg" href="../app.html#/indicators?i={esc(i)}">Open the full chart</a></p>
-{more(("crypto" if ind["cat"] == "crypto" else "indicators", "overview", "research"), (GUIDES[ind["cat"]],),
-      "".join(f'<li><a href="{n["id"]}.html">{esc(copy["names"][n["id"]])}</a></li>' for n in near), f"More in {esc(cat_name)}")}"""
-    desc = f"{name}: {val} on {lt['date']}. {copy['long'][i]['d']}"
-    page(path, f"{name}: current level and history", desc[:297] + ("…" if len(desc) > 297 else ""), body,
-         [(SITE_NAME, ""), ("Indicators", "indicators/index.html"), (name, path)])
+{facts([("Latest", f"{val} <small>{period(ind, lt['date'])}</small>"), ("1-year change", delta(lt.get('chg_1y'))),
+        ("3-month change", delta(lt.get('chg_3m'))), ("5-year average", shown(ind, statistics.mean(v for d, v in pts if d >= str(int(lt['date'][:4]) - 5) + lt['date'][4:]))),
+        ("Highest", f"{shown(ind, high[1])} <small>{period(ind, high[0])}</small>"), ("Lowest", f"{shown(ind, low[1])} <small>{period(ind, low[0])}</small>"),
+        ("History since", ind['range'][0][:4]), ("Updated", FREQ[ind["freq"]])])}
+<h2>What a high or low reading means</h2>
+<p>{esc(deep['read'])}</p>
+<p>{esc(deep['caveat'])}</p>
+{study_table(ind, series.get("after"))}
+{recent_table(ind, pts)}
+{years}
+<h2>Common questions</h2>
+{"".join(f"<h3>{esc(q)}</h3><p>{esc(a)}</p>" for q, a in faq)}
+{more(("screener", "crypto" if ind["cat"] == "crypto" else "indicators", "overview"), (GUIDES[ind["cat"]],),
+      "".join(f'<li><a href="{n["id"]}.html">{esc(NAMES[n["id"]][0])}</a></li>' for n in near), f"More in {esc(cat_name)}")}"""
+    did = f" and what {'Bitcoin' if ind['cat'] == 'crypto' else 'stocks'} did next" if series.get("after") else ""
+    desc = (f"{noun[0].upper() + noun[1:]} was {val} {said(ind, lt['date'])}. See the chart since {ind['range'][0][:4]}, "
+            f"recent readings{', yearly averages' if years and did else ' and yearly averages' if years else ''}{did}.")
+    page(path, f"{head}: {val}, Chart and History" if len(head) + len(val) < 32 else f"{head}: {val}", desc, body,
+         [(SITE_NAME, ""), ("Indicators", "indicators/index.html"), (head, path)], faq)
     return path, lt["date"]
+
+
+def hub(cat, cats):
+    """Every indicator with its latest value, by category."""
+    groups = ""
+    for c in cat["categories"]:
+        rows = [[f'<a href="{i["id"]}.html">{esc(NAMES[i["id"]][0])}</a>', f'{shown(i, i["latest"]["value"])} <small>{period(i, i["latest"]["date"])}</small>']
+                for i in cat["indicators"] if i["cat"] == c["id"]]
+        groups += f"""<h2 id="{c['id']}">{esc(cats[c['id']])}</h2>""" + f'<div class="pg-hub">{table(["Indicator", "Latest"], rows)}</div>'
+    n = len(cat["indicators"])
+    page("indicators/index.html", "US Economic and Stock Market Indicators",
+         f"{n} US economic and stock market indicators in one place: inflation, interest rates, jobs, housing, the VIX, market breadth and valuation, with charts and history.",
+         f'<h1>US economic and stock market indicators</h1><p class="pg-lead">{n} indicators that move the stock market, each with its latest reading, a chart '
+         f'and what stocks did after similar levels in the past.</p>{groups}{more(("screener", "indicators", "overview"), ("what-is-the-vix", "inverted-yield-curve"))}',
+         [(SITE_NAME, ""), ("Indicators", "indicators/index.html")])
 
 
 def main():
@@ -163,16 +260,7 @@ def main():
     for ind in cat["indicators"]:
         near = [x for x in cat["indicators"] if x["cat"] == ind["cat"] and x is not ind][:12]
         urls.append(indicator_page(ind, copy, cats[ind["cat"]], near))
-    groups = ""
-    for c in cat["categories"]:
-        items = "".join(f'<li><a href="{i["id"]}.html">{esc(copy["names"][i["id"]])}</a></li>'
-                        for i in cat["indicators"] if i["cat"] == c["id"])
-        groups += f"<h2>{esc(cats[c['id']])}</h2><ul>{items}</ul>"
-    page("indicators/index.html", "Market indicators: macro, breadth, volatility and trend",
-         f"{len(cat['indicators'])} market and macro indicators with current level and history.",
-         f"<h1>Market indicators</h1><p class=\"pg-lead\">{len(cat['indicators'])} series that describe the backdrop "
-         f"for stocks.</p>{groups}",
-         [(SITE_NAME, ""), ("Indicators", "indicators/index.html")])
+    hub(cat, cats)
 
     day = scr["as_of"]
     urls = [("", day), ("app.html", day), ("faq.html", HELP_DAY), ("about.html", HELP_DAY), ("indicators/index.html", day)] + build_content.build() + build_tools.build() + urls
