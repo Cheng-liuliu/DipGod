@@ -2,7 +2,7 @@
    sites such as X forbid inline HTML and styles. */
 (function (root) {
   "use strict";
-  const SVG = "http://www.w3.org/2000/svg", W = 300, H = 112, PAD = 18;
+  const SVG = "http://www.w3.org/2000/svg", W = 300, H = 142, PAD = 30, R = 8;      // PAD leaves room for a marker above and below
   const LABEL = { buy: "Buy signal", sell: "Sell signal" };
 
   function el(tag, cls, ...kids) {
@@ -28,15 +28,29 @@
 
   function chart(s) {
     const lo = Math.min(...s.line), hi = Math.max(...s.line), n = s.line.length;
-    const x = (i) => 6 + (i / Math.max(1, n - 1)) * (W - 12), y = (v) => H - PAD - ((v - lo) / (hi - lo || 1)) * (H - PAD * 2);
+    const x = (i) => R + 2 + (i / Math.max(1, n - 1)) * (W - R * 2 - 4), y = (v) => H - PAD - ((v - lo) / (hi - lo || 1)) * (H - PAD * 2);
     const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": `${s.t} price over the past year with buy and sell signals` });
     g.append(svg("path", { d: s.line.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join(""), class: "line" }));
-    // same markers as the charts on dipgod.com: buys point up from below, sells down from above
-    s.marks.forEach((m) => {
-      const k = m.side === "sell" ? -1 : 1, mx = x(m.i), my = y(s.line[m.i]);
-      g.append(svg("polygon", { points: `${mx},${my + 5 * k} ${mx - 5},${my + 15 * k} ${mx + 5},${my + 15 * k}`, class: m.side }));
-    });
+    g.append(...pins(s.marks.map((m) => ({ x: x(m.i), y: y(s.line[m.i]), side: m.side }))));
     return g;
+  }
+
+  /* same markers as the charts on dipgod.com (pins() in its zones.js): a round B below the
+     price or S above it, on a stem; two that would overlap stand at different heights */
+  function pins(marks) {
+    const last = {}, stems = [], heads = [];
+    marks.forEach((m) => {
+      const k = m.side === "sell" ? -1 : 1, p = last[m.side];
+      let cy = m.y + k * (R + 9);
+      if (p && m.x - p.x < R * 2 + 1 && Math.abs(cy - p.y) < R * 2 + 1) cy = p.y + k * (R * 2 + 2);
+      if (k > 0 ? cy > H - R - 1 : cy < R + 1) cy = m.y + k * (R + 9);
+      last[m.side] = { x: m.x, y: cy };
+      stems.push(svg("path", { d: `M${m.x},${m.y}V${cy}`, class: "stem " + m.side }), svg("circle", { cx: m.x, cy: m.y, r: 3, class: "pin dip " + m.side }));
+      const text = svg("text", { x: m.x, y: cy + R * 0.42, "text-anchor": "middle" });
+      text.textContent = k < 0 ? "S" : "B";
+      heads.push(svg("circle", { cx: m.x, cy: cy, r: R, class: "pin " + m.side }), text);
+    });
+    return [...stems, ...heads];
   }
 
   /* the dot pulses while the signal is from the past month */
@@ -104,7 +118,7 @@
 .day { margin-left: auto; color: var(--muted); font-size: 12px; }
 .sig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .since { margin-left: auto; }
-.wait { min-height: 296px; }
+.wait { min-height: 326px; }
 .signal { display: inline-flex; align-items: center; gap: 7px; }
 .dot { position: relative; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
 .buy .dot { background: var(--bull); }
@@ -114,19 +128,22 @@
 @media (prefers-reduced-motion: reduce) { .dot::after { animation: none !important; } }
 .logo { display: grid; place-items: center; overflow: hidden; border-radius: 3px; background: var(--hover); color: var(--muted); font-weight: 600; }
 .logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.up, .buy { color: var(--bull-text); fill: var(--bull); }
-.down, .sell { color: var(--bear-text); fill: var(--bear); }
+.up, .buy { color: var(--bull-text); }
+.down, .sell { color: var(--bear-text); }
 .chart { display: block; width: 100%; height: auto; margin-top: 6px; }
 .line { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
-polygon { stroke: var(--bg); stroke-width: 1.2; }
+.stem { stroke: currentColor; stroke-width: 1.8; }
+.pin { fill: currentColor; stroke: var(--bg); stroke-width: 1.6; }
+.dip { stroke-width: 1; }
+.chart text { font-size: 10px; font-weight: 700; fill: var(--pin); }
 .axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
 .open { display: block; width: 100%; margin-top: 10px; padding: 8px 0; border: 0; border-radius: 3px; font: inherit; cursor: pointer; background: var(--ink); color: var(--bg); text-align: center; text-decoration: none; font-weight: 600; }
 .open:hover { opacity: .88; }
 .open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .note { margin: 8px 0 2px; color: var(--muted); }
 `;
-  const LIGHT = "--bg:#fff;--ink:#16171a;--muted:#6b6b74;--line:#e6e6e8;--hover:#f3f3f4;--accent:#0b6fd3;--bull:#00b812;--bear:#f74d05;--bull-text:#00800d;--bear-text:#c93c00";
-  const DARK = "--bg:#191919;--ink:#ededed;--muted:#9a9aa1;--line:#333;--hover:#262626;--accent:#5aa9ff;--bull:#1fd13a;--bear:#ff5a1f;--bull-text:#1fd13a;--bear-text:#ff7a48";
+  const LIGHT = "--bg:#fff;--ink:#16171a;--muted:#6b6b74;--line:#e6e6e8;--hover:#f3f3f4;--accent:#0b6fd3;--bull:#00b812;--bear:#f74d05;--bull-text:#00871c;--bear-text:#d93a00;--pin:#fff";
+  const DARK = "--bg:#191919;--ink:#ededed;--muted:#9a9aa1;--line:#333;--hover:#262626;--accent:#5aa9ff;--bull:#1fd13a;--bear:#ff5a1f;--bull-text:#1fd13a;--bear-text:#ff6a2b;--pin:#0b0b0b";
 
   function sheet(text) {
     const s = new CSSStyleSheet();

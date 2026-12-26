@@ -81,12 +81,13 @@ button { all: unset; position: absolute; display: grid; place-items: center; bor
 button::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
 button[hidden] { display: none; }
 button:hover { transform: scale(1.25); }
-.buy { background: #00a510; }
-.sell { background: #f74d05; }
-svg { width: 72%; height: 72%; fill: #fff; stroke: #fff; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
-.none svg { fill: none; stroke-width: 1.9; }
+.buy { background: #00871c; }
+.sell { background: #d93a00; }
+svg { width: 100%; height: 100%; }
+path { fill: none; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+text { font: 700 8.8px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #fff; text-anchor: middle; }
 `)];
-  const SHAPE = { buy: "M6 2.8L9.6 8.6H2.4Z", sell: "M6 9.2L9.6 3.4H2.4Z", none: "M1.8 8.6L4.6 5.2 6.8 7 10.2 3.4" };
+  const LETTER = { buy: "B", sell: "S", none: "" }, LINE = "M3 7.9L5 5.4 6.6 6.7 9 4.1";      // a letter as on dipgod.com's charts, or a small price line
   const visible = new Set();             // elements with tickers, on or near the screen
   const near = new IntersectionObserver((list) => {
     list.forEach((e) => { if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target); });
@@ -97,9 +98,11 @@ svg { width: 72%; height: 72%; fill: #fff; stroke: #fff; stroke-width: 1; stroke
 
   function button(i) {
     if (pool[i]) return pool[i];
-    const b = document.createElement("button"), s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const b = document.createElement("button"), [s, p, text] = ["svg", "path", "text"].map((k) => document.createElementNS("http://www.w3.org/2000/svg", k));
     s.setAttribute("viewBox", "0 0 12 12");
-    s.append(p);
+    text.setAttribute("x", 6);
+    text.setAttribute("y", 9.15);
+    s.append(p, text);
     b.append(s);
     b.tabIndex = -1;                     // the page keeps its own tab order
     b.addEventListener("mouseenter", () => { pointed = b.mark; });
@@ -143,9 +146,9 @@ svg { width: 72%; height: 72%; fill: #fff; stroke: #fff; stroke-width: 1; stroke
         }
       }
       for (const [m, r] of todo) {       // all reading is done: from here on only writing
-        const b = button(n++), s = signals[m.t], side = s && s.hot ? s.side : "none", size = Math.round(Math.max(11, Math.min(15, r.height * 0.64)));
+        const b = button(n++), s = signals[m.t], side = s && s.hot ? s.side : "none", size = Math.round(Math.max(13, Math.min(17, r.height * 0.7)));
         b.mark = m;
-        if (b.className !== side) { b.className = side; b.firstChild.firstChild.setAttribute("d", SHAPE[side]); }
+        if (b.className !== side) { b.className = side; b.firstChild.firstChild.setAttribute("d", LETTER[side] ? "" : LINE); b.firstChild.lastChild.textContent = LETTER[side]; }
         if (b.title !== m.t) { b.title = m.t; b.setAttribute("aria-label", "DipGod: " + m.t); }
         b.style.width = b.style.height = size + "px";
         b.style.left = Math.min(r.right, innerWidth - size - 2) - o.left + "px";

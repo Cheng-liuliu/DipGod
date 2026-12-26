@@ -16,7 +16,7 @@
 DipGod shows you the latest buy or sell signal of the stocks you are reading about, right on the page.
 
 ON THE PAGE
-Tickers get a small badge as you read: green for a buy signal in the past month, orange for a sell signal. Click it, or point at the ticker, to see its price, its latest signal, how far it has moved since, and a one-year chart with every signal marked.
+Tickers get a small badge as you read: a green B for a buy signal in the past month, an orange S for a sell signal. Click it, or point at the ticker, to see its price, its latest signal, how far it has moved since, and a one-year chart with every signal marked.
 
 ON THE ICON
 A number tells you how many stocks on the page had a recent signal. Pin DipGod to your toolbar so you see it.
