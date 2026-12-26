@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import ROOT, add_days  # noqa: E402
 
 STOCKS, BITCOIN = (63, 126, 252), (91, 182, 365)      # 3, 6 and 12 months in sessions, and in days
-TREND = {"buffett", "civpart", "btc_adr_act"}         # drift one way for decades: a fifth is an era, not a state
+TREND = {"buffett", "civpart", "debt_gdp", "btc_adr_act"}         # drift one way for decades: a fifth is an era, not a state
 MIN_MONTHS, MIN_CELL, MAX_RUNS = 96, 8, 40
 _zones = None
 

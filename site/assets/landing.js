@@ -25,7 +25,7 @@
 
   /* ------------------------------------------------------------------ copy */
   /* {i} indicators, {n} instruments and {h} institutions are filled from the data */
-  var KEYS = ("hero.h hero.sub cta.signals st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h end.h cta.all res.h wt.h em.new top").split(" ");
+  var KEYS = ("hero.h hero.sub cta.signals st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h end.h cta.all res.h wt.h em.new top mac.h mac.sub mac.all").split(" ");
   var COPY = {
     "en": [
       "Know when to buy and when to sell",
@@ -43,9 +43,12 @@
       "Don’t miss the next turn",
       "All signals",
       "Some of our calls",
-      "Every trading day we scan {n} stocks and ETFs across the market",
+      "We scan {n} stocks and ETFs every trading day",
       "New signals",
-      "Back to top"
+      "Back to top",
+      "{i} indicators that move the market",
+      "Inflation, rates, jobs, housing, credit and valuation, with decades of history.",
+      "All indicators"
     ],
     "zh-TW": [
       "買點賣點，一眼看清",
@@ -63,9 +66,12 @@
       "別錯過下一次轉折",
       "全部訊號",
       "我們抓到的一些買賣點",
-      "每個交易日，我們掃描市場上 {n} 檔股票和 ETF",
+      "每個交易日掃描 {n} 檔股票和 ETF",
       "新訊號",
-      "回到頂部"
+      "回到頂部",
+      "影響大盤的 {i} 個指標",
+      "通膨、利率、就業、房市、信用與估值，附數十年歷史走勢。",
+      "全部指標"
     ],
     "ja": [
       "買い時も売り時も、ひと目でわかる",
@@ -83,9 +89,12 @@
       "次の転換点を逃さない",
       "すべてのシグナル",
       "これまでのシグナルの一例",
-      "取引日ごとに、市場の {n} 銘柄をスキャン",
+      "取引日ごとに {n} 銘柄をスキャン",
       "新しいシグナル",
-      "トップへ戻る"
+      "トップへ戻る",
+      "相場を動かす {i} の指標",
+      "物価、金利、雇用、住宅、信用、バリュエーション。数十年分の推移を見られます。",
+      "すべての指標"
     ],
     "ko": [
       "언제 사고 언제 팔지, 한눈에",
@@ -103,9 +112,12 @@
       "다음 전환점을 놓치지 마세요",
       "모든 신호",
       "우리가 포착한 신호들",
-      "거래일마다 시장의 주식과 ETF {n}개를 스캔합니다",
+      "거래일마다 주식과 ETF {n}개를 스캔합니다",
       "새 신호",
-      "맨 위로"
+      "맨 위로",
+      "시장을 움직이는 {i}개 지표",
+      "물가, 금리, 고용, 주택, 신용, 밸류에이션을 수십 년 기록과 함께 봅니다.",
+      "모든 지표"
     ],
     "de": [
       "Wissen, wann kaufen und wann verkaufen",
@@ -123,9 +135,12 @@
       "Verpasse die nächste Wende nicht",
       "Alle Signale",
       "Einige unserer Signale",
-      "An jedem Handelstag scannen wir {n} Aktien und ETFs am Markt",
+      "Wir scannen {n} Aktien und ETFs an jedem Handelstag",
       "Neue Signale",
-      "Nach oben"
+      "Nach oben",
+      "{i} Indikatoren, die den Markt bewegen",
+      "Inflation, Zinsen, Arbeitsmarkt, Immobilien, Kredit und Bewertung, mit Jahrzehnten an Daten.",
+      "Alle Indikatoren"
     ],
     "fr": [
       "Savoir quand acheter et quand vendre",
@@ -143,9 +158,12 @@
       "Ne manquez pas le prochain retournement",
       "Tous les signaux",
       "Quelques-uns de nos signaux",
-      "Chaque jour de bourse, nous scannons {n} actions et ETF du marché",
+      "Nous scannons {n} actions et ETF chaque jour de bourse",
       "Nouveaux signaux",
-      "Haut de page"
+      "Haut de page",
+      "{i} indicateurs qui font bouger le marché",
+      "Inflation, taux, emploi, immobilier, crédit et valorisation, avec des décennies d'historique.",
+      "Tous les indicateurs"
     ],
     "nl": [
       "Weet wanneer je koopt en wanneer je verkoopt",
@@ -163,9 +181,12 @@
       "Mis de volgende omslag niet",
       "Alle signalen",
       "Enkele van onze signalen",
-      "Elke handelsdag scannen we {n} aandelen en ETF's op de markt",
+      "We scannen elke handelsdag {n} aandelen en ETF's",
       "Nieuwe signalen",
-      "Naar boven"
+      "Naar boven",
+      "{i} indicatoren die de markt bewegen",
+      "Inflatie, rente, banen, huizenmarkt, krediet en waardering, met tientallen jaren historie.",
+      "Alle indicatoren"
     ],
     "es": [
       "Sepa cuándo comprar y cuándo vender",
@@ -183,9 +204,12 @@
       "No te pierdas el próximo giro",
       "Todas las señales",
       "Algunas de nuestras señales",
-      "Cada día de bolsa escaneamos {n} acciones y ETF del mercado",
+      "Escaneamos {n} acciones y ETF cada día de bolsa",
       "Nuevas señales",
-      "Volver arriba"
+      "Volver arriba",
+      "{i} indicadores que mueven el mercado",
+      "Inflación, tipos, empleo, vivienda, crédito y valoración, con décadas de historia.",
+      "Todos los indicadores"
     ]
   };
 
@@ -226,6 +250,7 @@
     results();
     watch();
     mail();
+    macro();
     previews();
   }
 
@@ -436,6 +461,36 @@
     }).join("") + "</div>";
   }
 
+  /* twelve indicators, each opening its own page, then every category with its count */
+  function figure(i) {
+    var v = i.latest.value, k = i.unit === "千人" || i.unit === "千套" ? 1000 : 1, usd = /美元$/.test(i.unit || ""), dec = k > 1 ? 0 : i.dec == null ? 2 : i.dec;
+    return (usd ? "$" : "") + (v * k).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (i.unit === "%" ? "%" : i.unit === "十亿美元" ? "B" : i.unit === "万亿美元" ? "T" : "");
+  }
+  function macro() {
+    document.querySelectorAll("[data-ind]").forEach(function (a) {
+      var i = byId(a.dataset.ind);
+      if (!i) { a.hidden = true; return; }
+      a.innerHTML = "<span>" + esc(indName(i)) + "</span><strong>" + figure(i) + "</strong>" + line(i.spark, 200, 44, i.chg === "pct" ? dir(i.spark) : "", Z.of(i.id));
+    });
+    var names = I18N.cats[lang] || I18N.cats.en;
+    $("macCats").innerHTML = (CAT.categories || []).map(function (c) {
+      var n = CAT.indicators.filter(function (i) { return i.cat === c.id; }).length;
+      return '<a href="indicators/index.html#' + c.id + '">' + esc((names[c.id] || [c.name])[0]) + "<b>" + n + "</b></a>";
+    }).join("");
+  }
+
+  /* the 0 to 100 score and what it is made of */
+  function score() {
+    var c = CAT.composite;
+    if (!c) return;
+    var col = function (v) { return "var(--z" + (v <= 20 ? 0 : v <= 40 ? 1 : v < 60 ? 2 : v < 80 ? 3 : 4) + ")"; };
+    $("pvScore").innerHTML = '<div class="pv-h"><strong>' + longDay(c.as_of) + '</strong><b style="color:' + col(c.score) + '">' + Math.round(c.score) + "</b></div>" +
+      line(c.series.slice(-120), 300, 90, "", Z.of("composite")) +
+      bars(["trend", "vol", "sentiment", "macro", "liquidity"].filter(function (k) { return c.subs[k]; }).map(function (k) {
+        return { n: (I18N.subs[lang] || I18N.subs.en)[k], v: c.subs[k].score, c: col(c.subs[k].score), t: Math.round(c.subs[k].score) };
+      }), 100);
+  }
+
   function previews() {
     if (LAND.filer) {
       $("pvHoldings").innerHTML = '<div class="pv-h"><strong>' + esc(LAND.filer.name) + "</strong><small>" + LAND.filer.quarter + "</small></div>" +
@@ -443,9 +498,7 @@
       falls();
     }
 
-    $("pvIndicators").innerHTML = '<div class="pv-tiles">' + ["cpi_yoy", "unrate", "netliq", "hy_oas", "breadth_200", "oil"].map(byId).filter(Boolean).map(function (i) {
-      return "<div><span>" + esc(indName(i)) + "</span><strong>" + value(i) + "</strong>" + line(i.spark, 100, 26, i.chg === "pct" ? dir(i.spark) : "", Z.of(i.id)) + "</div>";
-    }).join("") + "</div>";
+    score();
 
     var secs = (SEC.sectors || []).filter(function (x) { return x.rel && x.rel.m3 != null; }).sort(function (a, b) { return b.rel.m3 - a.rel.m3; });
     $("pvSectors").innerHTML = '<div class="pv-h"><strong>' + esc(t("sectors.vs")) + "</strong></div>" + bars(secs.map(function (x) {

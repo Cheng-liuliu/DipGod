@@ -368,3 +368,17 @@ Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es 
    ["de", "Einstellungen", "Sprache", "Darstellung"], ["fr", "Réglages", "Langue", "Apparence"], ["nl", "Instellingen", "Taal", "Weergave"],
    ["es", "Ajustes", "Idioma", "Apariencia"]].forEach(function (r) { put(r[0], { "nav.settings": r[1], "set.lang": r[2], "set.theme": r[3] }); });
 })();
+
+/* the five parts of the market score */
+(function () {
+  window.I18N.subs = {
+    en: { trend: "Trend", vol: "Volatility", sentiment: "Positioning", macro: "Macro", liquidity: "Liquidity" },
+    "zh-TW": { trend: "趨勢", vol: "波動率", sentiment: "情緒倉位", macro: "宏觀信用", liquidity: "流動性" },
+    ja: { trend: "トレンド", vol: "ボラティリティ", sentiment: "ポジション", macro: "マクロ信用", liquidity: "流動性" },
+    ko: { trend: "추세", vol: "변동성", sentiment: "포지션", macro: "거시 신용", liquidity: "유동성" },
+    de: { trend: "Trend", vol: "Volatilität", sentiment: "Positionierung", macro: "Makro-Kredit", liquidity: "Liquidität" },
+    fr: { trend: "Tendance", vol: "Volatilité", sentiment: "Positionnement", macro: "Crédit macro", liquidity: "Liquidité" },
+    nl: { trend: "Trend", vol: "Volatiliteit", sentiment: "Positionering", macro: "Macrokrediet", liquidity: "Liquiditeit" },
+    es: { trend: "Tendencia", vol: "Volatilidad", sentiment: "Posicionamiento", macro: "Crédito macro", liquidity: "Liquidez" }
+  };
+})();

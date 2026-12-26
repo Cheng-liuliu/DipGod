@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 
+import xls
 from common import (add_days, align_asof, asof, diff_series, pct_change, ratio_series,
                     rolling_apply, rolling_stat, sma, stdev, yoy)
 
@@ -26,6 +27,8 @@ CATS = [
 FRED_URL = "https://fred.stlouisfed.org/series/{sid}"
 CBOE_URL = "https://www.cboe.com/tradable-products/vix/vix-historical-data"
 YF_URL = "https://finance.yahoo.com/quote/{sym}"
+SHILLER_URL = "https://shillerdata.com/"
+FINRA_URL = "https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics"
 CFTC_URL = "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm"
 
 
@@ -348,6 +351,10 @@ def build(src):
         "经典周期/防御轮动指标，上行说明家庭消费预期改善。",
         1, "pct", 0, YF_URL.format(sym="XLY"))
 
+    add("margin_debt", "融资余额", "sentiment", src.book("margin.xlsx", xls.margin_debt), "十亿美元", 0, "月",
+        "FINRA", "MARGIN", "投资者用股票作抵押向券商借的钱。",
+        "随股市上涨而增加；从高位快速下降往往伴随大跌。", 0, "pct", 20, FINRA_URL)
+
     # ---------------- rates
     add("dgs10", "10 年期美债收益率", "rates", g("DGS10"), "%", 2, "日", "FRED", "DGS10",
         "美国 10 年期国债的市场收益率，全球资产定价的锚。",
@@ -404,6 +411,10 @@ def build(src):
         "期限溢价上行意味着长端利率在为财政与通胀风险定价，对估值的杀伤力大于单纯的政策利率上行。",
         -1, "abs", 3)
 
+    add("sofr", "SOFR 担保隔夜融资利率", "rates", g("SOFR"), "%", 2, "日", "FRED", "SOFR",
+        "以美债作抵押的隔夜借款利率，取代了 LIBOR。",
+        "平时贴近联邦基金利率，突然跳高说明短期资金紧张。", -1, "abs", 1)
+
     # ---------------- inflation
     add("cpi_yoy", "CPI 同比", "inflation", yoy(g("CPIAUCSL")), "%", 2, "月", "FRED", "CPIAUCSL",
         "消费者物价指数（全部项目）的同比增速，经季节调整。",
@@ -448,6 +459,11 @@ def build(src):
         "密歇根大学调查的消费者对未来 1 年通胀的预期。",
         "与 5–10 年预期对比可判断通胀预期是否脱锚；短端飙升更常见于能源冲击。",
         -1, "abs", 10)
+
+    add("food_cpi_yoy", "食品 CPI 同比", "inflation", yoy(g("CPIUFDSL")), "%", 2, "月", "FRED", "CPIUFDSL",
+        "食品价格同比，包括超市和餐馆。", "消费者感受最深的通胀，受天气、能源和人工影响。", -1, "abs", 15)
+    add("gas_price", "美国汽油价格", "inflation", g("GASREGW"), "美元", 2, "周", "FRED", "GASREGW",
+        "全美普通汽油每加仑均价，每周公布。", "上涨会挤压其他消费，并很快推高 CPI。", -1, "pct", 1)
 
     # ---------------- growth
     _payems = g("PAYEMS")
@@ -524,6 +540,37 @@ def build(src):
         "密歇根大学月度消费者信心调查指数。",
         "与零售销售、通胀预期一起看；长期均值约 85，近年在 50–80 区间波动。",
         1, "abs", 20)
+
+    add("gdp_qoq", "实际 GDP 环比年化增速", "growth", g("A191RL1Q225SBEA"), "%", 1, "季", "FRED",
+        "A191RL1Q225SBEA", "实际 GDP 的季度环比年化增速，新闻里常说的美国经济增速。",
+        "2% 左右是长期趋势；连续两个季度为负常被称为技术性衰退。", 1, "abs", 30)
+    add("gdpnow", "GDPNow 当季增速估计", "growth", g("GDPNOW"), "%", 1, "季", "FRED", "GDPNOW",
+        "亚特兰大联储对当季实际 GDP 增速的实时估计。",
+        "随每项数据公布而更新，越接近季末越可靠。", 1, "abs", 0)
+    add("u6rate", "U-6 广义失业率", "growth", g("U6RATE"), "%", 1, "月", "FRED", "U6RATE",
+        "失业者加上放弃找工作和想做全职却只能兼职的人。",
+        "比普通失业率更早反映就业市场变冷。", -1, "abs", 5)
+    add("savings_rate", "个人储蓄率", "growth", g("PSAVERT"), "%", 1, "月", "FRED", "PSAVERT",
+        "可支配收入中没有花掉的比例。", "偏低说明消费在透支，骤升说明家庭转向谨慎。", 0, "abs", 28)
+    add("durable_yoy", "耐用品订单同比", "growth", yoy(g("DGORDER")), "%", 1, "月", "FRED", "DGORDER",
+        "使用三年以上的商品的新订单同比。", "飞机订单让单月数字大幅跳动，要看几个月的方向。", 1, "abs", 26)
+    add("capacity_util", "产能利用率", "growth", g("TCU"), "%", 1, "月", "FRED", "TCU",
+        "美国工业实际产出占可持续产能的比例。", "80% 以上容易推高物价，持续下滑说明需求不足。", 1, "abs", 16)
+    add("empire_mfg", "纽约联储制造业指数", "growth", g("GACDISA066MSFRBNY"), "", 1, "月", "FRED",
+        "GACDISA066MSFRBNY", "纽约州制造商调查，回答改善减去回答恶化的比例。",
+        "高于 0 为扩张；每月最早公布的工厂数据之一。", 1, "abs", 0)
+    add("philly_mfg", "费城联储制造业指数", "growth", g("GACDFSA066MSFRBPHI"), "", 1, "月", "FRED",
+        "GACDFSA066MSFRBPHI", "费城联储辖区制造商调查，1968 年至今。",
+        "高于 0 为扩张；低于 -20 多出现在衰退期。", 1, "abs", 0)
+    add("building_permits", "营建许可", "growth", g("PERMIT"), "千套", 0, "月", "FRED", "PERMIT",
+        "获批新建住宅的年化套数。", "先有许可才有开工，比新屋开工更早。", 1, "abs", 18)
+    add("new_home_sales", "新屋销售", "growth", g("HSN1F"), "千套", 0, "月", "FRED", "HSN1F",
+        "新建独栋住宅的年化签约量。", "签约时就计入，对房贷利率的反应很快。", 1, "abs", 25)
+    add("home_price_yoy", "美国房价同比", "growth", yoy(g("HPIPONM226S")), "%", 1, "月", "FRED",
+        "HPIPONM226S", "FHFA 房价指数同比，比较同一套房子的前后成交价。",
+        "房价影响家庭财富和消费，变化慢但趋势长。", 1, "abs", 56)
+    add("corp_profits_yoy", "企业税后利润同比", "growth", yoy(g("CP")), "%", 1, "季", "FRED", "CP",
+        "全美企业税后利润同比。", "利润决定股价的长期方向，转负常与衰退同时出现。", 1, "abs", 60)
 
     # ---------------- liquidity
     walcl = g("WALCL")
@@ -606,6 +653,22 @@ def build(src):
         "商业银行信用卡贷款逾期 30 天以上的比率。",
         "消费信贷质量最直接的高频读数，超过 3% 通常意味着家庭现金流吃紧。",
         -1, "abs", 90)
+    add("lending_standards", "银行收紧贷款的比例", "credit", g("DRTSCILM"), "%", 1, "季", "FRED", "DRTSCILM",
+        "对大中型企业收紧贷款标准的银行占比，减去放松的占比。",
+        "高于 20% 说明借钱变难，此后投资和招聘往往放缓。", -1, "abs", 0)
+    add("brent", "布伦特原油价格", "credit", g("DCOILBRENTEU"), "美元", 2, "日", "FRED", "DCOILBRENTEU",
+        "国际原油基准价。", "与 WTI 的价差反映美国与海外的供需差别。", 0, "pct", 1)
+    add("debt_gdp", "联邦政府债务/GDP", "credit", g("GFDEGDQ188S"), "%", 1, "季", "FRED", "GFDEGDQ188S",
+        "联邦政府总债务占 GDP 的比例。", "上升意味着更多发债和利息支出，长端利率承压。", 0, "abs", 60)
+    _sh = src.book("shiller.xls", xls.shiller) or {"cape": [], "pe": []}
+    add("cape", "席勒市盈率（CAPE）", "credit", _sh["cape"], "倍", 1, "月", "Robert Shiller", "CAPE",
+        "标普500 价格除以过去 10 年经通胀调整的平均盈利。",
+        "长期均值约 17；高于 30 属于历史高位，说明未来十年回报可能偏低，不提示短期涨跌。",
+        -1, "abs", 0, SHILLER_URL)
+    add("spx_pe", "标普500 市盈率", "credit", _sh["pe"], "倍", 1, "月", "Robert Shiller", "PE",
+        "标普500 价格除以过去 12 个月盈利。",
+        "高于 25 偏贵；衰退时盈利骤降会让它虚高，2009 年曾超过 100。",
+        -1, "abs", 90, SHILLER_URL)
     add("buffett", "巴菲特指标（市值/GDP）", "credit",
         ratio_series(g("NCBEILQ027S"), g("GDP"), 0.1), "%", 0, "季", "FRED", "NCBEILQ027S/GDP",
         "非金融企业市值（美联储 Z.1 资金流量表）与名义 GDP 的比值，即巴菲特指标的代理口径。",

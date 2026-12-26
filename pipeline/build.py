@@ -16,12 +16,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import readings  # noqa: E402
 import web_data  # noqa: E402
-from common import (RAW, SITE_DATA, add_days, asof, compact, csv_series, downsample,
+from common import (RAW, SITE_DATA, add_days, asof, compact, record, csv_series, downsample,
                     rolling_stat, save_json, sma, stdev)
 import indicators as ind_mod
 from yahoo import fill_pending_close
 
 NOW = datetime.now(timezone.utc)
+PERIOD = {"月": 31, "季": 92}        # these readings carry the first day of their period; `lag` starts at its end
 
 
 # ------------------------------------------------------------------ loaders
@@ -81,6 +82,14 @@ class Sources:
                 pts = []
         self._yahoo[sym] = pts
         return pts
+
+    def book(self, name, read):
+        """A series out of a downloaded spreadsheet, or [] when it has never been downloaded."""
+        try:
+            with open(os.path.join(RAW, "books", name), "rb") as f:
+                return read(f.read())
+        except FileNotFoundError:
+            return []
 
     def cot(self, key):
         if key in self._cot:
@@ -286,7 +295,8 @@ def main():
         })
         series_out[ind["id"]] = {"id": ind["id"], "unit": ind["unit"], "dec": ind["dec"],
                                  "points": compact(pts, 5),
-                                 **readings.study(ind["id"], pts, ind["chg"], ind["lag"], spx, readings.STOCKS)}
+                                 "rec": record(pts),
+                                 **readings.study(ind["id"], pts, ind["chg"], ind["lag"] + PERIOD.get(ind["freq"], 0), spx, readings.STOCKS)}
 
     comp = ind_mod.composite(inds)
     if comp:
@@ -300,10 +310,10 @@ def main():
         "composite": comp,
         "gaps": [
             {"name": "AAII 散户情绪调查", "reason": "官网返回 403，无免费 API，完整历史需会员"},
-            {"name": "FINRA 融资余额", "reason": "官方页面不再提供可直接抓取的数据表"},
             {"name": "Cboe Put/Call 比率", "reason": "历史档案需逐日抓取，CDN 对自动化访问返回 403"},
             {"name": "NAAIM 基金经理持仓指数", "reason": "官网图表由 JS 渲染，无表格或公开 API；历史序列仅对会员开放"},
-            {"name": "席勒本益比 CAPE", "reason": "multpl / 耶鲁数据页为 Excel 或反爬页面，暂无稳定的免费机器可读接口"},
+            {"name": "ISM 制造业 / 服务业 PMI", "reason": "ISM 自 2016 年起不再授权 FRED 转载；用纽约联储和费城联储制造业调查代替"},
+            {"name": "标普 CoreLogic 房价指数", "reason": "版权归标普；用公开的 FHFA 房价指数代替"},
             {"name": "ICE BofA 信用利差完整历史", "reason": "FRED 仅对免费用户开放近 3 年，故信用类指标分位窗口为 3 年"},
         ],
         "counts": {"indicators": len(catalog), "universe": (src.breadth() or {}).get("n", 0)},

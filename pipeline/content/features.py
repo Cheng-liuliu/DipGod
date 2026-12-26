@@ -28,7 +28,7 @@ COPY = {
         "end": "Check today's market sentiment",
     },
     "screener": {
-        "title": "Stock Buy and Sell Signals, Updated Daily",
+        "title": "Free Stock Buy and Sell Signals, Updated Daily",
         "desc": "Free stock buy and sell signals, marked right on the chart. DipGod scans about 3,000 US stocks and ETFs every trading day and shows how past signals turned out.",
         "h1": "Stock buy and sell signals",
         "sub": "We scan {{stocks}} stocks and ETFs every trading day and mark good times to buy and sell. Free.",
@@ -39,8 +39,18 @@ COPY = {
             ("Past signals stay on the chart", "Open any stock and you see where each signal fell and what the price did next."),
             ("Filter by index or ETF", "Narrow the list to the S&P 500, the Nasdaq 100 or ETFs, pick buys or sells, and sort it your way."),
         ],
-        "more": [("Past signals and results", "", "wins")],
+        "more": [
+            ("The last signal for the 20 largest companies", "", "known"),
+            ("How close the signals come to highs and lows", "{{near_buy}}% of buy signals since November 2023 came within 10% of the lowest price of the three months before and after. On an average day that is {{near_any}}%.", "near"),
+            ("Every Amazon signal since 2021", "", "marked_amzn"),
+            ("Past signals and results", "", "wins"),
+        ],
         "faq": [
+            ("What is a buy signal for a stock?", "A sign that the price has reached a relatively good point to buy. On DipGod it appears after a deep fall, when a stock is at its lowest in months. [Our guide](learn:when-to-buy-and-sell-a-stock) explains how to use one."),
+            ("What is a sell signal?", "The opposite: the price has run up fast to its highest in about a year. It is a moment to take some profit or check whether you still want to hold the stock."),
+            ("How often does a stock get a signal?", "Rarely. Most stocks get one to three signals a year. Across the whole market, {{signals_month}} stocks had one in the past month."),
+            ("Do the signals change afterwards?", "No. Once a signal is on the chart it stays there, whether it worked or not."),
+            ("Can a buy signal be wrong?", "Yes. In a long decline a stock can give several buy signals on the way down, as [PayPal did in 2022](learn:when-to-buy-and-sell-a-stock)."),
             ("What are the signals based on?", "We combine several kinds of price data: how far and how fast a stock has moved, how much it normally swings, and whether a move is starting to turn."),
             ("When do new signals appear?", "Once per trading day, usually within a few hours of the US market close."),
             ("Are the signals free?", "Yes. You can see all of them without an account. Sign in to follow stocks and get [email alerts](feature:mine)."),

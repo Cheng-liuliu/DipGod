@@ -144,11 +144,12 @@ NBER = [("1980-01", "1980-07"), ("1981-07", "1982-11"), ("1990-07", "1991-03"), 
         ("2007-12", "2009-06"), ("2020-02", "2020-04")]
 
 
-def plot(pts, name, unit="", dec=1, zones=(), recessions=False, base=None, lo=None, hi=None, caption=""):
+def plot(pts, name, unit="", dec=1, zones=(), recessions=False, base=None, lo=None, hi=None, caption="", steps=600, marks=()):
     """A line over time. zones: (from, to, class) bands in which the line changes colour. Axis labels are
-    HTML, so they keep their size when the drawing is stretched to the width of the page."""
-    if len(pts) > 1400:                       # the low and the high of each step keep every spike
-        k, thin = math.ceil(len(pts) / 600), []
+    HTML, so they keep their size when the drawing is stretched to the width of the page.
+    marks: (day, "buy" or "sell") on days that are in pts."""
+    if len(pts) > steps * 2 + 200:                       # the low and the high of each step keep every spike
+        k, thin = math.ceil(len(pts) / steps), []
         for i in range(0, len(pts), k):
             part = pts[i:i + k]
             thin += sorted({tuple(min(part, key=lambda p: p[1])), tuple(max(part, key=lambda p: p[1]))})
@@ -184,20 +185,22 @@ def plot(pts, name, unit="", dec=1, zones=(), recessions=False, base=None, lo=No
     grid = labels = ""
     for v in ticks(lo, hi):
         grid += f'<line x1="0" x2="1000" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>'
-        labels += f'<span style="top:{Y(v) / 3:.1f}%">{v:g}{unit}</span>'
+        labels += f'<span style="top:{Y(v) / 3:.1f}%">{f"{v:,.6f}".rstrip("0").rstrip(".")}{unit}</span>'
     first, last = dt.date.fromordinal(xs[0]).year, dt.date.fromordinal(xs[-1]).year
     step = max(1, math.ceil((last - first) / 6))
     if step > 2:
-        step = next(s for s in (5, 10, 20) if s >= step)
+        step = next(s for s in (5, 10, 20, 50) if s >= step)
     years = ""
     for y in range(first + 1, last + 1):
         x = X(dt.date(y, 1, 1).toordinal()) / 10
         if y % step == 0 and 3 < x < 97:
             years += f'<span style="left:{x:.1f}%">{y}</span>'
+    at = dict(zip((p[0] for p in pts), zip(xs, ys)))
+    signs = "".join(f'<i class="ct-mark {side}" style="left:{X(at[d][0]) / 10:.2f}%;top:{Y(at[d][1]) / 3:.2f}%">{"B" if side == "buy" else "S"}</i>' for d, side in marks)
     data = json.dumps([[x - xs[0] for x in xs], [round(y, dec + 1) for y in ys]], separators=(",", ":"))
     return (f'<figure class="ct-plot" data-from="{pts[0][0]}" data-unit="{unit}" data-dec="{dec}" data-lo="{lo:.4f}" data-hi="{hi:.4f}">'
             f'<div class="ct-in"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="{esc(name)}">'
-            f'<g class="grid">{grid}</g>{under}<path class="ln" d="{line}"/>{over}</svg><b class="wm">DipGod.com</b><div class="ct-y">{labels}</div></div>'
+            f'<g class="grid">{grid}</g>{under}<path class="ln" d="{line}"/>{over}</svg><b class="wm">DipGod.com</b>{signs}<div class="ct-y">{labels}</div></div>'
             f'<div class="ct-x">{years}</div><script type="application/json">{data}</script>'
             + (f"<figcaption>{caption}</figcaption>" if caption else "") + "</figure>")
 
@@ -241,6 +244,43 @@ def b_signals():
     rows = [[stock(t, n[t]), f'<em class="sig-tag {"up" if r["rows"][t][1] == "buy" else "down"}">{r["rows"][t][1].capitalize()}</em>',
              day(r["rows"][t][0]), f'{r["rows"][t][3]:,.2f}'] for t in sorted(top, key=lambda t: r["rows"][t][0], reverse=True)]
     return window("Latest signals", f'{len(r["rows"])} in the past month', table(["Stock", "Signal", "~Date", "*Price"], rows))
+
+
+def marked(t, since, until="9999"):
+    """A company's price with every signal it was given."""
+    path = os.path.join(SITE, "data", "px", f"{t}.js")
+    rows = pxstore.read(path)
+    with open(path, encoding="utf-8") as f:
+        sides = [[int(i) for i in x.split(",") if i] for x in re.search(r'"s":\[\[([\d,]*)\],\[([\d,]*)\]\]', f.read()).groups()]
+    pts = [r[:2] for r in rows if since <= r[0] <= until]
+    signs = sorted((rows[i][0], side) for side, idx in zip(("buy", "sell"), sides) for i in idx if since <= rows[i][0] <= until)
+    return window(stock(t, names().get(t, t)), "Buy (B) and sell (S) signals", plot(pts, f"{t} share price with buy and sell signals", dec=2, marks=signs))
+
+
+def b_known():
+    """The 20 largest companies: the last signal of each, and the price since."""
+    n, last = names(), load("last_signals")["rows"]
+    top = sorted((s for s in load("screener")["stocks"] if s["t"] in last and s.get("cap")), key=lambda s: -s["cap"])
+    seen, rows = set(), []
+    for s in top:
+        name = n[s["t"]]
+        if name.split()[0] in seen:              # one share class of a company is enough
+            continue
+        seen.add(name.split()[0])
+        d, side, px, ch = last[s["t"]]
+        rows.append([stock(s["t"], name), f'<em class="sig-tag {"up" if side == "buy" else "down"}">{side.capitalize()}</em>', day(d), f"{px:,.2f}", later(ch)])
+        if len(rows) == 20:
+            break
+    return table(["Stock", "Last signal", "*Date", "*Price then", "Since"], rows)
+
+
+def b_near():
+    """How close signals come to the turn, against a day picked at random."""
+    e = load("screener_evidence")["near"]
+    rows = "".join(f'<div><span>{a}</span>{bar(e[k], 100, cls=c)}<b>{e[k]}%</b></div>' for a, k, c in (
+        ("Buy signals within 10% of the low", "buy", "up"), ("Any day within 10% of the low", "any_buy", "ink"),
+        ("Sell signals within 10% of the high", "sell", "down"), ("Any day within 10% of the high", "any_sell", "ink")))
+    return window("Distance from the lowest and highest price", "3 months before and after", f'<div class="ct-near">{rows}</div>')
 
 
 def b_wins():
@@ -742,6 +782,8 @@ BLOCKS = {      # name in the text -> what it draws
     "recent_falls": b_recent_falls, "drawdown": b_drawdown,
     "events_dip": lambda: events(("any", "off10", "off20", "drop3", "vix30")),
     "events_fall": lambda: events(("any", "off10", "off20")),
+    "known": b_known, "near": b_near, "marked_amzn": lambda: marked("AMZN", "2021-09"), "marked_intc": lambda: marked("INTC", "2022-01"),
+    "marked_pypl": lambda: marked("PYPL", "2021-06"),
     "falls_table": b_falls, "sheet": b_pattern_sheet, "dips": b_dips, "bears": b_bears, "spikes": b_spikes, "stock_falls": b_stock_falls, "inversions": b_inversions,
     "sector_years": b_sector_years, "panics": b_panics, "berkshire_moves": b_berkshire_moves, "filer_moves": b_filer_moves,
     "clusters": b_clusters, "clusters_past": b_clusters_past,
@@ -774,7 +816,9 @@ def values():
     buff = next(f for f in h["filers"] if f["id"] == "berkshire")
     vd = daily("vix")
     high, low = max(vd, key=lambda x: x[1]), min(vd, key=lambda x: x[1])
+    near = load("screener_evidence")["near"]
     v = {
+        "near_buy": near["buy"], "near_sell": near["sell"], "near_any": near["any_buy"], "near_any_high": near["any_sell"],
         "stocks": f'{st["instruments"]:,}', "equities": f'{st["equities"]:,}', "indicators": st["indicators"], "filers": len(h["filers"]),
         "signals_month": len(load("recent")["rows"]), "score": f'{load("catalog")["composite"]["score"]:.0f}',
         "falls": p["stats"]["n"], "falls20": p["stats"]["worst20"], "fall_mid": f'{-p["stats"]["medDepth"]:.0f}%', "fall_days": p["stats"]["medDays"],
