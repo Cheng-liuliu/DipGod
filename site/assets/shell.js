@@ -102,8 +102,8 @@
       pick(document.activeElement);
     });
     draw();
-    // names of the themes follow the language
-    if (icons) $("lang").addEventListener("change", function () { setTimeout(draw); });
+    // names of the themes follow the language, which can also change with the account
+    document.addEventListener("dipgod:lang", draw);
   }
 
   document.addEventListener("DOMContentLoaded", function () {

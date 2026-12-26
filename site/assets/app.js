@@ -436,7 +436,8 @@
     const m = { l: cmpInd && !rebased ? Math.ceil(textW(nf(Math.max(...cvals.filter((v) => v != null), 0) * 1.08, Math.max(...cvals.filter((v) => v != null), 0) >= 100 ? 0 : 2), 11.5)) + 14 : 2, t: cmpInd ? 34 : 14, b: 30,
                 r: (rebased ? Math.max(wide(lo), wide(hi)) : Math.max(40, tagW(lo), tagW(hi), tagW(vals[vals.length - 1]))) + 6 };
     const pw = W - m.l - m.r, ph = H - m.t - m.b;
-    const pad = (hi - lo) * 0.08 || 1;
+    const room = opts.markers && opts.markers.length ? ZN.ROOM / Math.max(80, ph - ZN.ROOM * 2) : 0;
+    const pad = (hi - lo) * Math.max(0.08, room) || 1;
     lo -= pad; hi += pad;
     if (zones.length) [lo, hi] = ZN.reach(zones, lo, hi);
     if (opts.lo != null) { lo = opts.lo; hi = opts.hi; }
@@ -552,23 +553,14 @@
         `<path d="M${g.level.map(([d, v]) => xy([X(at(d)), Y(v)])).join("L")}" fill="none" stroke="${C.alt}" stroke-width="1.6"/>`;
     });
 
-    // signals are triangles, not dots: buy points up from below the price,
-    // sell points down from above it, so the marker never hides the candle
+    // buys sit below the price and sells above it, so a marker never hides the line
     if (opts.markers && opts.markers.length) {
       const byDate = {};
       pts.forEach((q, i) => { byDate[q[0]] = i; });
-      opts.markers.forEach((mk) => {
-        const i = byDate[mk.d];
-        if (i == null) return;
-        const mx = X(i), my = Y(pts[i][1]);
-        const sell = mk.type === "sell";
-        const col = sell ? C.bear : C.bull;
-        const apex = Math.max(m.t + 2, Math.min(m.t + ph - 2, my + (sell ? -7 : 7)));
-        const base = Math.max(m.t + 2, Math.min(m.t + ph - 2, my + (sell ? -17 : 17)));
-        s += `<polygon points="${mx.toFixed(1)},${apex.toFixed(1)} ${(mx - 5).toFixed(1)},${base.toFixed(1)} ` +
-          `${(mx + 5).toFixed(1)},${base.toFixed(1)}" fill="${col}" stroke="${C.halo}" stroke-width="1.2" ` +
-          `stroke-linejoin="round" opacity=".95"><title>${fullDay(mk.d)} · ${esc(t(sell ? "scr.sell" : "scr.buy"))}</title></polygon>`;
-      });
+      s += ZN.pins(opts.markers.filter((mk) => byDate[mk.d] != null).map((mk) => ({
+        x: X(byDate[mk.d]), y: Y(pts[byDate[mk.d]][1]), side: mk.type,
+        title: `${fullDay(mk.d)} · ${esc(t(mk.type === "sell" ? "scr.sell" : "scr.buy"))}`
+      })), zbox);
     }
 
     /* ticks are evenly spaced in TIME, not in point count. Long ranges get
@@ -2647,7 +2639,7 @@
       if (l.code === loc) o.selected = true;
       sel.appendChild(o);
     });
-    sel.addEventListener("change", (e) => setLocale(e.target.value));
+    sel.addEventListener("change", (e) => { setLocale(e.target.value); window.DIPGOD_ACCOUNT.language(e.target.value); });
 
     renderAll();
 
@@ -2723,7 +2715,7 @@
   window.DIPGOD_APP = {
     t: t, rows: () => SCR_ROWS, hits: stockHits, last: lastSignal, sigCell: (g) => sigCell(g),
     logo: (tk) => logo(tk), stockCell: stockCell, nf: nf, pctS: pctS, clsOf: clsOf, spark: (s) => sparkline(s.spark, { tone: sparkTone(s.spark) }),
-    esc: esc, lang: () => loc, chartInk: chartInk, rangeButtons: rangeButtons, fitText: fitText, textW: textW, heatBg: heatBg, loadPx: loadPx,
+    esc: esc, lang: () => loc, setLang: (l) => { $("#lang").value = l; setLocale(l); }, chartInk: chartInk, rangeButtons: rangeButtons, fitText: fitText, textW: textW, heatBg: heatBg, loadPx: loadPx,
     ind: (id) => BY_ID[id], indName: indName, lazyLoad: lazyLoad, shortDay: shortDay, sectorName: sectorName,
     open: (tk) => { const s = SCR_ROWS.find((x) => x.t === tk); if (s) openStockModal(s); }
   };

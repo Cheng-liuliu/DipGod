@@ -35,16 +35,90 @@
     }
   };
 
-  /* The workspace opens in the language chosen here. Someone who has never chosen gets the
-     language of the page they came in on; nobody is sent to another page. */
+  /* The workspace opens in the language chosen here; someone who has never chosen gets the language of
+     the page they came in on. Signed-in people see every page in their account's language. Everyone
+     else stays where they are, with a tip by the globe when the browser speaks another language. */
+  var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://" + location.hostname + ":8787" : location.hostname === "dipgod.com" ? "https://api.dipgod.com" : null;
+  var NEW_KEY = "dipgod.lang.new", TIP_KEY = "dipgod.lang.tip";
+  function item(k, v) {
+    try {
+      if (v === undefined) return localStorage.getItem(k);
+      if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+    } catch (e) { /* private mode */ }
+    return null;
+  }
+  var leaf = function (path) { return path.split("/").pop().replace(/^index\.html$/, ""); };
+
   function language() {
-    var box = document.querySelector(".lp-lang");
-    var save = function (l) { try { localStorage.setItem(LANG_KEY, l); } catch (e) { /* private mode */ } };
-    try { if (lang !== "en" && !localStorage.getItem(LANG_KEY)) save(lang); } catch (e) { /* private mode */ }
+    var box = document.querySelector(".lp-lang"), member = false;
+    try { member = !!JSON.parse(item("dipgod.watch")).owner; } catch (e) { /* no list here */ }
+    if (lang !== "en" && !item(LANG_KEY)) item(LANG_KEY, lang);
     if (!box) return;
-    box.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) save(a.lang); });
+    // this page in language l, or null where there is only an English one
+    var twin = function (l) {
+      return [].filter.call(box.querySelectorAll("div a"), function (a) { return a.lang === l && leaf(a.pathname) === leaf(location.pathname); })[0] || null;
+    };
+    var go = function (l) { var a = l && l !== lang && twin(l); if (a) location.replace(a.href + location.search + location.hash); return !!a; };
+    var send = function (l) {
+      fetch(API + "/settings", { method: "PUT", credentials: "include", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang: l }) })
+        .then(function (r) { if (r.ok && item(LANG_KEY) === l) item(NEW_KEY, null); }).catch(function () { /* the next page sends it */ });
+    };
+    box.addEventListener("click", function (e) {
+      var a = e.target.closest("a");
+      if (!a) return;
+      item(LANG_KEY, a.lang);
+      item(TIP_KEY, "off");
+      if (member && API) { item(NEW_KEY, "1"); send(a.lang); }
+    });
     document.addEventListener("click", function (e) { if (!box.contains(e.target)) box.open = false; });
     box.addEventListener("keydown", function (e) { if (e.key === "Escape") { box.open = false; box.firstElementChild.focus(); } });
+    if (!member || !API) return tip(box, twin);
+    if (item(NEW_KEY)) send(item(LANG_KEY));
+    else {
+      // changed on another device? asked once a visit
+      var asked = null;
+      try { asked = sessionStorage.getItem("dipgod.me"); sessionStorage.setItem("dipgod.me", "1"); } catch (e) { /* private mode */ }
+      if (!asked) fetch(API + "/me", { credentials: "include" }).then(function (r) { return r.json(); }).then(function (r) {
+        if (!r.user || !r.user.lang || item(NEW_KEY)) return;
+        item(LANG_KEY, r.user.lang);
+        go(r.user.lang);
+      }).catch(function () { /* offline */ });
+    }
+    go(item(LANG_KEY));
+  }
+
+  /* in the browser's language, as the visitor may not read this page's */
+  var TIP = {
+    en: ["DipGod is available in English", "View in English", "Close"], "zh-TW": ["DipGod 有繁體中文版", "切換為繁體中文", "關閉"],
+    ja: ["DipGod は日本語でも見られます", "日本語で見る", "閉じる"], ko: ["DipGod을 한국어로도 볼 수 있습니다", "한국어로 보기", "닫기"],
+    de: ["DipGod gibt es auch auf Deutsch", "Auf Deutsch ansehen", "Schließen"], fr: ["DipGod existe aussi en français", "Voir en français", "Fermer"],
+    nl: ["DipGod is er ook in het Nederlands", "In het Nederlands bekijken", "Sluiten"], es: ["DipGod también está en español", "Ver en español", "Cerrar"]
+  };
+  function tip(box, twin) {
+    if (item(TIP_KEY)) return;
+    var want = (navigator.languages || [navigator.language || ""]).map(function (l) {
+      l = l.toLowerCase().split("-")[0];
+      return l === "zh" ? "zh-TW" : l;
+    }).filter(function (l) { return TIP[l]; })[0], a = want && want !== lang && twin(want);
+    if (!a) return;
+    var el = document.createElement("div"), w = TIP[want];
+    el.className = "lang-tip";
+    el.lang = want;
+    el.innerHTML = "<p>" + w[0] + '</p><a class="btn btn-primary btn-sm" href="' + a.getAttribute("href") + '">' + w[1] + '</a><button type="button" class="btn btn-icon btn-ghost" aria-label="' + w[2] + '"><svg class="i"><use href="#i-x"></use></svg></button>';
+    box.after(el);
+    var place = function () {
+      // the pointer stays under the globe wherever the bar puts it
+      var g = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+      el.style.setProperty("--at", Math.round(r.right - g.left - g.width / 2) + "px");
+    };
+    var close = function () { el.remove(); removeEventListener("resize", place); };
+    place();
+    addEventListener("resize", place);
+    el.addEventListener("click", function (e) {
+      if (e.target.closest("button")) { item(TIP_KEY, "off"); close(); }
+      else if (e.target.closest("a")) { item(TIP_KEY, "off"); item(LANG_KEY, want); }
+    });
+    box.addEventListener("toggle", function () { if (box.open) close(); });
   }
 
   /* Features opens a full-width panel under the bar: on hover with a short delay before it closes, on
@@ -63,8 +137,8 @@
       btn.setAttribute("aria-expanded", String(on));
       burger.setAttribute("aria-expanded", String(on));
       document.body.style.overflow = on && phone.matches ? "hidden" : "";
-      // on the homepage a strip runs above the bar: the menu starts where the bar is now
-      if (on) bar.style.setProperty("--nav-top", Math.round(bar.getBoundingClientRect().top + bar.firstElementChild.offsetHeight) + "px");
+      // on phones the menu starts under the strip and the bar
+      if (on) bar.style.setProperty("--nav-top", Math.round(bar.querySelector(".lp-nav-in").getBoundingClientRect().bottom) + "px");
     }
     var hover = function (el, type, fn) {
       el.addEventListener(type, function (e) { if (e.pointerType === "mouse" && !phone.matches) fn(); });
@@ -105,7 +179,7 @@
     if (!rows.length) { el.hidden = true; return; }
     var row = function (copy) {
       return '<div' + (copy ? ' aria-hidden="true"' : "") + ">" + rows.map(function (r) {
-        return '<a href="' + app + "#/overview?s=" + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"' + (copy ? ' tabindex="-1"' : "") + "><b>" + esc(r[0]) + '</b><i class="' + (r[2] > 0 ? "up" : "down") + '">' + (r[2] > 0 ? "+" : "−") + Math.abs(r[2]) + "%</i><span>" +
+        return '<a href="' + app + "#/overview?s=" + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"' + (copy ? ' tabindex="-1"' : "") + '><em class="' + r[1] + '" aria-hidden="true">' + (r[1] === "buy" ? "B" : "S") + "</em><b>" + esc(r[0]) + '</b><i class="' + (r[2] > 0 ? "up" : "down") + '">' + (r[2] > 0 ? "+" : "−") + Math.abs(r[2]) + "%</i><span>" +
           esc(T("after " + r[1] + " signal")) + "</span></a>";
       }).join("") + "</div>";
     };

@@ -51,16 +51,16 @@ Crypto
 Holdings
 Insiders
 Research
-The whole market in one score
+Is the market bullish or bearish today?
 Good times to buy and sell
 Breakouts with a price target
 Your watchlist, with email alerts
 Rates, inflation, jobs and volatility
-Where the money is moving
-Major indices and currencies
-Fear, greed and Bitcoin
-What the biggest investors own
-What company bosses buy and sell
+Best and worst sectors today
+World stock markets and currencies
+Crypto Fear and Greed Index
+What Buffett and top funds buy
+When CEOs buy their own stock
 Every market crash since 1928
 All indicators`,
     "zh-TW": `登入
@@ -111,16 +111,16 @@ DipGod 免費，不註冊也能用。用 Google 登入後，自選股會在所�
 持倉
 內部人
 研究
-一個分數看懂整個市場
+今天股市偏多還是偏空？
 相對較好的買點和賣點
 剛突破的股票，附目標價
 自選清單與郵件提醒
 利率、通膨、就業與波動率
-資金正流向哪裡
-主要指數與匯率
-恐懼、貪婪與比特幣
-頂級投資人持有什麼
-公司高層買賣了什麼
+今天最強與最弱的板塊
+全球股市與匯率
+加密貨幣恐懼與貪婪指數
+巴菲特與頂級基金買了什麼
+執行長何時買進自家股票
 1928 年以來的每次大跌
 所有指標`,
     ja: `ログイン
@@ -171,16 +171,16 @@ DipGod は無料で、アカウントなしでも使えます。Google でログ
 保有銘柄
 インサイダー
 リサーチ
-市場全体をひとつのスコアで
+今日の相場は強気か弱気か
 買い時と売り時
 目標価格つきのブレイクアウト
 ウォッチリストとメール通知
 金利、物価、雇用、変動率
-資金の向かう先
-主要指数と為替
-恐怖、強欲、ビットコイン
-大口投資家の保有銘柄
-経営陣の自社株売買
+好調なセクターと不調なセクター
+世界の株価指数と為替
+仮想通貨の恐怖強欲指数
+バフェットや有力ファンドの売買
+CEO が自社株を買ったとき
 1928年以降のすべての暴落
 すべての指標`,
     ko: `로그인
@@ -231,16 +231,16 @@ DipGod은 무료이며 계정 없이도 쓸 수 있습니다. Google로 로그�
 보유 종목
 내부자
 리서치
-시장 전체를 점수 하나로
+오늘 시장은 강세일까, 약세일까
 사고팔기 좋은 시점
 목표가가 있는 돌파 종목
 관심 종목과 이메일 알림
 금리, 물가, 고용, 변동성
-돈이 움직이는 곳
-주요 지수와 환율
-공포, 탐욕, 비트코인
-큰손들이 보유한 종목
-경영진의 자사주 매매
+오늘 강한 섹터와 약한 섹터
+세계 증시와 환율
+암호화폐 공포·탐욕 지수
+버핏과 유명 펀드가 산 종목
+CEO가 자사주를 살 때
 1928년 이후 모든 폭락
 모든 지표`,
     de: `Anmelden
@@ -291,16 +291,16 @@ Krypto
 Bestände
 Insider
 Research
-Der ganze Markt in einer Zahl
+Ist der Markt heute bullisch oder bärisch?
 Gute Zeitpunkte zum Kaufen und Verkaufen
 Ausbrüche mit Kursziel
 Deine Watchlist mit E-Mail-Alarm
 Zinsen, Inflation, Jobs und Volatilität
-Wohin das Geld fließt
-Wichtige Indizes und Währungen
-Angst, Gier und Bitcoin
-Was die größten Investoren halten
-Was Firmenchefs kaufen und verkaufen
+Die stärksten und schwächsten Sektoren
+Weltbörsen und Währungen
+Krypto Fear and Greed Index
+Was Buffett und Top-Fonds kaufen
+Wenn CEOs eigene Aktien kaufen
 Jeder Börsencrash seit 1928
 Alle Indikatoren`,
     fr: `Se connecter
@@ -351,16 +351,16 @@ Crypto
 Portefeuilles
 Initiés
 Recherche
-Tout le marché en un score
+Le marché est-il haussier ou baissier ?
 Les bons moments pour acheter et vendre
 Des cassures avec objectif de cours
 Votre liste, avec alertes e-mail
 Taux, inflation, emploi et volatilité
-Là où va l'argent
-Grands indices et devises
-Peur, avidité et Bitcoin
-Ce que détiennent les grands investisseurs
-Ce que les dirigeants achètent et vendent
+Les secteurs les plus forts et les plus faibles
+Bourses mondiales et devises
+Indice Fear and Greed crypto
+Ce qu'achètent Buffett et les grands fonds
+Quand les PDG achètent leurs actions
 Chaque krach depuis 1928
 Tous les indicateurs`,
     nl: `Inloggen
@@ -411,16 +411,16 @@ Crypto
 Posities
 Insiders
 Onderzoek
-De hele markt in één score
+Is de markt vandaag bullish of bearish?
 Goede momenten om te kopen en verkopen
 Uitbraken met een koersdoel
 Je watchlist, met e-mailalerts
 Rente, inflatie, banen en volatiliteit
-Waar het geld naartoe gaat
-Grote indices en valuta
-Angst, hebzucht en Bitcoin
-Wat de grootste beleggers bezitten
-Wat bestuurders kopen en verkopen
+De sterkste en zwakste sectoren
+Wereldwijde beurzen en valuta
+Crypto Fear and Greed Index
+Wat Buffett en topfondsen kopen
+Als CEO's eigen aandelen kopen
 Elke beurskrach sinds 1928
 Alle indicatoren`,
     es: `Iniciar sesión
@@ -471,16 +471,16 @@ Cripto
 Carteras
 Directivos
 Análisis
-Todo el mercado en una cifra
+¿El mercado está alcista o bajista hoy?
 Buenos momentos para comprar y vender
 Rupturas con precio objetivo
 Tu lista, con alertas por correo
 Tipos, inflación, empleo y volatilidad
-Hacia dónde va el dinero
-Principales índices y divisas
-Miedo, codicia y Bitcoin
-Qué tienen los grandes inversores
-Qué compran y venden los directivos
+Los sectores más fuertes y más débiles
+Bolsas mundiales y divisas
+Índice de miedo y codicia cripto
+Qué compran Buffett y los grandes fondos
+Cuando los CEO compran sus acciones
 Todos los desplomes desde 1928
 Todos los indicadores`
   };

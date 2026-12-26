@@ -21,6 +21,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <a class="skip" href="#main" data-l="a11y.skip">Skip to content</a>
 
 <header class="lp-nav">
+  <div class="tape" data-wins></div>
   <div class="lp-wrap lp-nav-in">
     <a class="lp-brand" href="index.html"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/><path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg><b>DipGod</b></a>
     <nav class="lp-links" aria-label="Main">
@@ -41,19 +42,19 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <div class="nav-cols" id="navCols">
 <div><h3 data-l="n.g.main">Essentials</h3>
 <a href="features/buy-sell-signals.html"><svg class="i"><use href="#i-target"></use></svg><span><b data-l="n.screener">Signals</b><small data-l="d.screener">Good times to buy and sell</small></span></a>
-<a href="features/stock-market-sentiment.html"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span><b data-l="n.overview">Overview</b><small data-l="d.overview">The whole market in one score</small></span></a>
+<a href="features/stock-market-sentiment.html"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span><b data-l="n.overview">Overview</b><small data-l="d.overview">Is the market bullish or bearish today?</small></span></a>
 <a href="features/chart-patterns.html"><svg class="i"><use href="#i-chart-line"></use></svg><span><b data-l="n.patterns">Chart patterns</b><small data-l="d.patterns">Breakouts with a price target</small></span></a>
 <a href="features/stock-alerts.html"><svg class="i"><use href="#i-star"></use></svg><span><b data-l="n.mine">My stocks</b><small data-l="d.mine">Your watchlist, with email alerts</small></span></a>
 </div>
 <div><h3 data-l="n.g.market">Market</h3>
 <a href="features/market-indicators.html"><svg class="i"><use href="#i-activity"></use></svg><span><b data-l="n.indicators">Indicators</b><small data-l="d.indicators">Rates, inflation, jobs and volatility</small></span></a>
-<a href="features/sector-rotation.html"><svg class="i"><use href="#i-grid-3x3"></use></svg><span><b data-l="n.sectors">Sectors</b><small data-l="d.sectors">Where the money is moving</small></span></a>
-<a href="features/global-markets.html"><svg class="i"><use href="#i-globe"></use></svg><span><b data-l="n.global">Global</b><small data-l="d.global">Major indices and currencies</small></span></a>
-<a href="features/crypto-fear-greed-index.html"><svg class="i"><use href="#i-bitcoin"></use></svg><span><b data-l="n.crypto">Crypto</b><small data-l="d.crypto">Fear, greed and Bitcoin</small></span></a>
+<a href="features/sector-rotation.html"><svg class="i"><use href="#i-grid-3x3"></use></svg><span><b data-l="n.sectors">Sectors</b><small data-l="d.sectors">Best and worst sectors today</small></span></a>
+<a href="features/global-markets.html"><svg class="i"><use href="#i-globe"></use></svg><span><b data-l="n.global">Global</b><small data-l="d.global">World stock markets and currencies</small></span></a>
+<a href="features/crypto-fear-greed-index.html"><svg class="i"><use href="#i-bitcoin"></use></svg><span><b data-l="n.crypto">Crypto</b><small data-l="d.crypto">Crypto Fear and Greed Index</small></span></a>
 </div>
 <div><h3 data-l="n.g.ref">Reference</h3>
-<a href="features/13f-holdings.html"><svg class="i"><use href="#i-briefcase"></use></svg><span><b data-l="n.holdings">Holdings</b><small data-l="d.holdings">What the biggest investors own</small></span></a>
-<a href="features/insider-trading.html"><svg class="i"><use href="#i-users"></use></svg><span><b data-l="n.insiders">Insiders</b><small data-l="d.insiders">What company bosses buy and sell</small></span></a>
+<a href="features/13f-holdings.html"><svg class="i"><use href="#i-briefcase"></use></svg><span><b data-l="n.holdings">Holdings</b><small data-l="d.holdings">What Buffett and top funds buy</small></span></a>
+<a href="features/insider-trading.html"><svg class="i"><use href="#i-users"></use></svg><span><b data-l="n.insiders">Insiders</b><small data-l="d.insiders">When CEOs buy their own stock</small></span></a>
 <a href="features/stock-market-crashes.html"><svg class="i"><use href="#i-book-open"></use></svg><span><b data-l="n.research">Research</b><small data-l="d.research">Every market crash since 1928</small></span></a>
 </div>
 </div>
@@ -73,7 +74,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <p>DipGod uses Google Analytics to see which pages are read and where visitors come from. It sets cookies (names starting with <code>_ga</code>, kept for up to two years) that tell a returning browser from a new one, and sends Google the pages you open, your approximate location, and your device and browser type. Your email address, watchlist and holdings are not sent. Ad features are off, and DipGod shows no ads. To opt out, block cookies for this site or install <a href="https://tools.google.com/dlpage/gaoptout">Google's opt-out add-on</a>.</p>
 <h2>With an account</h2>
 <p>You sign in with Google. DipGod receives and stores your Google account ID and email address. It does not get your password, contacts, or access to your mail or files. It also stores:</p>
-<p>· the stocks on your watchlist;<br>· the holdings you enter by hand: ticker, units and average cost;<br>· your alert setting and email language;<br>· a sign-in cookie, which lasts 30 days and is stored on our side only as a hash;<br>· if you connect a broker, an encrypted access key for that connection.</p>
+<p>· the stocks on your watchlist;<br>· the holdings you enter by hand: ticker, units and average cost;<br>· your alert setting and the language you chose;<br>· a sign-in cookie, which lasts 30 days and is stored on our side only as a hash;<br>· if you connect a broker, an encrypted access key for that connection.</p>
 <p>This data is used only to sign you in, sync your watchlist and holdings, send the alerts you asked for and show your holdings. It is not sold and not used for advertising.</p>
 <h2>Broker connections</h2>
 <p>Connecting a broker is optional and read-only. You connect through <a href="https://snaptrade.com/">SnapTrade</a>, so DipGod never sees your broker login and cannot trade or move money. Broker holdings are fetched when you open the My stocks page and are not stored by DipGod. SnapTrade holds the connection and account data under its own privacy policy.</p>
@@ -104,7 +105,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     </div>
     <div class="lp-legalese"><p>© <span data-year>2026</span> DipGod. <span data-l="f.rights">All rights reserved.</span></p><p data-l="footer.disc">For research and learning only. Not investment advice.</p></div>
   </div>
-  <div class="tape" data-wins></div>
 </footer>
 
 <script src="assets/icons.js"></script>

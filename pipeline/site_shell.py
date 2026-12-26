@@ -131,6 +131,7 @@ def header(root="", path="index.html"):
         cols += f'<div><h3 data-l="n.g.{g}">{W["n.g." + g]}</h3>\n{items}</div>\n'
     links = "".join(link(root + href, key) for key, _, href, on in LINKS if on)
     return f"""<header class="lp-nav">
+  <div class="tape" data-wins></div>
   <div class="lp-wrap lp-nav-in">
     <a class="lp-brand" href="{root}index.html">{MARK}<b>DipGod</b></a>
     <nav class="lp-links" aria-label="Main">
@@ -176,7 +177,6 @@ def footer(root=""):
     </div>
     <div class="lp-legalese"><p>© <span data-year>2026</span> DipGod. <span data-l="f.rights">{W["f.rights"]}</span></p><p data-l="footer.disc">{W["footer.disc"]}</p></div>
   </div>
-  <div class="tape" data-wins></div>
 </footer>"""
 
 

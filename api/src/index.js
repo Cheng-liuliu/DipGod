@@ -69,7 +69,7 @@ async function holdings(env, id) {
 
 async function me(env, u) {
   const out = { features: features(env), user: null };
-  if (u) out.user = { id: u.id, email: u.email, alerts: !!u.alerts, broker: !!u.broker_key, watchlist: await watchlist(env, u.id), holdings: await holdings(env, u.id) };
+  if (u) out.user = { id: u.id, email: u.email, lang: u.lang_set ? u.lang : null, alerts: !!u.alerts, broker: !!u.broker_key, watchlist: await watchlist(env, u.id), holdings: await holdings(env, u.id) };
   return out;
 }
 
@@ -177,6 +177,7 @@ const signedIn = {
     if (b.lang !== undefined) {
       if (!Object.hasOwn(MAIL, b.lang)) throw new HttpError(400, "bad_lang");
       user.lang = b.lang;
+      user.lang_set = 1;
     }
     if (b.alerts !== undefined) {
       if (typeof b.alerts !== "boolean") throw new HttpError(400, "bad_alerts");
@@ -187,8 +188,8 @@ const signedIn = {
       }
       user.alerts = b.alerts ? 1 : 0;
     }
-    await env.DB.prepare("UPDATE users SET lang = ?, alerts = ?, last_alert = ? WHERE id = ?").bind(user.lang, user.alerts, user.last_alert, user.id).run();
-    return { alerts: !!user.alerts };
+    await env.DB.prepare("UPDATE users SET lang = ?, lang_set = ?, alerts = ?, last_alert = ? WHERE id = ?").bind(user.lang, user.lang_set, user.alerts, user.last_alert, user.id).run();
+    return { alerts: !!user.alerts, lang: user.lang_set ? user.lang : null };
   },
 
   "GET /portfolio": async ({ env, user }) => { needBroker(env); return broker.portfolio(env, user); },

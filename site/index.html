@@ -40,9 +40,8 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <body class="lp">
 <a class="skip" href="#main" data-l="a11y.skip">Skip to content</a>
 
-<div class="tape" data-wins></div>
-
 <header class="lp-nav">
+  <div class="tape" data-wins></div>
   <div class="lp-wrap lp-nav-in">
     <a class="lp-brand" href="index.html"><svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/><path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg><b>DipGod</b></a>
     <nav class="lp-links" aria-label="Main">
@@ -63,19 +62,19 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <div class="nav-cols" id="navCols">
 <div><h3 data-l="n.g.main">Essentials</h3>
 <a href="features/buy-sell-signals.html"><svg class="i"><use href="#i-target"></use></svg><span><b data-l="n.screener">Signals</b><small data-l="d.screener">Good times to buy and sell</small></span></a>
-<a href="features/stock-market-sentiment.html"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span><b data-l="n.overview">Overview</b><small data-l="d.overview">The whole market in one score</small></span></a>
+<a href="features/stock-market-sentiment.html"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span><b data-l="n.overview">Overview</b><small data-l="d.overview">Is the market bullish or bearish today?</small></span></a>
 <a href="features/chart-patterns.html"><svg class="i"><use href="#i-chart-line"></use></svg><span><b data-l="n.patterns">Chart patterns</b><small data-l="d.patterns">Breakouts with a price target</small></span></a>
 <a href="features/stock-alerts.html"><svg class="i"><use href="#i-star"></use></svg><span><b data-l="n.mine">My stocks</b><small data-l="d.mine">Your watchlist, with email alerts</small></span></a>
 </div>
 <div><h3 data-l="n.g.market">Market</h3>
 <a href="features/market-indicators.html"><svg class="i"><use href="#i-activity"></use></svg><span><b data-l="n.indicators">Indicators</b><small data-l="d.indicators">Rates, inflation, jobs and volatility</small></span></a>
-<a href="features/sector-rotation.html"><svg class="i"><use href="#i-grid-3x3"></use></svg><span><b data-l="n.sectors">Sectors</b><small data-l="d.sectors">Where the money is moving</small></span></a>
-<a href="features/global-markets.html"><svg class="i"><use href="#i-globe"></use></svg><span><b data-l="n.global">Global</b><small data-l="d.global">Major indices and currencies</small></span></a>
-<a href="features/crypto-fear-greed-index.html"><svg class="i"><use href="#i-bitcoin"></use></svg><span><b data-l="n.crypto">Crypto</b><small data-l="d.crypto">Fear, greed and Bitcoin</small></span></a>
+<a href="features/sector-rotation.html"><svg class="i"><use href="#i-grid-3x3"></use></svg><span><b data-l="n.sectors">Sectors</b><small data-l="d.sectors">Best and worst sectors today</small></span></a>
+<a href="features/global-markets.html"><svg class="i"><use href="#i-globe"></use></svg><span><b data-l="n.global">Global</b><small data-l="d.global">World stock markets and currencies</small></span></a>
+<a href="features/crypto-fear-greed-index.html"><svg class="i"><use href="#i-bitcoin"></use></svg><span><b data-l="n.crypto">Crypto</b><small data-l="d.crypto">Crypto Fear and Greed Index</small></span></a>
 </div>
 <div><h3 data-l="n.g.ref">Reference</h3>
-<a href="features/13f-holdings.html"><svg class="i"><use href="#i-briefcase"></use></svg><span><b data-l="n.holdings">Holdings</b><small data-l="d.holdings">What the biggest investors own</small></span></a>
-<a href="features/insider-trading.html"><svg class="i"><use href="#i-users"></use></svg><span><b data-l="n.insiders">Insiders</b><small data-l="d.insiders">What company bosses buy and sell</small></span></a>
+<a href="features/13f-holdings.html"><svg class="i"><use href="#i-briefcase"></use></svg><span><b data-l="n.holdings">Holdings</b><small data-l="d.holdings">What Buffett and top funds buy</small></span></a>
+<a href="features/insider-trading.html"><svg class="i"><use href="#i-users"></use></svg><span><b data-l="n.insiders">Insiders</b><small data-l="d.insiders">When CEOs buy their own stock</small></span></a>
 <a href="features/stock-market-crashes.html"><svg class="i"><use href="#i-book-open"></use></svg><span><b data-l="n.research">Research</b><small data-l="d.research">Every market crash since 1928</small></span></a>
 </div>
 </div>
@@ -151,8 +150,8 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
 <section class="lp-sec" id="macro">
   <div class="lp-wrap">
-    <h2 data-l="mac.h">Indicators that move the market</h2>
-    <p class="lp-sub" data-l="mac.sub">Inflation, rates, jobs, housing, credit and valuation, with decades of history.</p>
+    <h2 data-l="mac.h">We track more than 130 indicators that move the market</h2>
+    <p class="lp-sub" data-l="mac.sub">Inflation, interest rates, jobs, the VIX, credit spreads and valuation in one place. New data shows up as it is released, on charts that go back decades.</p>
     <div class="mac-grid">
       <a href="indicators/cpi_yoy.html" data-ind="cpi_yoy"><span>US Inflation Rate (CPI)</span></a>
       <a href="indicators/fedfunds.html" data-ind="fedfunds"><span>Fed Funds Rate</span></a>
@@ -174,10 +173,10 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
 <section class="lp-sec grey" id="tools">
   <div class="lp-wrap">
-    <h2 data-l="mod.h">More stock and market data</h2>
+    <h2 data-l="mod.h">Insider trades, 13F holdings, sectors and more</h2>
     <div class="lp-cards">
       <a class="lp-card" href="features/stock-market-sentiment.html">
-        <h3 data-l="n.overview">Overview</h3><p data-l="d.overview">The whole market in one score</p>
+        <h3 data-l="n.overview">Overview</h3><p data-l="d.overview">Is the market bullish or bearish today?</p>
         <div class="pv" id="pvScore"></div>
       </a>
       <a class="lp-card" href="features/chart-patterns.html">
@@ -185,7 +184,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <div class="pv" id="pvPatterns"></div>
       </a>
       <a class="lp-card" href="features/insider-trading.html">
-        <h3 data-l="nav.insiders">Insiders</h3><p data-l="d.insiders">What company bosses buy and sell</p>
+        <h3 data-l="nav.insiders">Insiders</h3><p data-l="d.insiders">When CEOs buy their own stock</p>
         <div class="pv" id="pvInsiders"></div>
       </a>
       <a class="lp-card" href="app.html#/overview?s=AAPL">
@@ -193,19 +192,19 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <div class="pv" id="pvFin"></div>
       </a>
       <a class="lp-card" href="features/sector-rotation.html">
-        <h3 data-l="nav.sectors">Sectors</h3><p data-l="d.sectors">Where the money is moving</p>
+        <h3 data-l="nav.sectors">Sectors</h3><p data-l="d.sectors">Best and worst sectors today</p>
         <div class="pv" id="pvSectors"></div>
       </a>
       <a class="lp-card" href="features/global-markets.html">
-        <h3 data-l="nav.global">Global</h3><p data-l="d.global">Major indices and currencies</p>
+        <h3 data-l="nav.global">Global</h3><p data-l="d.global">World stock markets and currencies</p>
         <div class="pv" id="pvGlobal"></div>
       </a>
       <a class="lp-card" href="features/13f-holdings.html">
-        <h3 data-l="nav.holdings">Holdings</h3><p data-l="d.holdings">What the biggest investors own</p>
+        <h3 data-l="nav.holdings">Holdings</h3><p data-l="d.holdings">What Buffett and top funds buy</p>
         <div class="pv" id="pvHoldings"></div>
       </a>
       <a class="lp-card" href="features/crypto-fear-greed-index.html">
-        <h3 data-l="nav.crypto">Crypto</h3><p data-l="d.crypto">Fear, greed and Bitcoin</p>
+        <h3 data-l="nav.crypto">Crypto</h3><p data-l="d.crypto">Crypto Fear and Greed Index</p>
         <div class="pv" id="pvCrypto"></div>
       </a>
       <a class="lp-card" href="features/stock-market-crashes.html">
@@ -252,7 +251,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     </div>
     <div class="lp-legalese"><p>© <span data-year>2026</span> DipGod. <span data-l="f.rights">All rights reserved.</span></p><p data-l="footer.disc">For research and learning only. Not investment advice.</p></div>
   </div>
-  <div class="tape" data-wins></div>
 </footer>
 
 <button type="button" class="lp-top" id="toTop" aria-label="Back to top"><svg class="i"><use href="#i-arrow-up"></use></svg></button>

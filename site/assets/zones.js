@@ -95,5 +95,23 @@
     return '<text class="wm" x="' + ((x0 + x1) / 2).toFixed(1) + '" y="' + ((top + bottom) / 2 + size * .34).toFixed(1) + '" text-anchor="middle" style="font-size:' + size.toFixed(1) +
       'px;font-weight:700;letter-spacing:-.01em;fill:var(--ink);fill-opacity:.11">DipGod.com</text>';
   }
-  window.DIPGOD_ZONES = { mark: mark, of: of, hit: hit, name: name, reach: reach, paint: paint, labels: labels };
+  /* Buy and sell signals: a round B below the price or S above it, on a stem that ends in a dot at the
+     price. marks: [{x, y, side, title}]; two that would overlap stand at different heights. */
+  var ROOM = 38;               // pixels a scale leaves free above and below for them
+  function pins(marks, o) {
+    var each = (o.x1 - o.x0) / Math.max(1, marks.length), r = each >= 15 ? 9.5 : each >= 9 ? 8 : 6.5, n = function (v) { return v.toFixed(1); };
+    var last = {}, stems = "", heads = "";
+    marks.slice().sort(function (a, b) { return a.x - b.x; }).forEach(function (m) {
+      var k = m.side === "sell" ? -1 : 1, c = "var(--" + (k < 0 ? "bear" : "bull") + ")", y = m.y + k * (r + 9), p = last[m.side];
+      if (p && m.x - p.x < r * 2 + 1 && Math.abs(y - p.y) < r * 2 + 1) y = p.y + k * (r * 2 + 2);
+      if (k > 0 ? y > o.bottom - r : y < o.top + r) y = m.y + k * (r + 9);
+      y = Math.max(o.top + r - 6, Math.min(o.bottom - r + 6, y));
+      last[m.side] = { x: m.x, y: y };
+      stems += '<path d="M' + n(m.x) + "," + n(m.y) + "V" + n(y) + '" stroke="' + c + '" stroke-width="2"/><circle cx="' + n(m.x) + '" cy="' + n(m.y) + '" r="3.4" fill="' + c + '" stroke="var(--bg)" stroke-width="1.5"/>';
+      heads += "<g>" + (m.title ? "<title>" + m.title + "</title>" : "") + '<circle cx="' + n(m.x) + '" cy="' + n(y) + '" r="' + r + '" fill="' + c + '" stroke="var(--bg)" stroke-width="2"/>' +
+        '<text x="' + n(m.x) + '" y="' + n(y + r * .42) + '" text-anchor="middle" style="font-size:' + n(r * 1.2) + 'px;font-weight:700;fill:var(--pin)">' + (k < 0 ? "S" : "B") + "</text></g>";
+    });
+    return '<g class="mk">' + stems + heads + "</g>";
+  }
+  window.DIPGOD_ZONES = { pins: pins, ROOM: ROOM, mark: mark, of: of, hit: hit, name: name, reach: reach, paint: paint, labels: labels };
 })();

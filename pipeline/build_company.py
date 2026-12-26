@@ -67,6 +67,14 @@ def fits(r, px):
     return bool(day and r[7] and 0.6 < r[8] / r[7] / px[day] < 1.67)
 
 
+def moved(rows):
+    """Without shares someone sold to themselves: the same number bought and sold on one day, as when they go from
+    one of their trusts to another."""
+    key = lambda r: (r[2], r[3], round(r[7]))  # noqa: E731
+    both = {key(r) for r in rows if r[6] == "P"} & {key(r) for r in rows if r[6] == "S"}
+    return [r for r in rows if key(r) not in both]
+
+
 def months(rows, as_of):
     """Companies with at least one insider buying or selling, by month of filing."""
     got = {m: (b, s) for m, b, s in load_json(MONTHS_SEED, [])}
@@ -166,7 +174,7 @@ def main():
     old = {new: was for new, was in fi.PREDECESSOR.items()}
     by, fr = trades(as_of), frames()
     os.makedirs(CO, exist_ok=True)
-    win, big, done, with_fin, with_ins = {k: {} for k in WINDOWS}, [], set(), 0, 0
+    win, big, sold, done, with_fin, with_ins = {k: {} for k in WINDOWS}, [], [], set(), 0, 0
     day0 = dt.date.fromisoformat(as_of)
     kept, other = set(), set(load_json(os.path.join(RAW, "universe_target.json"), {}).get("not_common") or [])
     for s in sorted(stocks, key=lambda s: -(s.get("cap") or 0)):
@@ -175,7 +183,7 @@ def main():
             continue
         ids = [c] + ([old[c]] if c in old else [])
         px = {r[0]: r[1] for r in pxstore.read(os.path.join(SITE_DATA, "px", f"{t}.js"))[-300:]}
-        rows = [r for i in ids for r in by.get(i, []) if fits(r, px)]
+        rows = moved([r for i in ids for r in by.get(i, []) if fits(r, px)])
         out = company(ids, fr)
         out["i"] = [[r[1], r[2], person(r[4]), r[5], 1 if r[6] == "P" else -1, r[7], round(r[8] / r[7], 2), r[8], r[10]]
                     for r in sorted(rows, key=lambda r: (r[1], r[2]), reverse=True) if r[8] >= MIN_VALUE][:60]
@@ -198,18 +206,20 @@ def main():
             part = {p: [r for r in rows if r[6] == p and r[1] > first and r[8] >= MIN_VALUE] for p in "PS"}
             if part["P"] or part["S"]:
                 win[k][t] = [x for p in "PS" for x in (len({r[3] for r in part[p]}), sum(r[8] for r in part[p]))] + [max((r[1] for r in part[p]), default=None) for p in "PS"]
-        one = {}                              # several purchases by one person count as one
+        one = {"P": {}, "S": {}}              # several trades by one person count as one
         for r in rows:
-            if r[6] == "P" and r[8] >= MIN_VALUE and r[1] > (day0 - dt.timedelta(days=30)).isoformat():
-                e = one.setdefault(r[3], ["", t, person(r[4]), r[5], 0, 0])
+            if r[8] >= MIN_VALUE and r[1] > (day0 - dt.timedelta(days=30)).isoformat():
+                e = one[r[6]].setdefault(r[3], ["", t, person(r[4]), r[5], 0, 0])
                 e[0], e[4], e[5] = r[1], e[4] + r[8], e[5] + r[7]
-        big += [e[:5] + [round(e[4] / e[5], 2)] for e in one.values()]
+        for side, rank in (("P", big), ("S", sold)):
+            rank += [e[:5] + [round(e[4] / e[5], 2)] for e in one[side].values()]
     for p in glob.glob(os.path.join(CO, "*.js")):
         if os.path.basename(p)[:-3] not in kept:
             os.remove(p)
     big.sort(key=lambda r: -r[4])
+    sold.sort(key=lambda r: -r[4])
     ours = {i for c in cik.values() for i in (c, old.get(c, c))}
-    out = {"as_of": as_of, "win": win, "big": big[:40], "months": months([r for v in by.values() for r in v if r[0] in ours], as_of)}
+    out = {"as_of": as_of, "win": win, "big": big[:40], "sold": sold[:8], "months": months([r for v in by.values() for r in v if r[0] in ours], as_of)}
     save_json(os.path.join(SITE_DATA, "insiders.json"), out)
     with open(os.path.join(SITE_DATA, "insiders.js"), "w", encoding="utf-8") as f:
         f.write("window.DIPGOD_INSIDERS=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";")

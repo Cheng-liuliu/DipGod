@@ -107,6 +107,21 @@ test("watchlist: per user, validated, capped", async () => {
   assert.equal((await json(req("GET", "/me", { cookie: a }))).user.watchlist.length, 200);
 });
 
+test("language: unset until chosen, then the same on every device", async () => {
+  const a = await session("g1"), b = await session("g2", "b@example.com");
+  const lang = async (cookie) => (await json(req("GET", "/me", { cookie }))).user.lang;
+  assert.equal(await lang(a), null);
+  await req("PUT", "/settings", { cookie: a, body: { lang: "ja" } });
+  assert.equal(await lang(a), "ja");
+  assert.equal(await lang(await session("g1")), "ja");        // another device
+  assert.equal(await lang(b), null);
+  await req("PUT", "/settings", { cookie: a, body: { lang: "en" } });
+  assert.equal(await lang(a), "en");
+  assert.equal((await req("PUT", "/settings", { cookie: a, body: { lang: "xx" } })).status, 400);
+  assert.equal((await req("PUT", "/settings", { cookie: a, origin: "https://evil.test", body: { lang: "de" } })).status, 403);
+  assert.equal(await lang(a), "en");
+});
+
 test("holdings: per user, validated, capped, gone with the account", async () => {
   const a = await session("g1"), b = await session("g2", "b@example.com");
   const post = (body, cookie = a) => req("POST", "/holdings", { cookie, body });

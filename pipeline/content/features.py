@@ -18,11 +18,9 @@ COPY = {
             ("History back to 1975", "The score goes back to 1975, so you can compare today with 1987, 2000, 2008 and 2020."),
         ],
         "more": [
-            ("50 years of highs and lows", "The score sinks when the market does.", "score_long"),
+            ("50 years of highs and lows", "What the S&P 500 gained in the year after each low.", "score_long"),
             ("What the S&P 500 did next", "Typical gain over the 12 months after each score.", "score_after"),
             ("What goes into the score", "Five parts, dozens of indicators.", "score_parts"),
-            ("Market indicators today", "", "key_indicators"),
-            ("Some of our calls", "", "wins"),
         ],
         "faq": [
             ("What is a good market score?", "The middle is normal. 80 or more means the market is overheated, 20 or less means it is very weak. Most days fall in between."),
@@ -51,8 +49,7 @@ COPY = {
             ("Some of our calls", "", "wins"),
             ("Our buy signals land near the low", "For the 100 largest companies, {{big_buy}}% came within 10% of the lowest price of the three months before and after.", "dots"),
             ("When the market falls, we find the buys", "Buy signals gathered around the big market lows.", "zones"),
-            ("Signals for {{stocks}} stocks and ETFs", "Largest companies first.", "stock_signals"),
-            ("SPY, QQQ and {{etf_n}} ETFs", "", "fund_signals"),
+            ("Signals for {{stocks}} stocks and ETFs", "The latest for the best-known names.", "stock_signals"),
             ("One email when your stocks signal", "Follow the stocks you own or want to own.", "mail"),
         ],
         "faq": [
@@ -87,7 +84,6 @@ COPY = {
             ("The eight chart patterns it finds", "", "shapes"),
             ("Targets hit in the past 60 trading days", "", "targets"),
             ("When to buy, when to sell", "The price that confirms each pattern and where the target comes from.", "pattern_rules"),
-            ("Some of our calls", "", "wins"),
         ],
         "faq": [
             ("Which chart patterns does DipGod find?", "Cup with handle, inverse head and shoulders, double bottom, ascending triangle and bull flag on the way up. Head and shoulders, double top and descending triangle on the way down."),
@@ -113,11 +109,10 @@ COPY = {
             ("Track your holdings too", "Add what you own and see your gains beside the latest signal for each stock."),
         ],
         "more": [
+            ("One buy signal, one year later", "{{ex_t}} got a buy signal on {{ex_day}}. A year later it was up {{ex_gain}}.", "example"),
             ("Set it up in a minute", "", "steps"),
             ("Some of our calls", "", "wins"),
-            ("Follow any of {{stocks}} stocks and ETFs", "", "wall"),
             ("Signals from the past month", "{{signals_month}} stocks and ETFs had one.", "signals"),
-            ("The largest companies", "And the latest signal for each.", "stock_signals"),
         ],
         "faq": [
             ("How do I get stock alerts by email?", "Star the stocks you follow, sign in, and turn on alerts. The next time one of them gets a signal, you get an email after the market closes."),
@@ -134,7 +129,7 @@ COPY = {
         "title": "Stock Market Indicators and Economic Data Charts",
         "desc": "Track the VIX, yield curve, inflation, jobs, credit and market breadth in one place. More than 100 indicators with decades of history and clear warning zones.",
         "h1": "Stock market and economic indicators",
-        "sub": "{{indicators}} charts of rates, inflation, jobs, volatility, credit and market breadth, with decades of history.",
+        "sub": "We watch {{indicators}} indicators of inflation, rates, jobs, credit and volatility, and show which ones are unusually high or low today.",
         "cta": "Explore the indicators",
         "block": "indicators",
         "points": [
@@ -144,9 +139,6 @@ COPY = {
         ],
         "more": [
             ("The indicators investors watch most", "", "key_indicators"),
-            ("VIX chart since 1990", "Readings above 30 mean high fear.", "vix_chart"),
-            ("The S&P 500 after each VIX level", "Typical gain over the next 12 months.", "vix_after"),
-            ("Yield curve and recessions", "The curve turned negative before recent US recessions, shaded here.", "curve_chart"),
             ("All {{indicators}} indicators", "", "all_indicators"),
         ],
         "faq": [
@@ -175,8 +167,8 @@ COPY = {
         "more": [
             ("Sector rotation chart", "Sectors at the top right lead the market.", "rotation"),
             ("Best and worst industries", "", "industries"),
+            ("Industries moving up and down", "Rank among {{industries_n}} industries over the past three months and the past month.", "movers"),
             ("Sector returns by year", "", "sector_years"),
-            ("Buy and sell signals for sector ETFs", "", "sector_signals"),
         ],
         "faq": [
             ("What is sector rotation?", "Money moving from one part of the market to another, for example from technology to utilities. [Our guide](learn:sector-rotation) shows which sectors led in which years."),
@@ -202,10 +194,9 @@ COPY = {
             ("Exchange rates included", "A strong dollar changes what a foreign gain is worth to you. It is right there next to the indices."),
         ],
         "more": [
+            ("World markets when US stocks fell", "What each market did while the S&P 500 went from its peak to its low.", "world_falls"),
             ("Best stock markets of the last 10 years", "Index gains in local currency.", "markets10"),
-            ("World index charts", "Ten years of each market.", "market_grid"),
             ("Dollar, euro, yen and yuan", "", "fx"),
-            ("Buy and sell signals for country ETFs", "", "country_signals"),
         ],
         "faq": [
             ("Which markets are covered?", "The United States, Japan, Germany, the United Kingdom, France, China, Hong Kong, South Korea, India, Australia, Brazil and Canada."),
@@ -230,9 +221,8 @@ COPY = {
             ("Next to the Bitcoin price", "Price, trading activity and money flows sit next to the mood, so you see both."),
         ],
         "more": [
-            ("Extreme fear on the Bitcoin price", "Green marks the weeks when the crowd was most afraid.", "btc_fear"),
+            ("Extreme fear on the Bitcoin price", "Blue marks the weeks when the crowd was most afraid.", "btc_fear"),
             ("Bitcoin and crypto indicators", "", "crypto_grid"),
-            ("Days of fear and days of greed", "Share of days since 2018", "share"),
         ],
         "faq": [
             ("What is the Crypto Fear and Greed Index?", "A daily number from 0 to 100 that sums up the mood in crypto from volatility, trading volume, social media, Bitcoin dominance and search trends. [Read how it works](learn:crypto-fear-and-greed-index)."),
@@ -249,7 +239,7 @@ COPY = {
         "title": "13F Holdings: Warren Buffett and Top Hedge Funds",
         "desc": "See what Warren Buffett, Cathie Wood, Bill Ackman and dozens of funds own, what they bought and what they sold last quarter. From SEC 13F filings, free.",
         "h1": "13F holdings of top investors",
-        "sub": "Portfolios of {{filers}} famous investors and institutions, taken from their SEC filings. {{quarter}} is in.",
+        "sub": "See what Warren Buffett, Bill Ackman and {{filers_more}} other investors bought and sold. {{quarter}} filings are in.",
         "cta": "Open the portfolios",
         "block": "holdings",
         "points": [
@@ -258,11 +248,10 @@ COPY = {
             ("Warren Buffett, hedge funds and more", "Star investors, hedge funds, banks, foundations and Norway's oil fund in one place."),
         ],
         "more": [
+            ("What happened after they bought", "Share price in the year after the filing that showed the new position.", "fund_cases"),
             ("Most bought and sold stocks", "What they did last quarter", "flows"),
-            ("Warren Buffett's portfolio", "Berkshire Hathaway holds {{buffett_count}} stocks worth {{buffett_value}}.", "berkshire"),
-            ("What Buffett bought and sold", "", "berkshire_moves"),
             ("The stocks top investors own most", "", "owned"),
-            ("All {{filers}} investors", "", "investors"),
+            ("Investors and funds to follow", "", "investors"),
         ],
         "faq": [
             ("What is a 13F filing?", "A report that large investment managers send to the SEC every quarter, listing the US stocks they hold. [Our guide](learn:what-is-a-13f-filing) shows how to read one."),
@@ -277,20 +266,21 @@ COPY = {
     },
     "insiders": {
         "title": "Insider Trading Tracker: Insider Buying and Selling",
-        "desc": "See when CEOs, directors and major owners buy or sell shares in their own company. The latest SEC Form 4 insider trades for thousands of US stocks, free.",
+        "desc": "We check SEC Form 4 filings every trading day. See which CEOs and directors are buying or selling their own stock, and what the price did next. Free.",
         "h1": "Insider trading tracker",
-        "sub": "See which executives and directors bought or sold shares in their own company. They must report trades within two business days.",
+        "sub": "We check SEC filings every trading day to show you which CEOs and directors are buying or selling their own stock.",
         "cta": "See insider trades",
         "block": "insiders",
         "points": [
-            ("Largest insider purchases", "Who put their own money in, how much, and when."),
+            ("New trades every trading day", "Insiders must report within two business days. You see the name, the job, the amount and the date."),
             ("Stocks with several insider buyers", "Several insiders buying the same stock says more than one. Filter for companies where two, three or more bought."),
             ("Open market trades only", "Stock grants and options are left out. You see shares bought and sold on the market."),
         ],
         "more": [
-            ("When insiders bought the most", "CEOs and directors bought heavily in the 2020 crash.", "ins_zones"),
+            ("What happened after insiders bought", "Share price in the six months after the purchase was reported.", "ins_bought"),
+            ("What happened after insiders sold", "Share price in the six months after the sale was reported.", "ins_sold"),
             ("Several insiders buying the same stock", "", "clusters"),
-            ("Insider buying by sector", "", "ins_sectors"),
+            ("Largest insider sales", "", "ins_sales"),
         ],
         "faq": [
             ("Is this kind of insider trading legal?", "Yes. Insiders may trade their own company's shares as long as they do not act on secret information, and they have to report it to the SEC."),
@@ -316,11 +306,11 @@ COPY = {
             ("Best and worst months", "Seasonality, year by year returns and more, for the S&P 500, the Nasdaq and the Dow."),
         ],
         "more": [
+            ("What stocks did after a fall", "Average S&P 500 return over the next 12 months.", "after_falls"),
+            ("The 10 biggest S&P 500 falls", "", "falls"),
+            ("Corrections and bear markets", "", "fall_types"),
             ("S&P 500 returns by year", "Up in {{years_up}} of {{years_n}} years since 1928.", "years"),
             ("Best and worst months for stocks", "{{best_month}} has been the best month on average, {{worst_month}} the worst.", "seasons"),
-            ("The 10 biggest S&P 500 falls", "", "falls"),
-            ("What stocks did after a fall", "Average S&P 500 return over the next 12 months.", "after_falls"),
-            ("Corrections and bear markets", "", "fall_types"),
         ],
         "faq": [
             ("How often does the stock market fall 10%?", "The S&P 500 has done it {{falls}} times since 1928, about once every four years on average. The gaps are very uneven."),

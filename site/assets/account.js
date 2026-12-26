@@ -14,7 +14,7 @@
   var editing = null;            // ticker in the holdings form, or null when adding
   var user = null, features = null;
   var holdings = null, holdErr = null, holdBusy = false;
-  var q = "", msg = null, askDelete = false, askCut = null, sentLang = null;
+  var q = "", msg = null, askDelete = false, askCut = null;
 
   var A = function () { return window.DIPGOD_APP; };
   var t = function (k, v) { return A().t(k, v); };
@@ -63,6 +63,7 @@
       features = r.features;
       user = r.user;
       if (!user) { if (store.owner) signedOut(); return paint(); }
+      syncLang();
       mergeOwn();
       if (store.owner === user.id) { store.list = user.watchlist; save(); return paint(); }
       var mine = store.owner ? [] : store.list.filter(function (x) { return user.watchlist.indexOf(x) < 0; });
@@ -71,6 +72,30 @@
       paint();
       if (mine.length) api("POST", "/watchlist", { add: mine }).then(function (x) { store.list = x.watchlist; save(); paint(); }).catch(fail);
     }).catch(function () { features = null; paint(); });
+  }
+
+  /* The language belongs to the account: the account's choice is applied here, and a choice made here
+     goes to the account. NEW marks one that has not arrived there yet, so it is not undone. */
+  var LANG = "dipgod.lang", NEW = "dipgod.lang.new";
+  function item(k, v) {
+    try {
+      if (v === undefined) return localStorage.getItem(k);
+      if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+    } catch (e) { /* private mode */ }
+    return null;
+  }
+  function sendLang(l) {
+    api("PUT", "/settings", { lang: l }).then(function () { if (item(LANG) === l) item(NEW, null); }).catch(function () { /* the next visit sends it */ });
+  }
+  function syncLang() {
+    var l = item(LANG);
+    if (item(NEW) || !user.lang) { if (l) sendLang(l); } else if (user.lang !== A().lang()) A().setLang(user.lang);
+  }
+  function language(l) {
+    item("dipgod.lang.tip", "off");
+    if (!store.owner) return;
+    item(NEW, "1");
+    if (user) sendLang(l);
   }
 
   function fail(e) { msg = t(e && e.message === "broker_full" ? "mine.e.full" : e && e.message === "broker_busy" ? "mine.e.busy" : "mine.e.any"); paint(); }
@@ -334,7 +359,7 @@
       }).catch(fail);
     },
     logout: function () {
-      api("POST", "/auth/logout", {}).then(function () { user = null; holdings = null; store = { list: [], owner: null }; save(); own = own.filter(function (p) { return p.d; }); saveOwn(); fillForm(null); paint(); }).catch(fail);
+      api("POST", "/auth/logout", {}).then(function () { user = null; holdings = null; store = { list: [], owner: null }; save(); item(NEW, null); own = own.filter(function (p) { return p.d; }); saveOwn(); fillForm(null); paint(); }).catch(fail);
     },
     delete: function () {
       if (!askDelete) { askDelete = true; return paint(); }
@@ -383,12 +408,9 @@
       .then(function (r) { user.alerts = r.alerts; paint(); }, fail);
   });
   document.addEventListener("dipgod:lang", function () {
-    if (!A()) return;
-    paint();
-    var l = document.documentElement.lang;
-    if (user && user.alerts && sentLang !== l) { sentLang = l; api("PUT", "/settings", { lang: l }).catch(function () { /* next change retries */ }); }
+    if (A()) paint();
   });
   window.addEventListener("storage", function (e) { if (e.key === KEY) { store = load(); paint(); } if (e.key === HKEY) { own = loadOwn(); paint(); } });
 
-  window.DIPGOD_ACCOUNT = { star: starHTML, render: render, boot: boot };
+  window.DIPGOD_ACCOUNT = { star: starHTML, render: render, boot: boot, language: language };
 })();
