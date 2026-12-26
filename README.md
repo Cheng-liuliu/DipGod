@@ -50,6 +50,7 @@ pipeline/
   build_watchlist.py 个股 / ETF / Reddit 三个来源按代码合并去重
   build_universe.py  成分股并集（标普 500 / 纳指 100 / 罗素 1000 / 罗素 2000）
   indicators.py      指标定义、计算与综合指数
+  signal_coverage.py  信号总数、每月买点数、离高低点的距离，给信号功能页用
   xls.py             读 .xls / .xlsx（席勒 CAPE、FINRA 融资余额），只用标准库
   content/indicators.py  每个指标页的搜索标题和句中叫法；新指标必须在这里加一行
   build.py           生成 catalog.json / catalog.js / series/*.js

@@ -25,6 +25,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore
+import signal_coverage
 import site_shell as shell  # noqa: E402
 from content.features import COPY  # noqa: E402
 from content.tools import COPY as TOOL_COPY  # noqa: E402
@@ -257,30 +258,114 @@ def marked(t, since, until="9999"):
     return window(stock(t, names().get(t, t)), "Buy (B) and sell (S) signals", plot(pts, f"{t} share price with buy and sell signals", dec=2, marks=signs))
 
 
-def b_known():
-    """The 20 largest companies: the last signal of each, and the price since."""
-    n, last = names(), load("last_signals")["rows"]
-    top = sorted((s for s in load("screener")["stocks"] if s["t"] in last and s.get("cap")), key=lambda s: -s["cap"])
-    seen, rows = set(), []
-    for s in top:
-        name = n[s["t"]]
-        if name.split()[0] in seen:              # one share class of a company is enough
-            continue
-        seen.add(name.split()[0])
-        d, side, px, ch = last[s["t"]]
-        rows.append([stock(s["t"], name), f'<em class="sig-tag {"up" if side == "buy" else "down"}">{side.capitalize()}</em>', day(d), f"{px:,.2f}", later(ch)])
-        if len(rows) == 20:
-            break
-    return table(["Stock", "Last signal", "*Date", "*Price then", "Since"], rows)
+CORP = r"(,? (Inc|Corporation|Company|Limited|Ltd|plc|PLC|N\.V|S\.A|AG|SE|Holdings?|Incorporated|Manufacturing)\.?)+$"
+
+
+def tidy(name):
+    """A company or fund name without the exchange's paperwork."""
+    name = re.sub(r"^State Street (SPDR )?|Morningstar | Unit$|Trust Unit$", "", name)
+    return re.sub(r"( \(The\)| Sponsored| Unsponsored| Registered| New York Registry| Class [A-C]( .*)?| +SE ADS| Subordinate Voting)+$", "", name).strip()
+
+
+def signal_rows(tickers, names_, number=False):
+    last, count = load("last_signals")["rows"], load("signal_coverage")["n"]
+    rows = []
+    for k, t in enumerate((t for t in tickers if t in last), 1):
+        d, side, px, ch = last[t]
+        rows.append([(f'<span class="ct-no">{k}</span>' if number else "") + stock(t, tidy(names_[t])),
+                     f'<em class="sig-tag {"up" if side == "buy" else "down"}">{side.capitalize()}</em><small class="ct-when">{day(d)}</small>',
+                     f"{px:,.2f}", later(ch), str(sum(count.get(t, (0, 0))))])
+    return rows
+
+
+def first_year():
+    """The rule needs most of two years of prices, so signals start later than the charts."""
+    return min(load("signal_coverage")["months"])[:4]
+
+
+def signal_table(first, rows):
+    return table([first, "Last signal", "*Price then", "Since", f"*Signals since {first_year()}"], rows)
+
+
+def b_top100():
+    """The last signal of the 100 largest companies; the first 20 show until the reader asks for all."""
+    top = [s["t"] for s in signal_coverage.largest(load("screener")["stocks"])]
+    rows = signal_rows(top, names(), number=True)
+    return (f'<div class="ct-fold"><input type="checkbox" id="all100">{signal_table("Stock", rows)}'
+            f'<p class="lp-more"><label class="btn btn-lg" for="all100">Show all {len(rows)}</label></p></div>')
+
+
+FUNDS = "SPY QQQ IWM DIA VTI SMH XLK XLF XLE XLV XBI KRE ARKK EEM FXI GLD SLV TLT TQQQ SOXL".split()
+
+
+def b_fund_signals():
+    known = {r["t"]: r["n"] for r in load("extra_rows")["rows"]}
+    return signal_table("ETF", signal_rows([t for t in FUNDS if t in known], known))
 
 
 def b_near():
-    """How close signals come to the turn, against a day picked at random."""
-    e = load("screener_evidence")["near"]
-    rows = "".join(f'<div><span>{a}</span>{bar(e[k], 100, cls=c)}<b>{e[k]}%</b></div>' for a, k, c in (
-        ("Buy signals within 10% of the low", "buy", "up"), ("Any day within 10% of the low", "any_buy", "ink"),
-        ("Sell signals within 10% of the high", "sell", "down"), ("Any day within 10% of the high", "any_sell", "ink")))
-    return window("Distance from the lowest and highest price", "3 months before and after", f'<div class="ct-near">{rows}</div>')
+    """How close signals come to the turn, against any day of the same stocks."""
+    near = load("signal_coverage")["near"]
+    out = ""
+    for title, k, cls in (("Buy signals within 10% of the low", 0, "up"), ("Sell signals within 10% of the high", 2, "down")):
+        out += f"<h3>{title}</h3>" + "".join(
+            f'<div><span>{name}</span><span class="two">{bar(near[g][k], 100, cls=cls)}{bar(near[g][k + 1], 100, cls="ink")}</span>'
+            f'<span class="two"><b>{near[g][k]}%</b><small>{near[g][k + 1]}%</small></span></div>'
+            for g, name in (("big", "100 largest companies"), ("sp500", "S&amp;P 500 stocks"), ("all", "All stocks and ETFs")))
+    return window("Signals against any other day", '<b class="ct-key">Any day</b>', f'<div class="ct-near">{out}</div>')
+
+
+def month_name(m):
+    return f"{dt.date.fromisoformat(m + '-01'):%B %Y}"
+
+
+def busiest(n=10):
+    """The months with the most buy signals: [(month, signals, S&P 500 low against its high of the year before, 12 months later)]."""
+    px, out = [p for p in spx() if p[0] >= "2015"], []
+    for m, k in sorted(load("signal_coverage")["months"].items(), key=lambda x: -x[1])[:n]:
+        inside = [i for i, p in enumerate(px) if p[0][:7] == m]
+        if not inside:
+            continue
+        low = min(px[i][1] for i in inside)
+        peak = max(p[1] for p in px[max(0, inside[0] - 252):inside[-1] + 1])
+        end = px[inside[-1]]
+        year = str(int(end[0][:4]) + 1) + end[0][4:7]
+        after = [p for p in px if p[0][:7] == year]
+        out.append((m, k, (low / peak - 1) * 100, (after[-1][1] / end[1] - 1) * 100 if after and px[-1][0][:7] > year else None))
+    return out
+
+
+def b_lows():
+    """Buy signals per month under the S&P 500, then the busiest months."""
+    months = load("signal_coverage")["months"]
+    pts = [p for p in spx() if p[0] >= first_year()]
+    a, b = (dt.date.fromisoformat(pts[k][0]).toordinal() for k in (0, -1))
+    top = max(months.values())
+    cols = "".join(f'<rect x="{(dt.date.fromisoformat(m + "-01").toordinal() - a) / (b - a) * 1000:.1f}" y="{100 - n / top * 100:.1f}" width="6" height="{n / top * 100:.1f}"/>'
+                   for m, n in months.items() if a <= dt.date.fromisoformat(m + "-01").toordinal() < b)
+    chart = plot(pts, "S&P 500", dec=0, steps=500).replace(
+        '<div class="ct-x">', f'<svg class="ct-months" viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Buy signals per month">{cols}</svg><div class="ct-x">', 1)
+    rows = [[month_name(m), f"{k:,}", pct(low, 0), later(ch)] for m, k, low, ch in busiest()]
+    return (f'<div class="ct-two-up">{window("S&amp;P 500", "Bars: buy signals per month", chart)}'
+            f'{table(["Month", "Buy signals", "S&amp;P 500 at its low", "12 months later"], rows)}</div>')
+
+
+SECTORS = {"Finance": "Financials", "Telecommunications": "Telecom", "Basic Materials": "Materials"}
+
+
+def b_coverage():
+    """What is scanned, sector by sector, with the signals of the past month."""
+    stocks, extra, recent, n = load("screener")["stocks"], load("extra_rows")["rows"], load("recent")["rows"], load("signal_coverage")["n"]
+    groups = {}
+    for s in stocks:
+        groups.setdefault("Other" if s["s"] in ("", "Miscellaneous") else SECTORS.get(s["s"], s["s"]), []).append(s["t"])
+    other = groups.pop("Other", []) + [r["t"] for r in extra if "etf" not in (r.get("g") or [])]
+    rows = sorted(groups.items(), key=lambda x: -len(x[1])) + [("ETFs", [r["t"] for r in extra if "etf" in (r.get("g") or [])]), ("Other", other)]
+    side = lambda ts, k: sum(t in recent and recent[t][1] == k for t in ts)  # noqa: E731
+    line = lambda name, ts: [name, f"{len(ts):,}", f'<span class="up">{side(ts, "buy")}</span>', f'<span class="down">{side(ts, "sell")}</span>',  # noqa: E731
+                             f"{sum(sum(n.get(t, (0, 0))) for t in ts):,}"]
+    everything = [t for _, ts in rows for t in ts]
+    return table(["Sector", "Scanned", "Buys, past month", "*Sells, past month", f"Signals since {first_year()}"], [line(*r) for r in rows] + [line("<b>Total</b>", everything)])
 
 
 def b_wins():
@@ -782,7 +867,7 @@ BLOCKS = {      # name in the text -> what it draws
     "recent_falls": b_recent_falls, "drawdown": b_drawdown,
     "events_dip": lambda: events(("any", "off10", "off20", "drop3", "vix30")),
     "events_fall": lambda: events(("any", "off10", "off20")),
-    "known": b_known, "near": b_near, "marked_amzn": lambda: marked("AMZN", "2021-09"), "marked_intc": lambda: marked("INTC", "2022-01"),
+    "top100": b_top100, "fund_signals": b_fund_signals, "lows": b_lows, "coverage": b_coverage, "near": b_near, "marked_amzn": lambda: marked("AMZN", "2021-09"), "marked_intc": lambda: marked("INTC", "2022-01"),
     "marked_pypl": lambda: marked("PYPL", "2021-06"),
     "falls_table": b_falls, "sheet": b_pattern_sheet, "dips": b_dips, "bears": b_bears, "spikes": b_spikes, "stock_falls": b_stock_falls, "inversions": b_inversions,
     "sector_years": b_sector_years, "panics": b_panics, "berkshire_moves": b_berkshire_moves, "filer_moves": b_filer_moves,
@@ -816,9 +901,15 @@ def values():
     buff = next(f for f in h["filers"] if f["id"] == "berkshire")
     vd = daily("vix")
     high, low = max(vd, key=lambda x: x[1]), min(vd, key=lambda x: x[1])
-    near = load("screener_evidence")["near"]
+    cover = load("signal_coverage")
+    near, busy = cover["near"], busiest(3)
+    fresh = [s["t"] for s in signal_coverage.largest(load("screener")["stocks"]) if load("recent")["rows"].get(s["t"], ("", ""))[1] == "buy"]
     v = {
-        "near_buy": near["buy"], "near_sell": near["sell"], "near_any": near["any_buy"], "near_any_high": near["any_sell"],
+        "near_buy": near["all"][0], "near_any": near["all"][1], "near_sell": near["all"][2], "near_any_high": near["all"][3],
+        "big_buy": near["big"][0], "big_any": near["big"][1], "signals_from": first_year(), "signals_all": f'{cover["total"]:,}',
+        "busy": f"{month_name(busy[0][0])}, {month_name(busy[1][0])} and {month_name(busy[2][0])}",
+        "fresh_n": len(fresh) or "None", "fresh": ", ".join(f'{re.sub(CORP, "", tidy(names()[t]))} ({t})' for t in fresh[:8]) or "none",
+        "sp500_n": sum("sp500" in s["g"] for s in load("screener")["stocks"]), "etf_n": sum("etf" in (r.get("g") or []) for r in load("extra_rows")["rows"]),
         "stocks": f'{st["instruments"]:,}', "equities": f'{st["equities"]:,}', "indicators": st["indicators"], "filers": len(h["filers"]),
         "signals_month": len(load("recent")["rows"]), "score": f'{load("catalog")["composite"]["score"]:.0f}',
         "falls": p["stats"]["n"], "falls20": p["stats"]["worst20"], "fall_mid": f'{-p["stats"]["medDepth"]:.0f}%', "fall_days": p["stats"]["medDays"],
