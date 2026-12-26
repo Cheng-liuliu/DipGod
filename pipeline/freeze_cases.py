@@ -14,6 +14,7 @@ import sys
 
 import patterns
 import pxstore
+from fetch_extra import GLOBAL_SYMBOLS as MARKETS
 from build_content import NBER, ROOT, daily
 
 OUT = os.path.join(ROOT, "pipeline", "content", "cases.json")
@@ -38,6 +39,9 @@ BUYS = [("PANW", "2026-03-27", 9999705, "Nikesh Arora", "ceo"), ("MU", "2026-01-
 SALES = [("SMR", "2025-09-23", 200678996, "Fluor Corp", "owner"), ("MSTR", "2025-08-11", 7406250, "Andrew Kang", "cfo"), ("CRWV", "2026-05-28", 106347482, "Jack Cogen", "director")]
 FUNDS = [("NVDA", "2023-02-14", 85187198, "Stanley Druckenmiller", ""), ("NVDA", "2023-05-15", 41665500, "David Tepper", ""), ("META", "2023-11-14", 330231000, "Dan Loeb", ""),
          ("GOOGL", "2023-05-15", 1065906130, "Bill Ackman", ""), ("HLT", "2019-02-14", 786029000, "Bill Ackman", ""), ("AMZN", "2019-05-15", 860637000, "Warren Buffett", "")]
+
+# The falls of the S&P 500 of 15% or more in the past ten years: name, peak, low
+WORLD = [("Rate hikes", "2018-09-20", "2018-12-24"), ("Covid", "2020-02-19", "2020-03-23"), ("Inflation", "2022-01-03", "2022-10-12"), ("Tariffs", "2025-02-19", "2025-04-08")]
 
 
 def px(t):
@@ -109,9 +113,26 @@ def trades():
     return {"buys": [trade_case(*x, 126) for x in BUYS], "sales": [trade_case(*x, 126) for x in SALES], "funds": [trade_case(*x, 252) for x in FUNDS]}
 
 
+def world_falls():
+    """Each market's change while the S&P 500 went from its peak to its low, in per cent and in its own currency."""
+    rows = {}
+    for k, sym in MARKETS.items():
+        with open(os.path.join(ROOT, "data", "raw", "yahoo_extra", f"{sym.replace('^', '_')}.json"), encoding="utf-8") as f:
+            r = json.load(f)["chart"]["result"][0]
+        px = [(dt.datetime.fromtimestamp(t, dt.timezone.utc).date().isoformat(), c) for t, c in zip(r["timestamp"], r["indicators"]["quote"][0]["close"]) if c]
+        days = [d for d, _ in px]
+        got = []
+        for _, a, b in WORLD:
+            i, j = (bisect.bisect_right(days, d) - 1 for d in (a, b))
+            assert all((dt.date.fromisoformat(d) - dt.date.fromisoformat(days[n])).days < 6 for d, n in ((a, i), (b, j))), (k, days[i], days[j])
+            got.append(round((px[j][1] / px[i][1] - 1) * 100, 1))
+        rows[k] = got
+    return {"falls": WORLD, "rows": rows}
+
+
 if __name__ == "__main__":
     parts = {"patterns": lambda: {k: [pattern_case(k, *x) for x in v] for k, v in PATTERNS.items()}, "falls": lambda: [fall_case(*x) for x in FALLS],
-             "inversions": inversions, "sector_years": sector_years, "trades": trades}
+             "inversions": inversions, "sector_years": sector_years, "trades": trades, "world_falls": world_falls}
     data = {}
     if sys.argv[1:]:
         with open(OUT, encoding="utf-8") as f:

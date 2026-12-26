@@ -568,3 +568,27 @@
   .ct-table.far tbody td:nth-child(2) { white-space: nowrap; }
   .ct-two .ct-table .ct-stock small { max-width: 90px; }
 }
+.ct-leg.cold::before { background: var(--cold-fill); }
+.ct-plot.bands .z.cold { opacity: .16; }
+.ct-note i { margin-inline-start: 6px; color: var(--bull); font-style: normal; }
+.ct-table.falls thead small { display: block; }
+.ct-table.falls thead th { height: 56px; }
+@media (max-width: 640px) {
+  .ct-note:has(i) { font-size: 0; }
+  .ct-note i { margin: 0; font-size: 12px; }
+  .ct-table.heat thead th { white-space: normal; }
+  .ct-table.heat .ct-heat { min-width: 46px; }
+  .ct-table.heat tbody th { white-space: normal; }
+  .ct-table.falls thead th:not(:first-child) { font-size: 0; }
+  .ct-table.falls .flag { margin-inline-end: 6px; width: 18px; height: 12px; }
+  .ct-table.heat tbody th small { display: none; }
+  .ct-table.heat tbody th, .ct-table.heat .ct-heat { font-size: 14px; }
+  .ct-table.heat :is(th, td):last-child { padding-inline-end: 12px; }
+  .ct-win > .ct-table:not(.heat, .moves) :is(th, td) { padding-inline: 4px; }
+  .ct-win > .ct-table:not(.heat, .moves) :is(th, td):first-child { padding-inline-start: 16px; }
+  .ct-win > .ct-table:not(.heat, .moves) :is(th, td):last-child { padding-inline-end: 12px; }
+  .ct-win > .ct-table .ct-stock { gap: 8px; }
+  .ct-table.falls thead th { height: 40px; }
+  .ct-table .ct-stock small { max-width: 88px; }
+  .ct-two .ct-table .ct-stock small { max-width: 84px; }
+}
