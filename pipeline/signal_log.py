@@ -29,6 +29,7 @@ import json
 import math
 import os
 import random
+import statistics
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -66,17 +67,33 @@ def load():
     return _loaded
 
 
+_market = None
+
+
+def rule(dates, c, kept=None, done=-1):
+    """signal_rules.signals() with the state of the market on each of `dates` (SPY, the price store's copy)."""
+    global _market
+    if _market is None:
+        spy = pxstore.read(os.path.join(SITE_DATA, "px", "SPY.js"))
+        if not spy:
+            sys.exit("signal log: site/data/px/SPY.js is missing; the buy rule needs it")
+        _market = [r[0] for r in spy], sr.market_down([r[1] for r in spy])
+    days, down = _market
+    at = [bisect.bisect_right(days, d) - 1 for d in dates]
+    return sr.signals(c, [i >= 0 and down[i] for i in at], kept, done)
+
+
 def signals(ticker, dates, c):
     """Same shape as signal_rules.signals(): recorded markers, then the rule for newer sessions."""
     marks, state = load()
     through = state["through"].get(ticker)
     if not through:
-        return sr.signals(c)
+        return rule(dates, c)
     at = {d: i for i, d in enumerate(dates)}
     kept = {k: sorted(at[d] for d, side in marks.get(ticker, []) if side == k and d in at) for k in sr.KIND}
     # a session missed before a new rule began is not the new rule's to decide
     done = max(bisect.bisect_right(dates, through), bisect.bisect_left(dates, sr.CHANGES[-1]["from"])) - 1
-    return sr.signals(c, kept, done)
+    return rule(dates, c, kept, done)
 
 
 def today(ticker, dates, c):
@@ -88,14 +105,14 @@ def today(ticker, dates, c):
 
 def fingerprint():
     """Changes whenever the rule does, but not with comments or layout."""
-    rng, out = random.Random(1), [sr.SPAN, sr.LOW, sr.HIGH, sr.MOVE, sr.Z20, sr.APART, sr.VOL, sr.WARMUP,
+    rng, out = random.Random(1), [sr.SPAN, sr.LOW, sr.HIGH, sr.MOVE, sr.ALONE, sr.DIP, sr.Z20, sr.APART, sr.VOL, sr.WARMUP,
                                   sorted(sr.QUIET.items()), sorted(sr.FURTHER.items())]
     for _ in range(20):
         x, c = 4.0, []
         for _ in range(1500):
             x += (rng.random() + rng.random() - 1) * 0.05
             c.append(math.exp(x))
-        h = sr.signals(c)
+        h = sr.signals(c, [i // 100 % 2 == 0 for i in range(len(c))])
         out.append([h["buy"], h["sell"]])
     return hashlib.sha256(json.dumps(out).encode()).hexdigest()[:16]
 
@@ -134,6 +151,10 @@ def main():
     newest = max((r[-1][0] for _, r in data.values() if r), default="")
     on = bool(START) and newest >= START
     fp = check(state, newest) if on else None
+    if on:      # a buy recorded with yesterday's market could not be corrected later
+        usual = statistics.mode(r[-1][0] for _, r in data.values() if r)
+        if not data.get("SPY", ("", []))[1] or data["SPY"][1][-1][0] < usual:
+            sys.exit(f"signal log: SPY has no close for {usual} yet; the buy rule needs it")
     new, through, shown = [], dict(state["through"]), 0
     day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     for t, (p, rows) in data.items():

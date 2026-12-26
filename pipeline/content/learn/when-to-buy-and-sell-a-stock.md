@@ -46,7 +46,7 @@ Intel shows both sides. The buy in August 2024 came at $29.05 after years of dec
 
 {{marked_pypl}}
 
-PayPal gave its first buy signal in October 2021 at $234.94. Four more followed by March 2022, each at a lower price, the last at $93.61. The price was falling because growth was slowing, and no signal can see that. This is the main risk of every buy signal: **a low price can be low for a good reason.**
+PayPal gave its first buy signal in November 2021 at $202.03. Three more followed by March 2022, each at a lower price, the last at $93.61. The price was falling because growth was slowing, and no signal can see that. This is the main risk of every buy signal: **a low price can be low for a good reason.**
 
 ## How close do signals come to the low?
 

@@ -28,6 +28,7 @@ from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
+import signal_log  # noqa: E402
 import signal_rules as sr  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -47,7 +48,7 @@ def replay(tk):
         return None
     dates, c = [r[0] for r in rows], [r[1] for r in rows]
     bmap = CTX["bmap"]
-    h = sr.signals(c)
+    h = signal_log.rule(dates, c)
     rng = random.Random(tk)          # fixed per ticker, so the figures do not jump between runs
     rand = [i for i in range(sr.WARMUP, len(c)) if rng.random() < 0.02]
     pack = lambda ts: [(dates[b][:7], *x) for b, *x in ts]  # noqa: E731
