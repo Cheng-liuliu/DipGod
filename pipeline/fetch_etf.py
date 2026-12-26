@@ -176,7 +176,7 @@ def evaluate(sym, rows, bench):
     bmap = {b[0]: b[1] for b in bench}
     bdates = [b[0] for b in bench]
     bidx = {d: i for i, d in enumerate(bdates)}
-    hits = sr.signals(c)
+    hits = signal_log.rule(dates, c)
     hits = {"buy": hits["buy"], "sell": hits["sell"]}
 
     def fwd(idxs):
@@ -347,7 +347,7 @@ def main():
         "list_count": len(listing),
         "listed_count": ms.get("listed_count"),
         "history_count": len(by_etf),
-        "rules": {"span": sr.SPAN, "low": sr.LOW, "high": sr.HIGH, "move": sr.MOVE, "z20": sr.Z20, "quiet": sr.QUIET, "further": sr.FURTHER},
+        "rules": {"span": sr.SPAN, "low": sr.LOW, "high": sr.HIGH, "move": sr.MOVE, "alone": sr.ALONE, "dip": sr.DIP, "z20": sr.Z20, "quiet": sr.QUIET, "further": sr.FURTHER},
         "baseline": baseline,
         "summary": summary,
         "note": "win20 pools every signal; per-ETF averaging inflates tiny samples. "

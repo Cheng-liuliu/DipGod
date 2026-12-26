@@ -30,7 +30,8 @@ while len(DAYS) < N:
 def prices(seed):
     rng, x, out = random.Random(seed), math.log(300), []
     for i in range(N):
-        x += 0.02 * math.sin(i / 25 + seed) * 0.6 + (rng.random() + rng.random() - 1) * 0.04
+        # odd seeds swing less, so some of their falls lie between MOVE and ALONE
+        x += math.sin(i / 25 + seed) * (0.004 if seed % 2 else 0.012) + (rng.random() + rng.random() - 1) * 0.04
         out.append(round(math.exp(x), 2))
     return out
 
@@ -45,12 +46,16 @@ class Record(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
         self.px = {f"T{i}": prices(i) for i in range(12)}
+        self.px["SPY"] = prices(99)
+
+    def rule(self, c):
+        return sr.signals(c, sr.market_down(self.px["SPY"])[:len(c)])
 
     def run_day(self, i, px=None):
         """One nightly run with prices up to session i -> {ticker: {(date, side)}} on the charts."""
         for t, c in (px or self.px).items():
             pxstore.write_js(os.path.join(self.tmp.name, "px", t + ".js"), t, list(zip(DAYS, c, [0] * N))[:i + 1])
-        sl._loaded = None
+        sl._loaded = sl._market = None
         with contextlib.redirect_stdout(io.StringIO()):
             sl.main()
         sl._loaded = None
@@ -77,7 +82,7 @@ class Record(unittest.TestCase):
         self.assertEqual(self.run_day(FIRST + 59), marks)
         self.assertEqual(self.log(), text)
         for t, c in self.px.items():
-            h = sr.signals(c[:FIRST + 60])
+            h = self.rule(c[:FIRST + 60])
             self.assertEqual(marks[t], {(DAYS[j], k) for k in sr.KIND for j in h[k]})
 
     def test_split_and_corrected_prices_change_nothing(self):
@@ -88,7 +93,7 @@ class Record(unittest.TestCase):
             for j in range(300, FIRST, 40):
                 c[j] = round(c[j] * 1.08, 2)                        # corrected old closes
             bad[t] = c
-        moved = sum({(DAYS[j], k) for k in sr.KIND for j in sr.signals(c[:FIRST + 1])[k]} != a[t] for t, c in bad.items())
+        moved = sum({(DAYS[j], k) for k in sr.KIND for j in self.rule(c[:FIRST + 1])[k]} != a[t] for t, c in bad.items())
         self.assertGreater(moved, 3)                                # without a record they would move
         b = self.run_day(FIRST + 30, bad)
         self.assertEqual(self.until(DAYS[FIRST], b), a)
@@ -129,6 +134,29 @@ class Record(unittest.TestCase):
             self.run_day(FIRST)
             self.assertFalse(os.path.exists(sl.DIR))
             self.assertEqual(sl.changes(), [])
+
+    def test_nothing_is_recorded_without_todays_market(self):
+        self.run_day(FIRST)
+        before = self.log()
+        late = {t: c for t, c in self.px.items() if t != "SPY"}       # SPY's file stays a session behind
+        with self.assertRaises(SystemExit):
+            self.run_day(FIRST + 1, late)
+        self.assertEqual(self.log(), before)
+
+
+class MarketCondition(unittest.TestCase):
+    def test_only_buys_depend_on_the_market(self):
+        held = 0
+        for seed in range(12):
+            c = prices(seed)
+            down, calm = sr.signals(c, [True] * N), sr.signals(c, [False] * N)
+            self.assertEqual(down["sell"], calm["sell"])
+            self.assertLessEqual(set(calm["buy"]), set(down["buy"]))    # a held-back buy opens no new place
+            held += len(down["buy"]) - len(calm["buy"])
+        self.assertGreater(held, 0)
+
+    def test_market_is_down_six_percent_below_its_high(self):
+        self.assertEqual(sr.market_down([100, 95, 94, 96, 101, 94.9]), [False, False, True, False, False, True])
 
 
 class OnePrice(unittest.TestCase):
