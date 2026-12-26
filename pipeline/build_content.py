@@ -59,6 +59,15 @@ def daily(i):
 
 
 # ------------------------------------------------------------------ small pieces
+NAME, RAW = "\u2063", {}       # RAW: path -> page as written here, with the names still marked
+
+
+def N(text):
+    """Marks a name that comes from the data (a company, a person, a sector) with invisible signs, so that
+    localize.py does not take it for a sentence. write() removes them."""
+    return f"{NAME}{text}{NAME}"
+
+
 def pct(v, d=1):
     if v is None:
         return "—"
@@ -98,7 +107,7 @@ def logo(t):
 
 def stock(t, name="", href=None):
     return (f'<a class="ct-stock" href="{href or stock_href(t)}">{logo(t)}<span><b>{esc(t)}</b>'
-            + (f"<small>{esc(name)}</small>" if name else "") + "</span></a>")
+            + (f"<small>{N(esc(name))}</small>" if name else "") + "</span></a>")
 
 
 def table(head, rows, cls=""):
@@ -291,7 +300,7 @@ def cards(tickers, names_, n=48):
     last, out = load("last_signals")["rows"], ""
     for t in [t for t in tickers if t in last][:n]:
         d, side = last[t][:2]
-        out += (f'<a href="{stock_href(t)}">{logo(t)}<span><b>{esc(t)}</b><small>{esc(short(names_[t]))}</small></span>'
+        out += (f'<a href="{stock_href(t)}">{logo(t)}<span><b>{esc(t)}</b><small>{N(esc(short(names_[t])))}</small></span>'
                 f'<span><em class="sig-tag {"up" if side == "buy" else "down"}">{side.capitalize()}</em><small>{day(d)}</small></span></a>')
     return f'<div class="ct-sigs">{out}</div>'
 
@@ -428,7 +437,7 @@ def b_odds():
 
 
 def b_mail():
-    rows = "".join(f'<div class="ml-r">{logo(r["t"])}<span><strong>{r["t"]}</strong><small>{esc(r["n"])}</small></span>'
+    rows = "".join(f'<div class="ml-r">{logo(r["t"])}<span><strong>{r["t"]}</strong><small>{N(esc(r["n"]))}</small></span>'
                    f'<em class="{"up" if r["k"][0] == "low" else "down"}">{"Buy" if r["k"][0] == "low" else "Sell"}</em></div>' for r in load("landing")["mail"])
     return (f'<div class="lp-mail ct-mail"><div class="ml-letter"><div class="ml-h">{shell.MARK}<strong>New signals today</strong></div>{rows}<b class="ml-n">{rows.count("ml-r")}</b></div>'
             '<svg class="ml-env" viewBox="0 0 400 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L200 96L400 0V170H0Z"/>'
@@ -473,7 +482,7 @@ def heat(v, d=1, full=14):
 
 def b_sectors():
     s = load("sectors")
-    rows = [[f'{esc(x["name"])} <small>{x["etf"]}</small>'] + [heat(x["ret"][k]) for k in ("w", "m", "m3", "y1")]
+    rows = [[f'{N(esc(x["name"]))} <small>{x["etf"]}</small>'] + [heat(x["ret"][k]) for k in ("w", "m", "m3", "y1")]
             for x in sorted(s["sectors"], key=lambda x: -(x["ret"]["m"] or 0))]
     return window("Sector performance", day(s["as_of"]), table(["Sector", "~1 week", "1 month", "*3 months", "1 year"], rows, "heat"))
 
@@ -483,14 +492,14 @@ def b_industries():
     top = max(abs(x["ret"]["m3"] or 0) for x in s)
 
     def side(rows):
-        return "".join(f'<div><span>{esc(x["name"])}</span>{bar(x["ret"]["m3"], top)}<b class="{tone(x["ret"]["m3"])}">{pct(x["ret"]["m3"])}</b></div>' for x in rows)
+        return "".join(f'<div><span>{N(esc(x["name"]))}</span>{bar(x["ret"]["m3"], top)}<b class="{tone(x["ret"]["m3"])}">{pct(x["ret"]["m3"])}</b></div>' for x in rows)
     return (f'<div class="ct-two"><div class="ct-win"><div class="ct-h"><strong>Leading</strong><span>3 months</span></div><div class="ct-parts">{side(s[:8])}</div></div>'
             f'<div class="ct-win"><div class="ct-h"><strong>Lagging</strong><span>3 months</span></div><div class="ct-parts">{side(s[::-1][:8])}</div></div></div>')
 
 
 def b_global():
     g = load("global")
-    rows = [[f'<img class="flag" src="../assets/flags/{m["id"]}.svg" alt="" width="21" height="14">{esc(m["name"])} <small>{esc(m["index"])}</small>', f'<span class="ct-sp">{spark(m["spark"])}</span>', signed(m["ret"]["m"]), signed(m["ret"]["ytd"]), signed(m["ret"]["y1"])]
+    rows = [[f'<img class="flag" src="../assets/flags/{m["id"]}.svg" alt="" width="21" height="14">{N(esc(m["name"]))} <small>{N(esc(m["index"]))}</small>', f'<span class="ct-sp">{spark(m["spark"])}</span>', signed(m["ret"]["m"]), signed(m["ret"]["ytd"]), signed(m["ret"]["y1"])]
             for m in sorted(g["markets"], key=lambda m: -(m["ret"]["ytd"] or 0))]
     return window("Major stock markets", day(g["as_of"]), table(["Market", "*1 year", "*1 month", "This year", "12 months"], rows))
 
@@ -528,7 +537,7 @@ def b_holdings():
     rows = []
     for f in sorted((f for f in h["filers"] if f["person"] in want), key=lambda f: want.index(f["person"])):
         top = " ".join(f'<a href="{stock_href(x["ticker"])}">{x["ticker"]}</a>' for x in f["top"][:3] if x.get("ticker"))
-        rows.append([f'<a class="ct-stock" href="../app.html#/holdings">{face(f)}<span><b>{esc(f["person"])}</b><small>{esc(f["name"])}</small></span></a>',
+        rows.append([f'<a class="ct-stock" href="../app.html#/holdings">{face(f)}<span><b>{N(esc(f["person"]))}</b><small>{N(esc(f["name"]))}</small></span></a>',
                      money(f["value"]), str(f["count"]), top])
     return window("Famous portfolios", f'{len(h["filers"])} investors', table(["Investor", "Value", "Stocks", "*Top three"], rows))
 
@@ -544,7 +553,7 @@ def b_flows():
 
 def b_insiders():
     d, n = load("insiders"), names()
-    rows = [[stock(r[1], n.get(r[1], "")), f'{esc(r[2].title() if r[2].isupper() else r[2])} <small>{ROLES.get(r[3], r[3])}</small>', f"<b>{money(r[4])}</b>", day(r[0])]
+    rows = [[stock(r[1], n.get(r[1], "")), f'{N(esc(r[2].title() if r[2].isupper() else r[2]))} <small>{ROLES.get(r[3], r[3])}</small>', f"<b>{money(r[4])}</b>", day(r[0])]
             for r in d["big"][:8]]
     return window("Largest purchases", "past month", table(["Stock", "*Buyer", "Value", "~Date"], rows))
 
@@ -629,7 +638,7 @@ def b_fall_types():
 def b_berkshire():
     f = next(x for x in load("holdings")["filers"] if x["id"] == "berkshire")
     top = f["top"][0]["weight"]
-    rows = [[stock(x["ticker"], x["name"]) if x.get("ticker") else esc(x["name"]), money(x["value"]), bar(x["weight"], top, cls="ink"), f'{x["weight"]:.1f}%'] for x in f["top"][:8]]
+    rows = [[stock(x["ticker"], x["name"]) if x.get("ticker") else N(esc(x["name"])), money(x["value"]), bar(x["weight"], top, cls="ink"), f'{x["weight"]:.1f}%'] for x in f["top"][:8]]
     return window("Berkshire Hathaway", f["quarter"], table(["Stock", "Value", "*Share", "Portfolio"], rows))
 
 
@@ -693,7 +702,7 @@ def case_card(r, k, kind=False):
     now, goal = r["c"][r["x"][-1]], r["goal"]
     won, days = r["hit"]
     text = f"Target {pct((goal / now - 1) * 100, 0)} hit in {days} days" if won == 1 else f"Stopped out after {days} days"
-    return (f'<a class="ct-case" href="{stock_href(r["t"])}"><span class="ct-stock">{logo(r["t"])}<span><b>{r["t"]}</b><small>{KINDS[k] if kind else esc(names().get(r["t"], ""))}</small></span></span>'
+    return (f'<a class="ct-case" href="{stock_href(r["t"])}"><span class="ct-stock">{logo(r["t"])}<span><b>{r["t"]}</b><small>{KINDS[k] if kind else N(esc(names().get(r["t"], "")))}</small></span></span>'
             f'{case_svg(r, k in BULL)}<span class="ct-case-f"><span>{day(r["d"])}<br>{text}</span><span><b class="{tone(r["end"])}">{pct(r["end"], 0)}</b><small>60 days later</small></span></span></a>')
 
 
@@ -845,7 +854,7 @@ def act(x):
 
 def b_berkshire_moves():
     f = next(x for x in load("holdings")["filers"] if x["id"] == "berkshire")
-    rows = [[stock(x["ticker"], x["name"]) if x.get("ticker") else esc(x["name"]), act(x), f'<span class="{tone(x["dval"])}">{"+" if x["dval"] > 0 else "−"}{money(abs(x["dval"]) * 1e6)}</span>'] for x in f["changes"][:8]]
+    rows = [[stock(x["ticker"], x["name"]) if x.get("ticker") else N(esc(x["name"])), act(x), f'<span class="{tone(x["dval"])}">{"+" if x["dval"] > 0 else "−"}{money(abs(x["dval"]) * 1e6)}</span>'] for x in f["changes"][:8]]
     return window("Berkshire's latest moves", f'Q{f["quarter"][-1]} {f["quarter"][:4]}', table(["Stock", "Move", "~Value"], rows))
 
 
@@ -855,7 +864,7 @@ def b_filer_moves():
     rows = []
     for f in (by[i] for i in want if i in by):
         x = next((c for c in f["changes"] if c.get("ticker")), None)
-        rows.append([f'<a class="ct-stock" href="../app.html#/holdings">{face(f)}<span><b>{esc(f["person"])}</b><small>{esc(f["name"])}</small></span></a>',
+        rows.append([f'<a class="ct-stock" href="../app.html#/holdings">{face(f)}<span><b>{N(esc(f["person"]))}</b><small>{N(esc(f["name"]))}</small></span></a>',
                      money(f["value"]), f'<a href="{stock_href(f["top"][0]["ticker"])}">{f["top"][0]["ticker"]}</a>' if f["top"][0].get("ticker") else "–",
                      f'<a href="{stock_href(x["ticker"])}">{x["ticker"]}</a> {act(x)}' if x else "–"])
     return table(["Investor", "*Portfolio", "~Top stock", "Biggest move"], rows)
@@ -1004,7 +1013,7 @@ def b_rotation():
         free = [k for k, b in side.items() if b[0] > 0 and b[2] < 100 and not any(b[0] < t[2] and t[0] < b[2] and b[1] < t[3] and t[1] < b[3] for t in taken)]
         k = free[0] if free else ""
         taken.append(side[k])
-        dots += f'<span class="{k}" style="left:{px:.1f}%;top:{py:.1f}%"><i class="{tone(x["rel"]["m"])}"></i><b>{esc(x["name"])}</b><b>{x["etf"]}</b></span>'
+        dots += f'<span class="{k}" style="left:{px:.1f}%;top:{py:.1f}%"><i class="{tone(x["rel"]["m"])}"></i><b>{N(esc(x["name"]))}</b><b>{x["etf"]}</b></span>'
     return window("Sector rotation", "against the S&amp;P 500", f'<div class="ct-rot"><div><em>Improving</em><em>Leading</em><em>Lagging</em><em>Weakening</em>{dots}</div></div>')
 
 
@@ -1017,16 +1026,16 @@ def b_markets10():
     top = rows[0][1]
     years = dt.date.fromisoformat(rows[0][0]["date"]).year - int(rows[0][0]["series"][0][0][:4])
     return window("Stock market returns", f"{years} years", '<div class="ct-parts wide">' + "".join(
-        f'<div><span><img class="flag" src="../assets/flags/{m["id"]}.svg" alt="" width="21" height="14">{esc(m["name"])}</span>{bar(v, top)}<b class="{tone(v)}">{pct(v, 0)}</b></div>' for m, v in rows) + "</div>")
+        f'<div><span><img class="flag" src="../assets/flags/{m["id"]}.svg" alt="" width="21" height="14">{N(esc(m["name"]))}</span>{bar(v, top)}<b class="{tone(v)}">{pct(v, 0)}</b></div>' for m, v in rows) + "</div>")
 
 
 def b_market_grid():
-    out = "".join(f'<a href="../app.html#/global"><span>{esc(m["index"])}</span><strong>{m["px"]:,.0f}</strong>{spark(m["series"][::max(1, len(m["series"]) // 90)])}</a>' for m in load("global")["markets"])
+    out = "".join(f'<a href="../app.html#/global"><span>{N(esc(m["index"]))}</span><strong>{m["px"]:,.0f}</strong>{spark(m["series"][::max(1, len(m["series"]) // 90)])}</a>' for m in load("global")["markets"])
     return f'<div class="mac-grid">{out}</div>'
 
 
 def b_fx():
-    out = "".join(f'<a href="../app.html#/global"><span>{esc(m["name"])}</span><strong>{m["px"]:,.4g}</strong>{spark(m["series"][::max(1, len(m["series"]) // 90)])}</a>' for m in load("global")["fx"])
+    out = "".join(f'<a href="../app.html#/global"><span>{N(esc(m["name"]))}</span><strong>{m["px"]:,.4g}</strong>{spark(m["series"][::max(1, len(m["series"]) // 90)])}</a>' for m in load("global")["fx"])
     return f'<div class="mac-grid three">{out}</div>'
 
 
@@ -1050,7 +1059,7 @@ def b_owned():
 
 
 def b_investors():
-    out = "".join(f'<a href="../app.html#/holdings?f={f["id"]}">{face(f)}<span><b>{esc(f["person"] or f["name"])}</b><small>{esc(f["name"]) if f["person"] else format(f["count"], ",") + " stocks"}</small></span><span><b>{money(f["value"])}</b></span></a>'
+    out = "".join(f'<a href="../app.html#/holdings?f={f["id"]}">{face(f)}<span><b>{N(esc(f["person"] or f["name"]))}</b><small>{N(esc(f["name"])) if f["person"] else format(f["count"], ",") + " stocks"}</small></span><span><b>{money(f["value"])}</b></span></a>'
                   for f in sorted(load("holdings")["filers"], key=lambda f: (f["kind"] != "investor", -f["value"])))
     return f'<div class="ct-sigs">{out}</div>'
 
@@ -1157,13 +1166,13 @@ def values():
     v = {
         "near_buy": near["all"][0], "near_any": near["all"][1], "near_sell": near["all"][2], "near_any_high": near["all"][3],
         "big_buy": near["big"][0], "big_any": near["big"][1], "signals_from": first_year(), "signals_all": f'{cover["total"]:,}',
-        "fresh_n": len(fresh) or "None", "fresh": ", ".join(f'{short(names()[t])} ({t})' for t in fresh[:8]) or "none",
+        "fresh_n": len(fresh), "fresh": N(", ".join(f'{short(names()[t])} ({t})' for t in fresh[:8]) or "none"),
         "sp500_n": sum("sp500" in s["g"] for s in load("screener")["stocks"]), "etf_n": sum("etf" in (r.get("g") or []) for r in load("extra_rows")["rows"]),
         "years_up": sum(x[1] > 0 for x in full_years()), "years_n": len(full_years()),
-        "best_month": f'{dt.date(2000, max(load("research")["seasonality"], key=lambda x: x["avg"])["m"], 1):%B}', "worst_month": f'{dt.date(2000, min(load("research")["seasonality"], key=lambda x: x["avg"])["m"], 1):%B}',
-        "sector_best": max(load("sectors")["sectors"], key=lambda x: x["ret"]["m"] or -99)["name"], "sector_best_y": max(load("sectors")["sectors"], key=lambda x: x["ret"]["y1"] or -99)["name"],
-        "market_best": best["name"], "market_best_v": f'{best["px"] / best["series"][0][1] * 100 - 100:.0f}%',
-        "most_owned": h["most"][0]["n"], "most_owned_n": len(h["most"][0]["by"]), "targets_n": sum(r["hit"][0] == 1 for r in o["done"]),
+        "best_month": N(f'{dt.date(2000, max(load("research")["seasonality"], key=lambda x: x["avg"])["m"], 1):%B}'), "worst_month": N(f'{dt.date(2000, min(load("research")["seasonality"], key=lambda x: x["avg"])["m"], 1):%B}'),
+        "sector_best": N(max(load("sectors")["sectors"], key=lambda x: x["ret"]["m"] or -99)["name"]), "sector_best_y": N(max(load("sectors")["sectors"], key=lambda x: x["ret"]["y1"] or -99)["name"]),
+        "market_best": N(best["name"]), "market_best_v": f'{best["px"] / best["series"][0][1] * 100 - 100:.0f}%',
+        "most_owned": N(h["most"][0]["n"]), "most_owned_n": len(h["most"][0]["by"]), "targets_n": sum(r["hit"][0] == 1 for r in o["done"]),
         "stocks": f'{st["instruments"]:,}', "equities": f'{st["equities"]:,}', "indicators": st["indicators"], "filers": len(h["filers"]),
         "signals_month": len(load("recent")["rows"]), "score": f'{load("catalog")["composite"]["score"]:.0f}',
         "falls": p["stats"]["n"], "falls20": p["stats"]["worst20"], "fall_mid": f'{-p["stats"]["medDepth"]:.0f}%', "fall_days": p["stats"]["medDays"],
@@ -1178,9 +1187,9 @@ def values():
         "ins_month": f"{dt.date.fromisoformat(last[0] + '-01'):%B %Y}", "ins_buy": last[1], "ins_sell": last[2],
         "ins_flips": sum(x[1] > x[2] for x in m), "ins_ratio": f"{sum(x[2] for x in m) / sum(x[1] for x in m):.0f}",
         "quarter": f'Q{h["quarter"][-1]} {h["quarter"][:4]}', "buffett_value": money(buff["value"]), "buffett_count": buff["count"],
-        "buffett_top": buff["top"][0]["name"], "buffett_weight": f'{buff["top"][0]["weight"]:.0f}%',
+        "buffett_top": N(buff["top"][0]["name"]), "buffett_weight": f'{buff["top"][0]["weight"]:.0f}%',
         "pat_cases": f'{sum(x["n"] for x in o["odds"].values()):,}', "pat_now": len(o["rows"]),
-        "fear_now": c["latest"]["value"], "fear_word": fear_word(c["latest"]["value"]).lower(), "fear_day": day(c["latest"]["date"]),
+        "fear_now": c["latest"]["value"], "fear_word": N(fear_word(c["latest"]["value"]).lower()), "fear_day": day(c["latest"]["date"]),
         "fear_ext": f'{fg["extreme_fear"]:.0f}%', "greed_ext": f'{fg["extreme_greed"]:.0f}%', "fear_both": f'{fg["extreme_fear"] + fg["fear"]:.0f}%',
         "sectors_n": len(load("sectors")["sectors"]), "industries_n": len(load("sectors")["industries"]), "markets_n": len(load("global")["markets"]),
     }
@@ -1294,9 +1303,11 @@ def write(path, title, desc, main, data, kind="website", script=""):
     if mods:
         need = (["data/landing.js"] if mods & {"calls", "wall"} else []) + (["assets/zones.js"] if "calls" in mods else []) + ["assets/modules.js"]
         doc = doc.replace("<script>Site.start();</script>", "".join(f'<script src="../{x}"></script>\n' for x in need) + "<script>Site.start();</script>")
+    doc = doc.replace('<script>Site.start();</script>', '<script src="../assets/content.js"></script>\n'
+                      + (f'<script src="../assets/{script}.js"></script>\n' if script else "") + '<script>Site.start();</script>')
+    RAW[path] = doc
     with open(out, "w", encoding="utf-8") as f:
-        f.write(doc.replace('<script>Site.start();</script>', '<script src="../assets/content.js"></script>\n'
-                            + (f'<script src="../assets/{script}.js"></script>\n' if script else "") + '<script>Site.start();</script>'))
+        f.write(doc.replace(NAME, ""))
 
 
 def trail(*items):

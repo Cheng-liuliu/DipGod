@@ -11,7 +11,8 @@ import os
 import re
 import sys
 
-SITE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = os.path.join(ROOT, "site")
 PAGES = ("index.html", "faq.html", "about.html", "privacy.html", "terms.html", "404.html")
 
 # workspace route, page name, icon, group
@@ -48,6 +49,40 @@ BADGES = [
     '<a href="https://postlaunchkit.com/directory/">Listed on PostLaunchKit</a>',
 ]
 
+SITE_URL = (os.environ.get("SITE_URL") or "https://dipgod.com").rstrip("/")
+
+# Languages of the public pages: code in the html tag and the workspace, folder, name, code for
+# search engines, code for Open Graph. zh-Hant covers readers in Taiwan and Hong Kong.
+LANGS = [
+    ("en", "", "English", "en", "en_US"),
+    ("ja", "ja/", "日本語", "ja", "ja_JP"),
+    ("ko", "ko/", "한국어", "ko", "ko_KR"),
+    ("de", "de/", "Deutsch", "de", "de_DE"),
+    ("fr", "fr/", "Français", "fr", "fr_FR"),
+    ("nl", "nl/", "Nederlands", "nl", "nl_NL"),
+    ("es", "es/", "Español", "es", "es_ES"),
+    ("zh-TW", "zh-tw/", "繁體中文", "zh-Hant", "zh_TW"),
+]
+
+
+def translated(path):
+    """Whether a page exists in every language. Articles, indicator pages and legal texts are English only."""
+    return path in ("index.html", "faq.html", "about.html") or path.startswith(("features/", "tools/"))
+
+
+def address(path, folder=""):
+    """The one address of a page, as in its canonical link."""
+    return f"{SITE_URL}/{folder}{'' if path == 'index.html' else path}"
+
+
+def alternates(path):
+    """Links to the page in every language, the page itself included: search engines want the same set on all of them."""
+    if not translated(path):
+        return ""
+    rows = [(hl, address(path, folder)) for _, folder, _, hl, _ in LANGS] + [("x-default", address(path))]
+    return "".join(f'<link rel="alternate" hreflang="{hl}" href="{url}">\n' for hl, url in rows)
+
+
 MARK = ('<svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/>'
         '<path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg>')
 THEME = ('<script>(function(){try{var p=localStorage.getItem("dipgod.theme")||"system";document.documentElement.dataset.theme='
@@ -79,7 +114,15 @@ def link(href, key, attrs=""):
     return f'<a href="{href}"{attrs} data-l="{key}">{html.escape(W[key], quote=False)}</a>'
 
 
-def header(root=""):
+def languages(root, path):
+    """The language menu: the same page in each language, or the language's homepage when there is no such page."""
+    page = path if translated(path) else "index.html"
+    links_ = "".join(f'<a href="{root}{folder}{page}" lang="{code}" hreflang="{hl}"{" aria-current=" + chr(34) + "true" + chr(34) if code == "en" else ""}>{name}</a>'
+                     for code, folder, name, hl, _ in LANGS)
+    return f'<details class="lp-lang"><summary class="btn btn-icon btn-ghost" aria-label="Language">{icon("globe")}</summary><div>{links_}</div></details>'
+
+
+def header(root="", path="index.html"):
     cols = ""
     for g in GROUPS:
         items = "".join(
@@ -95,6 +138,7 @@ def header(root=""):
       {links}
     </nav>
     <div class="lp-nav-right">
+      {languages(root, path)}
       {link(root + "app.html#/mine", "s.signin", ' class="btn btn-ghost lp-signin"')}
       {link(root + "app.html", "s.open", ' class="btn btn-primary lp-open"')}
       <button type="button" class="btn btn-icon btn-ghost lp-burger" id="navBurger" aria-label="Menu" aria-expanded="false" aria-controls="navPanel">{icon("menu")}{icon("x")}</button>
@@ -136,9 +180,11 @@ def footer(root=""):
 </footer>"""
 
 
-def with_shell(text, root):
-    """The page with its header and footer replaced by the current ones."""
-    text = re.sub(r'<header class="lp-nav">.*?</header>', lambda _: header(root), text, count=1, flags=re.S)
+def with_shell(text, root, path):
+    """The page with its header, footer and language links replaced by the current ones."""
+    text = re.sub(r'<link rel="alternate" hreflang=[^>]*>\n', "", text)
+    text = re.sub(r'<link rel="canonical"[^>]*>\n', lambda m: m[0] + alternates(path), text, count=1)
+    text = re.sub(r'<header class="lp-nav">.*?</header>', lambda _: header(root, path), text, count=1, flags=re.S)
     return re.sub(r'<footer class="lp-foot[^>]*>.*?</footer>', lambda _: footer(root), text, count=1, flags=re.S)
 
 
@@ -149,7 +195,7 @@ def sync(write=True):
         path = os.path.join(SITE, name)
         with open(path, encoding="utf-8") as f:
             text = f.read()
-        new = with_shell(text, "/" if name == "404.html" else "")
+        new = with_shell(text, "/" if name == "404.html" else "", name)
         if new != text:
             old.append(name)
             if write:
@@ -160,7 +206,7 @@ def sync(write=True):
 
 def document(path, title, desc, main, css=(), ld="", kind="article"):
     """A complete generated page one folder below the root."""
-    base = (os.environ.get("SITE_URL") or "https://dipgod.com").rstrip("/")
+    base = SITE_URL
     e = html.escape
     sheets = "\n".join(f'<link rel="stylesheet" href="../assets/{c}.css">' for c in ("styles", "shell", "landing", *css))
     return f"""<!DOCTYPE html>
@@ -171,7 +217,7 @@ def document(path, title, desc, main, css=(), ld="", kind="article"):
 <title>{e(title)} | DipGod</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{base}/{path}">
-{THEME}
+{alternates(path)}{THEME}
 <meta property="og:type" content="{kind}">
 <meta property="og:site_name" content="DipGod">
 <meta property="og:title" content="{e(title)}">
@@ -187,14 +233,13 @@ def document(path, title, desc, main, css=(), ld="", kind="article"):
 <body class="lp">
 <a class="skip" href="#main" data-l="a11y.skip">{W["a11y.skip"]}</a>
 
-{header("../")}
+{header("../", path)}
 
 {main}
 
 {footer("../")}
 
 <script src="../assets/icons.js"></script>
-<script src="../assets/i18n-site.js"></script>
 <script src="../data/wins.js"></script>
 <script src="../assets/site.js"></script>
 <script>Site.start();</script>

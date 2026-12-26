@@ -248,7 +248,7 @@ def span(d):
         n, unit = round(d / 30.44), "month"
     else:
         n, unit = f"{d / 365.25:.1f}".removesuffix(".0"), "year"
-    return f"{n} {unit}{'' if str(n) == '1' else 's'}"
+    return bc.N(f"{n} {unit}{'' if str(n) == '1' else 's'}")
 
 
 def gap(a, b):

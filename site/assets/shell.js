@@ -54,6 +54,16 @@
     names();
   }
 
+  /* the logo goes to the homepage in the language of the workspace */
+  function setupHome() {
+    var HOME = { "zh-TW": "zh-tw/", ja: "ja/", ko: "ko/", de: "de/", fr: "fr/", nl: "nl/", es: "es/" };
+    function set() {
+      document.querySelectorAll('.sb-brand').forEach(function (a) { a.href = (HOME[document.documentElement.lang] || "") + "index.html"; });
+    }
+    document.addEventListener("dipgod:lang", set);
+    set();
+  }
+
   /* ------------------------------------------------------------------ menus */
   function closeAll() {
     document.querySelectorAll(".pop.open").forEach(function (p) { p.classList.remove("open"); });
@@ -99,6 +109,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     setupDrawer();
     setupCollapse();
+    setupHome();
     options("setLang", "lang");
     options("setTheme", "theme", { system: "monitor", light: "sun", dark: "moon" });
     // keep the theme icon honest when the system preference flips

@@ -130,6 +130,7 @@ jobs:
           for f in \
             _site/index.html _site/app.html _site/privacy.html _site/terms.html _site/faq.html _site/about.html _site/404.html \
             _site/sitemap.xml _site/robots.txt _site/indicators/vix.html _site/features/index.html _site/features/buy-sell-signals.html _site/learn/index.html _site/learn/what-is-the-vix.html \
+            _site/ja/index.html _site/ko/index.html _site/de/index.html _site/fr/index.html _site/nl/index.html _site/es/index.html _site/zh-tw/index.html _site/de/tools/oversold-stocks.html _site/data/words/en.js \
             _site/data/catalog.js _site/data/screener.js \
             _site/data/screener_evidence.js \
             _site/data/extra_rows.js _site/data/etf_list.js \

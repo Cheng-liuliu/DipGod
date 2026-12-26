@@ -6,6 +6,13 @@ site/indicators/
 site/features/
 site/learn/
 site/tools/
+site/ja/
+site/ko/
+site/de/
+site/fr/
+site/nl/
+site/es/
+site/zh-tw/
 site/sitemap.xml
 site/robots.txt
 _archive/

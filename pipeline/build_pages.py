@@ -23,6 +23,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_content  # noqa: E402
 import build_tools  # noqa: E402
+import localize  # noqa: E402
 import readings  # noqa: E402
 import site_shell  # noqa: E402
 from common import ROOT, SITE_DATA  # noqa: E402
@@ -264,6 +265,7 @@ def main():
 
     day = scr["as_of"]
     urls = [("", day), ("app.html", day), ("faq.html", HELP_DAY), ("about.html", HELP_DAY), ("indicators/index.html", day)] + build_content.build() + build_tools.build() + urls
+    urls += localize.build(build_content.RAW, dict(urls))
     xml = "".join(f"<url><loc>{esc(SITE_URL)}/{esc(p)}</loc><lastmod>{d}</lastmod></url>\n" for p, d in urls)
     with open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n'

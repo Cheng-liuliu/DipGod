@@ -5,11 +5,9 @@
    Load it after site.js; site.js paints it with the rest of the page. */
 (function () {
   "use strict";
-  var LAND = window.DIPGOD_LANDING || {}, Z = window.DIPGOD_ZONES, Site = window.Site;
+  var LAND = window.DIPGOD_LANDING || {}, Z = window.DIPGOD_ZONES;
   var root = new URL(".", document.currentScript.src).href, app = new URL("../app.html", root).href;
-  /* an English page keeps its modules in English */
-  var en = !!document.querySelector('main[lang="en"]'), lang = "en";
-  var t = function (key) { return en ? window.DIPGOD_SITE.en[key] : Site.t(key); };
+  var lang = document.documentElement.lang;
   var esc = function (v) {
     return String(v == null ? "" : v).replace(/[&<>"]/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
@@ -130,7 +128,7 @@
   function tile(r) {
     var up = r[2] > 0;
     return '<a class="win ' + (up ? "up" : "down") + '" href="' + app + '#/overview?s=' + encodeURIComponent(r[0]) + '" title="' + longDay(r[3]) + " → " + longDay(r[4]) + '"><div><span>' + logo(r[0]) + "<strong>" + esc(r[0]) +
-      "</strong></span><b>" + (up ? "+" : "−") + Math.abs(r[2]) + "%</b><small>" + esc(t("w." + r[1])) + "</small></div></a>";
+      "</strong></span><b>" + (up ? "+" : "−") + Math.abs(r[2]) + "%</b><small>" + esc(T("after " + r[1] + " signal")) + "</small></div></a>";
   }
   function results(box) {
     wall = box;
@@ -187,9 +185,8 @@
 
   var KINDS = { calls: signals, wins: results, wall: watch };
   window.DIPGOD_MODULES = {
-    esc: esc, signed: signed, logo: logo, longDay: longDay, line: line, dir: dir, toneOf: toneOf, money: money,
+    root: root, esc: esc, signed: signed, logo: logo, longDay: longDay, line: line, dir: dir, toneOf: toneOf, money: money,
     paint: function () {
-      lang = en ? "en" : Site.lang();
       document.querySelectorAll("[data-mod]").forEach(function (el) { KINDS[el.dataset.mod](el); });
     }
   };

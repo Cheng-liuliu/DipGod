@@ -852,6 +852,14 @@ console.log(JSON.stringify({nameCounts,longMissing,avgLen,deepMissing,total:ids.
         else:
             ok("规范网址", f"{len(on_disk)} 页 canonical 与站点地图一致")
 
+        import localize
+        import site_shell
+        n_lang, wrong = localize.check()
+        if wrong or n_lang % len(site_shell.LANGS):
+            bad("多语言页面", f"{n_lang} 页，问题 {len(wrong)} 处，例如 {wrong[:3]}")
+        else:
+            ok("多语言页面", f"{len(site_shell.LANGS)} 种语言共 {n_lang} 页，hreflang、canonical 和站内链接齐全")
+
     # ---------------------------------------------------------- free tools
     import build_tools as bt
     scr_rows, wrong = json.load(open(os.path.join(SITE, "data", "screener.json"), encoding="utf-8"))["stocks"], []

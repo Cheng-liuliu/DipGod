@@ -1,6 +1,4 @@
-/* Landing page: copy and live numbers. Menus and shared copy are in site.js.
-   Shared strings (module names, zones, indicator names) come from the workspace
-   packs; only copy unique to this page lives here. */
+/* Landing page: live numbers. The menu is in site.js; the text is in the HTML. */
 (function () {
   "use strict";
   var CAT = window.DIPGOD_CATALOG || {};
@@ -9,219 +7,21 @@
   var CRY = window.DIPGOD_CRYPTO || {};
   var STATS = window.DIPGOD_STATS || {};
   var LAND = window.DIPGOD_LANDING || {};
-  var I18N = window.I18N;
-  var NAMES = window.I18N_NAMES || {};
   var Site = window.Site;
 
   var $ = function (id) { return document.getElementById(id); };
   /* helpers shared with the feature pages: modules.js */
-  var M = window.DIPGOD_MODULES, esc = M.esc, signed = M.signed, logo = M.logo, longDay = M.longDay, line = M.line, dir = M.dir, toneOf = M.toneOf, money = M.money, Z = window.DIPGOD_ZONES;
+  var M = window.DIPGOD_MODULES, esc = M.esc, signed = M.signed, logo = M.logo, longDay = M.longDay, line = M.line, dir = M.dir, toneOf = M.toneOf, money = M.money, root = M.root, Z = window.DIPGOD_ZONES;
 
-  /* ------------------------------------------------------------------ copy */
-  /* {i} indicators, {n} instruments and {h} institutions are filled from the data */
-  var KEYS = ("hero.h hero.sub cta.signals st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h end.h cta.all res.h wt.h em.new top mac.h mac.sub mac.all").split(" ");
-  var COPY = {
-    "en": [
-      "Know when to buy and when to sell",
-      "DipGod watches thousands of stocks and ETFs every trading day and marks good times to buy and sell right on the chart. Free.",
-      "See the latest signals",
-      "Institutions tracked",
-      "Market history since",
-      "Follow your stocks. Get one email when they signal.",
-      "You live your life. We watch the market.",
-      "Your list on every device",
-      "One email a day at most, only when there is a new signal",
-      "Your holdings next to the latest signals",
-      "Start a watchlist",
-      "More stock and market data",
-      "Don’t miss the next turn",
-      "All signals",
-      "Some of our calls",
-      "We scan {n} stocks and ETFs every trading day",
-      "New signals",
-      "Back to top",
-      "{i} indicators that move the market",
-      "Inflation, rates, jobs, housing, credit and valuation, with decades of history.",
-      "All indicators"
-    ],
-    "zh-TW": [
-      "買點賣點，一眼看清",
-      "DipGod 每個交易日追蹤數千檔股票和 ETF，直接在走勢圖上標出較好的買點和賣點，完全免費。",
-      "查看最新訊號",
-      "追蹤機構",
-      "市場歷史始於",
-      "關注你的股票，有訊號就收到郵件",
-      "你過你的生活，市場交給我們盯。",
-      "自選股在所有裝置同步",
-      "每天最多一封，有新訊號才寄",
-      "持股旁邊直接看到最新訊號",
-      "建立自選股",
-      "更多個股與市場數據",
-      "別錯過下一次轉折",
-      "全部訊號",
-      "我們抓到的一些買賣點",
-      "每個交易日掃描 {n} 檔股票和 ETF",
-      "新訊號",
-      "回到頂部",
-      "影響大盤的 {i} 個指標",
-      "通膨、利率、就業、房市、信用與估值，附數十年歷史走勢。",
-      "全部指標"
-    ],
-    "ja": [
-      "買い時も売り時も、ひと目でわかる",
-      "数千の株式と ETF を取引日ごとに追い、買いどきと売りどきをチャートに表示します。無料で使えます。",
-      "最新のシグナルを見る",
-      "追跡中の機関投資家",
-      "市場データの起点",
-      "気になる銘柄にシグナルが出たらメールで通知",
-      "相場は私たちが見ています。あなたは自分の時間を。",
-      "リストはすべての端末で同期",
-      "メールは 1 日最大 1 通、新しいシグナルがある日だけ",
-      "保有銘柄の横に最新のシグナル",
-      "ウォッチリストを作る",
-      "株と市場のデータをもっと",
-      "次の転換点を逃さない",
-      "すべてのシグナル",
-      "これまでのシグナルの一例",
-      "取引日ごとに {n} 銘柄をスキャン",
-      "新しいシグナル",
-      "トップへ戻る",
-      "相場を動かす {i} の指標",
-      "物価、金利、雇用、住宅、信用、バリュエーション。数十年分の推移を見られます。",
-      "すべての指標"
-    ],
-    "ko": [
-      "언제 사고 언제 팔지, 한눈에",
-      "DipGod은 거래일마다 수천 개의 주식과 ETF를 살펴 사기 좋은 때와 팔기 좋은 때를 차트에 표시합니다. 무료입니다.",
-      "최신 신호 보기",
-      "추적 기관",
-      "시장 기록의 시작",
-      "관심 종목에 신호가 뜨면 이메일로 받으세요",
-      "시장은 저희가 지켜볼게요. 일상을 즐기세요.",
-      "모든 기기에서 목록 동기화",
-      "하루 최대 한 통, 새 신호가 있을 때만",
-      "보유 종목 옆에 최신 신호 표시",
-      "관심 목록 만들기",
-      "더 많은 주식·시장 데이터",
-      "다음 전환점을 놓치지 마세요",
-      "모든 신호",
-      "우리가 포착한 신호들",
-      "거래일마다 주식과 ETF {n}개를 스캔합니다",
-      "새 신호",
-      "맨 위로",
-      "시장을 움직이는 {i}개 지표",
-      "물가, 금리, 고용, 주택, 신용, 밸류에이션을 수십 년 기록과 함께 봅니다.",
-      "모든 지표"
-    ],
-    "de": [
-      "Wissen, wann kaufen und wann verkaufen",
-      "DipGod beobachtet an jedem Handelstag Tausende Aktien und ETFs und zeigt dir gute Kauf- und Verkaufszeitpunkte direkt im Chart. Kostenlos.",
-      "Aktuelle Signale ansehen",
-      "Institutionen im Blick",
-      "Marktgeschichte seit",
-      "Folge deinen Aktien. Eine E-Mail, wenn es ein Signal gibt.",
-      "Du lebst dein Leben. Wir beobachten den Markt.",
-      "Deine Liste auf jedem Gerät",
-      "Höchstens eine E-Mail am Tag, nur bei neuen Signalen",
-      "Deine Bestände neben den neuesten Signalen",
-      "Watchlist anlegen",
-      "Weitere Aktien- und Marktdaten",
-      "Verpasse die nächste Wende nicht",
-      "Alle Signale",
-      "Einige unserer Signale",
-      "Wir scannen {n} Aktien und ETFs an jedem Handelstag",
-      "Neue Signale",
-      "Nach oben",
-      "{i} Indikatoren, die den Markt bewegen",
-      "Inflation, Zinsen, Arbeitsmarkt, Immobilien, Kredit und Bewertung, mit Jahrzehnten an Daten.",
-      "Alle Indikatoren"
-    ],
-    "fr": [
-      "Savoir quand acheter et quand vendre",
-      "DipGod suit des milliers d'actions et d'ETF chaque jour de bourse et marque sur le graphique les bons moments pour acheter et vendre. Gratuit.",
-      "Voir les derniers signaux",
-      "Institutions suivies",
-      "Historique du marché depuis",
-      "Suivez vos actions. Un e-mail dès qu'un signal apparaît.",
-      "Vivez votre vie. Nous surveillons le marché.",
-      "Votre liste sur tous vos appareils",
-      "Un e-mail par jour au plus, seulement en cas de nouveau signal",
-      "Vos positions à côté des derniers signaux",
-      "Créer ma liste",
-      "Plus de données sur les actions et les marchés",
-      "Ne manquez pas le prochain retournement",
-      "Tous les signaux",
-      "Quelques-uns de nos signaux",
-      "Nous scannons {n} actions et ETF chaque jour de bourse",
-      "Nouveaux signaux",
-      "Haut de page",
-      "{i} indicateurs qui font bouger le marché",
-      "Inflation, taux, emploi, immobilier, crédit et valorisation, avec des décennies d'historique.",
-      "Tous les indicateurs"
-    ],
-    "nl": [
-      "Weet wanneer je koopt en wanneer je verkoopt",
-      "DipGod volgt elke handelsdag duizenden aandelen en ETF's en zet goede koop- en verkoopmomenten direct in de grafiek. Gratis.",
-      "Bekijk de nieuwste signalen",
-      "Instellingen gevolgd",
-      "Marktgeschiedenis sinds",
-      "Volg je aandelen. Eén e-mail zodra er een signaal is.",
-      "Jij leeft je leven. Wij letten op de markt.",
-      "Je lijst op elk apparaat",
-      "Hooguit één e-mail per dag, alleen bij een nieuw signaal",
-      "Je posities naast de nieuwste signalen",
-      "Maak een watchlist",
-      "Meer aandelen- en marktdata",
-      "Mis de volgende omslag niet",
-      "Alle signalen",
-      "Enkele van onze signalen",
-      "We scannen elke handelsdag {n} aandelen en ETF's",
-      "Nieuwe signalen",
-      "Naar boven",
-      "{i} indicatoren die de markt bewegen",
-      "Inflatie, rente, banen, huizenmarkt, krediet en waardering, met tientallen jaren historie.",
-      "Alle indicatoren"
-    ],
-    "es": [
-      "Sepa cuándo comprar y cuándo vender",
-      "DipGod sigue miles de acciones y ETF cada día de bolsa y marca en el gráfico los buenos momentos para comprar y vender. Gratis.",
-      "Ver las últimas señales",
-      "Instituciones seguidas",
-      "Historia del mercado desde",
-      "Sigue tus acciones. Un correo cuando haya señal.",
-      "Tú vive tu vida. Nosotros vigilamos el mercado.",
-      "Tu lista en todos tus dispositivos",
-      "Un correo al día como máximo, solo si hay señal nueva",
-      "Tus posiciones junto a las últimas señales",
-      "Crear mi lista",
-      "Más datos de acciones y mercados",
-      "No te pierdas el próximo giro",
-      "Todas las señales",
-      "Algunas de nuestras señales",
-      "Escaneamos {n} acciones y ETF cada día de bolsa",
-      "Nuevas señales",
-      "Volver arriba",
-      "{i} indicadores que mueven el mercado",
-      "Inflación, tipos, empleo, vivienda, crédito y valoración, con décadas de historia.",
-      "Todos los indicadores"
-    ]
-  };
-
-  /* copy of this page first, then the workspace packs; site.js falls back to its own */
-  var lang = "en", t = Site.t;
-  Site.copy = function (key, l) {
-    var at = KEYS.indexOf(key);
-    return at >= 0 ? fill(COPY[l][at]) : ((I18N.ui || {})[l] || {})[key] || ((I18N.extra || {})[l] || {})[key];
-  };
-
-  function fill(str) {
-    var num = function (v) { return v == null ? "—" : Number(v).toLocaleString("en-US"); };
-    return str.replace(/\{i\}/g, num(STATS.indicators)).replace(/\{n\}/g, num(STATS.instruments)).replace(/\{h\}/g, num(STATS.holders));
-  }
+  /* names and labels in the page's language: data/words/<language>.js, written by pipeline/localize.py */
+  var lang = document.documentElement.lang, WORDS = window.DIPGOD_LABELS || { t: {}, names: {}, cats: {}, subs: {}, sectors: {} };
+  var t = function (key) { return WORDS.t[key] || key; };
 
   function indName(i) {
-    return (NAMES[lang] || {})[i.id] || (NAMES.en || {})[i.id] || i.name;
+    return WORDS.names[i.id] || i.name;
   }
+
+  function count(k) { return STATS[k] == null ? "—" : STATS[k].toLocaleString("en-US"); }
 
   // counts in the HTML are placeholders; the pipeline's figures replace them
   function applyStats() {
@@ -232,21 +32,15 @@
   }
 
   function paint() {
-    lang = Site.lang();
     applyStats();
-    headline();
-    $("toTop").setAttribute("aria-label", t("top"));
-    $("toTop").title = t("top");
+    // these two headings carry a count; pages in other languages are built with it
+    ["wt.h", "mac.h"].forEach(function (k) {
+      var el = document.querySelector('[data-l="' + k + '"]');
+      if (el) el.textContent = t(k).replace("{n}", count("instruments")).replace("{i}", count("indicators"));
+    });
     mail();
     macro();
     previews();
-  }
-
-  /* the headline's buy and sell in their colours; the first match is the word on its own in every language */
-  var SIDES = { en: ["buy", "sell"], "zh-TW": ["買點", "賣點"], ja: ["買い時", "売り時"], ko: ["사고", "팔지"], de: ["kaufen", "verkaufen"], fr: ["acheter", "vendre"], nl: ["koopt", "verkoopt"], es: ["comprar", "vender"] };
-  function headline() {
-    var w = SIDES[lang] || SIDES.en, h = document.querySelector("h1[data-l]");
-    h.innerHTML = esc(h.textContent).replace(w[0], '<span class="up">' + w[0] + "</span>").replace(w[1], '<span class="down">' + w[1] + "</span>");
   }
 
   /* ------------------------------------------------------------------ alerts */
@@ -276,7 +70,7 @@
     return '<b class="' + toneOf(v) + '">' + signed(v, i.chg === "pct" || i.dec == null ? 2 : i.dec) + unit + "</b>";
   }
   function sector(name) {
-    return ((window.DIPGOD_SECTOR_NAMES || {})[lang] || {})[name] || name;
+    return WORDS.sectors[name] || name;
   }
 
   /* rows of label, bar and figure; a signed scale grows both ways from the middle */
@@ -299,10 +93,9 @@
       if (!i) { a.hidden = true; return; }
       a.innerHTML = "<span>" + esc(indName(i)) + "</span><strong>" + figure(i) + "</strong>" + line(i.spark, 200, 44, i.chg === "pct" ? dir(i.spark) : "", Z.of(i.id));
     });
-    var names = I18N.cats[lang] || I18N.cats.en;
     $("macCats").innerHTML = (CAT.categories || []).map(function (c) {
       var n = CAT.indicators.filter(function (i) { return i.cat === c.id; }).length;
-      return '<a href="indicators/index.html#' + c.id + '">' + esc((names[c.id] || [c.name])[0]) + "<b>" + n + "</b></a>";
+      return '<a href="' + (lang === "en" ? "indicators/index.html#" + c.id : root + "../app.html#/indicators") + '">' + esc(WORDS.cats[c.id] || c.id) + "<b>" + n + "</b></a>";
     }).join("");
   }
 
@@ -314,7 +107,7 @@
     $("pvScore").innerHTML = '<div class="pv-h"><strong>' + longDay(c.as_of) + '</strong><b style="color:' + col(c.score) + '">' + Math.round(c.score) + "</b></div>" +
       line(c.series.slice(-120), 300, 90, "", Z.of("composite")) +
       bars(["trend", "vol", "sentiment", "macro", "liquidity"].filter(function (k) { return c.subs[k]; }).map(function (k) {
-        return { n: (I18N.subs[lang] || I18N.subs.en)[k], v: c.subs[k].score, c: col(c.subs[k].score), t: Math.round(c.subs[k].score) };
+        return { n: WORDS.subs[k], v: c.subs[k].score, c: col(c.subs[k].score), t: Math.round(c.subs[k].score) };
       }), 100);
   }
 
@@ -335,7 +128,7 @@
     var cols = [["d", "1D"], ["w", "1W"], ["m", "1M"], ["m3", "3M"]];
     $("pvGlobal").innerHTML = '<table class="pv-heat"><thead><tr><th></th>' + cols.map(function (c) { return "<th>" + c[1] + "</th>"; }).join("") + "</tr></thead><tbody>" +
       (GLO.markets || []).slice().sort(function (a, b) { return b.ret.m - a.ret.m; }).slice(0, 10).map(function (m) {
-        return '<tr><td><img class="flag" src="assets/flags/' + m.id + '.svg" alt="" width="15" height="10" loading="lazy">' + esc(m.index) + "</td>" + cols.map(function (c) {
+        return '<tr><td><img class="flag" src="' + root + 'flags/' + m.id + '.svg" alt="" width="15" height="10" loading="lazy">' + esc(m.index) + "</td>" + cols.map(function (c) {
           return '<td style="background:' + heat(m.ret[c[0]]) + '">' + signed(m.ret[c[0]], 1) + "</td>";
         }).join("") + "</tr>";
       }).join("") + "</tbody></table>";
