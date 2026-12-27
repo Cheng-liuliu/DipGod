@@ -561,6 +561,8 @@
 "Every trading day after the US market closes. The latest prices here are from {0}.": "Elke handelsdag na het slot van de Amerikaanse beurs. De laatste koersen hier zijn van {0}.",
 "Oversold stocks today": "Oververkochte aandelen vandaag",
 "{0} US stocks have an RSI below {1} and {2} are above {3}. Check any stock, or go through the list.": "{0} Amerikaanse aandelen hebben een RSI onder {1} en {2} zitten boven {3}. Check een aandeel of loop de lijst door.",
+"Search any stock or ETF": "Zoek een aandeel of ETF",
+"See the full chart": "Bekijk de volledige grafiek",
 "Ticker or company": "Ticker of bedrijf",
 "Check": "Check",
 "Oversold": "Oververkocht",

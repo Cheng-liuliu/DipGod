@@ -561,6 +561,8 @@
 "Every trading day after the US market closes. The latest prices here are from {0}.": "取引日ごとに、米国市場の引け後に更新します。現在表示しているのは{0}の株価です。",
 "Oversold stocks today": "今日の売られすぎ銘柄",
 "{0} US stocks have an RSI below {1} and {2} are above {3}. Check any stock, or go through the list.": "RSIが{1}を下回っている米国株は{0}銘柄、{3}を上回っているのは{2}銘柄です。銘柄を検索するか、一覧から探せます。",
+"Search any stock or ETF": "株式・ETF を検索",
+"See the full chart": "チャートを詳しく見る",
 "Ticker or company": "ティッカーまたは会社名",
 "Check": "調べる",
 "Oversold": "売られすぎ",

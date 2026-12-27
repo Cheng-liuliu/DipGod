@@ -261,16 +261,6 @@
 }
 
 /* free tools (pipeline/build_tools.py) */
-.tl-find { display: flex; position: relative; z-index: 3; gap: 8px; max-width: 520px; margin: 36px auto 0; }
-.tl-box { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--bg); }
-.tl-box:focus-within { border-color: var(--ink); }
-.tl-box .i { flex: none; color: var(--muted); }
-.tl-box input { width: 100%; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 17px; }
-.tl-find .btn { height: 48px; }
-.tl-find ul { position: absolute; inset: 54px 0 auto; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .3); list-style: none; text-align: start; }
-.tl-find li { overflow: hidden; padding: 10px 12px; border-radius: 3px; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-.tl-find li b { display: inline-block; min-width: 60px; color: var(--ink); font-weight: 650; }
-.tl-find li:is(:hover, [aria-selected="true"]) { background: var(--hover); }
 .tl-quick { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 14px; }
 .tl-quick button { height: 36px; padding: 0 12px; border: 0; border-radius: 3px; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
 .tl-quick button:hover { background: var(--hover); color: var(--ink); }

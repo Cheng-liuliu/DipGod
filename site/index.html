@@ -107,7 +107,7 @@ document.documentElement.dataset.theme=d?"dark":"light";if(/"owner":"/.test(loca
           <div class="plot"></div>
         </div>
       </div>
-      <div class="lw-more"><a class="btn btn-lg" href="app.html#/screener" data-l="cta.all">All signals</a></div>
+      <div class="lw-more"><form class="tl-find" role="search" autocomplete="off"><label class="tl-box"><svg class="i"><use href="#i-search"></use></svg><input type="text" name="s" placeholder="Search any stock or ETF" aria-label="Search any stock or ETF" role="combobox" aria-expanded="false" aria-controls="lwHits" autocapitalize="characters" spellcheck="false"></label><ul id="lwHits" role="listbox" hidden></ul></form></div>
     </div>
     <ul class="lp-stats">
       <li><b data-stat="instruments">3,007</b> <span data-l="search.stocks">Stocks and ETFs</span></li>
@@ -267,6 +267,7 @@ document.documentElement.dataset.theme=d?"dark":"light";if(/"owner":"/.test(loca
 <script src="data/wins.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/zones.js"></script>
+<script src="assets/find.js"></script>
 <script src="assets/modules.js"></script>
 <script src="assets/landing.js"></script>
 </body>

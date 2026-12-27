@@ -48,79 +48,9 @@
   show();
 
   // ---- check one stock
-  var form = $(".tl-find"), input = form.s, hits = $("#tlHits"), res = $("#tlRes"), names, found = [], at = -1, asked = 0;
-  function script(src) {
-    return new Promise(function (ok, no) {
-      var s = document.createElement("script");
-      s.src = src + "?d=" + day;
-      s.onload = ok;
-      s.onerror = function () { s.remove(); no(new Error(src)); };
-      document.head.appendChild(s);
-    });
-  }
-  function need() {
-    if (!names) {
-      names = script(root + "data/tool_names.js").then(function () { return window.DIPGOD_NAMES; });
-      names.catch(function () { names = null; });
-    }
-    return names;
-  }
-  function search(list, q) {
-    q = q.trim().toUpperCase().replace(/^\$/, "");
-    var t = q.replace(/\./g, "-"), tiers = [[], [], [], []];
-    if (!q) return [];
-    list.forEach(function (r) {
-      var n = r[1].toUpperCase();
-      if (r[0] === t) tiers[0].push(r);
-      else if (n.indexOf(q) === 0) tiers[1].push(r);
-      else if (r[0].indexOf(t) === 0) tiers[2].push(r);
-      else if (n.indexOf(" " + q) >= 0) tiers[3].push(r);
-    });
-    return [].concat.apply([], tiers);
-  }
-  function close() { hits.hidden = true; at = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); }
-  function mark(k) {
-    at = k;
-    [].forEach.call(hits.children, function (li, i) { li.setAttribute("aria-selected", i === k); });
-    if (k >= 0) input.setAttribute("aria-activedescendant", "tlHit" + k);
-    else input.removeAttribute("aria-activedescendant");
-  }
-  function suggest() {
-    var q = input.value;
-    need().then(function (list) {
-      if (input.value !== q || document.activeElement !== input) return;
-      found = search(list, q).slice(0, 6);
-      hits.innerHTML = found.map(function (r, i) { return '<li role="option" id="tlHit' + i + '" aria-selected="false" data-t="' + esc(r[0]) + '"><b>' + esc(r[0]) + "</b> " + esc(r[1]) + "</li>"; }).join("");
-      hits.hidden = !found.length;
-      input.setAttribute("aria-expanded", String(!!found.length));
-      mark(-1);
-    }, function () {});
-  }
-  input.addEventListener("focus", function () { need().catch(function () {}); if (input.value) suggest(); });
-  input.addEventListener("input", suggest);
-  input.addEventListener("blur", close);
-  input.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") close();
-    if (hits.hidden || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
-    e.preventDefault();
-    mark((at + (e.key === "ArrowDown" ? 1 : found.length + (at < 0 ? 0 : -1))) % found.length);
-  });
-  hits.addEventListener("pointerdown", function (e) {
-    var li = e.target.closest("li");
-    if (li) { e.preventDefault(); go(li.dataset.t); }
-  });
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    if (at >= 0) return go(found[at][0]);
-    var q = input.value;
-    if (!q.trim()) return input.focus();
-    need().then(function (list) {
-      var r = search(list, q)[0];
-      if (r) go(r[0]); else say(T("Nothing found for “{0}”.", esc(q.trim())));
-    }, failed);
-  });
+  var res = $("#tlRes"), asked = 0, find = window.DIPGOD_FIND($(".tl-find"), day, go);
   $(".tl-quick").addEventListener("click", function (e) { if (e.target.dataset.t) go(e.target.dataset.t); });
-  function say(html) { asked++; close(); res.hidden = false; res.innerHTML = '<p class="tl-none">' + html + "</p>"; }
+  function say(html) { asked++; res.hidden = false; res.innerHTML = '<p class="tl-none">' + html + "</p>"; }
   function failed() { say(T("Could not load the prices. Please try again.")); }
 
   // Wilder's RSI over 14 days, as in pipeline/backtest_screener.py
@@ -138,14 +68,11 @@
 
   function go(t) {
     var mine = ++asked;
-    close();
-    input.value = t;
-    input.blur();
-    Promise.all([need(), (window.DIPGOD_PX || {})[t] ? 0 : script(root + "data/px/" + encodeURIComponent(t) + ".js")]).then(function (r) {
+    find.input.value = t;
+    find.load(t).then(function (r) {
       if (mine !== asked) return;
-      var row = r[0].filter(function (x) { return x[0] === t; })[0];
-      if (!row) return say(T("Nothing found for “{0}”.", esc(t)));
-      result(t, row[1], window.DIPGOD_PX[t]);
+      if (!r.n) return say(T("Nothing found for “{0}”.", esc(t)));
+      result(t, r.n, r.px);
       history.replaceState(null, "", "?s=" + encodeURIComponent(t));
     }).catch(function () { if (mine === asked) failed(); });
   }

@@ -364,7 +364,7 @@ def page(key, slug, vals):
     desc = plain(c["desc"])
     if not 90 <= len(desc) <= 175:
         print(f"  WARNING tools/{slug}: description has {len(desc)} characters")
-    bc.write(path, c["title"], desc, main, data, script="tools")
+    bc.write(path, c["title"], desc, main, data, script="find tools")
     return path
 
 

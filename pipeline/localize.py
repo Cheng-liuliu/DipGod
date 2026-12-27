@@ -214,8 +214,8 @@ for (const l of Object.keys(DIPGOD_SITE)) out[l] = { l: Object.assign({}, I18N.u
 process.stdout.write(JSON.stringify(out));"""
 
 # text that scripts write into the pages; tools.js needs the second list
-JS = ["after buy signal", "after sell signal"]
-JS_TOOLS = ["Show all {0}", "Nothing found for “{0}”.", "Could not load the prices. Please try again.", "{0} has not traded long enough to have an RSI.", "{0} RSI, past year",
+JS = ["after buy signal", "after sell signal", "Buy", "Sell", "See the full chart", "Nothing found for “{0}”.", "Could not load the prices. Please try again."]
+JS_TOOLS = ["Show all {0}", "{0} has not traded long enough to have an RSI.", "{0} RSI, past year",
             "Yes, {0} is oversold", "Yes, {0} is overbought", "{0} is not oversold", "{0} is not overbought", "After it last turned oversold", "After it last turned overbought",
             "Date", "Price", "1 month", "3 months", "12 months", "See buy and sell signals for {0}"]
 # labels of the homepage's live cards
