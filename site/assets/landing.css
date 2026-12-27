@@ -117,7 +117,26 @@
 .lw-head em + b, .lw-head strong + b { margin-inline-start: auto; }
 .lw-head small { color: var(--muted); font-size: 13px; }
 .lw-list button:last-child { border-bottom: 0; }
-.lw-more { padding: 16px; border-top: 1px solid var(--line); text-align: center; }
+.lw-more { padding: 16px; border-top: 1px solid var(--line); }
+.lw-head a { margin-inline-start: auto; color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.lw-head em { font-weight: 600; }
+.lw-chart { scroll-margin-top: 110px; }
+
+/* the search box for one stock (find.js) */
+.tl-find { display: flex; position: relative; z-index: 3; gap: 8px; max-width: 520px; margin: 36px auto 0; }
+.tl-box { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--bg); }
+.tl-box:focus-within { border-color: var(--ink); }
+.tl-box .i { flex: none; color: var(--muted); }
+.tl-box input { width: 100%; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 17px; }
+.tl-find .btn { height: 48px; }
+.tl-find ul { position: absolute; inset: 54px 0 auto; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); box-shadow: 0 16px 40px -16px rgba(0, 0, 0, .3); list-style: none; text-align: start; }
+.tl-find ul.over { inset: auto 0 54px; }
+.tl-find li { overflow: hidden; padding: 10px 12px; border-radius: 3px; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.tl-find li b { display: inline-block; min-width: 60px; color: var(--ink); font-weight: 650; }
+.tl-find li:is(:hover, [aria-selected="true"]) { background: var(--hover); }
+.tl-find li.none { white-space: normal; cursor: default; }
+.tl-find li.none:hover { background: none; }
+.lw .tl-find { margin-top: 0; }
 .lw :focus-visible { outline-offset: -2px; }
 .sp { display: block; width: 100%; }
 .sp .sl { fill: none; stroke: var(--ink-2); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
@@ -353,6 +372,12 @@
 .lp-about .mark { width: 24px; height: 24px; }
 .lp-foot .lp-about p { max-width: 30ch; margin: 12px 0 0; font-size: 15px; line-height: 1.55; }
 /* all badges share one cell, so the footer keeps its height when they change */
+.lp-social { display: flex; gap: 8px; margin-top: 20px; }
+.lp-social a { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg); color: var(--ink); }
+.lp-social a:hover { background: var(--hover); }
+.lp-handle { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.lp-handle .i { align-self: center; }
+.lp-handles { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .lp-badges { display: grid; place-items: center start; margin: 24px 0 0; padding: 0; list-style: none; }
 .lp-badges li { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .3s, visibility .3s; }
 .lp-badges .on { visibility: visible; opacity: 1; }

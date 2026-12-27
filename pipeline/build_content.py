@@ -339,7 +339,7 @@ FUNDS = "SPY QQQ DIA IWM SMH GLD".split()
 def b_calls():
     """The homepage's chart of past signals: modules.js fills it."""
     return ('<div class="lw" data-mod="calls"><div class="lw-main"><div class="lw-list"></div><div class="lw-chart"><div class="lw-head"></div><div class="plot"></div></div></div>'
-            '<div class="lw-more"><a class="btn btn-lg" href="../app.html#/screener">All signals</a></div></div>')
+            f'<div class="lw-more"><form class="tl-find" role="search" autocomplete="off"><label class="tl-box">{shell.icon("search")}<input type="text" name="s" placeholder="Search any stock or ETF" aria-label="Search any stock or ETF" role="combobox" aria-expanded="false" aria-controls="lwHits" autocapitalize="characters" spellcheck="false"></label><ul id="lwHits" role="listbox" hidden></ul></form></div></div>')
 
 
 def b_dots():
@@ -1359,10 +1359,10 @@ def write(path, title, desc, main, data, kind="website", script=""):
     doc = shell.document(path, title, desc, main, css=("content",), ld=data, kind=kind)
     mods = set(re.findall(r'data-mod="(\w+)"', main))
     if mods:
-        need = (["data/landing.js"] if "calls" in mods else []) + (["assets/zones.js"] if "calls" in mods else []) + ["assets/modules.js"]
+        need = (["data/landing.js"] if "calls" in mods else []) + (["assets/zones.js", "assets/find.js"] if "calls" in mods else []) + ["assets/modules.js"]
         doc = doc.replace("<script>Site.start();</script>", "".join(f'<script src="../{x}"></script>\n' for x in need) + "<script>Site.start();</script>")
     doc = doc.replace('<script>Site.start();</script>', '<script src="../assets/content.js"></script>\n'
-                      + (f'<script src="../assets/{script}.js"></script>\n' if script else "") + '<script>Site.start();</script>')
+                      + ("".join(f'<script src="../assets/{x}.js"></script>\n' for x in script.split())) + '<script>Site.start();</script>')
     RAW[path] = doc
     with open(out, "w", encoding="utf-8") as f:
         f.write(doc.replace(NAME, ""))

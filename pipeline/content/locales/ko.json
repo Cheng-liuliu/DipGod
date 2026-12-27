@@ -561,6 +561,8 @@
 "Every trading day after the US market closes. The latest prices here are from {0}.": "거래일마다 미국 장 마감 후에 업데이트됩니다. 지금 표시된 가격은 {0} 기준입니다.",
 "Oversold stocks today": "오늘의 미국 주식 과매도 종목",
 "{0} US stocks have an RSI below {1} and {2} are above {3}. Check any stock, or go through the list.": "미국 주식 {0}종목의 RSI가 {1} 아래, {2}종목이 {3} 위에 있습니다. 종목을 검색하거나 목록을 살펴보세요.",
+"Search any stock or ETF": "주식 또는 ETF 검색",
+"See the full chart": "전체 차트 보기",
 "Ticker or company": "티커 또는 회사명",
 "Check": "확인",
 "Oversold": "과매도",

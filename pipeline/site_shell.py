@@ -95,6 +95,11 @@ THEME = ('<script>(function(){try{var p=localStorage.getItem("dipgod.theme")||"s
 ICON = ("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M0 0h40v40H0z' fill='%2316171a'/>"
         "<path d='M7 11l11 17' stroke='%23fff' stroke-width='4.4'/><path d='M16.2 30L33 10' stroke='%2300c104' stroke-width='4.4'/></svg>")
 
+# our accounts elsewhere: icon, name, handle, address. The footer shows them all; about.html, faq.html and
+# the Organization in index.html name them too
+SOCIAL = [("x-logo", "X", "@DipGod_com", "https://x.com/dipgod_com"),
+          ("youtube-logo", "YouTube", "@DipGod_com", "https://www.youtube.com/@DipGod_com")]
+
 
 def words():
     """English copy of the shared pack: key -> text."""
@@ -173,12 +178,13 @@ def footer(root=""):
     company = "".join([link(root + "tools/index.html", "n.tools"), link(root + "learn/index.html", "n.learn"), link(root + "about.html", "s.about"), link(root + "faq.html", "s.faq"),
                        link("mailto:contact@dipgod.com", "s.contact"), link(root + "privacy.html", "mine.privacy"),
                        link(root + "terms.html", "mine.terms")])
+    social = "".join(f'<a href="{url}" target="_blank" rel="me noopener" aria-label="{name} {handle}">{icon(ico)}</a>' for ico, name, handle, url in SOCIAL)
     badges = "".join(f"<li{'' if i else ' class=' + chr(34) + 'on' + chr(34)}>{b}</li>" for i, b in enumerate(BADGES))
     return f"""<footer class="lp-foot">
   <canvas class="lp-wave" aria-hidden="true"></canvas>
   <div class="lp-wrap">
     <div class="lp-cols">
-      <div class="lp-about"><a class="lp-brand" href="{root}index.html">{MARK}<b>DipGod</b></a><p data-l="f.about">{W["f.about"]}</p><ul class="lp-badges">{badges}</ul></div>
+      <div class="lp-about"><a class="lp-brand" href="{root}index.html">{MARK}<b>DipGod</b></a><p data-l="f.about">{W["f.about"]}</p><div class="lp-social">{social}</div><ul class="lp-badges">{badges}</ul></div>
       {cols}<nav><h3>DipGod</h3>{company}</nav>
     </div>
     <div class="lp-legalese"><p>© <span data-year>2026</span> DipGod. <span data-l="f.rights">{W["f.rights"]}</span></p><p data-l="footer.disc">{W["footer.disc"]}</p></div>
@@ -231,6 +237,7 @@ def document(path, title, desc, main, css=(), ld="", kind="article"):
 <meta property="og:url" content="{base}/{path}">
 <meta property="og:image" content="{base}/assets/share.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="{SOCIAL[0][2]}">
 <link rel="apple-touch-icon" href="../assets/touch-icon.png">
 {sheets}
 <link rel="icon" href="{ICON}">
