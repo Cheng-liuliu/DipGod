@@ -65,7 +65,7 @@ const json = async (r) => (await r).json();
 test("sign-in creates one user, keeps only a hash of the session", async () => {
   const res = await signIn();
   assert.equal(res.status, 302);
-  assert.equal(res.headers.get("Location"), SITE + "/app.html#/mine");
+  assert.equal(res.headers.get("Location"), SITE + "/app.html#/account");
   const set = res.headers.getSetCookie().find((c) => c.includes("dg_session"));
   assert.match(set, /HttpOnly/); assert.match(set, /Secure/); assert.match(set, /SameSite=Lax/);
   const cookie = cookieOf(res, "dg_session");

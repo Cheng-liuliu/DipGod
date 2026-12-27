@@ -1,9 +1,10 @@
 /* Copy shared by the landing page, FAQ, About and 404: one line per key, in every language. */
 (function () {
-  var KEYS = ("s.signin s.open s.signals s.home s.faq s.about s.contact mine.privacy mine.terms footer.disc a11y.skip mod.fin faq.short faq.all q1 a1 q2 a2 q3 a3 q4 a4 q5 a5 f.about f.rights w.buy w.sell " +
+  var KEYS = ("s.signin s.account s.open s.signals s.home s.faq s.about s.contact mine.privacy mine.terms footer.disc a11y.skip mod.fin faq.short faq.all q1 a1 q2 a2 q3 a3 q4 a4 q5 a5 f.about f.rights w.buy w.sell " +
     "n.features n.tools n.learn n.all n.h n.p n.g.main n.g.market n.g.ref n.overview n.screener n.patterns n.mine n.indicators n.sectors n.global n.crypto n.holdings n.insiders n.research d.overview d.screener d.patterns d.mine d.indicators d.sectors d.global d.crypto d.holdings d.insiders d.research f.ind").split(" ");
   var L = {
     en: `Sign in
+Account
 Open DipGod
 See the latest signals
 Home
@@ -64,6 +65,7 @@ When CEOs buy their own stock
 Every market crash since 1928
 All indicators`,
     "zh-TW": `登入
+個人中心
 開啟 DipGod
 查看最新訊號
 首頁
@@ -124,6 +126,7 @@ DipGod 免費，不註冊也能用。用 Google 登入後，自選股會在所�
 1928 年以來的每次大跌
 所有指標`,
     ja: `ログイン
+マイページ
 DipGod を開く
 最新のシグナルを見る
 ホーム
@@ -184,6 +187,7 @@ CEO が自社株を買ったとき
 1928年以降のすべての暴落
 すべての指標`,
     ko: `로그인
+마이페이지
 DipGod 열기
 최신 신호 보기
 홈
@@ -244,6 +248,7 @@ CEO가 자사주를 살 때
 1928년 이후 모든 폭락
 모든 지표`,
     de: `Anmelden
+Mein Konto
 DipGod öffnen
 Aktuelle Signale ansehen
 Startseite
@@ -304,6 +309,7 @@ Wenn CEOs eigene Aktien kaufen
 Jeder Börsencrash seit 1928
 Alle Indikatoren`,
     fr: `Se connecter
+Mon compte
 Ouvrir DipGod
 Voir les derniers signaux
 Accueil
@@ -364,6 +370,7 @@ Quand les PDG achètent leurs actions
 Chaque krach depuis 1928
 Tous les indicateurs`,
     nl: `Inloggen
+Mijn account
 Open DipGod
 Bekijk de nieuwste signalen
 Home
@@ -424,6 +431,7 @@ Als CEO's eigen aandelen kopen
 Elke beurskrach sinds 1928
 Alle indicatoren`,
     es: `Iniciar sesión
+Mi cuenta
 Abrir DipGod
 Ver las últimas señales
 Inicio

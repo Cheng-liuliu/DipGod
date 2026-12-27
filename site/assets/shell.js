@@ -1,4 +1,4 @@
-/* Workspace shell: drawer, folding sidebar, settings page.
+/* Workspace shell: drawer, folding sidebar, language and appearance on the account page.
    Language and theme stay driven by the native <select> elements that app.js
    owns; the settings only mirror and dispatch, so there is one source of truth. */
 (function () {
@@ -64,16 +64,6 @@
     set();
   }
 
-  /* ------------------------------------------------------------------ menus */
-  function closeAll() {
-    document.querySelectorAll(".pop.open").forEach(function (p) { p.classList.remove("open"); });
-    document.querySelectorAll("[aria-expanded='true']").forEach(function (b) {
-      b.setAttribute("aria-expanded", "false");
-    });
-  }
-  document.addEventListener("click", closeAll);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(); });
-
   /* settings: the buttons show and change the two hidden selects that app.js owns */
   function options(boxId, selId, icons) {
     var box = $(boxId), sel = $(selId);
@@ -112,11 +102,5 @@
     setupHome();
     options("setLang", "lang");
     options("setTheme", "theme", { system: "monitor", light: "sun", dark: "moon" });
-    // keep the theme icon honest when the system preference flips
-    if (window.matchMedia) {
-      try {
-        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintThemeBtn);
-      } catch (e) { /* older engines */ }
-    }
   });
 })();

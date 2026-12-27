@@ -173,7 +173,7 @@ def languages(ok, bad):
 def shared_shell(ok, bad):
     """One header and footer on every page, and a landing page for every sidebar module."""
     stale = site_shell.sync(write=False)
-    routes = set(re.findall(r'data-route="([\w-]+)"', read("app.html"))) - {"settings"}
+    routes = set(re.findall(r'data-route="([\w-]+)"', read("app.html"))) - {"account"}
     odd = sorted(routes ^ set(site_shell.SLUG)) + sorted(set(site_shell.SLUG) ^ set(COPY))
     if stale or odd:
         bad("导航与功能页", f"页头页脚过期 {stale}（运行 python3 pipeline/site_shell.py），侧栏与功能页不对应 {odd}")

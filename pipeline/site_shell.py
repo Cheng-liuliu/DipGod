@@ -90,7 +90,8 @@ def alternates(path):
 MARK = ('<svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/>'
         '<path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg>')
 THEME = ('<script>(function(){try{var p=localStorage.getItem("dipgod.theme")||"system";document.documentElement.dataset.theme='
-         'p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"}catch(e){}})();</script>')
+         'p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";'
+         'if(/"owner":"/.test(localStorage.getItem("dipgod.watch")))document.documentElement.dataset.member=""}catch(e){}})();</script>')
 ICON = ("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M0 0h40v40H0z' fill='%2316171a'/>"
         "<path d='M7 11l11 17' stroke='%23fff' stroke-width='4.4'/><path d='M16.2 30L33 10' stroke='%2300c104' stroke-width='4.4'/></svg>")
 
@@ -144,7 +145,8 @@ def header(root="", path="index.html"):
     </nav>
     <div class="lp-nav-right">
       {languages(root, path)}
-      {link(root + "app.html#/mine", "s.signin", ' class="btn btn-ghost lp-signin"')}
+      {link(root + "app.html#/account", "s.signin", ' class="btn btn-ghost lp-signin if-out"')}
+      {link(root + "app.html#/account", "s.account", ' class="btn btn-ghost lp-signin if-in"')}
       {link(root + "app.html", "s.open", ' class="btn btn-primary lp-open"')}
       <button type="button" class="btn btn-icon btn-ghost lp-burger" id="navBurger" aria-label="Menu" aria-expanded="false" aria-controls="navPanel">{icon("menu")}{icon("x")}</button>
     </div>
@@ -157,7 +159,7 @@ def header(root="", path="index.html"):
 {cols}</div>
       <div class="nav-rows">{links}</div>
     </div>
-    <div class="nav-end">{link(root + "app.html#/mine", "s.signin", ' class="btn btn-lg"')}{link(root + "app.html", "s.open", ' class="btn btn-primary btn-lg"')}</div>
+    <div class="nav-end">{link(root + "app.html#/account", "s.signin", ' class="btn btn-lg if-out"')}{link(root + "app.html#/account", "s.account", ' class="btn btn-lg if-in"')}{link(root + "app.html", "s.open", ' class="btn btn-primary btn-lg"')}</div>
   </div>
 </header>"""
 

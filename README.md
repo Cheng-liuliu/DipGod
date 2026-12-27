@@ -90,7 +90,7 @@ site/
   app.html           工作台（侧栏 + 顶栏 + 10 个模块 + 页脚）
   privacy.html terms.html   隐私政策与服务条款（Google 登录要求提供）
   assets/shell.css   设计令牌、侧栏、顶栏、控件规范、响应式
-  assets/shell.js    抽屉、设置页（语言 / 显示模式）
+  assets/shell.js    抽屉、个人中心里的语言和显示模式
   assets/analytics.js  Google Analytics，只在 dipgod.com 上运行；工作台按模块计页面浏览
   assets/site.js     公开页面共用：Features 菜单、语言与主题的应用、回到顶部
   assets/content.css content.js   功能落地页与文章的样式、图表悬停
@@ -99,7 +99,7 @@ site/
   assets/landing.js  落地页文案（8 种语言）、图表、各模块预览
   assets/zones.js    指标的过高 / 过低区间：阈值、名称、着色（落地页与工作台共用）
   assets/icons.js    Phosphor 实心图标 sprite（MIT 许可）
-  assets/account.js  「我的股票」：自选股、手动持仓、登录、提醒、券商持仓；与 api/ 通信
+  assets/account.js  「我的股票」（自选股、手动持仓、券商持仓）和「个人中心」（登录、邮件提醒、删除账号）；与 api/ 通信
   assets/app.js      工作台逻辑：路由、SVG 图表、弹窗、信号页
   assets/styles.css  组件样式（含暗色覆盖）
   assets/i18n*.js    8 种语言文案（i18n-signals.js 为信号页专用，i18n-account.js 为「我的股票」专用，i18n-panic.js 为回撤路径专用，i18n-pages.js 为板块 / 持仓 / 形态页专用，i18n-research.js 为研究 / 近期信号 / 持仓排序专用，i18n-company.js 为内部人与财务专用，i18n-ui.js 为界面短文案、覆盖前面的同名键）
@@ -159,7 +159,7 @@ data/raw/            原始数据缓存（可删除后重下）
 - `assets/shell.css` — 令牌（字阶、间距、圆角、控件尺寸 `--ctl-h`）、按钮/下拉/输入、侧栏、顶栏、响应式
 - `assets/landing.css` — 落地页布局
 - `assets/icons.js` — Phosphor 实心图标 sprite（MIT 许可），用 `<svg class="i"><use href="#i-xxx"/></svg>` 引用
-- `assets/shell.js` — 抽屉、设置页（语言 / 显示模式）
+- `assets/shell.js` — 抽屉、个人中心里的语言和显示模式
 - `assets/landing.js` — 落地页文案（8 种语言，与工作台共用语言设置）、`previews()` 画各模块预览；信号、持仓、跌幅来自 `data/landing.js`，避免首页加载 2 MB 的信号数据；走势图、成绩网格和 logo 墙在 `assets/modules.js`
 
 **视觉规则**（2026-12-24 起以 Tradytics 的界面为参考，只借鉴布局与交互，不用它的标志、字体和图形）：

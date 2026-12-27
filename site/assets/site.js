@@ -47,6 +47,15 @@
     } catch (e) { /* private mode */ }
     return null;
   }
+  /* the list stays for the next sign-in, as in account.js */
+  function signedOut() {
+    try { var w = JSON.parse(item("dipgod.watch")); w.owner = null; item("dipgod.watch", JSON.stringify(w)); } catch (e) { /* no list here */ }
+    mark();
+  }
+  function mark() { document.documentElement.toggleAttribute("data-member", /"owner":"/.test(item("dipgod.watch") || "")); }
+  // signed in or out in another tab, or before coming back here
+  window.addEventListener("storage", function (e) { if (e.key === "dipgod.watch") mark(); });
+  window.addEventListener("pageshow", mark);
   var leaf = function (path) { return path.split("/").pop().replace(/^index\.html$/, ""); };
 
   function language() {
@@ -75,11 +84,13 @@
     if (!member || !API) return tip(box, twin);
     if (item(NEW_KEY)) send(item(LANG_KEY));
     else {
-      // changed on another device? asked once a visit
+      // session over, or language changed on another device? asked once a visit
       var asked = null;
-      try { asked = sessionStorage.getItem("dipgod.me"); sessionStorage.setItem("dipgod.me", "1"); } catch (e) { /* private mode */ }
-      if (!asked) fetch(API + "/me", { credentials: "include" }).then(function (r) { return r.json(); }).then(function (r) {
-        if (!r.user || !r.user.lang || item(NEW_KEY)) return;
+      try { asked = sessionStorage.getItem("dipgod.me"); } catch (e) { /* private mode */ }
+      if (!asked) fetch(API + "/me", { credentials: "include" }).then(function (r) { if (!r.ok) throw r; return r.json(); }).then(function (r) {
+        try { sessionStorage.setItem("dipgod.me", "1"); } catch (e) { /* private mode */ }
+        if (!r.user) return signedOut();
+        if (!r.user.lang || item(NEW_KEY)) return;
         item(LANG_KEY, r.user.lang);
         go(r.user.lang);
       }).catch(function () { /* offline */ });

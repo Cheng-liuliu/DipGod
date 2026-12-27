@@ -17,13 +17,13 @@ From the pattern itself. The target is one pattern height beyond the breakout, a
 Why do holdings and insider trades lag behind?
 They are as recent as the filings. Large US managers have up to 45 days after a quarter ends to report, and company insiders usually report within two business days.
 How do email alerts work?
-Star the stocks you follow, sign in and turn on alerts on the My stocks page. You get at most one email per trading day, and only when one of them has a new signal.
+Star the stocks you follow, sign in and turn on alerts on the Account page. You get at most one email per trading day, and only when one of them has a new signal.
 How do I stop the emails?
-Use the unsubscribe link in any alert, or turn alerts off on the My stocks page.
+Use the unsubscribe link in any alert, or turn alerts off on the Account page.
 Can DipGod trade for me?
 No. It cannot place orders or move money. The holdings you see on the My stocks page are the ones you typed in.
 How do I delete my account?
-Choose “Delete account” on the My stocks page. That removes your account, watchlist and holdings.
+Choose “Delete account” on the Account page. That removes your account, watchlist and holdings.
 Something else? Write to
 About DipGod
 Fear and greed move prices. DipGod shows you when they go too far.
@@ -58,13 +58,13 @@ The link may be old or mistyped.`,
 為什麼機構持倉和內部人交易比較慢？
 資料跟著申報走。美國大型機構最晚可在季度結束後 45 天申報，公司內部人通常在兩個工作天內申報。
 郵件提醒怎麼用？
-把關注的股票加上星號，登入後在「我的股票」頁打開提醒。每個交易日最多一封，而且只有其中一檔出現新訊號時才寄。
+把關注的股票加上星號，登入後在「個人中心」頁打開提醒。每個交易日最多一封，而且只有其中一檔出現新訊號時才寄。
 怎麼停止收信？
-點任何一封提醒郵件裡的取消訂閱連結，或在「我的股票」頁關閉提醒。
+點任何一封提醒郵件裡的取消訂閱連結，或在「個人中心」頁關閉提醒。
 DipGod 能替我下單嗎？
 不能。它不能下單，也不能動用資金。「我的股票」頁上的持股都是你自己輸入的。
 怎麼刪除帳號？
-在「我的股票」頁選「刪除帳號」，帳號、自選股和持股都會一併刪除。
+在「個人中心」頁選「刪除帳號」，帳號、自選股和持股都會一併刪除。
 還有其他問題？請來信
 關於 DipGod
 恐懼和貪婪推動股價。走過頭的時候，DipGod 讓你看見。
@@ -99,13 +99,13 @@ DipGod 不是券商，也不是投資顧問。它不了解你的財務狀況，�
 保有銘柄やインサイダー取引の情報が遅れるのはなぜですか？
 届出に合わせて更新されるためです。米国の大手運用会社は四半期末から 45 日以内、企業の役員は通常 2 営業日以内に届け出ます。
 メール通知の使い方は？
-気になる銘柄に星をつけ、ログインして「マイ銘柄」ページで通知をオンにします。メールは 1 取引日に最大 1 通で、新しいシグナルが出たときだけ届きます。
+気になる銘柄に星をつけ、ログインして「マイページ」ページで通知をオンにします。メールは 1 取引日に最大 1 通で、新しいシグナルが出たときだけ届きます。
 メールを止めるには？
-通知メールの配信停止リンクを使うか、「マイ銘柄」ページで通知をオフにしてください。
+通知メールの配信停止リンクを使うか、「マイページ」ページで通知をオフにしてください。
 DipGod が代わりに売買してくれますか？
 いいえ。注文も資金の移動もできません。「マイ銘柄」ページの保有銘柄は、ご自身で入力したものです。
 アカウントを削除するには？
-「マイ銘柄」ページで「アカウントを削除」を選んでください。アカウント、ウォッチリスト、保有銘柄が削除されます。
+「マイページ」ページで「アカウントを削除」を選んでください。アカウント、ウォッチリスト、保有銘柄が削除されます。
 ほかのご質問はこちらへ：
 DipGod について
 株価を動かすのは恐怖と強欲。行きすぎた瞬間を DipGod が映し出します。
@@ -140,13 +140,13 @@ DipGod は証券会社でも投資顧問でもありません。お客様の資�
 보유 종목과 내부자 거래는 왜 늦게 나오나요?
 공시 시점을 따르기 때문입니다. 미국의 대형 운용사는 분기가 끝난 뒤 45일 안에, 기업 내부자는 보통 영업일 기준 이틀 안에 신고합니다.
 이메일 알림은 어떻게 쓰나요?
-관심 종목에 별표를 누르고 로그인한 뒤 ‘내 종목’ 페이지에서 알림을 켜세요. 거래일당 최대 한 통이며, 새 신호가 있을 때만 보냅니다.
+관심 종목에 별표를 누르고 로그인한 뒤 ‘마이페이지’ 페이지에서 알림을 켜세요. 거래일당 최대 한 통이며, 새 신호가 있을 때만 보냅니다.
 이메일을 그만 받으려면?
-알림 메일의 수신 거부 링크를 누르거나 ‘내 종목’ 페이지에서 알림을 끄세요.
+알림 메일의 수신 거부 링크를 누르거나 ‘마이페이지’ 페이지에서 알림을 끄세요.
 DipGod이 대신 거래해 주나요?
 아니요. 주문을 넣거나 돈을 옮길 수 없습니다. ‘내 종목’ 페이지의 보유 종목은 직접 입력한 것입니다.
 계정은 어떻게 삭제하나요?
-‘내 종목’ 페이지에서 ‘계정 삭제’를 선택하세요. 계정, 관심 목록, 보유 종목이 삭제됩니다.
+‘마이페이지’ 페이지에서 ‘계정 삭제’를 선택하세요. 계정, 관심 목록, 보유 종목이 삭제됩니다.
 다른 질문이 있다면:
 DipGod 소개
 공포와 탐욕이 주가를 움직입니다. 지나친 순간을 DipGod이 보여 드립니다.
@@ -181,13 +181,13 @@ Aus dem Muster selbst. Das Ziel liegt eine Musterhöhe jenseits des Ausbruchs, d
 Warum hinken Bestände und Insidergeschäfte hinterher?
 Sie sind so aktuell wie die Meldungen. Große US-Verwalter haben nach Quartalsende bis zu 45 Tage Zeit, Insider melden meist innerhalb von zwei Geschäftstagen.
 Wie funktionieren die Hinweise per E-Mail?
-Markiere deine Aktien mit einem Stern, melde dich an und schalte die Hinweise auf der Seite „Meine Aktien“ ein. Du bekommst höchstens eine E-Mail pro Handelstag, und nur bei einem neuen Signal.
+Markiere deine Aktien mit einem Stern, melde dich an und schalte die Hinweise auf der Seite „Mein Konto“ ein. Du bekommst höchstens eine E-Mail pro Handelstag, und nur bei einem neuen Signal.
 Wie stelle ich die E-Mails ab?
-Über den Abmeldelink in jeder E-Mail oder auf der Seite „Meine Aktien“.
+Über den Abmeldelink in jeder E-Mail oder auf der Seite „Mein Konto“.
 Kann DipGod für mich handeln?
 Nein. Es kann weder Aufträge erteilen noch Geld bewegen. Die Bestände auf der Seite „Meine Aktien“ hast du selbst eingetragen.
 Wie lösche ich mein Konto?
-Wähle „Konto löschen“ auf der Seite „Meine Aktien“. Damit werden Konto, Watchlist und Bestände entfernt.
+Wähle „Konto löschen“ auf der Seite „Mein Konto“. Damit werden Konto, Watchlist und Bestände entfernt.
 Noch eine Frage? Schreib an
 Über DipGod
 Angst und Gier bewegen Kurse. DipGod zeigt dir, wann sie zu weit gehen.
@@ -222,13 +222,13 @@ De la figure elle-même. L'objectif se situe à une hauteur de figure au-delà d
 Pourquoi les portefeuilles et les opérations d'initiés ont-ils du retard ?
 Ils suivent les déclarations officielles. Les grands gérants américains ont jusqu'à 45 jours après la fin du trimestre, et les initiés déclarent en général sous deux jours ouvrés.
 Comment marchent les alertes par e-mail ?
-Marquez vos actions d'une étoile, connectez-vous et activez les alertes sur la page « Mes actions ». Vous recevez un e-mail par jour de bourse au plus, seulement en cas de nouveau signal.
+Marquez vos actions d'une étoile, connectez-vous et activez les alertes sur la page « Mon compte ». Vous recevez un e-mail par jour de bourse au plus, seulement en cas de nouveau signal.
 Comment arrêter les e-mails ?
-Cliquez sur le lien de désinscription dans un e-mail, ou désactivez les alertes sur la page « Mes actions ».
+Cliquez sur le lien de désinscription dans un e-mail, ou désactivez les alertes sur la page « Mon compte ».
 DipGod peut-il négocier à ma place ?
 Non. Il ne peut ni passer d'ordre ni déplacer d'argent. Les positions de la page « Mes actions » sont celles que vous avez saisies.
 Comment supprimer mon compte ?
-Choisissez « Supprimer le compte » sur la page « Mes actions ». Votre compte, votre liste et vos positions sont alors effacés.
+Choisissez « Supprimer le compte » sur la page « Mon compte ». Votre compte, votre liste et vos positions sont alors effacés.
 Une autre question ? Écrivez à
 À propos de DipGod
 La peur et l'avidité font bouger les cours. DipGod vous montre quand elles vont trop loin.
@@ -263,13 +263,13 @@ Uit het patroon zelf. Het doel ligt één patroonhoogte voorbij de uitbraak, het
 Waarom lopen posities en insidertransacties achter?
 Ze zijn zo recent als de meldingen. Grote Amerikaanse beheerders hebben tot 45 dagen na het kwartaal de tijd, insiders melden meestal binnen twee werkdagen.
 Hoe werken de meldingen per e-mail?
-Geef je aandelen een ster, log in en zet meldingen aan op de pagina ‘Mijn aandelen’. Je krijgt hooguit één e-mail per handelsdag, en alleen bij een nieuw signaal.
+Geef je aandelen een ster, log in en zet meldingen aan op de pagina ‘Mijn account’. Je krijgt hooguit één e-mail per handelsdag, en alleen bij een nieuw signaal.
 Hoe stop ik de e-mails?
-Gebruik de afmeldlink in een e-mail, of zet meldingen uit op de pagina ‘Mijn aandelen’.
+Gebruik de afmeldlink in een e-mail, of zet meldingen uit op de pagina ‘Mijn account’.
 Kan DipGod voor mij handelen?
 Nee. Het kan geen orders plaatsen en geen geld verplaatsen. De posities op de pagina ‘Mijn aandelen’ heb je zelf ingevoerd.
 Hoe verwijder ik mijn account?
-Kies ‘Account verwijderen’ op de pagina ‘Mijn aandelen’. Daarmee verdwijnen je account, volglijst en posities.
+Kies ‘Account verwijderen’ op de pagina ‘Mijn account’. Daarmee verdwijnen je account, volglijst en posities.
 Nog een vraag? Schrijf naar
 Over DipGod
 Angst en hebzucht bewegen koersen. DipGod laat zien wanneer ze te ver gaan.
@@ -304,13 +304,13 @@ Del propio patrón. El objetivo está a una altura del patrón más allá de la 
 ¿Por qué las carteras y las operaciones de directivos llegan con retraso?
 Dependen de las declaraciones oficiales. Las grandes gestoras de EE. UU. tienen hasta 45 días tras el fin del trimestre, y los directivos suelen declarar en dos días hábiles.
 ¿Cómo funcionan las alertas por correo?
-Marca tus acciones con una estrella, inicia sesión y activa las alertas en la página «Mis acciones». Recibirás como máximo un correo por día de bolsa, y solo si hay una señal nueva.
+Marca tus acciones con una estrella, inicia sesión y activa las alertas en la página «Mi cuenta». Recibirás como máximo un correo por día de bolsa, y solo si hay una señal nueva.
 ¿Cómo dejo de recibir correos?
-Usa el enlace para darte de baja de cualquier correo, o desactiva las alertas en la página «Mis acciones».
+Usa el enlace para darte de baja de cualquier correo, o desactiva las alertas en la página «Mi cuenta».
 ¿Puede DipGod operar por mí?
 No. No puede dar órdenes ni mover dinero. Las posiciones de la página «Mis acciones» son las que tú has escrito.
 ¿Cómo elimino mi cuenta?
-Elige «Eliminar cuenta» en la página «Mis acciones». Se borran tu cuenta, tu lista y tus posiciones.
+Elige «Eliminar cuenta» en la página «Mi cuenta». Se borran tu cuenta, tu lista y tus posiciones.
 ¿Otra pregunta? Escribe a
 Acerca de DipGod
 El miedo y la codicia mueven los precios. DipGod te muestra cuándo van demasiado lejos.

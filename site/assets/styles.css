@@ -237,6 +237,11 @@ table.data tr.hit td small { font-weight: 400; }
 .spark-cell svg { display: block; width: 96px; height: 24px; margin-inline-start: auto; }
 th button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 th button:hover { color: var(--ink); }
+/* a finger needs more room than the word */
+@media (pointer: coarse), (max-width: 760px) {
+  th button, .link-btn { position: relative; }
+  th button::after, .link-btn::after { content: ""; position: absolute; inset: -12px -8px; }
+}
 th[aria-sort] { color: var(--ink); }
 table.heat td.heat-cell { border-bottom: 2px solid var(--bg); border-inline-end: 2px solid var(--bg); color: var(--ink); }
 .move-list td:nth-child(2) { white-space: nowrap; }
@@ -637,13 +642,15 @@ svg { direction: ltr; }
 .mine-hit { display: flex; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-bottom: 1px solid var(--line-soft); background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
 .mine-hit:hover, .mine-hit:focus-visible { background: var(--hover); }
 .mine-hit span { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; }
-.mine-msg { position: sticky; top: 0; z-index: 3; margin: 0; padding: 12px var(--pad); background: var(--bear-bg); color: var(--ink); }
+.mine-msg { position: fixed; inset-inline: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 210; width: fit-content; max-width: 460px; margin: 0 auto; padding: 12px 16px; border-radius: 4px; background: var(--ink); color: var(--bg); box-shadow: 0 8px 28px rgba(0, 0, 0, .22); }
+@media (max-width: 760px) { .mine-msg { bottom: calc(76px + env(safe-area-inset-bottom)); } }
 .mine-conn { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .mine-conn h3 { margin: 0; font-size: 15px; }
 .mine-acct { margin: 12px 0 4px; }
 .mine-acts { display: flex; align-items: center; gap: 16px; }
-.mine-check { display: flex; align-items: center; gap: 8px; margin: 12px 0; cursor: pointer; }
-.acct-in { width: 30px; padding: 0; justify-content: center; }
+.mine-check { display: flex; align-items: center; cursor: pointer; }
+.btn.acct-in { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 50%; background: var(--ink); color: var(--bg); font-weight: 600; }
+.btn.acct-in:hover { background: var(--ink); color: var(--bg); opacity: .85; }
 @media (max-width: 760px) { .star { width: 36px; height: 40px; margin-inline-start: -11px; } }
 
 /* ---------------------------------------------------------------- insiders and company figures */
