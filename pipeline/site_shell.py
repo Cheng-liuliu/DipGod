@@ -47,6 +47,10 @@ LINKS = [("n.tools", "Tools", "tools/index.html", True), ("n.learn", "Learn", "l
 # the next when there are several. Each is written as given: directories look for their own link.
 BADGES = [
     '<a href="https://postlaunchkit.com/directory/">Listed on PostLaunchKit</a>',
+    '<a href="https://twelve.tools"><img src="https://twelve.tools/badge0-white.svg" alt="Featured on Twelve Tools" width="200" height="54" loading="lazy"></a>',
+    '<a href="https://thesaasdir.com/product/dipgod?ref=badge" rel="dofollow"><img src="https://thesaasdir.com/badge/dipgod.svg" alt="Featured on TheSaaSDir" width="160" height="44" loading="lazy"></a>',
+    '<a href="https://lemonlaunch.dev/finance/dipgod" target="_blank" rel="noopener"><img src="https://lemonlaunch.dev/badge/lemonlaunch-badge-light.svg" alt="Featured on LemonLaunch" width="188" height="56" loading="lazy"></a>',
+    '<a href="https://www.codehype.ai/product/dipgod?utm_source=codehype_badge" target="_blank" rel="noopener noreferrer"><img src="https://www.codehype.ai/badges/dipgod.svg?variant=find-us&amp;v=20" alt="Featured on CodeHype" width="180" height="65" loading="lazy"></a>',
 ]
 
 SITE_URL = (os.environ.get("SITE_URL") or "https://dipgod.com").rstrip("/")
