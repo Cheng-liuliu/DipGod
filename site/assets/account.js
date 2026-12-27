@@ -1,4 +1,4 @@
-/* My stocks: watchlist, hand-entered holdings, sign-in, email alerts and read-only broker holdings.
+/* My stocks (watchlist, hand-entered and read-only broker holdings) and the account page (sign-in, email alerts).
    The watchlist and holdings work without an account (they stay in this browser); signing in
    syncs them through api/. Loaded before app.js, which hands over its table
    helpers as window.DIPGOD_APP. */
@@ -12,7 +12,7 @@
   var store = load();             // { list: [ticker], owner: user id whose list this copies, or null }
   var own = loadOwn();           // [{ t, units, cost, d }]; d marks what the account does not have yet
   var editing = null;            // ticker in the holdings form, or null when adding
-  var user = null, features = null;
+  var user = null, features = null, waiting = !!API;      // waiting: the first answer about the account is still out
   var holdings = null, holdErr = null, holdBusy = false;
   var q = "", msg = null, askDelete = false, askCut = null;
 
@@ -60,6 +60,7 @@
   function boot() {
     if (!API) return;
     api("GET", "/me").then(function (r) {
+      waiting = false;
       features = r.features;
       user = r.user;
       if (!user) { if (store.owner) signedOut(); return paint(); }
@@ -71,7 +72,7 @@
       save();
       paint();
       if (mine.length) api("POST", "/watchlist", { add: mine }).then(function (x) { store.list = x.watchlist; save(); paint(); }).catch(fail);
-    }).catch(function () { features = null; paint(); });
+    }).catch(function () { waiting = false; features = null; paint(); });
   }
 
   /* The language belongs to the account: the account's choice is applied here, and a choice made here
@@ -216,22 +217,37 @@
   }
 
   /* ---------------------------------------------------------------- page */
-  function shown() { var v = $("view-mine"); return v && !v.hidden; }
+  function shown(name) { var v = $("view-" + name); return v && !v.hidden; }
   function paint() {
     if (!A()) return;
     paintStars();
     paintButton();
-    if (shown()) render();
+    if (shown("mine")) render();
+    if (shown("account")) renderAccount();
+    say();
+  }
+
+  /* errors and notices show on every page, above an open chart too, and leave by themselves */
+  var saying = null, sayTimer = null;
+  function say() {
+    var el = $("mine-msg");
+    if (msg === saying) return;
+    saying = msg;
+    el.textContent = msg || "";
+    el.hidden = !msg;
+    clearTimeout(sayTimer);
+    if (msg) sayTimer = setTimeout(function () { msg = null; say(); }, 8000);
   }
 
   function paintButton() {
     var b = $("acctBtn");
     if (!b) return;
     var can = !!(features && features.signin);
-    b.hidden = !can;
-    b.className = "btn btn-sm" + (user ? " btn-ghost acct-in" : "");
+    b.hidden = !can || !user && shown("account");       // that page has the button itself
+    b.className = "btn btn-sm" + (user ? " acct-in" : "");
     b.textContent = user ? user.email.charAt(0).toUpperCase() : t("mine.signin");
     b.setAttribute("aria-label", user ? user.email : t("mine.signin"));
+    b.title = user ? user.email : "";
   }
 
   function byTicker() {
@@ -303,20 +319,23 @@
     return body + "<p>" + connect + "</p>" + note;
   }
 
-  function accountHTML() {
-    if (!user) return '<p class="note">' + esc(t(features.alerts ? "mine.a.why" : "mine.a.sync")) + '</p><p><a class="btn btn-primary" href="' + API + '/auth/google">' + esc(t("mine.google")) + "</a></p>" +
+  /* the account page: sign-in, alerts, and at the very end the way out */
+  function renderAccount() {
+    var on = !!(user && features);
+    $("acc-google").hidden = features ? !features.signin : !waiting;
+    $("acc-mail").hidden = !(on && features.alerts);
+    $("acc-end").hidden = !on;
+    if (!features) $("acc-in").innerHTML = '<p class="muted">' + esc(t("modal.loading")) + "</p>";
+    else if (!user) $("acc-in").innerHTML = "<p>" + esc(t(features.alerts ? "mine.a.why" : "mine.a.sync")) + '</p><p><a class="btn btn-primary" href="' + API + '/auth/google">' + esc(t("mine.google")) + "</a></p>" +
       '<p class="note"><a href="privacy.html">' + esc(t("mine.privacy")) + '</a> · <a href="terms.html">' + esc(t("mine.terms")) + "</a></p>";
-    return "<p>" + esc(user.email) + "</p>" +
-      (features.alerts ? '<label class="mine-check"><input type="checkbox" id="mineAlerts"' + (user.alerts ? " checked" : "") + "> <span>" + esc(t("mine.a.alerts")) + "</span></label>" : "") +
-      '<p class="mine-acts"><button type="button" class="btn btn-sm" data-do="logout">' + esc(t("mine.a.out")) + '</button> <button type="button" class="ghost-btn" data-do="delete">' +
-      esc(t(askDelete ? "mine.a.delSure" : "mine.a.del")) + "</button></p>" +
-      '<p class="note"><a href="privacy.html">' + esc(t("mine.privacy")) + '</a> · <a href="terms.html">' + esc(t("mine.terms")) + "</a></p>";
+    if (!on) return;
+    $("acc-in").innerHTML = '<div class="acc-line"><b>' + esc(user.email) + '</b><button type="button" class="btn btn-sm" data-do="logout">' + esc(t("mine.a.out")) + "</button></div>";
+    $("acc-alerts").innerHTML = '<label class="mine-check"><input type="checkbox" role="switch" id="mineAlerts"' + (user.alerts ? " checked" : "") + "> <span>" + esc(t("mine.a.alerts")) + "</span></label>";
+    $("acc-del").innerHTML = '<button type="button" class="btn btn-sm acc-gone" data-do="delete">' + esc(t(askDelete ? "mine.a.delSure" : "mine.a.del")) + "</button>";
   }
 
   function render() {
     var rows = byTicker(), can = !!(features && features.signin);
-    $("mine-msg").textContent = msg || "";
-    $("mine-msg").hidden = !msg;
     $("mine-count").textContent = store.list.length + " / " + MAX;
     $("mine-hits").innerHTML = hitsHTML();
     $("mine-table").innerHTML = watchTable(rows);
@@ -326,8 +345,6 @@
       if (user && !holdings && !holdErr && !holdBusy) loadHoldings();
       $("mine-holdings").innerHTML = holdingsHTML(rows);
     }
-    $("mine-account").hidden = !can;
-    if (can) $("mine-acct").innerHTML = accountHTML();
   }
 
   function loadHoldings() {
@@ -412,5 +429,5 @@
   });
   window.addEventListener("storage", function (e) { if (e.key === KEY) { store = load(); paint(); } if (e.key === HKEY) { own = loadOwn(); paint(); } });
 
-  window.DIPGOD_ACCOUNT = { star: starHTML, render: render, boot: boot, language: language };
+  window.DIPGOD_ACCOUNT = { star: starHTML, show: function () { msg = null; if (!shown("account")) askDelete = false; paint(); }, boot: boot, language: language };
 })();

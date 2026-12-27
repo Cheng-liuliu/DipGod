@@ -99,7 +99,7 @@ const open = {
 
   "GET /auth/google/callback": async ({ req, env, url }) => {
     const clear = setCookie(env, "dg_oauth", "", 0);
-    const back = env.SITE_URL + "/app.html#/mine";
+    const back = env.SITE_URL + "/app.html#/account";
     if (url.searchParams.get("error")) return redirect(back, clear);          // the person pressed Cancel
     let who;
     try {
@@ -125,14 +125,14 @@ const open = {
   /* mail scanners open links, so GET only asks; the POST is what unsubscribes */
   "GET /unsubscribe": async ({ env, url }) => {
     const u = url.searchParams.get("u") || "", s = url.searchParams.get("s") || "";
-    if (!(await validUnsub(env, u, s))) return html(env, "This link is not valid", "<p>Turn alerts off on the My stocks page instead.</p>", 400);
+    if (!(await validUnsub(env, u, s))) return html(env, "This link is not valid", "<p>Turn alerts off on the Account page instead.</p>", 400);
     return html(env, "Stop email alerts?", `<form method="post" action="/unsubscribe?u=${u}&amp;s=${s}"><button>Unsubscribe</button></form>`);
   },
   "POST /unsubscribe": async ({ env, url }) => {
     const u = url.searchParams.get("u") || "";
     if (!(await validUnsub(env, u, url.searchParams.get("s") || ""))) return html(env, "This link is not valid", "", 400);
     await env.DB.prepare("UPDATE users SET alerts = 0 WHERE id = ?").bind(u).run();
-    return html(env, "Email alerts are off", "<p>You can turn them on again on the My stocks page.</p>");
+    return html(env, "Email alerts are off", "<p>You can turn them on again on the Account page.</p>");
   }
 };
 

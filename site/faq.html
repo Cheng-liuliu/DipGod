@@ -18,7 +18,7 @@
 <script>
 (function(){try{var p=localStorage.getItem("dipgod.theme")||"system";
 var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
-document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
+document.documentElement.dataset.theme=d?"dark":"light";if(/"owner":"/.test(localStorage.getItem("dipgod.watch")))document.documentElement.dataset.member="";}catch(e){}})();
 </script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DipGod">
@@ -46,7 +46,8 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     </nav>
     <div class="lp-nav-right">
       <details class="lp-lang"><summary class="btn btn-icon btn-ghost" aria-label="Language"><svg class="i"><use href="#i-globe"></use></svg></summary><div><a href="faq.html" lang="en" hreflang="en" aria-current="true">English</a><a href="ja/faq.html" lang="ja" hreflang="ja">日本語</a><a href="ko/faq.html" lang="ko" hreflang="ko">한국어</a><a href="de/faq.html" lang="de" hreflang="de">Deutsch</a><a href="fr/faq.html" lang="fr" hreflang="fr">Français</a><a href="nl/faq.html" lang="nl" hreflang="nl">Nederlands</a><a href="es/faq.html" lang="es" hreflang="es">Español</a><a href="zh-tw/faq.html" lang="zh-TW" hreflang="zh-Hant">繁體中文</a></div></details>
-      <a href="app.html#/mine" class="btn btn-ghost lp-signin" data-l="s.signin">Sign in</a>
+      <a href="app.html#/account" class="btn btn-ghost lp-signin if-out" data-l="s.signin">Sign in</a>
+      <a href="app.html#/account" class="btn btn-ghost lp-signin if-in" data-l="s.account">Account</a>
       <a href="app.html" class="btn btn-primary lp-open" data-l="s.open">Open DipGod</a>
       <button type="button" class="btn btn-icon btn-ghost lp-burger" id="navBurger" aria-label="Menu" aria-expanded="false" aria-controls="navPanel"><svg class="i"><use href="#i-menu"></use></svg><svg class="i"><use href="#i-x"></use></svg></button>
     </div>
@@ -76,7 +77,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </div>
       <div class="nav-rows"><a href="tools/index.html" data-l="n.tools">Tools</a><a href="learn/index.html" data-l="n.learn">Learn</a></div>
     </div>
-    <div class="nav-end"><a href="app.html#/mine" class="btn btn-lg" data-l="s.signin">Sign in</a><a href="app.html" class="btn btn-primary btn-lg" data-l="s.open">Open DipGod</a></div>
+    <div class="nav-end"><a href="app.html#/account" class="btn btn-lg if-out" data-l="s.signin">Sign in</a><a href="app.html#/account" class="btn btn-lg if-in" data-l="s.account">Account</a><a href="app.html" class="btn btn-primary btn-lg" data-l="s.open">Open DipGod</a></div>
   </div>
 </header>
 
@@ -100,10 +101,10 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   <h2 data-l="faq.g3">Account and alerts</h2>
   <div class="lp-faq">
     <details id="q5"><summary><span data-l="q5">Is it free, and do I need an account?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a5">DipGod is free, and you can use it without an account. Sign in with Google to keep your watchlist on every device and get email alerts.</p></details>
-    <details id="q11"><summary><span data-l="q11">How do email alerts work?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a11">Star the stocks you follow, sign in and turn on alerts on the My stocks page. You get at most one email per trading day, and only when one of them has a new signal.</p></details>
-    <details id="q12"><summary><span data-l="q12">How do I stop the emails?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a12">Use the unsubscribe link in any alert, or turn alerts off on the My stocks page.</p></details>
+    <details id="q11"><summary><span data-l="q11">How do email alerts work?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a11">Star the stocks you follow, sign in and turn on alerts on the Account page. You get at most one email per trading day, and only when one of them has a new signal.</p></details>
+    <details id="q12"><summary><span data-l="q12">How do I stop the emails?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a12">Use the unsubscribe link in any alert, or turn alerts off on the Account page.</p></details>
     <details id="q13"><summary><span data-l="q13">Can DipGod trade for me?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a13">No. It cannot place orders or move money. The holdings you see on the My stocks page are the ones you typed in.</p></details>
-    <details id="q14"><summary><span data-l="q14">How do I delete my account?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a14">Choose “Delete account” on the My stocks page. That removes your account, watchlist and holdings.</p></details>
+    <details id="q14"><summary><span data-l="q14">How do I delete my account?</span><svg class="i"><use href="#i-chevron-down"></use></svg></summary><p data-l="a14">Choose “Delete account” on the Account page. That removes your account, watchlist and holdings.</p></details>
   </div>
   <p class="lp-ask"><span data-l="faq.more">Something else? Write to</span> <a href="mailto:contact@dipgod.com">contact@dipgod.com</a></p>
 </main>

@@ -1162,7 +1162,7 @@
       });
     });
   }
-  const ROUTES = ["screener", "overview", "patterns", "mine", "indicators", "sectors", "global", "crypto", "holdings", "insiders", "research", "settings"];
+  const ROUTES = ["screener", "overview", "patterns", "mine", "indicators", "sectors", "global", "crypto", "holdings", "insiders", "research", "account"];
   const rendered = {};
   let filerShown = null;
 
@@ -1197,7 +1197,7 @@
   /* ---------------------------------------------------------------- router */
   function routeFromHash() {
     const h = (location.hash || "").replace(/^#\/?/, "").split("?")[0];
-    return ROUTES.includes(h) ? h : "overview";
+    return ROUTES.includes(h) ? h : h === "settings" ? "account" : "overview";   // its name until December 2026
   }
 
   let curRoute = null;
@@ -1236,12 +1236,12 @@
       if (r === "holdings") filerShown = null;
       if (r === "patterns") renderPatterns();
       if (r === "screener") renderScreener();
-      if (r === "mine") window.DIPGOD_ACCOUNT.render();
       if (r === "insiders") window.DIPGOD_COMPANY.render();
       if (r === "research") window.DIPGOD_TOOLS.render();
     }
     if (r === "holdings") renderHoldings();
     if (r === "research") window.DIPGOD_TOOLS.sync();
+    window.DIPGOD_ACCOUNT.show();          // stars set on other pages, and the button in the bar
     setTimeout(refitCharts, 0);
   }
 

@@ -24,6 +24,8 @@
 .lp-lang > div a:hover { background: var(--hover); color: var(--ink); text-decoration: none; }
 .lp-lang > div a[aria-current] { color: var(--ink); font-weight: 600; }
 .lp-nav-right { position: relative; }
+/* the head script marks a signed-in visitor before the bar is drawn */
+[data-member] .if-out, html:not([data-member]) .if-in { display: none; }
 .lang-tip { position: absolute; top: calc(100% + 12px); inset-inline-end: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; width: max-content; max-width: min(320px, calc(100vw - 32px)); padding: 14px 16px 16px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .3); animation: tip-in .25s ease-out .6s both; }
 .lang-tip::before { content: ""; position: absolute; top: -7px; right: calc(var(--at, 24px) - 7px); width: 12px; height: 12px; border: solid var(--line); border-width: 1px 0 0 1px; background: var(--bg); transform: rotate(45deg); }
 .lang-tip p { flex: 1 1 100%; margin: 0; padding-inline-end: 28px; font-size: 15px; font-weight: 600; line-height: 1.4; }

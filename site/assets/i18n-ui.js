@@ -363,10 +363,17 @@ Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es 
     PANEL.forEach(function (k, i) { dict[k] = vals[i]; });
     put(loc, dict);
   });
-  /* the settings page */
-  [["en", "Settings", "Language", "Appearance"], ["zh-TW", "設定", "語言", "外觀"], ["ja", "設定", "言語", "外観"], ["ko", "설정", "언어", "화면 모드"],
-   ["de", "Einstellungen", "Sprache", "Darstellung"], ["fr", "Réglages", "Langue", "Apparence"], ["nl", "Instellingen", "Taal", "Weergave"],
-   ["es", "Ajustes", "Idioma", "Apariencia"]].forEach(function (r) { put(r[0], { "nav.settings": r[1], "set.lang": r[2], "set.theme": r[3] }); });
+  /* the account page */
+  [["en", "Account", "Google account", "Email alerts", "Language", "Appearance"],
+   ["zh-TW", "個人中心", "Google 帳號", "郵件提醒", "語言", "外觀"],
+   ["ja", "マイページ", "Google アカウント", "メール通知", "言語", "外観"],
+   ["ko", "마이페이지", "Google 계정", "이메일 알림", "언어", "화면 모드"],
+   ["de", "Mein Konto", "Google-Konto", "E-Mail-Hinweise", "Sprache", "Darstellung"],
+   ["fr", "Mon compte", "Compte Google", "Alertes e-mail", "Langue", "Apparence"],
+   ["nl", "Mijn account", "Google-account", "E-mailmeldingen", "Taal", "Weergave"],
+   ["es", "Mi cuenta", "Cuenta de Google", "Avisos por correo", "Idioma", "Apariencia"]].forEach(function (r) {
+    put(r[0], { "nav.account": r[1], "set.google": r[2], "set.alerts": r[3], "set.lang": r[4], "set.theme": r[5] });
+  });
 })();
 
 /* the five parts of the market score */
