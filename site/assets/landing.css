@@ -372,6 +372,12 @@
 .lp-about .mark { width: 24px; height: 24px; }
 .lp-foot .lp-about p { max-width: 30ch; margin: 12px 0 0; font-size: 15px; line-height: 1.55; }
 /* all badges share one cell, so the footer keeps its height when they change */
+.lp-social { display: flex; gap: 8px; margin-top: 20px; }
+.lp-social a { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg); color: var(--ink); }
+.lp-social a:hover { background: var(--hover); }
+.lp-handle { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.lp-handle .i { align-self: center; }
+.lp-ask .lp-handle { margin-inline-start: 16px; }
 .lp-badges { display: grid; place-items: center start; margin: 24px 0 0; padding: 0; list-style: none; }
 .lp-badges li { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .3s, visibility .3s; }
 .lp-badges .on { visibility: visible; opacity: 1; }

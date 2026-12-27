@@ -134,7 +134,7 @@ class Unit:
 def says(text):
     """Whether a text has words of its own, besides figures, names and the site's name."""
     text = re.sub(rf"{DONE}[^{DONE}]*{DONE}", "", split(html.unescape(text))[0])
-    return bool(WORD.search(re.sub(r"\{\d+\}|</?\d+/?>|DipGod(\.com)?|\S+@\S+", "", text)))
+    return bool(WORD.search(re.sub(r"\{\d+\}|</?\d+/?>|DipGod(\.com)?|\S*@\S+", "", text)))
 
 
 def runs(toks):
