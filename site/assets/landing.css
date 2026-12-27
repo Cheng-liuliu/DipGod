@@ -377,7 +377,7 @@
 .lp-social a:hover { background: var(--hover); }
 .lp-handle { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 .lp-handle .i { align-self: center; }
-.lp-ask .lp-handle { margin-inline-start: 16px; }
+.lp-handles { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .lp-badges { display: grid; place-items: center start; margin: 24px 0 0; padding: 0; list-style: none; }
 .lp-badges li { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .3s, visibility .3s; }
 .lp-badges .on { visibility: visible; opacity: 1; }

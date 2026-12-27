@@ -97,7 +97,8 @@ ICON = ("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0
 
 # our accounts elsewhere: icon, name, handle, address. The footer shows them all; about.html, faq.html and
 # the Organization in index.html name them too
-SOCIAL = [("x-logo", "X", "@dipgod_com", "https://x.com/dipgod_com")]
+SOCIAL = [("x-logo", "X", "@DipGod_com", "https://x.com/dipgod_com"),
+          ("youtube-logo", "YouTube", "@DipGod_com", "https://www.youtube.com/@DipGod_com")]
 
 
 def words():
