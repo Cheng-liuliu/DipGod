@@ -66,7 +66,7 @@
     return (NAMES[loc] && NAMES[loc][ind.id]) || (NAMES.en && NAMES.en[ind.id]) || ind.name;
   }
 
-  const ZN = window.DIPGOD_ZONES;
+  const ZN = window.DIPGOD_ZONES, PG = window.DIPGOD_PAGER;
 
   /* a company's logo or a holder's picture over the first letter, which stays when there is no image */
   const pic = (src, letter, cls) => `<span class="${cls}" aria-hidden="true">${esc(letter)}` +
@@ -333,9 +333,15 @@
       sec.id = "cat-" + cat.id;
       sec.innerHTML = `<div class="section-head"><h2>${catMeta(cat.id).name}<span class="num">${items.length}</span></h2></div>`;
       const grid = el("div", "grid");
-      items.forEach((i) => grid.appendChild(card(i)));
       sec.appendChild(grid);
       host.appendChild(sec);
+      const key = "ind-" + cat.id;
+      const paint = () => {
+        grid.textContent = "";
+        PG.cut(key, items, { size: state.cat ? 24 : 12, sig: state.cat, paint: paint }).forEach((i) => grid.appendChild(card(i)));
+        PG.put(grid, key);
+      };
+      paint();
     });
     $("#count").textContent = shown < IND.length ? t("count", { n: shown, total: IND.length }) : "";
   }
@@ -434,16 +440,20 @@
       lo = Math.min(...all); hi = Math.max(...all);
     }
     const pctLab = (u) => (u > 0 ? "+" : "") + nf(u, 1) + "%";
-    const tagW = (v) => Math.ceil(textW(fmtValue(ind, v), 11.5)) + 12;
     const wide = (u) => Math.ceil(textW(pctLab(u), 11.5)) + 12;
     const m = { l: cmpInd && !rebased ? Math.ceil(textW(nf(Math.max(...cvals.filter((v) => v != null), 0) * 1.08, Math.max(...cvals.filter((v) => v != null), 0) >= 100 ? 0 : 2), 11.5)) + 14 : 2, t: cmpInd ? 34 : 14, b: 30,
-                r: (rebased ? Math.max(wide(lo), wide(hi)) : Math.max(40, tagW(lo), tagW(hi), tagW(vals[vals.length - 1]))) + 6 };
-    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+                r: rebased ? Math.max(wide(lo), wide(hi)) + 6 : 0 };
+    const ph = H - m.t - m.b;
     const room = opts.markers && opts.markers.length ? ZN.ROOM / Math.max(80, ph - ZN.ROOM * 2) : 0;
     const pad = (hi - lo) * Math.max(0.08, room) || 1;
     lo -= pad; hi += pad;
     if (zones.length) [lo, hi] = ZN.reach(zones, lo, hi);
     if (opts.lo != null) { lo = opts.lo; hi = opts.hi; }
+    /* the axis is as wide as its longest label and ends flush with the panel */
+    const dec = ind.dec != null ? ind.dec : 2;
+    const yTicks = niceTicks(lo, hi, H < 200 ? 3 : 5), tickT = (v) => (rebased ? nf(v, 0) + "%" : nf(v, Math.abs(v) >= 100 ? 0 : dec));
+    m.r = Math.max(m.r, ...yTicks.map((v) => Math.ceil(textW(tickT(v), 11.5)) + 14));
+    const pw = W - m.l - m.r;
     /* compact() keeps daily points for the recent years but only MONTHLY
        samples for older history. Spacing points equally by index would give
        30 years the same width as one recent year, so X follows real calendar
@@ -469,7 +479,6 @@
     };
     const S = (u) => m.t + ph - ((u - lo) / (hi - lo)) * ph;
     const Y = rebased ? (v) => S(rel(v, vals[i0])) : S;
-    const dec = ind.dec != null ? ind.dec : 2;
     /* a price line should stay quiet: colour is reserved for signals and for
        the measured range, so callers can force a neutral stroke */
     const C = chartInk();
@@ -490,11 +499,9 @@
 
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${indName(ind)}">`;
 
-    s += ZN.mark(m.l, W - m.r, m.t, m.t + ph);
-
     const lastV = vals[vals.length - 1], lastY = Y(lastV);
-    const tagT = (txt, y, fill) => `<rect x="${W - m.r + 3}" y="${(y - 9).toFixed(1)}" width="${Math.ceil(textW(txt, 11.5)) + 12}" height="18" rx="3" fill="${fill}"/>` +
-      `<text x="${W - m.r + 9}" y="${(y + 3.7).toFixed(1)}" font-size="11.5" font-weight="600" fill="${C.halo}">${txt}</text>`;
+    const tagT = (txt, y, fill) => `<rect x="${W - Math.ceil(textW(txt, 11.5)) - 12}" y="${(y - 9).toFixed(1)}" width="${Math.ceil(textW(txt, 11.5)) + 12}" height="18" rx="3" fill="${fill}"/>` +
+      `<text x="${W - 6}" y="${(y + 3.7).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="600" fill="${C.halo}">${txt}</text>`;
     const tag = (v, y, fill) => tagT(rebased ? pctLab(rel(v, vals[i0])) : fmtValue(ind, v), y, fill);
     /* the value on the axis takes the colour of the zone it is in */
     const inkAt = (v, base) => { const z = ZN.hit(zones, v); return z ? `var(--${z.tone})` : base; };
@@ -503,11 +510,11 @@
     const zbox = { d: d, Y: Y, x0: m.l, x1: W - m.r, top: m.t, bottom: m.t + ph, loc: loc, fmt: (v) => nf(v, v % 1 ? 2 : 0) };
     const zp = ZN.paint(zones, zbox);
     s += zp.under;
-    niceTicks(lo, hi, H < 200 ? 3 : 5).forEach((tk) => {
+    yTicks.forEach((tk) => {
       const y = S(tk);
       if (y < m.t - 1 || y > m.t + ph + 1) return;
       s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="1 4"/>`;
-      if (Math.abs(y - lastY) > 14) s += `<text x="${W - m.r + 9}" y="${(y + 3.5).toFixed(1)}" font-size="11.5" fill="${C.axis}">${rebased ? nf(tk, 0) + "%" : nf(tk, Math.abs(tk) >= 100 ? 0 : dec)}</text>`;
+      if (!rebased || Math.abs(y - lastY) > 14) s += `<text x="${W}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="11.5" fill="${C.axis}">${tickT(tk)}</text>`;
     });
     if (cmpInd && !rebased && cvals.some((v) => v != null)) {
       niceTicks(cLo, cHi, 5).forEach((tk) => {
@@ -546,7 +553,7 @@
       if (rebased) s += tagT(pctLab(rel(lastC, cvals[i0])), cy1, cColor);
     }
     s += `<circle cx="${(W - m.r).toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.4" fill="${inkAt(lastV, color)}"/>`;
-    s += tag(lastV, lastY, inkAt(lastV, color));
+    if (rebased) s += tag(lastV, lastY, inkAt(lastV, color));     // the value itself stands above the chart
 
     const at = (d) => { const i = pts.findIndex((q) => q[0] >= d); return i < 0 ? pts.length - 1 : i; };
     shapes.filter((g) => g.points[0][0] >= firstD).forEach((g) => {
@@ -563,7 +570,7 @@
       s += ZN.pins(opts.markers.filter((mk) => byDate[mk.d] != null).map((mk) => ({
         x: X(byDate[mk.d]), y: Y(pts[byDate[mk.d]][1]), side: mk.type,
         title: `${fullDay(mk.d)} · ${esc(t(mk.type === "sell" ? "scr.sell" : "scr.buy"))}`
-      })), zbox);
+      })), zbox, true);
     }
 
     /* ticks are evenly spaced in TIME, not in point count. Long ranges get
@@ -844,14 +851,14 @@
     if (!bar) return;
     if (c) {
       const name = c.k === "i" ? indName(BY_ID[c.id]) : c.id;
-      bar.innerHTML = `<span>${esc(t("modal.compare"))}</span><span class="cmp-chip"><i></i>${c.k === "s" ? logo(c.id) : ""}<b>${esc(name)}</b><button type="button" aria-label="${esc(t("r.c.remove") + " " + name)}">&times;</button></span>`;
+      bar.innerHTML = `<span class="cmp-chip"><i></i>${c.k === "s" ? logo(c.id) : ""}<b>${esc(name)}</b><button type="button" aria-label="${esc(t("r.c.remove") + " " + name)}">&times;</button></span>`;
       const x = bar.querySelector("button");
       x.onclick = () => { state.compare = null; paintCompare(true); cmpDraw(); };
       if (focus) x.focus();
       return;
     }
-    bar.innerHTML = `<label for="cmpQ">${esc(t("modal.compare"))}</label><span class="cmp-add"><span class="scr-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>` +
-      `<input type="search" id="cmpQ" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="cmpHits" placeholder="${esc(t("search.ph"))}"></span><span class="cmp-hits" id="cmpHits" role="listbox"></span></span>`;
+    bar.innerHTML = `<span class="cmp-add"><span class="scr-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>` +
+      `<input type="search" id="cmpQ" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="cmpHits" placeholder="${esc(t("modal.compare"))}" aria-label="${esc(t("modal.compare"))}"></span><span class="cmp-hits" id="cmpHits" role="listbox"></span></span>`;
     const q = $("#cmpQ"), box = $("#cmpHits");
     const mark = () => box.querySelectorAll(".mine-hit").forEach((n, i) => {
       n.setAttribute("aria-selected", String(i === cmpOn));
@@ -967,25 +974,49 @@
     renderSheet(ind);
   }
 
+  /* What every panel opens with. First line: value, changes and, at its end, the latest signal.
+     Second line: the comparison and the range. Then the chart, signed and with its share button. */
+  function sheetTop(o) {
+    return `<div class="sheet-top"><div class="sheet-val">${o.val}${o.unit ? `<small>${o.unit}</small>` : ""}</div>` +
+      `<div class="sheet-chg">${o.chg.map((c) => `<span class="${c[2]}"><em>${c[0]}</em>${c[1]}</span>`).join("")}</div><div class="sheet-side">${o.side || ""}</div></div>` +
+      `<div class="sheet-tools"><div class="compare-bar" id="compare"></div><div class="ranges" id="${o.ranges}"></div></div>` +
+      `<div class="chart-box" id="chart"></div><div class="sheet-foot"><a class="sheet-brand" href="index.html">${document.querySelector(".sb-brand .mark").outerHTML}DipGod.com</a>` +
+      `<button type="button" class="btn" id="btnShare"><svg class="i"><use href="#i-share"></use></svg>${esc(t("share.t"))}</button></div>`;
+  }
+
+  /* the picture is made by share.js, which loads with the first press */
+  function openShare() {
+    const s = state.stock, box = $("#chart"), c = box && box._chart;
+    if (!c || !box.querySelector("svg")) return;
+    const g = s && lastSignal(s), z = $("#zone-now"), txt = (n) => (n ? n.textContent.trim() : "");
+    const o = {
+      id: s ? s.t : (state.market || {}).id || state.current,
+      title: s ? s.t : txt($("#sheetTitle")), name: s ? s.n : "",
+      pic: (document.querySelector("#sheetLogo img") || {}).src, round: !s,
+      val: $(".sheet-val").firstChild.textContent, unit: txt($(".sheet-val small")),
+      chg: Array.from(document.querySelectorAll(".sheet-chg span")).map((n) => [n.firstChild.textContent, n.lastChild.textContent, n.className]),
+      sig: g ? [t(g.kind === "low" ? "scr.sig.low" : "scr.sig.over"), g.kind === "low" ? "bull" : "bear", shortDay(g.d)]
+        : txt(z) ? [txt(z), z.firstChild.classList.contains("hot") ? "hot" : "cold", ""] : null,
+      range: txt($(".sheet-tools .range-btn.active")), date: fullDay(s ? SCR.as_of : state.market ? state.market.date : BY_ID[state.current].latest.date),
+      url: "https://dipgod.com/app.html" + location.hash,
+      draw: (host, h) => drawChart(host, c.args[0], c.args[1], Object.assign({}, c.args[2], { height: h }))
+    };
+    if (window.DIPGOD_SHARE) window.DIPGOD_SHARE(o);
+    else lazyLoad("assets/share.js", (ok) => { if (ok) window.DIPGOD_SHARE(o); });
+  }
+
   function renderSheet(ind) {
+    $("#sheetStar").innerHTML = "";
     $("#btnFull").style.display = "";
-    $("#sheetTitle").innerHTML = coin(ind.id, true) + "<span>" + esc(indName(ind)) + "</span>";
+    $("#sheetLogo").innerHTML = coin(ind.id, true);
+    $("#sheetTitle").textContent = indName(ind);
     $("#sheetMeta").innerHTML =
       `<span>${catMeta(ind.cat).name}</span><span>${t("freq." + ind.freq)}</span><span>${fullDay(ind.latest.date)}</span>`;
     const st = ind.latest;
 
     $("#sheetBody").innerHTML = `
-      <div class="sheet-top">
-        <div class="sheet-val">${fmtValue(ind, st.value)}<small>${unitOf(ind)}</small><span id="zone-now"></span></div>
-        <div class="sheet-chg">
-          <span class="${deltaClass(ind, st.chg_1m)}"><em>1M</em>${fmtDelta(ind, st.chg_1m)}</span>
-          <span class="${deltaClass(ind, st.chg_3m)}"><em>3M</em>${fmtDelta(ind, st.chg_3m)}</span>
-          <span class="${deltaClass(ind, st.chg_1y)}"><em>1Y</em>${fmtDelta(ind, st.chg_1y)}</span>
-        </div>
-        <div class="ranges" id="ranges"></div>
-      </div>
-      <div class="chart-box" id="chart"></div>
-      <div class="compare-bar" id="compare"></div>
+      ${sheetTop({ val: fmtValue(ind, st.value), unit: unitOf(ind), side: '<span id="zone-now"></span>', ranges: "ranges",
+        chg: [["1M", st.chg_1m], ["3M", st.chg_3m], ["1Y", st.chg_1y]].map((c) => [c[0], fmtDelta(ind, c[1]), deltaClass(ind, c[1])]) })}
       <div class="stats">
         <div><div class="stat-k">${t("modal.pctlN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.pct_5y == null ? "—" : st.pct_5y.toFixed(0) + "%"}</div></div>
         <div><div class="stat-k">${t("modal.zN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.z_5y == null ? "—" : st.z_5y.toFixed(2)}</div></div>
@@ -1012,7 +1043,7 @@
     paintNear(ind);
     loadSeries(ind.id).then((d) => {
       if (state.current !== ind.id) return;
-      paintChart(); paintAfter(ind, d.after); paintRuns(ind, d.runs || [], 0, false);
+      paintChart(); paintAfter(ind, d.after); paintRuns(ind, d.runs || [], 0);
     }).catch(() => {
       $("#chart").innerHTML = `<div class="chart-empty">${t("modal.error")}</div>`;
     });
@@ -1035,21 +1066,19 @@
   }
 
   /* every stay in the chart's red or blue zone, newest first */
-  function paintRuns(ind, runs, k, all) {
+  function paintRuns(ind, runs, k) {
     if (!runs.length) return;
-    const box = $("#ind-runs"), z = runs[k], n = z.rows.length, DAY = 864e5;
+    const box = $("#ind-runs"), z = runs[k], DAY = 864e5;
     const long = (a, b) => Math.round((Date.parse(b || ind.latest.date) - Date.parse(a)) / DAY) + 1;
     const slow = ind.freq === "月" || ind.freq === "季";   // one reading stands for the whole month or quarter
     const span = (a, b) => (slow ? Math.round((long(a, b) - 1) / 30.4) + (ind.freq === "月" ? 1 : 3) : long(a, b));
     box.innerHTML = block(t("runs.t", { m: marketOf(ind) }), '<table class="data">' + heads([t("runs.from"), t(slow ? "runs.months" : "runs.days"), t(z.up ? "runs.hi" : "runs.lo")].concat(["3M", "1Y"].map((p) => t("after.later", { p: p })))) + "<tbody>" +
-      z.rows.slice(0, all ? n : 6).map(([a, b, x, m3, y1]) => `<tr${b ? "" : ' class="row-on"'}><td class="day">${slow ? monthDay(a) : fullDay(a)}${b ? "" : `<small>${esc(t("after.now"))}</small>`}</td><td>${span(a, b)}</td><td>${fmtValue(ind, x)}</td>` +
+      PG.cut("runs", z.rows, { size: 6, sig: ind.id + k, paint: () => paintRuns(ind, runs, k) }).map(([a, b, x, m3, y1]) => `<tr${b ? "" : ' class="row-on"'}><td class="day">${slow ? monthDay(a) : fullDay(a)}${b ? "" : `<small>${esc(t("after.now"))}</small>`}</td><td>${span(a, b)}</td><td>${fmtValue(ind, x)}</td>` +
         `<td class="${clsOf(m3)}">${pctS(m3, 1)}</td><td class="${clsOf(y1)}">${pctS(y1, 1)}</td></tr>`).join("") + "</tbody></table>",
-      '<div class="seg-tabs">' + runs.map((x, i) => `<button type="button" class="${i === k ? "active" : ""}" aria-pressed="${i === k}" data-k="${i}">${esc(ZN.name(x.key, loc))} ${x.up ? "≥" : "≤"} ${nf(x.at, Number.isInteger(x.at) ? 0 : ind.dec)}</button>`).join("") + "</div>") +
-      (n > 6 ? `<button type="button" class="link-btn">${esc(all ? t("dd.less") : t("dd.all", { n: n }))}</button>` : "");
+      '<div class="seg-tabs">' + runs.map((x, i) => `<button type="button" class="${i === k ? "active" : ""}" aria-pressed="${i === k}" data-k="${i}">${esc(ZN.name(x.key, loc))} ${x.up ? "≥" : "≤"} ${nf(x.at, Number.isInteger(x.at) ? 0 : ind.dec)}</button>`).join("") + "</div>") + PG.bar("runs");
     box.onclick = (e) => {
       const b = e.target.closest("[data-k]");
-      if (b) paintRuns(ind, runs, +b.dataset.k, false);
-      else if (e.target.closest(".link-btn")) paintRuns(ind, runs, k, !all);
+      if (b) paintRuns(ind, runs, +b.dataset.k);
     };
   }
 
@@ -1364,12 +1393,13 @@
     host.innerHTML = `<table class="data heat pin">
       <thead><tr><th>${t(sec.tab === "sectors" ? "sectors.sector" : "sec.industry")}</th><th>1D</th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>1Y</th>
       <th>${t("sectors.vs")}</th><th></th></tr></thead>
-      <tbody>${rows.map((s) => `<tr class="clickable${s.etf === sec.etf ? " row-on" : ""}" tabindex="0" data-etf="${s.etf}">
+      <tbody>${PG.cut("sec", rows, { sizes: PG.ROWS, sig: sec.tab, paint: paintSectorTable }).map((s) => `<tr class="clickable${s.etf === sec.etf ? " row-on" : ""}" tabindex="0" data-etf="${s.etf}">
         <td class="g-name">${esc(sectorName(s.name))}<small>${s.etf}</small></td>
         ${["d", "w", "m", "m3", "m6", "y1"].map((k) => `<td class="heat-cell" style="background:${heatBg(s.ret[k])}">${pctS(s.ret[k], 1)}</td>`).join("")}
         <td class="${clsOf(s.rel.m3)}">${pctS(s.rel.m3, 1)}</td>
         <td class="spark-cell">${sparkline(s.spark, { tone: sparkTone(s.spark) })}</td>
       </tr>`).join("")}</tbody></table>`;
+    PG.put(host, "sec");
     host.onclick = (e) => {
       const tr = e.target.closest("[data-etf]");
       if (!tr) return;
@@ -1500,7 +1530,7 @@
   }
 
   /* ---------------------------------------------------------------- holdings */
-  const hold = { kind: "all", q: "", sort: "value", dir: -1, size: "", act: "", crowd: false };
+  const hold = { kind: "all", q: "", sort: "value", dir: -1, size: "", act: "" };
   /* change in reported value since the quarter before, when that quarter was reported */
   const quarterNo = (q) => +q.slice(0, 4) * 4 + +q.slice(5);
   const filerChange = (f) => {
@@ -1537,10 +1567,9 @@
   function paintFilers() {
     const F = HOLDINGS.filers, kinds = ["all"].concat(["investor", "hedge", "activist", "state", "manager", "company"].filter((k) => F.some((f) => f.kind === k)));
     const crowd = (key, rows) => `<section><div class="block-head"><h2>${esc(t(key))}</h2><span class="muted">${HOLDINGS.quarter}</span></div><div class="table-wrap"><table class="data"><tbody>` +
-      rows.slice(0, hold.crowd ? rows.length : 8).map((r) => `<tr${stockRow(r.t)}><td class="g-name"><span class="who">${logo(r.t)}<b>${esc(r.t)}</b><span class="muted">${esc(r.n)}</span></span></td>` +
-        `<td><span class="faces">${r.by.slice(0, 4).map((i) => avatar(F[i], "xs")).join("")}</span>${r.by.length}</td></tr>`).join("") + "</tbody></table></div></section>";
+      PG.cut("crowd-" + key, rows, { size: 10, paint: paintFilers }).map((r) => `<tr${stockRow(r.t)}><td class="g-name"><span class="who">${logo(r.t)}<b>${esc(r.t)}</b><span class="muted">${esc(r.n)}</span></span></td>` +
+        `<td><span class="faces">${r.by.slice(0, 4).map((i) => avatar(F[i], "xs")).join("")}</span>${r.by.length}</td></tr>`).join("") + "</tbody></table></div>" + PG.bar("crowd-" + key) + "</section>";
     holdingsBody().innerHTML = `<div class="three-col card-block">${crowd("h.most", HOLDINGS.most)}${crowd("h.bought", HOLDINGS.bought)}${crowd("h.sold", HOLDINGS.sold)}</div>
-      <button type="button" class="link-btn crowd-more" id="crowd-more">${esc(hold.crowd ? t("dd.less") : t("dd.all", { n: HOLDINGS.most.length }))}</button>
       <section class="card-block"><div class="scr-toolbar"><div class="seg-tabs" id="filer-kinds">${kinds.map((k) =>
         `<button type="button" data-k="${k}">${esc(t("h." + k))}<small>${k === "all" ? F.length : F.filter((f) => f.kind === k).length}</small></button>`).join("")}</div>
         <label class="scr-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input type="search" id="filer-q" autocomplete="off" placeholder="${esc(t("h.search"))}" aria-label="${esc(t("h.search"))}" value="${esc(hold.q)}"></label>
@@ -1564,14 +1593,14 @@
         const c = filerChange(f);
         return c == null ? f.quarter : `<span class="${clsOf(c)}">${pctS(c, 1)}</span>`;
       };
-      $("#filer-grid").innerHTML = list.map((f) => `<a class="filer" href="#/holdings?f=${f.id}" data-filer="${f.id}">${avatar(f)}<span class="filer-t"><b>${esc(f.name)}</b><small>${esc(f.person || t("h." + f.kind))}</small></span>` +
+      $("#filer-grid").innerHTML = PG.cut("filers", list, { sizes: PG.CARDS, sig: [hold.kind, hold.q, hold.sort, hold.dir, hold.size].join("|"), paint: paint }).map((f) => `<a class="filer" href="#/holdings?f=${f.id}" data-filer="${f.id}">${avatar(f)}<span class="filer-t"><b>${esc(f.name)}</b><small>${esc(f.person || t("h." + f.kind))}</small></span>` +
         `<span class="filer-v"><b>${money(f.value)}</b><small>${sub(f)}</small></span><span class="filer-top">${f.top.slice(0, 5).map((p) => logo(p.ticker)).join("")}</span></a>`).join("") || `<p class="note">${esc(t("h.nomatch"))}</p>`;
+      PG.put($("#filer-grid"), "filers");
     };
     $("#filer-kinds").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) { hold.kind = b.dataset.k; paint(); } };
     $("#filer-sort").onchange = (e) => { hold.sort = e.target.value; hold.dir = hold.sort === "name" ? 1 : -1; paint(); };
     $("#filer-dir").onclick = () => { hold.dir = -hold.dir; paint(); };
     $("#filer-size").onchange = (e) => { hold.size = e.target.value; paint(); };
-    $("#crowd-more").onclick = () => { hold.crowd = !hold.crowd; paintFilers(); $("#crowd-more").focus({ preventScroll: true }); };
     $("#filer-q").oninput = (e) => { hold.q = e.target.value; paint(); };
     paint();
   }
@@ -1598,17 +1627,12 @@
       <div class="two-col card-block">
         <section>
           <div class="block-head"><h2>${t("holdings.top")}</h2></div>
-          <div class="table-wrap"><table class="data"><tbody>
-            ${f.top.map((p) => `<tr${stockRow(p.ticker)}>${org(p)}<td>${money(p.value)}</td><td class="barcell"><i><u style="width:${p.weight / f.top[0].weight * 100}%"></u></i>${p.weight.toFixed(1)}%</td></tr>`).join("")}
-          </tbody></table></div>
+          <div class="table-wrap"><table class="data"><tbody id="filer-tops"></tbody></table></div>
         </section>
         ${f.changes.length ? `<section>
           <div class="block-head"><h2>${t("holdings.changes")}</h2><div class="seg-tabs mini" id="filer-acts">${[""].concat(["new", "add", "trim", "exit"].filter((k) => f.changes.some((c) => c.action === k))).map((k) =>
             `<button type="button" class="${k ? "" : "active"}" data-act="${k}">${esc(t(k ? "holdings." + k : "h.all"))}</button>`).join("")}</div></div>
-          <div class="table-wrap"><table class="data"><tbody id="filer-changes">
-            ${f.changes.map((c) => `<tr data-action="${c.action}"${stockRow(c.ticker)}>${org(c)}<td class="muted">${t("holdings." + c.action)}</td>
-              <td class="${clsOf(c.dval)}">${c.dval > 0 ? LRM + "+" : ""}${money(c.dval * 1e6)}</td></tr>`).join("")}
-          </tbody></table></div>
+          <div class="table-wrap"><table class="data"><tbody id="filer-changes"></tbody></table></div>
         </section>` : ""}
       </div>
       ${trendSvg ? `<section class="card-block"><div class="block-head"><h2>${t("holdings.trend")}</h2></div>${trendSvg}</section>` : ""}
@@ -1624,11 +1648,27 @@
             </div>`).join("")}
         </section>
       </div>`;
-    if ($("#filer-acts")) $("#filer-acts").onclick = (e) => {
+    const tops = () => {
+      const box = $("#filer-tops");
+      box.innerHTML = PG.cut("tops", f.top, { size: 10, sig: f.id, paint: tops }).map((p) => `<tr${stockRow(p.ticker)}>${org(p)}<td>${money(p.value)}</td><td class="barcell"><i><u style="width:${p.weight / f.top[0].weight * 100}%"></u></i>${p.weight.toFixed(1)}%</td></tr>`).join("");
+      PG.put(box.closest(".table-wrap"), "tops");
+    };
+    tops();
+    let act = "";
+    const moves = () => {
+      const box = $("#filer-changes");
+      box.innerHTML = PG.cut("moves", f.changes.filter((c) => !act || c.action === act), { size: 10, sig: f.id + act, paint: moves }).map((c) => `<tr${stockRow(c.ticker)}>${org(c)}<td class="muted">${t("holdings." + c.action)}</td>
+        <td class="${clsOf(c.dval)}">${c.dval > 0 ? LRM + "+" : ""}${money(c.dval * 1e6)}</td></tr>`).join("");
+      PG.put(box.closest(".table-wrap"), "moves");
+    };
+    if (!$("#filer-acts")) return;
+    moves();
+    $("#filer-acts").onclick = (e) => {
       const b = e.target.closest("[data-act]");
       if (!b) return;
+      act = b.dataset.act;
       $("#filer-acts").querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-      $("#filer-changes").querySelectorAll("tr").forEach((tr) => { tr.hidden = !!b.dataset.act && tr.dataset.action !== b.dataset.act; });
+      moves();
     };
   }
 
@@ -1637,7 +1677,7 @@
   const patsBy = {};
   const patternsOf = (tk) => patsBy[tk] || [];
   const patBadge = (p) => `<span class="sig-tag ${PAT_UP.includes(p.k) ? "up" : "down"}">${esc(t("pat." + p.k))}</span>`;
-  const pat = { tab: "rows", side: "all", kind: "", all: false }, PAT_DAYS = 60;
+  const pat = { tab: "rows", side: "all", kind: "" }, PAT_DAYS = 60;
 
   const patPx = (v) => nf(v, v >= 1000 ? 0 : v >= 1 ? 2 : 4);
   /* the pattern, its break, and the 60 sessions after it: the real price as far as there is one,
@@ -1651,7 +1691,7 @@
     /* one level from the break to the right edge, its name and price on the side away from the break */
     const line = (x, key, ink, above) => `<path d="M${x0.toFixed(1)},${Y(x).toFixed(1)}H${W - p}" stroke="${ink}" stroke-width="1.4" stroke-dasharray="4 3"/>` +
       `<text x="${W - p}" y="${(Y(x) + (above ? -5 : 13)).toFixed(1)}" text-anchor="end" font-size="12" font-weight="600" fill="${ink}" stroke="${K.halo}" stroke-width="3" paint-order="stroke">${esc(t(key))} ${patPx(x)}</text>`;
-    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${ZN.mark(0, W, 0, H)}` +
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
       (aim ? `<rect x="${x0.toFixed(1)}" y="${Math.min(Y(r.goal), Y(v[cut])).toFixed(1)}" width="${(W - p - x0).toFixed(1)}" height="${Math.abs(Y(r.goal) - Y(v[cut])).toFixed(1)}" fill="${aimInk}" opacity=".08"/>` : "") +
       `<path d="M${X(r.x[0]).toFixed(1)},${Y(lvl).toFixed(1)}H${x0.toFixed(1)}" stroke="${K.alt}" stroke-width="1.4"/>` +
       `<path d="M${v.slice(0, cut + 1).map((c, i) => xy(i, c)).join("L")}" fill="none" stroke="${K.ink}" stroke-width="1.5" stroke-linejoin="round"/>` +
@@ -1680,16 +1720,14 @@
       $("#pat-sides").innerHTML = ["all", "bull", "bear"].map((k) => `<button type="button" class="${pat.side === k ? "active" : ""}" aria-pressed="${pat.side === k}" data-side="${k}">${esc(t("pat." + k))}</button>`).join("");
       $("#pat-kinds").innerHTML = PAT_UP.concat(PAT_DOWN).filter((k) => inSide({ k: k })).map((k) => `<button type="button" class="${pat.kind === k ? "active" : ""}" aria-pressed="${pat.kind === k}" data-kind="${k}">${esc(t("pat." + k))}<small>${count(k)}</small></button>`).join("");
       const list = all.filter((r) => inSide(r) && (!pat.kind || r.k === pat.kind));
-      const show = pat.all ? list : list.slice(0, 24);
+      const show = PG.cut("pat", list, { sizes: PG.CARDS, sig: [pat.tab, pat.side, pat.kind].join("|"), paint: paint });
       $("#pat-grid").innerHTML = show.map((r) => `<button type="button" class="pat-card" data-t="${esc(r.t)}"><span class="pat-h">${stockCell(S[r.t])}${patBadge(r)}</span>${patSVG(r)}` +
         `<span class="pat-f"><span>${esc(t("pat.broke"))} ${shortDay(r.d)}<br>${esc(patFate(r))}</span><b class="${clsOf(r.since)}">${pctS(r.since, 1)}</b></span></button>`).join("") || `<p class="note">${esc(t("pat.none"))}</p>`;
-      $("#pat-more").hidden = pat.all || list.length <= 24;
-      $("#pat-more").textContent = t("dd.all", { n: list.length });
+      PG.put($("#pat-grid"), "pat");
     };
-    $("#pat-tabs").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) { pat.tab = b.dataset.tab; pat.all = false; paint(); } };
-    $("#pat-sides").onclick = (e) => { const b = e.target.closest("[data-side]"); if (b) { pat.side = b.dataset.side; pat.kind = ""; pat.all = false; paint(); } };
-    $("#pat-kinds").onclick = (e) => { const b = e.target.closest("[data-kind]"); if (b) { pat.kind = pat.kind === b.dataset.kind ? "" : b.dataset.kind; pat.all = false; paint(); } };
-    $("#pat-more").onclick = () => { pat.all = true; paint(); };
+    $("#pat-tabs").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (b) { pat.tab = b.dataset.tab; paint(); } };
+    $("#pat-sides").onclick = (e) => { const b = e.target.closest("[data-side]"); if (b) { pat.side = b.dataset.side; pat.kind = ""; paint(); } };
+    $("#pat-kinds").onclick = (e) => { const b = e.target.closest("[data-kind]"); if (b) { pat.kind = pat.kind === b.dataset.kind ? "" : b.dataset.kind; paint(); } };
     $("#pat-grid").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) { state.stockRange = "1Y"; openStockModal(S[b.dataset.t]); } };
     paint();
     /* stored from the side each pattern bets on; shown from the stock's side, next to an ordinary day */
@@ -1706,7 +1744,7 @@
     const m = /[?&]k=(\w+)/.exec(location.hash), k = m && m[1];
     if (!PATTERNS || !PAT_UP.concat(PAT_DOWN).includes(k)) return false;
     const has = (tab) => PATTERNS[tab].some((r) => r.k === k);
-    Object.assign(pat, { kind: k, side: "all", all: false, tab: has("rows") || !has("done") ? "rows" : "done" });
+    Object.assign(pat, { kind: k, side: "all", tab: has("rows") || !has("done") ? "rows" : "done" });
     return true;
   }
   let SCR_BY = null;
@@ -1873,22 +1911,15 @@
     state.stock = null;
     showSheet("g=" + m.id);
     $("#btnFull").style.display = "none";
-    $("#sheetTitle").innerHTML = flags(m, isFx, true) + "<span>" + esc(title) + "</span>";
+    $("#sheetStar").innerHTML = "";
+    $("#sheetLogo").innerHTML = flags(m, isFx, true);
+    $("#sheetTitle").textContent = title;
     $("#sheetMeta").innerHTML = "<span>" + esc(m.symbol) + "</span><span>" + esc(fullDay(m.date)) + "</span>" +
       (isFx ? "" : "<span>" + (m.above200 ? t("global.above") : t("global.below")) + "</span>");
     const dec = isFx ? fxDec(m) : (m.px >= 1000 ? 0 : 2);
     $("#sheetBody").innerHTML =
-      '<div class="sheet-top">' +
-        '<div class="sheet-val">' + nf(m.px, dec) + "</div>" +
-        '<div class="sheet-chg">' +
-          '<span class="' + clsOf(m.ret.d) + '"><em>1D</em>' + pctS(m.ret.d, 2) + "</span>" +
-          '<span class="' + clsOf(m.ret.w) + '"><em>1W</em>' + pctS(m.ret.w, 1) + "</span>" +
-          '<span class="' + clsOf(m.ret.m) + '"><em>1M</em>' + pctS(m.ret.m, 1) + "</span>" +
-          '<span class="' + clsOf(m.ret.ytd) + '"><em>YTD</em>' + pctS(m.ret.ytd, 1) + "</span>" +
-        "</div>" +
-        '<div class="ranges" id="mkt-ranges"></div>' +
-      "</div>" +
-      '<div class="chart-box" id="chart"></div><div class="compare-bar" id="compare"></div>';
+      sheetTop({ val: nf(m.px, dec), ranges: "mkt-ranges",
+        chg: [["1D", m.ret.d, 2], ["1W", m.ret.w, 1], ["1M", m.ret.m, 1], ["YTD", m.ret.ytd, 1]].map((c) => [c[0], pctS(c[1], c[2]), clsOf(c[1])]) });
     state.compare = null;
     compareBar(["i:spx", "i:ndx", "i:dxy", "i:gold", "i:oil", "i:btc"], () => { if (m.series) drawMarketChart(m, dec); });
 
@@ -2081,14 +2112,13 @@
     try { return new Intl.DateTimeFormat(loc, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(d + "T00:00:00Z")); } catch (e) { return d.slice(5); }
   };
   const SCR_KEY = "dipgod.screener";
-  /* how many rows to list and how far back are kept in this browser */
-  let scrLimit = 50, scrWin = "month";
+  /* how far back to look is kept in this browser */
+  let scrWin = "month";
   try {
     const kept = JSON.parse(localStorage.getItem(SCR_KEY) || "{}");
-    scrLimit = +kept.limit || 50;
     if (SIG_WINDOWS.some((w) => w[0] === kept.win)) scrWin = kept.win;
   } catch (e) { /* private mode */ }
-  const keepScr = () => { try { localStorage.setItem(SCR_KEY, JSON.stringify({ limit: scrLimit, win: scrWin })); } catch (e) { /* private mode */ } };
+  const keepScr = () => { try { localStorage.setItem(SCR_KEY, JSON.stringify({ win: scrWin })); } catch (e) { /* private mode */ } };
   let scrTab = "all";
 
   /* the signal badge: which setup produced this row */
@@ -2162,14 +2192,6 @@
     $("#scr-window").innerHTML = SIG_WINDOWS.map((w) => `<button type="button" class="range-btn${w[0] === scrWin ? " active" : ""}" aria-pressed="${w[0] === scrWin}" data-w="${w[0]}">${esc(t("sig." + w[0]))}</button>`).join("");
     $("#scr-window").onclick = (e) => { const b = e.target.closest("[data-w]"); if (b) { scrWin = b.dataset.w; keepScr(); renderScreener(); } };
 
-    const lim = $("#scr-limit");
-    lim.value = String(scrLimit);
-    lim.onchange = () => {
-      scrLimit = +lim.value;
-      keepScr();
-      paintScreener();
-    };
-
     renderScrGroups();
     renderScrSearch();
     paintScreener();
@@ -2224,20 +2246,14 @@
       rows.sort((a, b) => (v(a) == null) - (v(b) == null) ||
         by.d * (by.k === "t" || by.k === "d" ? v(a).localeCompare(v(b)) : v(a) - v(b)));
     }
-    // a search is an explicit request for specific names, so do not truncate it hard
-    const cap = state.scrQ ? Math.max(scrLimit, 200) : scrLimit;
-    const top = rows.slice(0, cap);
+    const top = PG.cut("scr", rows, { sizes: PG.ROWS, sig: [scrTab, scrWin, state.scrGroup, state.scrQ, by && by.k + by.d].join("|"), paint: paintScreener });
+    PG.put($("#scr-table"), "scr");
 
     /* dated list of rule versions, present once the rules are final */
     const log = $("#scr-rules"), ver = SCR.rules || [];
     log.hidden = !ver.length;
     log.innerHTML = ver.length ? '<p class="note"><b>' + esc(t("scr.rules")) + "</b>" + ver.slice().reverse()
       .map((x) => "<br>" + fullDay(x.d) + " · " + esc(x.text[loc] || x.text.en)).join("") + "</p>" : "";
-
-    const asof = $("#scr-asof");
-    if (asof) {
-      asof.textContent = rows.length.toLocaleString("en-US");
-    }
 
     if (!top.length) {
       $("#scr-table").innerHTML = '<p class="note">' + t("scr.empty") + "</p>";
@@ -2368,11 +2384,11 @@
       if (!box || state.stock !== s || !rows || !rows.length || !HOLDINGS) return;
       box.innerHTML = '<div class="block-head"><h2>' + esc(t("stk.held")) + '</h2></div><div class="table-wrap"><table class="data"><thead><tr><th>' + esc(t("h.filer")) +
         "</th><th>" + esc(t("holdings.value")) + "</th><th>" + esc(t("h.weight")) + "</th><th>" + esc(t("h.move")) + "</th></tr></thead><tbody>" +
-        rows.map(([i, v, w, d]) => {
+        PG.cut("held", rows, { size: 8, sig: s.t, paint: draw }).map(([i, v, w, d]) => {
           const f = HOLDINGS.filers[i];
           return `<tr class="clickable" tabindex="0" data-filer="${f.id}"><td class="g-name"><span class="who">${avatar(f, "sm")}<span>${esc(f.name)}</span></span></td><td>${money(v * 1e6)}</td>` +
             `<td>${w.toFixed(1)}%</td><td class="${clsOf(d)}">${d ? (d > 0 ? LRM + "+" : "") + money(d * 1e6) : "—"}</td></tr>`;
-        }).join("") + "</tbody></table></div>";
+        }).join("") + "</tbody></table></div>" + PG.bar("held");
       box.querySelectorAll("[data-filer]").forEach((tr) => tr.addEventListener("click", () => { hideSheet(); sheetPushed = false; openFiler(tr.dataset.filer); }));
     };
     need(["holders", "holdings"], draw);
@@ -2450,15 +2466,16 @@
     const box = $("#stk-trades"), ps = sig.pairs;
     if (!box) return;
     if (!ps.length) { box.innerHTML = ""; return; }
+    const shown = PG.cut("trades", ps.slice().reverse(), { size: 8, sig: state.stock.t, paint: () => renderStockTrades(ctx, sig) });
     const mean = (k) => ps.reduce((a, p) => a + p[k], 0) / ps.length;
     const cell = (k, v, c) => '<div><span class="cell-k">' + esc(k) + '</span><span class="cell-v"><b class="' + (c || "") + '">' + v + "</b></span></div>";
     box.innerHTML = '<div class="stats">' + cell(t("stk.trades"), ps.length) +
       cell(t("stk.avg"), pctS(mean("r"), 1), clsOf(mean("r"))) + cell(t("stk.vs"), pctS(mean("vs"), 1), clsOf(mean("vs"))) + "</div>" +
       '<div class="table-wrap"><table class="scr"><thead><tr><th>' + esc(t("scr.buy")) + "</th><th>" + esc(t("scr.col.price")) + "</th><th>" + esc(t("scr.sell")) + "</th><th>" +
       esc(t("scr.col.price")) + "</th><th>" + esc(t("stk.result")) + '</th><th class="c-m">' + esc(t("stk.vs")) + "</th></tr></thead><tbody>" +
-      ps.slice(-8).reverse().map((p) => "<tr><td>" + fullDay(ctx.d[p.e]) + "</td><td>" + nf(ctx.c[p.e], 2) + "</td><td>" +
+      shown.map((p) => "<tr><td>" + fullDay(ctx.d[p.e]) + "</td><td>" + nf(ctx.c[p.e], 2) + "</td><td>" +
         (p.open ? '<span class="muted">' + esc(t("stk.open")) + "</span>" : fullDay(ctx.d[p.x])) + "</td><td>" + nf(ctx.c[p.x], 2) + '</td><td class="' + clsOf(p.r) + '">' + pctS(p.r, 1) +
-        '</td><td class="c-m ' + clsOf(p.vs) + '">' + pctS(p.vs, 1) + "</td></tr>").join("") + "</tbody></table></div>";
+        '</td><td class="c-m ' + clsOf(p.vs) + '">' + pctS(p.vs, 1) + "</td></tr>").join("") + "</tbody></table></div>" + PG.bar("trades");
   }
 
   function openStockModal(s) {
@@ -2470,19 +2487,16 @@
     state.compare = null;
     showSheet("s=" + encodeURIComponent(s.t));
     $("#btnFull").style.display = "none";
-    $("#sheetTitle").innerHTML = logo(s.t, true) + "<span>" + esc(s.t + " · " + s.n) + "</span>";
+    $("#sheetStar").innerHTML = window.DIPGOD_ACCOUNT.star(s.t);
+    $("#sheetLogo").innerHTML = logo(s.t, true);
+    $("#sheetTitle").textContent = s.t + " · " + s.n;
     $("#sheetMeta").innerHTML = "<span>" + esc(sectorName(s.s)) + "</span><span>" + esc(fullDay(SCR.as_of)) + "</span>";
 
     const sig = lastSignal(s), chg = [["1D", s.chg, 2], ["1M", s.r1m, 1], ["3M", s.r3m, 1], ["1Y", s.r12m, 1]];
     $("#sheetBody").innerHTML =
-      '<div class="sheet-top">' +
-        '<div class="sheet-val">' + nf(s.px, 2) + "<small>USD</small></div>" + window.DIPGOD_ACCOUNT.star(s.t) +
-        '<div class="sheet-chg">' + chg.map((c) => '<span class="' + clsOf(c[1]) + '"><em>' + c[0] + "</em>" + pctS(c[1], c[2]) + "</span>").join("") + "</div>" +
-        '<div id="stk-score">' + (sig ? sigBadge(sig.kind) + ' <span class="sig-none">' + shortDay(sig.d) + "</span>" : '<span class="sig-none">' + esc(t("sig.none")) + "</span>") +
-          '<span id="stk-pats"></span></div>' +
-        '<div class="ranges" id="stk-ranges"></div>' +
-      "</div>" +
-      '<div class="chart-box" id="chart"></div><div class="compare-bar" id="compare"></div><div id="stk-key"></div><div id="stk-trades"></div><div id="stk-versus"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
+      sheetTop({ val: nf(s.px, 2), unit: "USD", ranges: "stk-ranges", chg: chg.map((c) => [c[0], pctS(c[1], c[2]), clsOf(c[1])]),
+        side: '<span id="stk-pats"></span>' }) +
+      '<div id="stk-key"></div><div id="stk-trades"></div><div id="stk-versus"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
 
     const rb = $("#stk-ranges");
     rb.innerHTML = STK_RANGES.map((r) => '<button class="range-btn' +
@@ -2651,6 +2665,7 @@
     $("#stepPrev").addEventListener("click", () => step(-1));
     $("#stepNext").addEventListener("click", () => step(1));
     $("#closeModal").addEventListener("click", closeModal);
+    $("#sheetBody").addEventListener("click", (e) => { if (e.target.closest("#btnShare")) openShare(); });
     $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
 
     $("#btnFull").addEventListener("click", () => {
@@ -2718,7 +2733,7 @@
   window.DIPGOD_APP = {
     t: t, rows: () => SCR_ROWS, hits: stockHits, last: lastSignal, sigCell: (g) => sigCell(g),
     logo: (tk) => logo(tk), stockCell: stockCell, nf: nf, pctS: pctS, clsOf: clsOf, spark: (s) => sparkline(s.spark, { tone: sparkTone(s.spark) }),
-    esc: esc, lang: () => loc, setLang: (l) => { $("#lang").value = l; setLocale(l); }, chartInk: chartInk, rangeButtons: rangeButtons, fitText: fitText, textW: textW, heatBg: heatBg, loadPx: loadPx,
+    esc: esc, lang: () => loc, setLang: (l) => { $("#lang").value = l; setLocale(l); }, chartInk: chartInk, isDark: isDark, rangeButtons: rangeButtons, fitText: fitText, textW: textW, heatBg: heatBg, loadPx: loadPx,
     ind: (id) => BY_ID[id], indName: indName, lazyLoad: lazyLoad, shortDay: shortDay, sectorName: sectorName,
     open: (tk) => { const s = SCR_ROWS.find((x) => x.t === tk); if (s) openStockModal(s); }
   };

@@ -21,7 +21,7 @@
     "search.ph": "Search indicators, stocks, ETFs", "search.stocks": "Stocks and ETFs",
     "empty.q": "Nothing matches “{q}”.",
     "theme.system": "System", "theme.light": "Light", "theme.dark": "Dark",
-    "dd.all": "Show all {n}", "dd.less": "Show fewer", "u.yr": "{n} yr", "u.d": "{n} d",
+    "u.yr": "{n} yr", "u.d": "{n} d",
     "notes.more": "How it is built, and its limits",
     "fng.share": "Share of days since {y}",
     "research.seasonNote": "Average S&P 500 return by month, with the share of years that rose. Price only.",
@@ -51,7 +51,6 @@
     "scr.absolute": "絕對閾值",
     "scr.reset": "恢復預設",
     "scr.persist": "參數保存在本地",
-    "scr.show": "顯示前",
     "scr.gateTrend": "只在上升趨勢中篩選（價格在上升的 200 日線上方）",
     "scr.gateMa": "只保留 50 日線在 200 日線上方",
     "scr.col.stock": "股票",
@@ -181,8 +180,6 @@
     "theme.system": "跟隨系統",
     "theme.light": "淺色",
     "theme.dark": "深色",
-    "dd.all": "顯示全部（{n}）",
-    "dd.less": "收起",
     "u.yr": "{n} 年",
     "u.d": "{n} 天",
     "notes.more": "構造方式與局限",
@@ -211,10 +208,10 @@
 
   var KEYS = ("nav.overview nav.indicators nav.sectors nav.crypto nav.global nav.holdings nav.research nav.home nav.method " +
     "unit.tn unit.kbtc unit.day " +
-    "scr.settings scr.reset scr.persist scr.show scr.empty scr.detail scr.search scr.grp.all scr.resetOne scr.resetAll scr.threshold " +
+    "scr.settings scr.reset scr.persist scr.empty scr.detail scr.search scr.grp.all scr.resetOne scr.resetAll scr.threshold " +
     "scr.col.stock scr.col.sector scr.col.price scr.col.signals " +
     "comp.name note.parts movers.title movers.sub snap.title data.asof search.ph search.stocks empty.q " +
-    "theme.system theme.light theme.dark dd.all dd.less u.yr u.d notes.more " +
+    "theme.system theme.light theme.dark u.yr u.d notes.more " +
     "col.name col.last col.ma200 col.above col.below " +
     "sectors.title sectors.sector sectors.vs sectors.breadth sectors.rrg sectors.rrgNote sectors.leading sectors.weakening sectors.lagging sectors.improving sectors.map sectors.mapNote " +
     "crypto.title crypto.fng fng.extreme_fear fng.fear fng.neutral fng.greed fng.extreme_greed fng.share " +
@@ -226,10 +223,10 @@
   var L = {};
   L.ja = `概要|指標|セクター|暗号資産|世界|保有銘柄|リサーチ|ホーム|算出方法と出典
 兆ドル|千BTC|日
-条件設定|既定値に戻す|このブラウザに保存されます|表示件数|該当なし。条件を緩めてください。|条件の内訳|銘柄コード・企業名で検索|すべて|この条件を既定値に戻す|すべての条件を既定値に戻す|しきい値
+条件設定|既定値に戻す|このブラウザに保存されます|該当なし。条件を緩めてください。|条件の内訳|銘柄コード・企業名で検索|すべて|この条件を既定値に戻す|すべての条件を既定値に戻す|しきい値
 銘柄|セクター|株価|成立条件
 総合ブル/ベア指数|最も強い項目：{best}（{bv}）。最も弱い項目：{worst}（{wv}）。|今月の大きな動き|分類ごとに1つ、過去1か月の変化を自身の5年レンジに対する比率で比較しています。|主要市場|データ基準日 {d}|指標・株式・ETFを検索|株式とETF|「{q}」に一致する項目はありません。
-システム|ライト|ダーク|全{n}件を表示|折りたたむ|{n}年|{n}日|算出方法と限界
+システム|ライト|ダーク|{n}年|{n}日|算出方法と限界
 名称|直近値|200日平均|上|下
 セクターローテーション|セクター|S&P比 3M|200日線を上回る銘柄|相対ローテーション（RRG）|横軸：S&P 500に対する3か月超過リターン。縦軸：1か月超過リターン。|先行|鈍化|遅行|改善|規模と1か月リターン|面積は構成銘柄数、色は1か月リターン。
 暗号資産|恐怖・強欲指数|極度の恐怖|恐怖|中立|強欲|極度の強欲|{y}年以降の日数の割合
@@ -239,10 +236,10 @@
 定義|算出方法|注意点|調査・学習用です。投資助言ではありません。`;
   L.ko = `개요|지표|섹터|암호화폐|글로벌|보유 종목|리서치|홈|산출 방식과 출처
 조 달러|천 BTC|일
-조건 설정|기본값으로|이 브라우저에 저장됩니다|표시 개수|일치하는 종목이 없습니다. 조건을 완화해 보세요.|조건별 결과|종목 코드 또는 회사명 검색|전체|이 조건 초기화|모든 조건 초기화|기준값
+조건 설정|기본값으로|이 브라우저에 저장됩니다|일치하는 종목이 없습니다. 조건을 완화해 보세요.|조건별 결과|종목 코드 또는 회사명 검색|전체|이 조건 초기화|모든 조건 초기화|기준값
 종목|섹터|가격|충족 조건
 종합 강세/약세 지수|가장 강한 항목: {best} ({bv}). 가장 약한 항목: {worst} ({wv}).|이번 달 큰 변동|분류마다 하나씩, 최근 1개월 변화를 해당 지표의 5년 범위와 비교해 골랐습니다.|주요 시장|데이터 기준일 {d}|지표, 주식, ETF 검색|주식과 ETF|“{q}”에 대한 결과가 없습니다.
-시스템|라이트|다크|전체 {n}건 보기|접기|{n}년|{n}일|산출 방식과 한계
+시스템|라이트|다크|{n}년|{n}일|산출 방식과 한계
 이름|현재 값|200일 평균|위|아래
 섹터 로테이션|섹터|S&P 대비 3M|200일선 위 종목|상대 로테이션(RRG)|가로축: S&P 500 대비 3개월 초과수익. 세로축: 1개월 초과수익.|선도|약화|부진|개선|규모와 1개월 수익률|면적은 구성 종목 수, 색은 1개월 수익률입니다.
 암호화폐|공포·탐욕 지수|극단적 공포|공포|중립|탐욕|극단적 탐욕|{y}년 이후 일수 비중
@@ -252,10 +249,10 @@
 정의|산출 방식|주의점|연구와 학습용이며 투자 조언이 아닙니다.`;
   L.de = `Überblick|Indikatoren|Sektoren|Krypto|Global|Bestände|Research|Startseite|Methode und Quellen
 Bio. $|Tsd. BTC|Tage
-Parameter|Zurücksetzen|In diesem Browser gespeichert|Anzeigen|Keine Treffer. Lockern Sie die Parameter.|Bedingungen im Einzelnen|Ticker oder Firma suchen|Alle|Diese Regel zurücksetzen|Alle Parameter zurücksetzen|Schwelle
+Parameter|Zurücksetzen|In diesem Browser gespeichert|Keine Treffer. Lockern Sie die Parameter.|Bedingungen im Einzelnen|Ticker oder Firma suchen|Alle|Diese Regel zurücksetzen|Alle Parameter zurücksetzen|Schwelle
 Aktie|Sektor|Kurs|Auslöser
 Zusammengesetzter Bullen-/Bären-Index|Stärkster Teil: {best} ({bv}). Schwächster: {worst} ({wv}).|Größte Bewegungen des Monats|Je Kategorie die größte Einmonatsänderung im Verhältnis zur eigenen Fünfjahresspanne.|Wichtige Märkte|Datenstand {d}|Indikatoren, Aktien, ETFs suchen|Aktien und ETFs|Keine Treffer für „{q}“.
-System|Hell|Dunkel|Alle {n} anzeigen|Weniger anzeigen|{n} J.|{n} T.|Berechnung und Grenzen
+System|Hell|Dunkel|{n} J.|{n} T.|Berechnung und Grenzen
 Name|Aktuell|200-Tage-Schnitt|Darüber|Darunter
 Sektorrotation|Sektor|ggü. S&P 3M|Titel über 200 Tagen|Relative Rotation (RRG)|Waagerecht: Mehrrendite zum S&P 500 über 3 Monate. Senkrecht: über 1 Monat.|Führend|Nachlassend|Zurückliegend|Aufholend|Größe und 1-Monats-Rendite|Fläche: Zahl der Titel. Farbe: Rendite über 1 Monat.
 Krypto|Fear-&-Greed-Index|Extreme Angst|Angst|Neutral|Gier|Extreme Gier|Anteil der Tage seit {y}
@@ -265,10 +262,10 @@ Historische Basisraten|Bedingte Basisraten|Rückschläge|Saisonalität|Durchschn
 Definition|Berechnung|Vorbehalte|Nur für Forschung und Lehre. Keine Anlageberatung.`;
   L.fr = `Vue d'ensemble|Indicateurs|Secteurs|Crypto|Monde|Portefeuilles|Recherche|Accueil|Méthode et sources
 bill. $|k BTC|jours
-Paramètres|Réinitialiser|Enregistré dans ce navigateur|Afficher|Aucun résultat. Assouplissez les paramètres.|Détail des conditions|Rechercher un code ou une société|Tous|Réinitialiser cette règle|Réinitialiser tous les paramètres|Seuil
+Paramètres|Réinitialiser|Enregistré dans ce navigateur|Aucun résultat. Assouplissez les paramètres.|Détail des conditions|Rechercher un code ou une société|Tous|Réinitialiser cette règle|Réinitialiser tous les paramètres|Seuil
 Action|Secteur|Cours|Conditions remplies
 Indice composite haussier/baissier|Composante la plus forte : {best} ({bv}). La plus faible : {worst} ({wv}).|Plus fortes variations du mois|La plus forte variation sur un mois de chaque catégorie, rapportée à son amplitude sur cinq ans.|Marchés clés|Données au {d}|Rechercher indicateurs, actions, ETF|Actions et ETF|Aucun résultat pour « {q} ».
-Système|Clair|Sombre|Tout afficher ({n})|Réduire|{n} ans|{n} j|Méthode de calcul et limites
+Système|Clair|Sombre|{n} ans|{n} j|Méthode de calcul et limites
 Nom|Dernier|Moyenne 200 jours|Au-dessus|En dessous
 Rotation sectorielle|Secteur|vs S&P 3M|Titres au-dessus de 200 j|Rotation relative (RRG)|Horizontal : surperformance sur 3 mois face au S&P 500. Vertical : sur 1 mois.|En tête|En repli|À la traîne|En progrès|Taille et rendement sur 1 mois|Surface : nombre de titres. Couleur : rendement sur 1 mois.
 Crypto|Indice peur et avidité|Peur extrême|Peur|Neutre|Avidité|Avidité extrême|Part des jours depuis {y}
@@ -278,10 +275,10 @@ Taux de base historiques|Taux de base conditionnels|Historique des baisses|Saiso
 Définition|Calcul|Limites|À but de recherche et d'apprentissage. Pas un conseil en investissement.`;
   L.nl = `Overzicht|Indicatoren|Sectoren|Crypto|Wereld|Posities|Onderzoek|Startpagina|Methode en bronnen
 bln $|dzd. BTC|dagen
-Parameters|Herstellen|Opgeslagen in deze browser|Toon|Geen resultaten. Versoepel de parameters.|Voorwaarden in detail|Zoek ticker of bedrijf|Alles|Deze regel herstellen|Alle parameters herstellen|Drempel
+Parameters|Herstellen|Opgeslagen in deze browser|Geen resultaten. Versoepel de parameters.|Voorwaarden in detail|Zoek ticker of bedrijf|Alles|Deze regel herstellen|Alle parameters herstellen|Drempel
 Aandeel|Sector|Koers|Voldane voorwaarden
 Samengestelde bull/bear-index|Sterkste onderdeel: {best} ({bv}). Zwakste: {worst} ({wv}).|Grootste bewegingen deze maand|Per categorie de grootste verandering in één maand, afgezet tegen de eigen vijfjaarsbandbreedte.|Belangrijke markten|Gegevens t/m {d}|Zoek indicatoren, aandelen, ETF's|Aandelen en ETF's|Niets gevonden voor “{q}”.
-Systeem|Licht|Donker|Toon alle {n}|Toon minder|{n} jr|{n} d|Berekening en beperkingen
+Systeem|Licht|Donker|{n} jr|{n} d|Berekening en beperkingen
 Naam|Laatste|200-daags gemiddelde|Erboven|Eronder
 Sectorrotatie|Sector|vs S&P 3M|Aandelen boven 200 dagen|Relatieve rotatie (RRG)|Horizontaal: extra rendement op 3 maanden t.o.v. de S&P 500. Verticaal: op 1 maand.|Leidend|Verzwakkend|Achterblijvend|Verbeterend|Omvang en rendement op 1 maand|Oppervlak: aantal aandelen. Kleur: rendement op 1 maand.
 Crypto|Angst- en hebzuchtindex|Extreme angst|Angst|Neutraal|Hebzucht|Extreme hebzucht|Aandeel van de dagen sinds {y}
@@ -291,10 +288,10 @@ Historische basiskansen|Voorwaardelijke basiskansen|Koersdalingen|Seizoenspatroo
 Definitie|Berekening|Kanttekeningen|Alleen voor onderzoek en leren. Geen beleggingsadvies.`;
   L.es = `Resumen|Indicadores|Sectores|Cripto|Global|Carteras|Análisis|Inicio|Método y fuentes
 bill. $|mil BTC|días
-Parámetros|Restablecer|Guardado en este navegador|Mostrar|Sin resultados. Relaje los parámetros.|Detalle de condiciones|Buscar símbolo o empresa|Todos|Restablecer esta regla|Restablecer todos los parámetros|Umbral
+Parámetros|Restablecer|Guardado en este navegador|Sin resultados. Relaje los parámetros.|Detalle de condiciones|Buscar símbolo o empresa|Todos|Restablecer esta regla|Restablecer todos los parámetros|Umbral
 Acción|Sector|Precio|Condiciones cumplidas
 Índice compuesto alcista/bajista|Componente más fuerte: {best} ({bv}). Más débil: {worst} ({wv}).|Mayores movimientos del mes|El mayor cambio en un mes de cada categoría, respecto a su propio rango de cinco años.|Mercados clave|Datos al {d}|Buscar indicadores, acciones, ETF|Acciones y ETF|Sin resultados para «{q}».
-Sistema|Claro|Oscuro|Mostrar los {n}|Mostrar menos|{n} años|{n} d|Cómo se calcula y sus límites
+Sistema|Claro|Oscuro|{n} años|{n} d|Cómo se calcula y sus límites
 Nombre|Último|Media de 200 días|Por encima|Por debajo
 Rotación sectorial|Sector|vs S&P 3M|Valores sobre 200 días|Rotación relativa (RRG)|Horizontal: exceso de rentabilidad a 3 meses frente al S&P 500. Vertical: a 1 mes.|Líder|Perdiendo fuerza|Rezagado|Mejorando|Tamaño y rentabilidad a 1 mes|Área: número de valores. Color: rentabilidad a 1 mes.
 Cripto|Índice de miedo y codicia|Miedo extremo|Miedo|Neutral|Codicia|Codicia extrema|Porcentaje de días desde {y}
@@ -374,6 +371,12 @@ Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es 
    ["es", "Mi cuenta", "Cuenta de Google", "Avisos por correo", "Idioma", "Apariencia"]].forEach(function (r) {
     put(r[0], { "nav.account": r[1], "set.google": r[2], "set.alerts": r[3], "set.lang": r[4], "set.theme": r[5] });
   });
+  [["en", "Share"], ["zh-TW", "分享"], ["ja", "シェア"], ["ko", "공유"], ["de", "Teilen"], ["fr", "Partager"], ["nl", "Delen"], ["es", "Compartir"]]
+    .forEach(function (r) { put(r[0], { "share.t": r[1] }); });
+  [["en", "Per page", "Previous page", "Next page", "Pages"], ["zh-TW", "每頁", "上一頁", "下一頁", "分頁"], ["ja", "表示件数", "前のページ", "次のページ", "ページ"],
+   ["ko", "페이지당", "이전 페이지", "다음 페이지", "페이지"], ["de", "Pro Seite", "Vorherige Seite", "Nächste Seite", "Seiten"], ["fr", "Par page", "Page précédente", "Page suivante", "Pages"],
+   ["nl", "Per pagina", "Vorige pagina", "Volgende pagina", "Pagina's"], ["es", "Por página", "Página anterior", "Página siguiente", "Páginas"]]
+    .forEach(function (r) { put(r[0], { "page.size": r[1], "page.prev": r[2], "page.next": r[3], "page.nav": r[4] }); });
 })();
 
 /* the five parts of the market score */

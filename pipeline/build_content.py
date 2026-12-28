@@ -229,7 +229,7 @@ def plot(pts, name, unit="", dec=1, zones=(), recessions=False, base=None, lo=No
     data = json.dumps([[x - xs[0] for x in xs], [round(y, dec + 1) for y in ys]], separators=(",", ":"))
     return (f'<figure class="ct-plot{" bands" if bands else ""}" data-from="{pts[0][0]}" data-unit="{unit}" data-dec="{dec}" data-lo="{lo:.4f}" data-hi="{hi:.4f}">'
             f'<div class="ct-in"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="{esc(name)}">'
-            f'<g class="grid">{grid}</g>{under}<path class="ln" d="{line}"/>{over}</svg><b class="wm">DipGod.com</b>{signs}<div class="ct-y">{labels}</div></div>'
+            f'<g class="grid">{grid}</g>{under}<path class="ln" d="{line}"/>{over}</svg>{signs}<div class="ct-y">{labels}</div></div>'
             f'<div class="ct-x">{years}</div><script type="application/json">{data}</script>'
             + (f"<figcaption>{caption}</figcaption>" if caption else "") + "</figure>")
 

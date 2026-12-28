@@ -3,10 +3,10 @@
    Draws with the helpers app.js hands over as window.DIPGOD_APP. */
 (function () {
   "use strict";
-  const A = () => window.DIPGOD_APP, $ = (id) => document.getElementById(id), ZN = window.DIPGOD_ZONES;
+  const A = () => window.DIPGOD_APP, $ = (id) => document.getElementById(id), PG = window.DIPGOD_PAGER;
   const t = (k, v) => A().t(k, v), esc = (s) => A().esc(s), pctS = (v, d) => A().pctS(v, d), cls = (v) => A().clsOf(v);
   const WINS = [["1W", "w"], ["1M", "m"], ["3M", "q"], ["1Y", "y"]], SORTS = ["people", "value", "last"];
-  const S = { side: 0, win: "1M", sector: "", people: 1, sort: "people", q: "", all: false, big: false };
+  const S = { side: 0, win: "1M", sector: "", people: 1, sort: "people", q: "" };
   const stock = (tk) => A().rows().find((r) => r.t === tk);
 
   /* a figure in the currency the company reports in */
@@ -37,8 +37,8 @@
           <label>${esc(t("h.sort"))}<select id="ins-sort">${SORTS.map((k) => `<option value="${k}"${k === S.sort ? " selected" : ""}>${esc(t("ins." + k))}</option>`).join("")}</select></label></div></div>
       <div class="table-wrap" id="ins-table"></div></section>`;
     host.onclick = (e) => {
-      const m = e.target.closest("[data-more]"), r = e.target.closest("[data-t]");
-      if (m) { S[m.dataset.more] = !S[m.dataset.more]; paintBig(); paintTable(); } else if (r) A().open(r.dataset.t);
+      const r = e.target.closest("[data-t]");
+      if (r) A().open(r.dataset.t);
     };
     host.onkeydown = (e) => { const r = e.target.closest("tr[data-t]"); if (r && e.key === "Enter") A().open(r.dataset.t); };
     $("ins-side").onclick = (e) => { const b = e.target.closest("[data-s]"); if (b) { S.side = +b.dataset.s; paintTable(); } };
@@ -50,12 +50,11 @@
     paintBig(); paintTable(); paintShare();
   }
 
-  const more = (key, n, cap) => (n > cap ? `<button type="button" class="link-btn" data-more="${key}">${esc(S[key] ? t("dd.less") : t("dd.all", { n: n }))}</button>` : "");
-
   function paintBig() {
     const rows = window.DIPGOD_INSIDERS.big.filter((r) => stock(r[1]));
-    $("ins-big").innerHTML = `<table class="data"><tbody>` + rows.slice(0, S.big ? 40 : 8).map((r) => `<tr class="clickable" tabindex="0" data-t="${esc(r[1])}"><td class="g-name"><span class="who">${A().logo(r[1])}<b>${esc(r[1])}</b>` +
-      `<span class="muted">${esc(r[2])} · ${esc(t("role." + r[3]))}</span></span></td><td><b>${cash(r[4])}</b></td><td class="muted day">${A().shortDay(r[0])}</td></tr>`).join("") + "</tbody></table>" + more("big", rows.length, 8);
+    $("ins-big").innerHTML = `<table class="data"><tbody>` + PG.cut("ins-big", rows, { size: 8, paint: paintBig }).map((r) => `<tr class="clickable" tabindex="0" data-t="${esc(r[1])}"><td class="g-name"><span class="who">${A().logo(r[1])}<b>${esc(r[1])}</b>` +
+      `<span class="muted">${esc(r[2])} · ${esc(t("role." + r[3]))}</span></span></td><td><b>${cash(r[4])}</b></td><td class="muted day">${A().shortDay(r[0])}</td></tr>`).join("") + "</tbody></table>";
+    PG.put($("ins-big"), "ins-big");
   }
 
   function paintTable() {
@@ -64,11 +63,13 @@
     const at = { people: i, value: i + 1, last: 4 + S.side }[S.sort];
     const rows = Object.keys(W).map((tk) => ({ s: stock(tk), r: W[tk] })).filter((x) => x.s && x.r[i] >= S.people && (!S.sector || x.s.s === S.sector) && (!q || (x.s.t + " " + x.s.n).toLowerCase().includes(q)))
       .sort((a, b) => (at > 3 ? b.r[at].localeCompare(a.r[at]) : b.r[at] - a.r[at]) || b.r[i + 1] - a.r[i + 1]);
+    const shown = PG.cut("ins", rows, { sizes: PG.ROWS, sig: [S.side, S.win, S.sector, S.people, S.sort, q].join("|"), paint: paintTable });
     $("ins-table").innerHTML = !rows.length ? `<p class="note">${esc(t("ins.none"))}</p>` : `<table class="data"><thead><tr><th>${esc(t("scr.col.stock"))}</th><th>${esc(t("ins.people"))}</th><th>${esc(t("ins.value"))}</th><th class="c-w">${esc(t("ins.last"))}</th>
       <th class="c-m">${esc(t("scr.col.price"))}</th><th class="c-m">1M</th><th class="c-m">1Y</th><th class="c-w">${esc(t("scr.col.signal"))}</th><th class="c-w"></th></tr></thead><tbody>` +
-      rows.slice(0, S.all ? 400 : 30).map(({ s, r }) => `<tr class="clickable" tabindex="0" data-t="${esc(s.t)}"><td class="g-name"><span class="who">${A().logo(s.t)}<b>${esc(s.t)}</b><span class="muted">${esc(s.n)}</span></span></td><td>${r[i]}</td><td>${cash(r[i + 1])}</td>
+      shown.map(({ s, r }) => `<tr class="clickable" tabindex="0" data-t="${esc(s.t)}"><td class="g-name"><span class="who">${A().logo(s.t)}<b>${esc(s.t)}</b><span class="muted">${esc(s.n)}</span></span></td><td>${r[i]}</td><td>${cash(r[i + 1])}</td>
         <td class="c-w muted day">${A().shortDay(r[4 + S.side])}</td><td class="c-m">${A().nf(s.px, 2)}</td><td class="c-m ${cls(s.r1m)}">${pctS(s.r1m, 1)}</td><td class="c-m ${cls(s.r12m)}">${pctS(s.r12m, 1)}</td><td class="c-w">${A().sigCell(A().last(s))}</td><td class="c-w spark-cell">${s.spark ? A().spark(s) : ""}</td></tr>`).join("") +
-      "</tbody></table>" + more("all", Math.min(400, rows.length), 30);
+      "</tbody></table>";
+    PG.put($("ins-table"), "ins");
   }
 
   /* of the companies whose insiders traded in a month, the share where someone bought */
@@ -78,7 +79,7 @@
     const pts = window.DIPGOD_INSIDERS.months.filter((m) => m[1] + m[2] > 100).map((m) => [m[0], m[1] / (m[1] + m[2]) * 100]);
     const C = A().chartInk(), W = Math.max(280, host.clientWidth || 560), H = 300, m = { l: 38, r: 8, t: 12, b: 24 }, hi = Math.max(...pts.map((p) => p[1])) * 1.08;
     const bw = (W - m.l - m.r) / pts.length, X = (i) => m.l + i * bw, Y = (v) => m.t + (1 - v / hi) * (H - m.t - m.b);
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("ins.share"))}">` + ZN.mark(m.l, W - m.r, m.t, H - m.b);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("ins.share"))}">`;
     for (let v = 0; v < hi; v += 20) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.grid}" stroke-dasharray="1 4"/><text x="${m.l - 6}" y="${Y(v) + 3.5}" font-size="11.5" fill="${C.axis}" text-anchor="end">${v}%</text>`;
     const mid = pts.map((p) => p[1]).sort((a, b) => a - b)[pts.length >> 1];
     pts.forEach((p, i) => {
@@ -158,15 +159,12 @@
     });
   }
 
-  function paintTrades(d, all) {
+  function paintTrades(d) {
     const host = $("stk-ins");
     if (!host || !d.i.length) return;
     host.innerHTML = `<div class="block-head"><h2>${esc(t("ins.trades"))}</h2></div><div class="table-wrap"><table class="data"><thead><tr><th>${esc(t("h.s.name"))}</th><th>${esc(t("ins.type"))}</th><th class="c-m">${esc(t("ins.shares"))}</th><th class="c-m">${esc(t("scr.col.price"))}</th><th>${esc(t("ins.value"))}</th><th>${esc(t("ins.date"))}</th></tr></thead><tbody>` +
-      d.i.slice(0, all ? 60 : 8).map((r) => `<tr><td class="g-name"><span class="who"><b>${esc(r[2])}</b><span class="muted">${esc(t("role." + r[3]))}</span></span></td><td class="${r[4] > 0 ? "up" : "down"}">${esc(t(r[4] > 0 ? "ins.bought" : "ins.sold"))}${r[8] ? ` <small>${esc(t("ins.plan"))}</small>` : ""}</td>
-        <td class="c-m">${r[5].toLocaleString("en-US")}</td><td class="c-m">${A().nf(r[6], 2)}</td><td>${cash(r[7])}</td><td class="muted day">${A().shortDay(r[1])}</td></tr>`).join("") + "</tbody></table></div>" +
-      (d.i.length > 8 ? `<button type="button" class="link-btn">${esc(all ? t("dd.less") : t("dd.all", { n: d.i.length }))}</button>` : "");
-    const b = host.querySelector(".link-btn");
-    if (b) b.onclick = () => paintTrades(d, !all);
+      PG.cut("stk-ins", d.i, { size: 8, sig: d.i[0][2] + d.i[0][1] + d.i.length, paint: () => paintTrades(d) }).map((r) => `<tr><td class="g-name"><span class="who"><b>${esc(r[2])}</b><span class="muted">${esc(t("role." + r[3]))}</span></span></td><td class="${r[4] > 0 ? "up" : "down"}">${esc(t(r[4] > 0 ? "ins.bought" : "ins.sold"))}${r[8] ? ` <small>${esc(t("ins.plan"))}</small>` : ""}</td>
+        <td class="c-m">${r[5].toLocaleString("en-US")}</td><td class="c-m">${A().nf(r[6], 2)}</td><td>${cash(r[7])}</td><td class="muted day">${A().shortDay(r[1])}</td></tr>`).join("") + "</tbody></table></div>" + PG.bar("stk-ins");
   }
 
   /* ---------------------------------------------------------------- the comparison tool */
