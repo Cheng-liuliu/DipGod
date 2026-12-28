@@ -102,48 +102,22 @@
   var money = function (v) { return v.toLocaleString("en-US", v >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 
   /* ------------------------------------------------------------------ signals */
-  var at = null, own = null;                // an example's ticker, or the stock that was searched
+  var at = null;
   /* past stretches with every signal that fell in them; the figure is the move between two signals */
   function signals(box) {
     var $ = function (c) { return box.querySelector(c); };
     var rows = LAND.examples || [], r = rows.filter(function (x) { return x.t === at; })[0] || rows[0];
     if (!r) return;
-    if (!box.find) box.find = search(box);
+    if (!box.find) box.find = window.DIPGOD_FIND(box.querySelector(".tl-find"), LAND.as_of, function (t) { location.href = app + "#/overview?s=" + encodeURIComponent(t); });
     var move = function (x) { return '<b class="' + toneOf(x.move) + '">' + signed(x.move, 0) + "%</b>"; };
     $(".lw-list").innerHTML = rows.map(function (x) {
-      return '<button type="button" data-t="' + esc(x.t) + '" aria-pressed="' + (!own && x === r) + '">' + logo(x.t) + "<span><strong>" + esc(x.t) + "</strong><small>" + esc(x.n) + "</small></span>" +
+      return '<button type="button" data-t="' + esc(x.t) + '" aria-pressed="' + (x === r) + '">' + logo(x.t) + "<span><strong>" + esc(x.t) + "</strong><small>" + esc(x.n) + "</small></span>" +
         line(x.c.filter(function (v, k) { return k % 9 === 0; }), 90, 26, x.move > 0 ? "up" : "down") + "<span>" + move(x) + "</span></button>";
     }).join("");
-    $(".lw-list").querySelectorAll("button").forEach(function (b) { b.onclick = function () { at = b.dataset.t; own = null; box.find.input.value = ""; signals(box); }; });
-    if (own) return stock(box);
+    $(".lw-list").querySelectorAll("button").forEach(function (b) { b.onclick = function () { at = b.dataset.t; signals(box); }; });
     $(".lw-head").innerHTML = logo(r.t) + "<strong>" + esc(r.t) + "</strong><span>" + esc(r.n) + "</span><small>" + longDay(r.from) + " → " + longDay(r.to) + "</small>" + move(r);
     var day = Date.parse(r.d0), days = [r.d0].concat(r.gaps.split("").map(function (g) { day += g * 864e5; return new Date(day).toISOString().slice(0, 10); }));
     plot($(".plot"), { name: r.t, d: days, v: r.c, marks: r.m, h: tall(400, 240), fmt: money });
-  }
-  /* the box under the chart puts any stock on it: three years, as the workspace opens it */
-  function search(box) {
-    var asked = 0, find = window.DIPGOD_FIND(box.querySelector(".tl-find"), LAND.as_of, function (t) {
-      var mine = ++asked;
-      find.load(t).then(function (r) {
-        if (mine !== asked) return;
-        own = r;
-        signals(box);
-        var chart = box.querySelector(".lw-chart"), y = chart.getBoundingClientRect();
-        if (y.top < 60 || y.top > innerHeight * .6) chart.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
-      }).catch(function () { if (mine === asked) find.failed(); });
-    });
-    return find;
-  }
-  function stock(box) {
-    var px = own.px, start = Date.parse(px.b + "T00:00:00Z"), s = px.s || [[], []], n = px.d.length, from = 0;
-    var day = function (i) { return new Date(start + px.d[i] * 864e5).toISOString().slice(0, 10); };
-    while (from < n - 2 && px.d[n - 1] - px.d[from] > 1096) from++;
-    var marks = s[0].map(function (i) { return [i, "buy"]; }).concat(s[1].map(function (i) { return [i, "sell"]; })).sort(function (a, b) { return a[0] - b[0]; }), last = marks[marks.length - 1];
-    box.querySelector(".lw-head").innerHTML = logo(own.t) + "<strong>" + esc(own.t) + "</strong><span>" + esc(own.n) + "</span>" +
-      (last ? '<em class="' + (last[1] === "buy" ? "up" : "down") + '">' + T(last[1] === "buy" ? "Buy" : "Sell") + "</em><small>" + longDay(day(last[0])) + "</small>" : "") +
-      '<a href="' + app + "#/overview?s=" + encodeURIComponent(own.t) + '">' + T("See the full chart") + "</a>";
-    plot(box.querySelector(".plot"), { name: own.t, d: px.d.slice(from).map(function (x, i) { return day(from + i); }), v: px.c.slice(from),
-      marks: marks.filter(function (m) { return m[0] >= from; }).map(function (m) { return [m[0] - from, m[1]]; }), h: tall(400, 240), fmt: money });
   }
 
   /* ------------------------------------------------------------------ results */
