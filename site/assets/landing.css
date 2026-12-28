@@ -118,9 +118,6 @@
 .lw-head small { color: var(--muted); font-size: 13px; }
 .lw-list button:last-child { border-bottom: 0; }
 .lw-more { padding: 16px; border-top: 1px solid var(--line); }
-.lw-head a { margin-inline-start: auto; color: var(--ink); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.lw-head em { font-weight: 600; }
-.lw-chart { scroll-margin-top: 110px; }
 
 /* the search box for one stock (find.js) */
 .tl-find { display: flex; position: relative; z-index: 3; gap: 8px; max-width: 520px; margin: 36px auto 0; }

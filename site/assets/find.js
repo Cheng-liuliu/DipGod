@@ -1,5 +1,5 @@
 /* The search box for one stock or ETF, on the tools and under the homepage's chart. The names
-   (data/tool_names.js) load when the box is first used, and prices one ticker at a time. */
+   (data/tool_names.js) load when the box is first used; the tools also load prices, one ticker at a time. */
 (function () {
   "use strict";
   var root = new URL("../", document.currentScript.src).href, names;
