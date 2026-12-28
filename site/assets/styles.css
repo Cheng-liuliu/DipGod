@@ -421,7 +421,7 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .sheet-name .star .i { width: 22px; height: 22px; }
 .sheet-head h2 { min-width: 0; font-size: 18px; font-weight: 600; line-height: 1.3; }
 .sheet-meta { margin-top: 2px; font-size: 14px; color: var(--muted); }
-.sheet-meta span + span::before { content: "·"; margin: 0 6px; }
+.sheet-meta span:not(:last-child)::after { content: "·"; margin: 0 6px; }
 .sheet-actions { display: flex; flex: none; gap: 4px; margin-inline-start: auto; }
 .sheet-actions .icon-btn { width: 40px; height: 40px; }
 .sheet-actions .icon-btn svg { width: 24px; height: 24px; }
@@ -438,10 +438,7 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .sheet-tools { display: flex; align-items: center; gap: 8px 16px; margin: 14px 0 12px; }
 .sheet-tools .compare-bar { flex: none; min-width: 0; }
 .sheet-tools .ranges { flex: none; flex-wrap: nowrap; }
-.sheet-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 10px; }
-.sheet-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; font-weight: 600; }
-.sheet-brand:hover { text-decoration: none; }
-.sheet-brand .mark { width: 22px; height: 22px; }
+.sheet-tools .btn { flex: none; height: 32px; padding-block: 0; }
 
 /* the share picture and where to send it; styled here, built by share.js */
 .share { width: min(620px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 16px; border: 0; border-radius: 4px; background: var(--panel); color: var(--ink); box-shadow: var(--sh-panel); }
@@ -614,8 +611,8 @@ td.scr-name { display: table-cell; }
   .sheet-logo .logo { width: 42px; height: 42px; }
   .sheet-logo .flag { width: 39px; height: 26px; }
   .sheet-meta { font-size: 13px; }
-  .sheet-meta span { white-space: nowrap; }
-  .sheet-meta span + span::before { margin: 0 4px; }
+  .sheet-meta { display: flex; flex-wrap: wrap; }
+  .sheet-meta span:not(:last-child)::after { margin: 0 4px; }
   .sheet-name { gap: 2px; }
   .sheet-name .star { margin: -4px 0; }
   .sheet-actions { gap: 0; }
@@ -630,10 +627,18 @@ td.scr-name { display: table-cell; }
   .compare-bar .cmp-hits { width: calc(100vw - 2 * var(--pad)); }
   .compare-bar .cmp-add input { font-size: 16px; text-overflow: ellipsis; }
   .sheet-tools .range-btn { padding: 0 8px; }
+  /* five ranges: the search box keeps its word and gives up its icon */
+  .sheet-tools:has(.range-btn:nth-child(5)) .range-btn { padding: 0 6px; }
+  .sheet-tools:has(.range-btn:nth-child(5)) .scr-q svg { display: none; }
+  .sheet-tools .btn { width: 38px; height: 38px; padding: 0; justify-content: center; }
+  .sheet-tools .btn span { display: none; }
   .pg-go { flex: 1 0 auto; justify-content: space-between; margin: 0; }
   .pg-go button { min-width: 40px; height: 40px; }
   .sheet-tools :is(.scr-q, .cmp-chip) { height: 38px; }
-  .compare-bar .cmp-chip button { width: 36px; height: 36px; }
+  .compare-bar .cmp-chip { flex: 1; min-width: 0; gap: 4px; padding: 0 0 0 10px; }      /* the legend over the chart has the colours */
+  .compare-bar .cmp-chip > :not(b, button) { display: none; }
+  .compare-bar .cmp-chip b { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .compare-bar .cmp-chip button { flex: none; width: 34px; height: 36px; }
   .share-to { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .range-btn, .seg-tabs:not(.mini) button { height: 32px; }
   .block-head { flex-wrap: wrap; }
