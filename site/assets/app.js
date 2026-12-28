@@ -974,14 +974,15 @@
     renderSheet(ind);
   }
 
-  /* What every panel opens with. First line: value, changes and, at its end, the latest signal.
-     Second line: the comparison and the range. Then the chart, signed and with its share button. */
+  /* What every panel opens with. First line: value, changes and, at its end, our logo and name.
+     Second line: the comparison, the range and the share button. Then the chart. */
   function sheetTop(o) {
     return `<div class="sheet-top"><div class="sheet-val">${o.val}${o.unit ? `<small>${o.unit}</small>` : ""}</div>` +
-      `<div class="sheet-chg">${o.chg.map((c) => `<span class="${c[2]}"><em>${c[0]}</em>${c[1]}</span>`).join("")}</div><div class="sheet-side">${o.side || ""}</div></div>` +
-      `<div class="sheet-tools"><div class="compare-bar" id="compare"></div><div class="ranges" id="${o.ranges}"></div></div>` +
-      `<div class="chart-box" id="chart"></div><div class="sheet-foot"><a class="sheet-brand" href="index.html">${document.querySelector(".sb-brand .mark").outerHTML}DipGod.com</a>` +
-      `<button type="button" class="btn" id="btnShare"><svg class="i"><use href="#i-share"></use></svg>${esc(t("share.t"))}</button></div>`;
+      `<div class="sheet-chg">${o.chg.map((c) => `<span class="${c[2]}"><em>${c[0]}</em>${c[1]}</span>`).join("")}</div><div class="sheet-side">${o.side || ""}</div>` +
+      `<a class="sheet-brand" href="index.html">${document.querySelector(".sb-brand .mark").outerHTML}DipGod</a></div>` +
+      `<div class="sheet-tools"><div class="compare-bar" id="compare"></div><div class="ranges" id="${o.ranges}"></div>` +
+      `<button type="button" class="btn" id="btnShare" aria-label="${esc(t("share.t"))}"><svg class="i"><use href="#i-share"></use></svg><span>${esc(t("share.t"))}</span></button></div>` +
+      `<div class="chart-box" id="chart"></div>`;
   }
 
   /* the picture is made by share.js, which loads with the first press */
