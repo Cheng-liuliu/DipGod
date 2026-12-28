@@ -851,7 +851,7 @@
       return;
     }
     bar.innerHTML = `<label for="cmpQ">${esc(t("modal.compare"))}</label><span class="cmp-add"><span class="scr-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg>` +
-      `<input type="search" id="cmpQ" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="cmpHits" placeholder="${esc(t("search.ph"))}"></span><span class="cmp-hits" id="cmpHits" role="listbox"></span></span>`;
+      `<input type="search" id="cmpQ" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="cmpHits" placeholder="${esc(t(window.innerWidth <= 760 ? "modal.compare" : "search.ph"))}"></span><span class="cmp-hits" id="cmpHits" role="listbox"></span></span>`;
     const q = $("#cmpQ"), box = $("#cmpHits");
     const mark = () => box.querySelectorAll(".mine-hit").forEach((n, i) => {
       n.setAttribute("aria-selected", String(i === cmpOn));
@@ -967,7 +967,39 @@
     renderSheet(ind);
   }
 
+  /* What every panel opens with. First line: value, changes and, at its end, the latest signal.
+     Second line: the comparison and the range. Then the chart, signed and with its share button. */
+  function sheetTop(o) {
+    return `<div class="sheet-top"><div class="sheet-val">${o.val}${o.unit ? `<small>${o.unit}</small>` : ""}</div>` +
+      `<div class="sheet-chg">${o.chg.map((c) => `<span class="${c[2]}"><em>${c[0]}</em>${c[1]}</span>`).join("")}</div><div class="sheet-side">${o.side || ""}</div></div>` +
+      `<div class="sheet-tools"><div class="compare-bar" id="compare"></div><div class="ranges" id="${o.ranges}"></div></div>` +
+      `<div class="chart-box" id="chart"></div><div class="sheet-foot"><a class="sheet-brand" href="index.html">${document.querySelector(".sb-brand .mark").outerHTML}DipGod.com</a>` +
+      `<button type="button" class="btn" id="btnShare"><svg class="i"><use href="#i-share"></use></svg>${esc(t("share.t"))}</button></div>`;
+  }
+
+  /* the picture is made by share.js, which loads with the first press */
+  function openShare() {
+    const s = state.stock, box = $("#chart"), c = box && box._chart;
+    if (!c || !box.querySelector("svg")) return;
+    const g = s && lastSignal(s), z = $("#zone-now"), txt = (n) => (n ? n.textContent.trim() : "");
+    const o = {
+      id: s ? s.t : (state.market || {}).id || state.current,
+      title: s ? s.t : txt($("#sheetTitle span:last-child")), name: s ? s.n : "",
+      pic: (document.querySelector("#sheetTitle img") || {}).src, round: !s,
+      val: $(".sheet-val").firstChild.textContent, unit: txt($(".sheet-val small")),
+      chg: Array.from(document.querySelectorAll(".sheet-chg span")).map((n) => [n.firstChild.textContent, n.lastChild.textContent, n.className]),
+      sig: g ? [t(g.kind === "low" ? "scr.sig.low" : "scr.sig.over"), g.kind === "low" ? "bull" : "bear", shortDay(g.d)]
+        : txt(z) ? [txt(z), z.firstChild.classList.contains("hot") ? "hot" : "cold", ""] : null,
+      range: txt($(".sheet-tools .range-btn.active")), date: fullDay(s ? SCR.as_of : state.market ? state.market.date : BY_ID[state.current].latest.date),
+      url: "https://dipgod.com/app.html" + location.hash,
+      draw: (host, h) => drawChart(host, c.args[0], c.args[1], Object.assign({}, c.args[2], { height: h }))
+    };
+    if (window.DIPGOD_SHARE) window.DIPGOD_SHARE(o);
+    else lazyLoad("assets/share.js", (ok) => { if (ok) window.DIPGOD_SHARE(o); });
+  }
+
   function renderSheet(ind) {
+    $("#sheetStar").innerHTML = "";
     $("#btnFull").style.display = "";
     $("#sheetTitle").innerHTML = coin(ind.id, true) + "<span>" + esc(indName(ind)) + "</span>";
     $("#sheetMeta").innerHTML =
@@ -975,17 +1007,8 @@
     const st = ind.latest;
 
     $("#sheetBody").innerHTML = `
-      <div class="sheet-top">
-        <div class="sheet-val">${fmtValue(ind, st.value)}<small>${unitOf(ind)}</small><span id="zone-now"></span></div>
-        <div class="sheet-chg">
-          <span class="${deltaClass(ind, st.chg_1m)}"><em>1M</em>${fmtDelta(ind, st.chg_1m)}</span>
-          <span class="${deltaClass(ind, st.chg_3m)}"><em>3M</em>${fmtDelta(ind, st.chg_3m)}</span>
-          <span class="${deltaClass(ind, st.chg_1y)}"><em>1Y</em>${fmtDelta(ind, st.chg_1y)}</span>
-        </div>
-        <div class="ranges" id="ranges"></div>
-      </div>
-      <div class="chart-box" id="chart"></div>
-      <div class="compare-bar" id="compare"></div>
+      ${sheetTop({ val: fmtValue(ind, st.value), unit: unitOf(ind), side: '<span id="zone-now"></span>', ranges: "ranges",
+        chg: [["1M", st.chg_1m], ["3M", st.chg_3m], ["1Y", st.chg_1y]].map((c) => [c[0], fmtDelta(ind, c[1]), deltaClass(ind, c[1])]) })}
       <div class="stats">
         <div><div class="stat-k">${t("modal.pctlN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.pct_5y == null ? "—" : st.pct_5y.toFixed(0) + "%"}</div></div>
         <div><div class="stat-k">${t("modal.zN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.z_5y == null ? "—" : st.z_5y.toFixed(2)}</div></div>
@@ -1873,22 +1896,14 @@
     state.stock = null;
     showSheet("g=" + m.id);
     $("#btnFull").style.display = "none";
+    $("#sheetStar").innerHTML = "";
     $("#sheetTitle").innerHTML = flags(m, isFx, true) + "<span>" + esc(title) + "</span>";
     $("#sheetMeta").innerHTML = "<span>" + esc(m.symbol) + "</span><span>" + esc(fullDay(m.date)) + "</span>" +
       (isFx ? "" : "<span>" + (m.above200 ? t("global.above") : t("global.below")) + "</span>");
     const dec = isFx ? fxDec(m) : (m.px >= 1000 ? 0 : 2);
     $("#sheetBody").innerHTML =
-      '<div class="sheet-top">' +
-        '<div class="sheet-val">' + nf(m.px, dec) + "</div>" +
-        '<div class="sheet-chg">' +
-          '<span class="' + clsOf(m.ret.d) + '"><em>1D</em>' + pctS(m.ret.d, 2) + "</span>" +
-          '<span class="' + clsOf(m.ret.w) + '"><em>1W</em>' + pctS(m.ret.w, 1) + "</span>" +
-          '<span class="' + clsOf(m.ret.m) + '"><em>1M</em>' + pctS(m.ret.m, 1) + "</span>" +
-          '<span class="' + clsOf(m.ret.ytd) + '"><em>YTD</em>' + pctS(m.ret.ytd, 1) + "</span>" +
-        "</div>" +
-        '<div class="ranges" id="mkt-ranges"></div>' +
-      "</div>" +
-      '<div class="chart-box" id="chart"></div><div class="compare-bar" id="compare"></div>';
+      sheetTop({ val: nf(m.px, dec), ranges: "mkt-ranges",
+        chg: [["1D", m.ret.d, 2], ["1W", m.ret.w, 1], ["1M", m.ret.m, 1], ["YTD", m.ret.ytd, 1]].map((c) => [c[0], pctS(c[1], c[2]), clsOf(c[1])]) });
     state.compare = null;
     compareBar(["i:spx", "i:ndx", "i:dxy", "i:gold", "i:oil", "i:btc"], () => { if (m.series) drawMarketChart(m, dec); });
 
@@ -2470,19 +2485,15 @@
     state.compare = null;
     showSheet("s=" + encodeURIComponent(s.t));
     $("#btnFull").style.display = "none";
+    $("#sheetStar").innerHTML = window.DIPGOD_ACCOUNT.star(s.t);
     $("#sheetTitle").innerHTML = logo(s.t, true) + "<span>" + esc(s.t + " · " + s.n) + "</span>";
     $("#sheetMeta").innerHTML = "<span>" + esc(sectorName(s.s)) + "</span><span>" + esc(fullDay(SCR.as_of)) + "</span>";
 
     const sig = lastSignal(s), chg = [["1D", s.chg, 2], ["1M", s.r1m, 1], ["3M", s.r3m, 1], ["1Y", s.r12m, 1]];
     $("#sheetBody").innerHTML =
-      '<div class="sheet-top">' +
-        '<div class="sheet-val">' + nf(s.px, 2) + "<small>USD</small></div>" + window.DIPGOD_ACCOUNT.star(s.t) +
-        '<div class="sheet-chg">' + chg.map((c) => '<span class="' + clsOf(c[1]) + '"><em>' + c[0] + "</em>" + pctS(c[1], c[2]) + "</span>").join("") + "</div>" +
-        '<div id="stk-score">' + (sig ? sigBadge(sig.kind) + ' <span class="sig-none">' + shortDay(sig.d) + "</span>" : '<span class="sig-none">' + esc(t("sig.none")) + "</span>") +
-          '<span id="stk-pats"></span></div>' +
-        '<div class="ranges" id="stk-ranges"></div>' +
-      "</div>" +
-      '<div class="chart-box" id="chart"></div><div class="compare-bar" id="compare"></div><div id="stk-key"></div><div id="stk-trades"></div><div id="stk-versus"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
+      sheetTop({ val: nf(s.px, 2), unit: "USD", ranges: "stk-ranges", chg: chg.map((c) => [c[0], pctS(c[1], c[2]), clsOf(c[1])]),
+        side: '<span id="stk-pats"></span>' + (sig ? sigBadge(sig.kind) + '<span class="sig-none">' + shortDay(sig.d) + "</span>" : '<span class="sig-none">' + esc(t("sig.none")) + "</span>") }) +
+      '<div id="stk-key"></div><div id="stk-trades"></div><div id="stk-versus"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
 
     const rb = $("#stk-ranges");
     rb.innerHTML = STK_RANGES.map((r) => '<button class="range-btn' +
@@ -2651,6 +2662,7 @@
     $("#stepPrev").addEventListener("click", () => step(-1));
     $("#stepNext").addEventListener("click", () => step(1));
     $("#closeModal").addEventListener("click", closeModal);
+    $("#sheetBody").addEventListener("click", (e) => { if (e.target.closest("#btnShare")) openShare(); });
     $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
 
     $("#btnFull").addEventListener("click", () => {
@@ -2718,7 +2730,7 @@
   window.DIPGOD_APP = {
     t: t, rows: () => SCR_ROWS, hits: stockHits, last: lastSignal, sigCell: (g) => sigCell(g),
     logo: (tk) => logo(tk), stockCell: stockCell, nf: nf, pctS: pctS, clsOf: clsOf, spark: (s) => sparkline(s.spark, { tone: sparkTone(s.spark) }),
-    esc: esc, lang: () => loc, setLang: (l) => { $("#lang").value = l; setLocale(l); }, chartInk: chartInk, rangeButtons: rangeButtons, fitText: fitText, textW: textW, heatBg: heatBg, loadPx: loadPx,
+    esc: esc, lang: () => loc, setLang: (l) => { $("#lang").value = l; setLocale(l); }, chartInk: chartInk, isDark: isDark, rangeButtons: rangeButtons, fitText: fitText, textW: textW, heatBg: heatBg, loadPx: loadPx,
     ind: (id) => BY_ID[id], indName: indName, lazyLoad: lazyLoad, shortDay: shortDay, sectorName: sectorName,
     open: (tk) => { const s = SCR_ROWS.find((x) => x.t === tk); if (s) openStockModal(s); }
   };

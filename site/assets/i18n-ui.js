@@ -374,6 +374,8 @@ Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es 
    ["es", "Mi cuenta", "Cuenta de Google", "Avisos por correo", "Idioma", "Apariencia"]].forEach(function (r) {
     put(r[0], { "nav.account": r[1], "set.google": r[2], "set.alerts": r[3], "set.lang": r[4], "set.theme": r[5] });
   });
+  [["en", "Share"], ["zh-TW", "分享"], ["ja", "シェア"], ["ko", "공유"], ["de", "Teilen"], ["fr", "Partager"], ["nl", "Delen"], ["es", "Compartir"]]
+    .forEach(function (r) { put(r[0], { "share.t": r[1] }); });
 })();
 
 /* the five parts of the market score */
