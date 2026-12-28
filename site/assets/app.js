@@ -440,16 +440,20 @@
       lo = Math.min(...all); hi = Math.max(...all);
     }
     const pctLab = (u) => (u > 0 ? "+" : "") + nf(u, 1) + "%";
-    const tagW = (v) => Math.ceil(textW(fmtValue(ind, v), 11.5)) + 12;
     const wide = (u) => Math.ceil(textW(pctLab(u), 11.5)) + 12;
     const m = { l: cmpInd && !rebased ? Math.ceil(textW(nf(Math.max(...cvals.filter((v) => v != null), 0) * 1.08, Math.max(...cvals.filter((v) => v != null), 0) >= 100 ? 0 : 2), 11.5)) + 14 : 2, t: cmpInd ? 34 : 14, b: 30,
-                r: (rebased ? Math.max(wide(lo), wide(hi)) : Math.max(40, tagW(lo), tagW(hi), tagW(vals[vals.length - 1]))) + 6 };
-    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+                r: rebased ? Math.max(wide(lo), wide(hi)) + 6 : 0 };
+    const ph = H - m.t - m.b;
     const room = opts.markers && opts.markers.length ? ZN.ROOM / Math.max(80, ph - ZN.ROOM * 2) : 0;
     const pad = (hi - lo) * Math.max(0.08, room) || 1;
     lo -= pad; hi += pad;
     if (zones.length) [lo, hi] = ZN.reach(zones, lo, hi);
     if (opts.lo != null) { lo = opts.lo; hi = opts.hi; }
+    /* the axis is as wide as its longest label and ends flush with the panel */
+    const dec = ind.dec != null ? ind.dec : 2;
+    const yTicks = niceTicks(lo, hi, H < 200 ? 3 : 5), tickT = (v) => (rebased ? nf(v, 0) + "%" : nf(v, Math.abs(v) >= 100 ? 0 : dec));
+    m.r = Math.max(m.r, ...yTicks.map((v) => Math.ceil(textW(tickT(v), 11.5)) + 14));
+    const pw = W - m.l - m.r;
     /* compact() keeps daily points for the recent years but only MONTHLY
        samples for older history. Spacing points equally by index would give
        30 years the same width as one recent year, so X follows real calendar
@@ -475,7 +479,6 @@
     };
     const S = (u) => m.t + ph - ((u - lo) / (hi - lo)) * ph;
     const Y = rebased ? (v) => S(rel(v, vals[i0])) : S;
-    const dec = ind.dec != null ? ind.dec : 2;
     /* a price line should stay quiet: colour is reserved for signals and for
        the measured range, so callers can force a neutral stroke */
     const C = chartInk();
@@ -497,8 +500,8 @@
     let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${indName(ind)}">`;
 
     const lastV = vals[vals.length - 1], lastY = Y(lastV);
-    const tagT = (txt, y, fill) => `<rect x="${W - m.r + 3}" y="${(y - 9).toFixed(1)}" width="${Math.ceil(textW(txt, 11.5)) + 12}" height="18" rx="3" fill="${fill}"/>` +
-      `<text x="${W - m.r + 9}" y="${(y + 3.7).toFixed(1)}" font-size="11.5" font-weight="600" fill="${C.halo}">${txt}</text>`;
+    const tagT = (txt, y, fill) => `<rect x="${W - Math.ceil(textW(txt, 11.5)) - 12}" y="${(y - 9).toFixed(1)}" width="${Math.ceil(textW(txt, 11.5)) + 12}" height="18" rx="3" fill="${fill}"/>` +
+      `<text x="${W - 6}" y="${(y + 3.7).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="600" fill="${C.halo}">${txt}</text>`;
     const tag = (v, y, fill) => tagT(rebased ? pctLab(rel(v, vals[i0])) : fmtValue(ind, v), y, fill);
     /* the value on the axis takes the colour of the zone it is in */
     const inkAt = (v, base) => { const z = ZN.hit(zones, v); return z ? `var(--${z.tone})` : base; };
@@ -507,11 +510,11 @@
     const zbox = { d: d, Y: Y, x0: m.l, x1: W - m.r, top: m.t, bottom: m.t + ph, loc: loc, fmt: (v) => nf(v, v % 1 ? 2 : 0) };
     const zp = ZN.paint(zones, zbox);
     s += zp.under;
-    niceTicks(lo, hi, H < 200 ? 3 : 5).forEach((tk) => {
+    yTicks.forEach((tk) => {
       const y = S(tk);
       if (y < m.t - 1 || y > m.t + ph + 1) return;
       s += `<line x1="${m.l}" y1="${y.toFixed(1)}" x2="${W - m.r}" y2="${y.toFixed(1)}" stroke="${C.grid}" stroke-width="1" stroke-dasharray="1 4"/>`;
-      if (!rebased || Math.abs(y - lastY) > 14) s += `<text x="${W - m.r + 9}" y="${(y + 3.5).toFixed(1)}" font-size="11.5" fill="${C.axis}">${rebased ? nf(tk, 0) + "%" : nf(tk, Math.abs(tk) >= 100 ? 0 : dec)}</text>`;
+      if (!rebased || Math.abs(y - lastY) > 14) s += `<text x="${W}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="11.5" fill="${C.axis}">${tickT(tk)}</text>`;
     });
     if (cmpInd && !rebased && cvals.some((v) => v != null)) {
       niceTicks(cLo, cHi, 5).forEach((tk) => {
@@ -2492,7 +2495,7 @@
     const sig = lastSignal(s), chg = [["1D", s.chg, 2], ["1M", s.r1m, 1], ["3M", s.r3m, 1], ["1Y", s.r12m, 1]];
     $("#sheetBody").innerHTML =
       sheetTop({ val: nf(s.px, 2), unit: "USD", ranges: "stk-ranges", chg: chg.map((c) => [c[0], pctS(c[1], c[2]), clsOf(c[1])]),
-        side: '<span id="stk-pats"></span>' + (sig ? `<span class="sig-now ${sig.kind === "low" ? "up" : "down"}">${esc(t(sig.kind === "low" ? "scr.sig.low" : "scr.sig.over"))}</span><b class="sig-day">${shortDay(sig.d)}</b>` : '<span class="sig-none">' + esc(t("sig.none")) + "</span>") }) +
+        side: '<span id="stk-pats"></span>' }) +
       '<div id="stk-key"></div><div id="stk-trades"></div><div id="stk-versus"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
 
     const rb = $("#stk-ranges");

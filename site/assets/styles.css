@@ -432,20 +432,11 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .sheet-val small { margin-inline-start: 6px; font-size: 14px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
 .sheet-chg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
 .sheet-side { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 4px 8px; margin-inline-start: auto; }
-.sheet-side .sig-tag { margin: 0; }
-.sheet-side .sig-none { font-size: 14px; }
 .sheet-side .zone-tag { padding: 3px 10px; font-size: 15px; }
-/* the latest signal: solid, and sending out a ring like its marker on the chart */
-.sig-now { position: relative; padding: 5px 14px; border-radius: 4px; background: var(--c); color: var(--pin); font-size: 17px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
-.sig-now.up { --c: var(--bull); }
-.sig-now.down { --c: var(--bear); }
-.sig-now::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px var(--c); animation: ring 2s ease-out infinite; }
-.sig-day { font-size: 16px; font-weight: 600; white-space: nowrap; }
-@keyframes ring { from { opacity: .75; transform: none; } 70%, to { opacity: 0; transform: scale(1.18, 1.5); } }
 .ping { transform-box: fill-box; transform-origin: center; pointer-events: none; animation: ping 2s ease-out infinite; }
 @keyframes ping { from { opacity: .6; transform: none; } 70%, to { opacity: 0; transform: scale(2.6); } }
 .sheet-tools { display: flex; align-items: center; gap: 8px 16px; margin: 14px 0 12px; }
-.sheet-tools .compare-bar { flex: 1; min-width: 0; }
+.sheet-tools .compare-bar { flex: none; min-width: 0; }
 .sheet-tools .ranges { flex: none; flex-wrap: nowrap; }
 .sheet-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 10px; }
 .sheet-brand { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; font-weight: 600; }
@@ -482,7 +473,7 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 #fng-regimes h3 { margin-bottom: 6px; font-size: 14px; font-weight: 600; }
 #chart-rsi { margin-top: 0; }
 .compare-bar { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; color: var(--muted); }
-.compare-bar .cmp-add { flex: 0 1 240px; }
+.compare-bar .cmp-add { width: 160px; }
 .compare-bar .cmp-chip { color: var(--ink); }
 .compare-bar .cmp-chip i { background: #8b5cf6; }
 .compare-bar .cmp-hits { width: 360px; max-height: 300px; overflow-y: auto; }
@@ -492,6 +483,7 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .compare-bar .mine-hit[aria-selected="true"] { background: var(--hover); }
 .stats { margin: 20px calc(var(--pad) * -1) 24px; border-block: 1px solid var(--line); }
 .stats > :first-child { padding-inline-start: var(--pad); }
+.stats > :last-child { padding-inline-end: var(--pad); }
 /* the blocks under a panel's chart run edge to edge like the rest of it */
 :is(#ind-after, #ind-runs, #ind-near, #stk-versus):not(:empty) { margin-top: 28px; }
 :is(#ind-after, #ind-runs, #ind-near, #stk-versus) .table-wrap { margin-inline: calc(var(--pad) * -1); }
@@ -622,15 +614,18 @@ td.scr-name { display: table-cell; }
   .sheet-logo .logo { width: 42px; height: 42px; }
   .sheet-logo .flag { width: 39px; height: 26px; }
   .sheet-meta { font-size: 13px; }
+  .sheet-meta span { white-space: nowrap; }
+  .sheet-meta span + span::before { margin: 0 4px; }
   .sheet-name { gap: 2px; }
   .sheet-name .star { margin: -4px 0; }
   .sheet-actions { gap: 0; }
-  .sheet-actions .icon-btn { width: 44px; height: 44px; }
+  .sheet-actions .icon-btn { width: 40px; height: 44px; }
   .sheet-actions #btnFull { display: none !important; }   /* the panel already fills the screen */
   /* value and signal share the first line, the changes get the second */
   .sheet-top { gap: 6px 12px; }
   .sheet-chg { order: 1; flex: 1 0 100%; justify-content: space-between; gap: 4px 10px; }
   .sheet-tools { gap: 8px; }
+  .sheet-tools .compare-bar { flex: 1; }
   .compare-bar .cmp-add { flex: 1; min-width: 0; }
   .compare-bar .cmp-hits { width: calc(100vw - 2 * var(--pad)); }
   .compare-bar .cmp-add input { font-size: 16px; text-overflow: ellipsis; }
