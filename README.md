@@ -21,7 +21,7 @@ python3 pipeline/fetch_universe.py          # 下载标普500成分股（用于�
 python3 pipeline/build.py                   # 计算指标 -> site/data/
 python3 pipeline/fetch_extra.py             # 板块/加密/全球/13F 数据
 python3 pipeline/build_extra.py             # 生成 sectors / global / research
-python3 pipeline/verify.py                  # 63 项校验
+python3 pipeline/verify.py                  # 75 项校验
 python3 serve.py 8765                       # http://127.0.0.1:8765/
 ```
 
@@ -48,7 +48,7 @@ pipeline/
   yahoo.py           个股 / ETF / OHLC 日线的共用抓取（Yahoo chart，限流自动退避）
   validate_etf_edge.py  ETF 信号严格复核（聚类 bootstrap / 配对 / 样本外 / 成本）
   build_watchlist.py 个股 / ETF / Reddit 三个来源按代码合并去重
-  build_universe.py  成分股并集（标普 500 / 纳指 100 / 罗素 1000 / 罗素 2000）
+  build_universe.py  成分股并集（标普 500 / 纳指 100 / 罗素 1000 / 罗素 2000），每次运行核对成分并加入新上市公司
   indicators.py      指标定义、计算与综合指数
   signal_coverage.py  信号总数、每月买点数、离高低点的距离，给信号功能页用
   xls.py             读 .xls / .xlsx（席勒 CAPE、FINRA 融资余额），只用标准库
@@ -126,7 +126,7 @@ site/
   data/last_signals.json 每只股票最近一次信号（不限时间）与之后的涨跌，只给 Chrome 插件用
   data/signals_today.json  当天全部买卖信号（按代码），后端发邮件提醒时读取
   data/crypto.json      恐惧 & 贪婪指数：仪表盘、五档分布、BTC 叠加序列
-  data/screener.json    2872 只可筛个股的指标（含个股自身历史分位）、指数归属与迷你走势，1.6 MB
+  data/screener.json    约 2,990 只个股的指标（含个股自身历史分位）、指数归属与迷你走势，1.8 MB
   data/screener_evidence.json  信号证据：样本外 / 训练期 / 随机买入三组的胜率与相对标普收益
   data/etf_list.json         129 只主流 ETF 清单，浏览器副本（信号页懒加载）
   data/extra_rows.json       129 只 ETF + 7 只热议独有标的的主表格行（与个股同构）
@@ -259,7 +259,7 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
 | **内部人** `#/insiders` | 高管与董事在公开市场的买入与卖出，每笔 ≥ 1 万美元；人数按本人去重，成交价偏离当天收盘过多的（外币或本土股申报）不计。可按时间、板块、人数筛选 |
 | **持仓** `#/holdings` | 78 家：知名投资人、对冲基金、激进投资人、主权与公共基金、资产管理公司。最多人持有 / 买进 / 卖出，可分类与搜索；`#/holdings?f=norges` 直达某一家。**不计期权**（申报的是名义金额）；变动金额 = 股数变化 × 季末价，不含涨跌，拆股已还原；缺上一季文件时不显示变动。挪威央行每半年申报一次 |
 | **形态选股** `#/patterns` | 8 种形态（杯柄、头肩底、双底、上升三角、牛旗、头肩顶、双顶、下降三角），只列近期突破的股票；下方是突破后 60 个交易日的历史结果，附随机日对照。卡片画出该股自己的目标位（突破后一个形态高度）和失效位（反向半个高度），附先到目标的历史比例与随机日对照，牛旗排最前。**没有一种形态稳定胜过随机日（牛旗的优势只在较早的一半历史里），不当作买卖信号** |
-| **信号** `#/screener` | 3008 只标的（2872 只个股 + 129 只主流 ETF + 7 只 Reddit 独有）的**全部 / 买入 / 卖出**三榜；顶部分组 chips：全部 / 标普500 / 纳指100 / 罗素1000 / 罗素2000 / **ETF** / **Reddit 100**，按代码去重后同一标的只占一行；表格列：现价、1D、1M、1Y、52 周位置、走势；顶部一行放信号数与样本外胜率、随机对照；可搜索、点表头排序（第三次点击还原）、点开看走势、买卖点、历次交易与持有机构。**实测无 edge，见「信号：定义与实测」**。各分组的数量在鼠标悬浮（或键盘聚焦）时显示。 |
+| **信号** `#/screener` | 约 3,130 只标的（2,991 只个股 + 129 只主流 ETF + 12 只 Reddit 独有）的**全部 / 买入 / 卖出**三榜；顶部分组 chips：全部 / 标普500 / 纳指100 / 罗素1000 / 罗素2000 / **ETF** / **Reddit 100**，按代码去重后同一标的只占一行；表格列：现价、1D、1M、1Y、52 周位置、走势；顶部一行放信号数与样本外胜率、随机对照；可搜索、点表头排序（第三次点击还原）、点开看走势、买卖点、历次交易与持有机构。**实测无 edge，见「信号：定义与实测」**。各分组的数量在鼠标悬浮（或键盘聚焦）时显示。 |
 | **研究** `#/research` | **回撤路径**（把历史每次 10%+ 下跌叠在同一交易日坐标上，含 5 张对照卡；可切标普/纳指/道指，`#/research?m=ndx` 深链）、条件基准率（9 个指标 × 10 分位）、回撤登记（与图表同一套分段）、季节性 |
 
 ## 界面功能
@@ -280,6 +280,7 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
   鼠标在图上**拖拽可框选任意区间**，实时显示该区间的涨跌幅、起止日期与两端价格，选区内的线按方向变绿/变红；
   单击清空选区，未框选时保持原来的逐点悬浮读数。触屏保持滚动，不启用框选。
 - **多语言**：默认英文，可切 8 种语言（繁体中文排在最后）；选择写入 `localStorage` 并跨会话保留。
+- **图上没有信号时**：股价那一行写一句「No signals yet」（从未出现过）或「No signals in this period」（所选时间段内没有），不留空白让人疑惑。
 - **图表配色**：所有 SVG 图表的颜色由 `chartInk()` 按当前主题解析，不写死字面色值——浅色主题黑线、深色主题浅线，都配点线网格；坐标轴文字、图例、水印、信号三角描边（用画布底色做描边）同步切换。
   主题切换时若个股弹窗打开，只重绘图表（保留当前页签与区间），不重建整个弹窗。
 
@@ -367,10 +368,11 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
 | CFTC | COT 持仓（ES / NQ / VIX / ZN） | Socrata `publicreporting.cftc.gov` |
 | Yahoo Finance | 指数、ETF、商品 | `query1.finance.yahoo.com/v8/finance/chart` |
 | Yahoo Finance | **回撤路径长历史**（^GSPC 1927 起 / ^IXIC 1971 / ^DJI 1992，日线） | 同上，用 `period1/period2` 取全历史（`range=max` 只返回约 170 点） |
-| Wikipedia | 标普 500 成分股名单 | 页面表格 |
+| Wikipedia | 标普 500 与**纳指 100** 成分股名单（每次运行更新） | 页面表格 |
+| Nasdaq Trader | 各交易所上市代码目录，用来发现新上市公司 | `nasdaqtrader.com/dynamic/SymDir/` |
 | Yahoo Finance | **个股 / ETF 日线（2016 起，已拆股调整、未做股息调整）与 OHLC** | `query1.finance.yahoo.com/v8/finance/chart/{T}`（`pipeline/yahoo.py`） |
 | Nasdaq | **全市场股票清单（名称/市值/行业）**；连不上时沿用上次结果 | `api.nasdaq.com/api/screener/stocks` |
-| Nasdaq | **纳指 100 成分股** | `api.nasdaq.com/api/quote/list-type/nasdaq100` |
+| Nasdaq | 股票清单与市值排名、纳指 100 成分股（只在连得上时） | `api.nasdaq.com/api/quote/list-type/nasdaq100` |
 | Nasdaq | **ETP 全表（5532 行，仅作口径核验，不上页面）** | `api.nasdaq.com/api/screener/etf` |
 | Nasdaq | **ETF 净资产 / 50 日均量（筛主流用）**；连不上时沿用上次结果 | `api.nasdaq.com/api/quote/{T}/summary?assetclass=etf` |
 | ApeWisdom | **Reddit 股票类版块提及榜（滚动 24h）** | `apewisdom.io/api/v1.0/filter/all-stocks/page/1` |
@@ -388,7 +390,10 @@ Yahoo 会给完整浏览器 UA 回 429，所以 `yahoo.py` 只用 `Mozilla/5.0`�
 若连续 6 只都被限流，本轮剩下的直接跳过、留到下一轮（不进 7 天冷却），不会再耗到超时。
 Nasdaq 只剩股票清单与 ETF 规模核验两处元数据：每轮先用 12 秒探测一次，连不上就沿用上次结果，
 全新环境则用仓库里的 `pipeline/seed/universe_target.json` 与 `pipeline/seed/etf_mainstream.json`（2026-11-21 版）。
-沿用时市值按各股价格涨跌滚动更新；成分（含罗素近似分桶）只有在连得上 Nasdaq 的那一轮才会刷新。
+沿用时市值按各股价格涨跌滚动更新，罗素近似分桶只有在连得上 Nasdaq 的那一轮才会重排。
+标普 500 / 纳指 100 成分每轮按 Wikipedia 更新；清单日期之后上市、市值 ≥ 10 亿美元的公司，从交易所代码目录里找出来自动加入
+（`pipeline/seed/known_symbols.txt` 是清单当天已上市的代码，用来分辨谁是新的；股数、板块、行业来自 Yahoo）。
+ADR 的股数与股价口径不同，算不出市值，不自动加入，除非它是上述指数成分。页面异常或来源连不上时保留原名单。
 同一天起 `update.sh` 先抓个股日线再跑 `build.py`：市场宽度改读当天的价格（以前读的是前一天的），
 全新环境第一次运行也不会因为宽度样本为 0、ETF 与个股重复而校验失败。
 
@@ -470,9 +475,9 @@ SCREENER_BATCH=800 ./update.sh                       # 临时缩小批次
 - **优先级**：先补齐从未抓过的，再按「最后交易日最早」更新已有文件。中途中断不丢进度。
 - **增量**：已有文件只请求 `last_date + 1` 之后的几天，响应从 ~400 KB 降到几百字节。回看 5 天重叠区间，若价格对不上（拆股/补发股息），自动改走全量重抓，避免把两套价格基准缝在一起。
 - **代码写法**：类别股统一用 `BRK-B` 这种横杠写法，Yahoo 直接认。
-- **失败冷却**：连续失败的股票记入 `universe_state.json` 的 `cooldown`，**7 天内不再重试**，否则每批都会浪费额度在这几十个死代码上。成功抓取后自动清除。
+- **失败冷却**：连续失败的股票记入 `universe_state.json` 的 `retry_after`，**7 天内不再重试**，否则每批都会浪费额度在这几十个死代码上。成功抓取后自动清除。
 
-**当前覆盖**：目标 3001 只，个股价格文件 **3002 个**（含基准 `_BENCH`、`SPXC`），**105 只冷却中**（多数是没有历史数据的新上市/已退市代码）。其中 **2872 只历史 ≥260 个交易日**，进入可筛池；另有 136 只主流 ETF / 热议标的共用同一目录。
+**当前覆盖**（2026-12-28）：目标 3009 只，其中 **2991 只进入列表**（约 100 只上市不满一年：照常显示，历史不够的指标留空，信号要满 253 个交易日才会出现）；其余是已退市代码和刚发行的优先股。另有 141 只主流 ETF / 热议标的共用同一目录。
 
 ### ETF 数量口径：为什么不是 5532 只
 
@@ -566,7 +571,7 @@ window.DIPGOD_PX["AAPL"]={"b":"2016-01-04","d":[0,1,2,4,…],"c":[…],"v":[…]
 
 ## 验证
 
-`python3 pipeline/verify.py` 覆盖 63 项：文件完整性、字段与 ID 唯一性、序列有序/无 NaN/末点一致、
+`python3 pipeline/verify.py` 覆盖 75 项：文件完整性、字段与 ID 唯一性、序列有序/无 NaN/末点一致、
 按频率的新鲜度、价格序列异常跳变、迷你图一致性、**跨源交叉校验**（Cboe SPX vs Yahoo、Cboe VIX vs FRED、
 COT 净持仓重算、200 日均线偏离重算）、综合指数权重与范围、宽度样本量、JS 语法与 HTML 挂载点、
 **8 种语言、文案键与 139 条指标长文案**、板块/全球/基准率/13F 四个模块的数据完整性、

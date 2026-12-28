@@ -63,6 +63,7 @@ def write(name):
         ids = {n: i for i, n in enumerate(sorted({r["ind"] for r in s if r.get("ind")}), 1)}
         d = {"as_of": d["as_of"], "rules": d["rules"], "stocks": [stock(r) | ({"i": ids[r["ind"]]} if r.get("ind") else {}) for r in s],
              "breadth": {"above": sum((r.get("d200") or 0) > 0 for r in s),
+                         "aged": sum(r.get("d200") is not None for r in s),      # listed long enough for the average
                          "high": sum(r.get("dd52") is not None and r["dd52"] >= -5 for r in s),
                          "low": sum(r.get("rsi") is not None and r["rsi"] < 30 for r in s)}}
     elif name == "extra_rows":

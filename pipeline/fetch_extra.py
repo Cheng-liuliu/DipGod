@@ -223,12 +223,21 @@ def main():
     print("13F filings ...")
     filers.fetch(REFRESH, MAX_AGE)
 
-    print("wikipedia sectors ...")
-    p = os.path.join(RAW, "wiki_sp500.html")
-    if REFRESH or not os.path.exists(p):
-        html = http_get("https://en.wikipedia.org/wiki/List_of_S%26P_500_companies").decode("utf-8", "ignore")
-        with open(p, "w", encoding="utf-8") as f:
-            f.write(html)
+    print("wikipedia index members ...")
+    for name, page in (("wiki_sp500.html", "List_of_S%26P_500_companies"), ("wiki_ndx.html", "List_of_NASDAQ-100_companies")):
+        p = os.path.join(RAW, name)
+        if not REFRESH and is_fresh(p, MAX_AGE):
+            continue
+        try:
+            html = http_get(f"https://en.wikipedia.org/wiki/{page}").decode("utf-8", "ignore")
+        except RuntimeError as exc:
+            print(f"  {name}: {str(exc)[:120]}; keeping the saved page")
+            continue
+        if 'id="constituents"' in html:
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(html)
+        else:
+            print(f"  {name}: no member table on the page; keeping the saved page")
     print("done")
 
 

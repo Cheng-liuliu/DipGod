@@ -303,7 +303,7 @@ def tidy(name):
 def cards(tickers, names_):
     """The last signal of each stock or fund, one small card each, newest first."""
     last, out = load("last_signals")["rows"], ""
-    for t in sorted((t for t in tickers if t in last), key=lambda t: last[t][0], reverse=True):
+    for t in sorted((t for t in tickers if last.get(t)), key=lambda t: last[t][0], reverse=True):
         d, side = last[t][:2]
         out += (f'<a href="{stock_href(t)}">{logo(t)}<span><b>{esc(t)}</b><small>{N(esc(short(names_[t])))}</small></span>'
                 f'<span><em class="sig-tag {"up" if side == "buy" else "down"}">{side.capitalize()}</em><small>{day(d)}</small></span></a>')
@@ -325,7 +325,8 @@ def short(name):
 
 def b_stock_signals():
     """The largest companies and the best-known funds with their last signal; the whole list is in the workspace."""
-    big = [s["t"] for s in signal_coverage.largest(load("screener")["stocks"])][:18]
+    last = load("last_signals")["rows"]          # a new company has no signal yet
+    big = [s["t"] for s in signal_coverage.largest(load("screener")["stocks"]) if last.get(s["t"])][:18]
     return cards(big + FUNDS, {**funds(), **names()}) + to_app("screener", "Show all signals")
 
 

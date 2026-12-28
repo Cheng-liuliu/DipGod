@@ -33,6 +33,7 @@ PX = os.path.join(SITE_DATA, "px")
 
 GROUPS = ["sp500", "ndx", "r1000", "r2000"]
 SPARK_POINTS = 28
+YOUNG = 260            # sessions; below this the 200-day and 52-week figures are partly missing
 
 
 def sma(vals, n):
@@ -122,10 +123,14 @@ def main():
         sectors = json.load(open(os.path.join(RAW, "extra", "sector_map.json"),
                                  encoding="utf-8"))
 
-    industries = tgt.get("industries") if os.path.exists(tgt_path) else None
-    if not industries:         # lists cached before 2026-12-25 have none
-        seed = json.load(open(os.path.join(ROOT, "pipeline", "seed", "industries.json"), encoding="utf-8"))
-        industries = {t: seed["names"][i] for t, i in seed["of"].items()}
+    # lists cached before 2026-12-25 have none, or only those of stocks added since
+    seed = json.load(open(os.path.join(ROOT, "pipeline", "seed", "industries.json"), encoding="utf-8"))
+    industries = {t: seed["names"][i] for t, i in seed["of"].items()}
+    if os.path.exists(tgt_path):
+        industries |= tgt.get("industries") or {}
+        not_common = set(tgt.get("not_common") or [])
+    else:
+        not_common = set()
 
     bench = pxstore.read(os.path.join(PX, "_BENCH.js"))
     if not bench:
@@ -148,7 +153,9 @@ def main():
     skipped = 0
     for tk in tickers:
         rows = pxstore.read(os.path.join(PX, f"{tk}.js"))
-        if not rows or len(rows) < 260:
+        # a new company is listed from its second session, with the figures its history allows;
+        # preferred shares and notes that are just as new are left out
+        if len(rows) < 2 or len(rows) < YOUNG and (tk in not_common or "%" in names.get(tk, "")):
             skipped += 1
             continue
         if min(r[1] for r in rows) <= 0:
@@ -161,18 +168,12 @@ def main():
         i = len(adj) - 1
 
         ma5, ma20, ma50, ma200 = sma(adj, 5), sma(adj, 20), sma(adj, 50), sma(adj, 200)
-        if not ma200[i] or not ma50[i] or not ma20[i]:
-            skipped += 1
-            continue
 
         rsi = rsi_series(adj, 14)
         rvol = rolling_vol(adj, 20)
         d20 = [None if not ma20[k] else (adj[k] / ma20[k] - 1) * 100 for k in range(len(adj))]
         d5 = [None if not ma5[k] else (adj[k] / ma5[k] - 1) * 100 for k in range(len(adj))]
-        lo20 = [None] * len(adj)
-        for k in range(19, len(adj)):
-            w = adj[k - 19:k + 1]
-            lo20[k] = min(w)
+        lo20 = min(adj[-20:]) if len(adj) >= 20 else None
         d200 = [None if not ma200[k] else (adj[k] / ma200[k] - 1) * 100 for k in range(len(adj))]
 
         win = adj[-252:] if len(adj) >= 252 else adj
@@ -181,7 +182,7 @@ def main():
         pos52 = (adj[i] - lo) / (hi - lo) * 100 if hi > lo else 50.0
 
         v5 = statistics.mean(vol[-5:]) if len(vol) >= 5 else 0
-        v50 = statistics.mean(vol[-50:]) if len(vol) >= 50 else 0
+        v50 = statistics.mean(vol[-50:]) if len(vol) >= 50 else 0      # none for a new company
         vr = round(v5 / v50, 2) if v50 else None
 
         r3 = ret(adj, i, 63)
@@ -201,12 +202,12 @@ def main():
             "chg": round((adj[i] / adj[i - 1] - 1) * 100, 2) if i else None,
             "rsi": round(rsi[i], 1) if rsi[i] is not None else None,
             "rsiP": pct_rank(rsi, i),
-            "d20": round(d20[i], 2),
+            "d20": round(d20[i], 2) if d20[i] is not None else None,
             "d20P": pct_rank(d20, i),
             "d5": round(d5[i], 2) if d5[i] is not None else None,
-            "offLow": round((adj[i] / lo20[i] - 1) * 100, 2) if lo20[i] else None,
+            "offLow": round((adj[i] / lo20 - 1) * 100, 2) if lo20 else None,
             **signal_log.today(tk, dates, adj),
-            "d200": round(d200[i], 2),
+            "d200": round(d200[i], 2) if d200[i] is not None else None,
             "d200P": pct_rank(d200, i),
             "dd52": round(dd52, 2),
             "pos52": round(pos52, 1),
@@ -219,7 +220,7 @@ def main():
             "vol": round(rvol[i], 1) if rvol[i] is not None else None,
             "volP": pct_rank(rvol, i),
             "vr": vr,
-            "ma50gt200": 1 if ma50[i] > ma200[i] else 0,
+            "ma50gt200": None if ma200[i] is None else 1 if ma50[i] > ma200[i] else 0,
             "slope200": slope,
             "hist": len(adj),
             "spark": spark_values(adj),

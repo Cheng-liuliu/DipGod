@@ -67,8 +67,11 @@ def fetch_any(t, frm, to):
 
 
 def full_fetch(t):
-    rows = fetch_any(t, FROM, datetime.date.today().isoformat())
-    if not rows or len(rows) < 200:
+    try:
+        rows, complete = yahoo.since_listing(t, FROM)
+    except Exception:  # noqa: BLE001
+        return 0
+    if not rows or (len(rows) < 200 and not complete):
         return 0
     pxstore.write_js(os.path.join(PX, f"{t}.js"), t, rows)
     return len(rows)
@@ -139,7 +142,8 @@ def main():
     os.makedirs(PX, exist_ok=True)
     tickers = load_tickers()
     prev = load_state()
-    cooldown = prev.get("cooldown") or {}
+    # "cooldown" until 2026-12: it also held every stock listed for less than 200 sessions
+    cooldown = prev.get("retry_after") or {}
     full, inc = plan(tickers, cooldown)
     skipped_cd = sum(1 for t in tickers if cooldown.get(t, "") > datetime.date.today().isoformat())
     have = len([f for f in os.listdir(PX) if f.endswith(".js")]) - 1   # minus _BENCH
@@ -210,7 +214,7 @@ def main():
         "batch": len(todo),
         "remaining": remaining,
         "failed_total": sorted(set(prev.get("failed_total") or []) | set(fails))[:200],
-        "cooldown": cooldown,
+        "retry_after": cooldown,
         "last_batch": {"ok": st["ok"], "fail": st["fail"], "rows": st["rows"],
                        "seconds": round(elapsed)},
     })
