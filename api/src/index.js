@@ -4,6 +4,7 @@ import * as google from "./google.js";
 import * as broker from "./snaptrade.js";
 import { sendAlerts, todaysSignals, unsubscribeUrl } from "./alerts.js";
 import { MAIL } from "./mail-text.js";
+import { checkSite, updateResult } from "./watch.js";
 import { HttpError, cookies, same, sha256, token } from "./util.js";
 
 const DAY = 86400;
@@ -228,6 +229,7 @@ async function handle(req, env) {
     return new Response(null, { status: 204, headers: fromSite ? {
       "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "86400" } : {} });
   }
+  if (key === "POST /ops/update") return updateResult(req, env, body);      // signed by GitHub, no cookie involved
   const route = Object.hasOwn(open, key) ? open[key] : Object.hasOwn(signedIn, key) ? signedIn[key] : null;
   if (!route) throw new HttpError(404, "not_found");
   // cookies ride along on any request, so changes must come from our own pages
@@ -259,6 +261,10 @@ export default {
 
   async scheduled(event, env) {
     await env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now()).run();
-    console.log(JSON.stringify(await sendAlerts(env)));
+    // one failing must not keep the other from running
+    const done = await Promise.allSettled([sendAlerts(env), checkSite(env)]);
+    console.log(JSON.stringify(done.map((d) => d.value ?? String(d.reason))));
+    const bad = done.find((d) => d.status === "rejected");
+    if (bad) throw bad.reason;
   }
 };

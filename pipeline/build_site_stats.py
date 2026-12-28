@@ -15,6 +15,7 @@ import sys
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pxstore  # noqa: E402
 from common import SITE_DATA  # noqa: E402
 
 
@@ -37,6 +38,13 @@ def macro_as_of(cat):
     return days[(len(days) - 1) // 2] if days else None
 
 
+def px_as_of(scr):
+    """The session at least nine in ten listed stocks have reached; a few delisted ones always trail.
+    as_of below is the newest date anywhere, so it hides a run that got only some of the closes."""
+    days = sorted(filter(None, (pxstore.last_date(os.path.join(SITE_DATA, "px", f"{s['t']}.js")) for s in scr.get("stocks") or [])))
+    return days[len(days) // 10] if days else None
+
+
 def compute():
     cat = load("catalog")
     scr = load("screener")
@@ -55,6 +63,7 @@ def compute():
         # The newest market date across the daily feeds: what "data as of" means.
         "as_of": max(filter(None, [scr.get("as_of"), extra.get("as_of"),
                                    ev.get("as_of")]), default=None),
+        "px_as_of": px_as_of(scr),           # read by the backend's hourly check (api/src/watch.js)
         "macro_as_of": macro_as_of(cat),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }

@@ -7,7 +7,7 @@ export class HttpError extends Error {
 
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
 export const b64url = (buf) => b64(buf).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+export const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 
 export const token = () => b64url(crypto.getRandomValues(new Uint8Array(32)));
 export const sha256 = async (s) => b64url(await crypto.subtle.digest("SHA-256", enc.encode(s)));

@@ -195,13 +195,14 @@ data/raw/            原始数据缓存（可删除后重下）
 | Google 登录 | 授权码流程（PKCE + state + nonce），只取账号 ID 和邮箱；会话 30 天，数据库只存 Cookie 的哈希 |
 | 手动持仓 | 填代码、数量和平均成本（选填），按最新收盘价算市值和损益；不登录时存在浏览器（`dipgod.hold`），登录后同步，未登录时改过的以本机为准；每只股票一条，上限 200 |
 | 邮件提醒 | 每小时检查一次 `signals_today.json`，自选股有新信号才发，每人每个交易日最多一封 |
+| 站点监控 | 更新失败、数据过期时给站长发邮件，见下 |
 | 券商连接 | 通过 SnapTrade，固定只读；持仓在打开页面时读取，不入库；用户密钥加密保存 |
 
 没有配置密钥的功能不会显示；后端连不上时，网站和本地自选股照常可用。
 
 ```bash
 cd api && npm install       # wrangler 需要 Node 22.19+，已作为项目依赖装好，不影响系统 Node
-npm test                    # 11 项接口测试，不联网
+npm test                    # 接口与监控测试，不联网
 npm run dev                 # http://localhost:8787，配合 python3 serve.py 用 http://localhost:8765 打开
 npm run deploy              # 迁移数据库并发布
 ```
@@ -211,6 +212,13 @@ npm run deploy              # 迁移数据库并发布
 Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPTRADE_MAX_USERS` 限制连接人数，免费档为 5。
 券商连接入口目前隐藏：`api/wrangler.jsonc` 里的 `BROKER` 改为 `on` 并重新部署后端即可恢复。
 产品邮箱 `contact@dipgod.com` 由 Cloudflare Email Routing 转发。
+
+**更新监控**（`api/src/watch.js`）：发到密钥 `ALERT_EMAIL` 里的地址；仓库是公开的，地址不要写进代码。没设时不发。
+
+- **更新失败**：`daily-update.yml` 最后的 `notify` 任务把 main 的结果报给 `POST /ops/update`，失败马上发信，写明步骤和运行记录。身份用 GitHub 签发的短期令牌核对，只认本仓库 main 上的这个 workflow。
+- **数据过期**：每小时读一次线上的 `site_stats.json`。一个交易日的数据到次日 04:00 UTC（北京 12:00）还没上线就发信，周末和美股休市日不算；临时休市（如国葬）不在日历里，会误报一次。
+  `px_as_of` 是九成股票都已到达的日期，能发现只更新了一部分的情况；FRED 每日指标落后 3 个交易日以上另发一封；网站连续 3 次打不开也会发。
+- 同一个问题只发一封，恢复后再发一封；没发出去的下个小时重试。
 
 ## 静态页与站点地图
 
@@ -456,7 +464,7 @@ ADR 的股数与股价口径不同，算不出市值，不自动加入，除非�
 - **自动更新**：GitHub Actions（`.github/workflows/daily-update.yml`）每天在云端跑两次 `update.sh`：
   22:17 UTC（北京 06:17）收盘后更新行情，02:47 UTC（北京 10:47）补上 Cboe 约 02:10–02:20 UTC 才发布的 VIX / SPX。
   GitHub 会排队延迟，不保证准点。云端每次运行（定时、合并、手动）都只认 1 小时内的缓存，避免几小时前跑过一次就整轮跳过抓取。
-  通过 `verify.py` 后发布到 GitHub Pages；任何一步失败都不发布。也可在 Actions 页手动触发（可选强制全量、只构建不发布）。
+  通过 `verify.py` 后发布到 GitHub Pages；任何一步失败都不发布，并发邮件通知（见「后端」的更新监控）。也可在 Actions 页手动触发（可选强制全量、只构建不发布）。
 - **缓存与历史**：`data/raw` 与 `site/data/px` 放在 Actions 缓存里做增量抓取，丢了只是下一次变慢。
   Reddit 每日快照**不能重抓**，所以另存在孤儿分支 `data-history` 的 `reddit/daily/`，每次运行前取回、运行后提交。
 

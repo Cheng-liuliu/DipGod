@@ -248,3 +248,32 @@ jobs:
         if: ${{ steps.before.outcome == 'success' }}
         continue-on-error: true
         run: python3 pipeline/indexnow.py submit "$RUNNER_TEMP/sitemap.json"
+
+  # 结果告诉后端：失败马上发邮件，恢复后再发一封（api/src/watch.js）。只管 main，试跑和被取消的不算（超时算失败）。
+  # 身份用 GitHub 给本次运行签发的短期令牌证明，不需要另设密钥。
+  notify:
+    needs: [build, deploy]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && inputs.skip_deploy != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      id-token: write
+    steps:
+      - name: 通知后端
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OK: ${{ needs.build.result == 'success' && needs.deploy.result == 'success' }}
+          API: https://api.dipgod.com
+        run: |
+          set -euo pipefail
+          step=""
+          if [ "$OK" != "true" ]; then
+            step=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs" \
+              -q '[.jobs[].steps[]? | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | .name][0] // ""' || true)
+          fi
+          token=$(curl -sSf --retry 3 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$API" | jq -r .value)
+          jq -n --argjson ok "$OK" --arg step "$step" --arg run "$GITHUB_RUN_ID" '{ok: $ok, step: $step, run: $run}' |
+            curl -sS --fail-with-body --retry 3 --max-time 60 -H "Authorization: Bearer $token" -H "Content-Type: application/json" --data-binary @- "$API/ops/update" ||
+            echo "::warning::没能通知后端；失败时仍有 GitHub 自带的邮件"
