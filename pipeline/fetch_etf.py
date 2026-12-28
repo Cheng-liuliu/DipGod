@@ -227,6 +227,10 @@ def main():
     if os.path.exists(scr_path):
         scr = json.load(open(scr_path, encoding="utf-8"))
         stock_set = {s["t"] for s in scr["stocks"]}
+        tgt_path = os.path.join(RAW, "universe_target.json")
+        if os.path.exists(tgt_path):      # a stock that joined the list today gets its row from build_screener
+            stock_set |= {t for t in json.load(open(tgt_path, encoding="utf-8"))["tickers"]
+                          if os.path.exists(os.path.join(PX, f"{t}.js"))}
     else:
         scr = {"as_of": ms.get("as_of")}
         tgt_path = os.path.join(RAW, "universe_target.json")

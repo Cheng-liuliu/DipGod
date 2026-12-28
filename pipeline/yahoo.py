@@ -186,6 +186,22 @@ def parse(js):
     return [by_day[d] for d in sorted(by_day)]
 
 
+def since_listing(sym, frm):
+    """closes() from `frm`, but only when they reach back to it or to the first day of trading.
+
+    A new company has a short history; a short answer for an old one is a
+    fault, and storing it would lose the years before. -> (rows, complete)"""
+    js = chart(sym, frm)
+    rows = [(r[0], r[4], r[5]) for r in parse(js)] if js else []
+    if not rows:
+        return [], False
+    first = (js["chart"]["result"][0].get("meta") or {}).get("firstTradeDate")
+    if first is None:
+        return rows, False
+    start = max(datetime.datetime.fromtimestamp(first, datetime.timezone.utc).date(), datetime.date.fromisoformat(frm))
+    return rows, (datetime.date.fromisoformat(rows[0][0]) - start).days <= 10
+
+
 def daily(sym, frm, to=None):
     """OHLCV rows since `frm`; [] when the symbol is unknown or has no bars."""
     js = chart(sym, frm, to)
@@ -195,3 +211,36 @@ def daily(sym, frm, to=None):
 def closes(sym, frm, to=None):
     """[(date, close, volume)] - the shape pxstore stores."""
     return [(r[0], r[4], r[5]) for r in daily(sym, frm, to)]
+
+
+def _json(url):
+    """A small Yahoo document, or None. Nothing depends on one, so it is tried twice at most."""
+    for host in HOSTS:
+        _wait_gate()
+        try:
+            code, body = _curl(host + url, 20)
+            if code == 200:
+                return json.loads(body)
+        except (RuntimeError, ValueError):
+            pass
+        time.sleep(1)
+    return None
+
+
+def shares(sym):
+    """Shares outstanding at the end of the latest quarter, or None."""
+    now = int(time.time())
+    js = _json(f"/ws/fundamentals-timeseries/v1/finance/timeseries/{sym}?type=quarterlyOrdinarySharesNumber"
+               f"&period1={now - 550 * 86400}&period2={now}")
+    for r in ((js or {}).get("timeseries") or {}).get("result") or []:
+        got = [x["reportedValue"]["raw"] for x in r.get("quarterlyOrdinarySharesNumber") or [] if x]
+        if got:
+            return got[-1]
+    return None
+
+
+def profile(sym):
+    """(sector, industry) in Yahoo's words, "" when unknown."""
+    js = _json(f"/v1/finance/search?q={sym}&quotesCount=5&newsCount=0")
+    q = next((q for q in (js or {}).get("quotes") or [] if q.get("symbol") == sym), {})
+    return q.get("sector") or "", q.get("industry") or ""

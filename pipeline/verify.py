@@ -472,12 +472,15 @@ console.log(JSON.stringify({nameCounts,longMissing,avgLen,deepMissing,total:ids.
     if not sc or sc.get("count", 0) < 400:
         bad("股票筛选", f"{sc.get('count', 0) if sc else 0} 只")
     else:
-        miss = [x["t"] for x in sc["stocks"]
-                if x.get("rsi") is None or x.get("d200") is None or not x.get("spark")]
+        # a company listed for less than 260 sessions has no 200-day or one-year figures yet
+        young = [x for x in sc["stocks"] if x["hist"] < 260]
+        miss = [x["t"] for x in sc["stocks"] if x.get("px") is None or x.get("chg") is None or not x.get("spark")
+                or x["hist"] >= 260 and (x.get("rsi") is None or x.get("d200") is None)]
+        miss += [x["t"] for x in young if x.get("r12m") is not None or x.get("sig") and x["hist"] <= 253]
         if miss:
             warn("股票筛选字段", f"{len(miss)} 只缺指标: {miss[:6]}")
         else:
-            ok("股票筛选", f"{sc['count']} 只 · as_of {sc['as_of']} · 指标与走势齐全")
+            ok("股票筛选", f"{sc['count']} 只（{len(young)} 只上市不足一年）· as_of {sc['as_of']} · 指标与走势齐全")
         pxdir = os.path.join(DATA, "px")
         n_px = len([f for f in os.listdir(pxdir) if f.endswith(".js")]) if os.path.isdir(pxdir) else 0
         denom = (tgt or {}).get("count") or sc.get("count", 1)

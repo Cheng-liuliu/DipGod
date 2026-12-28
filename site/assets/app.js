@@ -1303,7 +1303,7 @@
     const num = (k) => k.toLocaleString("en-US"), pc = (k) => share(k).toFixed(0) + "%";
     $("#breadth").innerHTML =
       statCell(t("ov.up"), num(up), pc(up), share(up), "var(--bull-fill)") + statCell(t("ov.down"), num(down), pc(down), share(down), "var(--bear-fill)") +
-      statCell(t("ov.above"), pc(above), num(above), share(above)) + statCell(t("ov.high"), num(high), pc(high), share(high)) +
+      statCell(t("ov.above"), (above / SCR.breadth.aged * 100).toFixed(0) + "%", num(above), above / SCR.breadth.aged * 100) + statCell(t("ov.high"), num(high), pc(high), share(high)) +
       statCell(t("ov.low"), num(low), pc(low), share(low)) +
       `<a class="cell" href="#/screener"><span class="cell-k">${t("scr.title")}</span><span class="cell-v"><b class="up">${buys}</b><small>${t("scr.buy")}</small></span>
         <span class="cell-v"><b class="down">${sells}</b><small>${t("scr.sell")}</small></span></a>`;
