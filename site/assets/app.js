@@ -598,11 +598,13 @@
         x: m.l + ((Date.UTC(y, 0, 1) - t0) / tSpan) * pw, label: String(y)
       }));
     } else {
-      const fit = Math.max(2, Math.min(nlab, Math.floor(pw / (textW(monthDay(pts[0][0]), 11.5) + 30)) + 1));
+      // a new company: with under half a year on the axis, months would repeat
+      const name = tSpan < 183 * 864e5 ? shortDay : monthDay;
+      const fit = Math.max(2, Math.min(nlab, Math.floor(pw / (textW(name(pts[0][0]), 11.5) + 30)) + 1));
       for (let k = 0; k < fit; k++) {
         const at = t0 + (k * tSpan) / (fit - 1);
         ticks.push({ x: m.l + (k * pw) / (fit - 1),
-                     label: monthDay(new Date(at).toISOString()) });
+                     label: name(new Date(at).toISOString().slice(0, 10)) });
       }
     }
     ticks.forEach(({ x, label }) => {

@@ -23,6 +23,7 @@ from multiprocessing import Pool
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pxstore  # noqa: E402
+import signal_rules as sr  # noqa: E402
 from common import SITE_DATA, save_json  # noqa: E402
 
 SINCE, SIDE, CLOSE = "2023-11-01", 63, .10
@@ -51,7 +52,8 @@ def read(t):
     buys, sells = ([int(i) for i in x.split(",") if i] for x in m.groups())
     c, near = [r[1] for r in rows], []
     first = next((i for i, r in enumerate(rows) if r[0] >= SINCE), len(c))
-    days = range(max(first, SIDE), len(c) - SIDE)
+    # the days compared with are those on which a signal was possible
+    days = range(max(first, SIDE, sr.WARMUP), len(c) - SIDE)
     for low, idx in ((True, buys), (True, days[::5]), (False, sells), (False, days[::5])):
         idx = [i for i in idx if i in days]
         w = [c[i - SIDE:i + SIDE + 1] for i in idx]

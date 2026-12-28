@@ -48,7 +48,7 @@ pipeline/
   yahoo.py           个股 / ETF / OHLC 日线的共用抓取（Yahoo chart，限流自动退避）
   validate_etf_edge.py  ETF 信号严格复核（聚类 bootstrap / 配对 / 样本外 / 成本）
   build_watchlist.py 个股 / ETF / Reddit 三个来源按代码合并去重
-  build_universe.py  成分股并集（标普 500 / 纳指 100 / 罗素 1000 / 罗素 2000）
+  build_universe.py  成分股并集（标普 500 / 纳指 100 / 罗素 1000 / 罗素 2000），每次运行核对成分并加入新上市公司
   indicators.py      指标定义、计算与综合指数
   signal_coverage.py  信号总数、每月买点数、离高低点的距离，给信号功能页用
   xls.py             读 .xls / .xlsx（席勒 CAPE、FINRA 融资余额），只用标准库
@@ -367,10 +367,11 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
 | CFTC | COT 持仓（ES / NQ / VIX / ZN） | Socrata `publicreporting.cftc.gov` |
 | Yahoo Finance | 指数、ETF、商品 | `query1.finance.yahoo.com/v8/finance/chart` |
 | Yahoo Finance | **回撤路径长历史**（^GSPC 1927 起 / ^IXIC 1971 / ^DJI 1992，日线） | 同上，用 `period1/period2` 取全历史（`range=max` 只返回约 170 点） |
-| Wikipedia | 标普 500 成分股名单 | 页面表格 |
+| Wikipedia | 标普 500 与**纳指 100** 成分股名单（每次运行更新） | 页面表格 |
+| Nasdaq Trader | 各交易所上市代码目录，用来发现新上市公司 | `nasdaqtrader.com/dynamic/SymDir/` |
 | Yahoo Finance | **个股 / ETF 日线（2016 起，已拆股调整、未做股息调整）与 OHLC** | `query1.finance.yahoo.com/v8/finance/chart/{T}`（`pipeline/yahoo.py`） |
 | Nasdaq | **全市场股票清单（名称/市值/行业）**；连不上时沿用上次结果 | `api.nasdaq.com/api/screener/stocks` |
-| Nasdaq | **纳指 100 成分股** | `api.nasdaq.com/api/quote/list-type/nasdaq100` |
+| Nasdaq | 股票清单与市值排名、纳指 100 成分股（只在连得上时） | `api.nasdaq.com/api/quote/list-type/nasdaq100` |
 | Nasdaq | **ETP 全表（5532 行，仅作口径核验，不上页面）** | `api.nasdaq.com/api/screener/etf` |
 | Nasdaq | **ETF 净资产 / 50 日均量（筛主流用）**；连不上时沿用上次结果 | `api.nasdaq.com/api/quote/{T}/summary?assetclass=etf` |
 | ApeWisdom | **Reddit 股票类版块提及榜（滚动 24h）** | `apewisdom.io/api/v1.0/filter/all-stocks/page/1` |
@@ -388,7 +389,10 @@ Yahoo 会给完整浏览器 UA 回 429，所以 `yahoo.py` 只用 `Mozilla/5.0`�
 若连续 6 只都被限流，本轮剩下的直接跳过、留到下一轮（不进 7 天冷却），不会再耗到超时。
 Nasdaq 只剩股票清单与 ETF 规模核验两处元数据：每轮先用 12 秒探测一次，连不上就沿用上次结果，
 全新环境则用仓库里的 `pipeline/seed/universe_target.json` 与 `pipeline/seed/etf_mainstream.json`（2026-11-21 版）。
-沿用时市值按各股价格涨跌滚动更新；成分（含罗素近似分桶）只有在连得上 Nasdaq 的那一轮才会刷新。
+沿用时市值按各股价格涨跌滚动更新，罗素近似分桶只有在连得上 Nasdaq 的那一轮才会重排。
+标普 500 / 纳指 100 成分每轮按 Wikipedia 更新；清单日期之后上市、市值 ≥ 10 亿美元的公司，从交易所代码目录里找出来自动加入
+（`pipeline/seed/known_symbols.txt` 是清单当天已上市的代码，用来分辨谁是新的；股数、板块、行业来自 Yahoo）。
+ADR 的股数与股价口径不同，算不出市值，不自动加入，除非它是上述指数成分。页面异常或来源连不上时保留原名单。
 同一天起 `update.sh` 先抓个股日线再跑 `build.py`：市场宽度改读当天的价格（以前读的是前一天的），
 全新环境第一次运行也不会因为宽度样本为 0、ETF 与个股重复而校验失败。
 
@@ -470,7 +474,7 @@ SCREENER_BATCH=800 ./update.sh                       # 临时缩小批次
 - **优先级**：先补齐从未抓过的，再按「最后交易日最早」更新已有文件。中途中断不丢进度。
 - **增量**：已有文件只请求 `last_date + 1` 之后的几天，响应从 ~400 KB 降到几百字节。回看 5 天重叠区间，若价格对不上（拆股/补发股息），自动改走全量重抓，避免把两套价格基准缝在一起。
 - **代码写法**：类别股统一用 `BRK-B` 这种横杠写法，Yahoo 直接认。
-- **失败冷却**：连续失败的股票记入 `universe_state.json` 的 `cooldown`，**7 天内不再重试**，否则每批都会浪费额度在这几十个死代码上。成功抓取后自动清除。
+- **失败冷却**：连续失败的股票记入 `universe_state.json` 的 `retry_after`，**7 天内不再重试**，否则每批都会浪费额度在这几十个死代码上。成功抓取后自动清除。
 
 **当前覆盖**：目标 3001 只，个股价格文件 **3002 个**（含基准 `_BENCH`、`SPXC`），**105 只冷却中**（多数是没有历史数据的新上市/已退市代码）。其中 **2872 只历史 ≥260 个交易日**，进入可筛池；另有 136 只主流 ETF / 热议标的共用同一目录。
 
