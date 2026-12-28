@@ -476,7 +476,7 @@ console.log(JSON.stringify({nameCounts,longMissing,avgLen,deepMissing,total:ids.
         young = [x for x in sc["stocks"] if x["hist"] < 260]
         miss = [x["t"] for x in sc["stocks"] if x.get("px") is None or x.get("chg") is None or not x.get("spark")
                 or x["hist"] >= 260 and (x.get("rsi") is None or x.get("d200") is None)]
-        miss += [x["t"] for x in young if x.get("r12m") is not None or x.get("sig") and x["hist"] <= 253]
+        miss += [x["t"] for x in young if x["hist"] <= 252 and (x.get("r12m") is not None or x.get("sig"))]
         if miss:
             warn("股票筛选字段", f"{len(miss)} 只缺指标: {miss[:6]}")
         else:
