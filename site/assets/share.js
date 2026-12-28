@@ -40,7 +40,7 @@
     try {
       o.draw(host, h);
       const svg = host.querySelector("svg");
-      svg.querySelectorAll("#sel, #hover, #hit").forEach((n) => n.remove());
+      svg.querySelectorAll("#sel, #hover, #hit, .ping").forEach((n) => n.remove());
       svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
       svg.setAttribute("width", (W - PAD * 2) * SCALE);
       svg.setAttribute("height", h * SCALE);
@@ -82,11 +82,11 @@
     let end = W - PAD;
     if (o.sig) {
       if (o.sig[2]) end -= put(o.sig[2], end, 42, 15, 400, "--muted", true) + 9;
-      g.font = "600 16px " + font;
+      g.font = "700 16px " + font;
       const w = g.measureText(o.sig[0]).width + 20;
-      g.fillStyle = css("--" + o.sig[1] + "-bg");
+      g.fillStyle = css("--" + o.sig[1]);
       g.beginPath(); g.roundRect ? g.roundRect(end - w, 23, w, 27, 4) : g.rect(end - w, 23, w, 27); g.fill();
-      put(o.sig[0], end - 10, 42, 16, 600, "--" + o.sig[1], true);
+      put(o.sig[0], end - 10, 42, 16, 700, "--pin", true);
       end -= w + 16;
     }
     x += put(fit(o.title, 22, 700, end - x), x, 44, 22, 700, "--ink") + 10;

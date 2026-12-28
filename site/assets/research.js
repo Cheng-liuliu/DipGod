@@ -4,12 +4,12 @@
 (function () {
   "use strict";
   let PANIC = null, HIST = null, BASE = [], MARKETS = [];      // app.js loads the files with the page
-  const ZN = window.DIPGOD_ZONES;
+  const PG = window.DIPGOD_PAGER;
   const A = () => window.DIPGOD_APP, $ = (id) => document.getElementById(id);
   const t = (k, v) => A().t(k, v), esc = (s) => A().esc(s), pctS = (v, d) => A().pctS(v, d), cls = (v) => A().clsOf(v);
   const VIEWS = ["falls", "years", "hold", "events", "levels", "season", "compare"];
   const KEY = "dipgod.compare";
-  const S = { v: "falls", m: "spx", fallRange: "MAX", all: {}, event: "drop3", base: 0, amount: 10000, add: 0, from: 0, to: 0, list: null, range: "3Y" };
+  const S = { v: "falls", m: "spx", fallRange: "MAX", event: "drop3", base: 0, amount: 10000, add: 0, from: 0, to: 0, list: null, range: "3Y" };
   const market = () => MARKETS.find((x) => x.k === S.m) || MARKETS[0];
 
   const day = (d, opts) => {
@@ -24,7 +24,6 @@
   const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
   const block = (title, body, side) => `<section class="card-block"><div class="block-head"><h2>${esc(title)}</h2>${side || ""}</div>${body}</section>`;
   const priceOnly = () => `<span class="muted">${esc(t("r.price"))}</span>`;
-  const more = (key, n, cap) => (n > cap ? `<button type="button" class="link-btn" data-all="${key}">${S.all[key] ? t("dd.less") : t("dd.all", { n: n })}</button>` : "");
 
   /* round steps for an axis */
   function ticks(lo, hi, n) {
@@ -49,7 +48,7 @@
   function falls(host) {
     const mk = PANIC.markets.find((x) => x.k === S.m) || PANIC.markets[0], cur = mk.current, st = mk.stats;
     const rows = (cur ? [Object.assign({ now: true }, cur)] : []).concat(mk.past.slice().reverse());
-    const shown = S.all.falls ? rows : rows.slice(0, 8);
+    const shown = PG.cut("falls", rows, { size: 10, sig: S.m, paint: paint });
     host.innerHTML = `<section class="card-block"><div class="block-head"><h2>${esc(t("panic.title"))}</h2><div class="ranges" id="fall-ranges"></div></div>
       <div class="panic-stats" id="panic-stats">${(cur ? cell(t("panic.card.now"), pctS(cur.depth, 1), t("panic.card.highOn", { d: full(cur.peak) })) +
         cell(t("panic.card.since"), cur.days, t("panic.sessions")) : "") + cell(t("panic.card.median"), pctS(st.medDepth, 1), t("panic.medianSub", { n: st.medDays })) +
@@ -58,7 +57,7 @@
       <div class="chart-box" id="panic-chart"></div><div class="panic-legend" id="panic-legend"></div></section>` +
       block(t("research.dd"), `<div class="table-wrap"><table class="data rows" id="dd-list"><thead><tr><th>${t("research.peak")}</th><th>${t("research.trough")}</th><th>${t("research.depth")}</th>
         <th>${t("research.days")}</th><th>${t("research.recover")}</th></tr></thead><tbody>${shown.map((d) => `<tr tabindex="0" data-peak="${d.peak}"><td class="g-name">${full(d.peak)}</td><td>${d.now ? full(d.low) + ` <small>${t("r.y.sofar")}</small>` : full(d.low)}</td>
-        <td class="down">${(d.now ? d.trough : d.depth).toFixed(1)}%</td><td>${span(d.now ? d.daysToLow : d.days)}</td><td>${d.now ? t("research.ongoing") : d.rec == null ? "—" : span(d.rec)}</td></tr>`).join("")}</tbody></table></div>` + more("falls", rows.length, 8));
+        <td class="down">${(d.now ? d.trough : d.depth).toFixed(1)}%</td><td>${span(d.now ? d.daysToLow : d.days)}</td><td>${d.now ? t("research.ongoing") : d.rec == null ? "—" : span(d.rec)}</td></tr>`).join("")}</tbody></table></div>` + PG.bar("falls"));
     A().rangeButtons($("fall-ranges"), FALLS.map((r) => r[0]), S.fallRange, (r) => { S.fallRange = r; draw(); });
     let mark = null;
     const draw = () => { mark = fallChart($("panic-chart"), mk); };
@@ -86,7 +85,7 @@
     const X = (d) => m.l + d / maxDay * (W - m.l - m.r), Y = (v) => m.t + (1 - v) / (1 - bot) * (H - m.t - m.b);
     const d = (e) => "M" + e.path.map((q) => X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1)).join("L");
     const end = (e) => e.path[e.path.length - 1];
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(mk.name)}">` + ZN.mark(m.l, W - m.r, m.t, H - m.b) +
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(mk.name)}">` +
       `<rect x="${m.l}" y="${Y(-20).toFixed(1)}" width="${W - m.l - m.r}" height="${Math.max(0, H - m.b - Y(-20)).toFixed(1)}" fill="${C.bear}" opacity=".05"/>`;
     ticks(bot, 0, 5).forEach((v) => { s += rule(m.l, W - m.r, Y(v), C) + txt(m.l - 8, Y(v) + 3.5, v + "%", C.axis, 'text-anchor="end"'); });
     if (m.r > 40) s += txt(W - m.r + 10, Y(-20) + 14, esc(t("panic.bear")), C.axis);
@@ -164,7 +163,7 @@
     const C = A().chartInk(), W = Math.max(300, host.clientWidth || 900), H = W < 560 ? 300 : 380, m = { l: 42, r: 6, t: 16, b: 26 };
     const hi = Math.max(...ys.map((y) => y[1])) * 1.06, lo = Math.min(...ys.map((y) => Math.min(y[1], y[2]))) * 1.06, bw = (W - m.l - m.r) / ys.length;
     const Y = (v) => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b), X = (i) => m.l + i * bw;
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("r.years"))}">` + ZN.mark(m.l, W - m.r, m.t, H - m.b);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("r.years"))}">`;
     ticks(lo, hi, 6).forEach((v) => { s += rule(m.l, W - m.r, Y(v), C) + txt(m.l - 8, Y(v) + 3.5, v + "%", C.axis, 'text-anchor="end"'); });
     const gap = Math.min(3, bw * .28), every = Math.max(1, Math.ceil(46 / bw / 5) * 5);
     ys.forEach((y, i) => {
@@ -196,7 +195,7 @@
     let lo = Math.min(...v, o.floor == null ? Infinity : o.floor), hi = Math.max(...v);
     const pad = (hi - lo) * .05 || 1; hi += pad; if (lo !== o.floor) lo -= pad;
     const X = (d) => m.l + (T(d) - t0) / (t1 - t0 || 1) * (W - m.l - m.r), Y = (x) => m.t + (hi - x) / (hi - lo) * (H - m.t - m.b);
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map((x) => x.name).join(", "))}">` + ZN.mark(m.l, W - m.r, m.t, H - m.b);
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map((x) => x.name).join(", "))}">`;
     ticks(lo, hi, 5).forEach((k) => { s += rule(m.l, W - m.r, Y(k), C) + txt(m.l - 8, Y(k) + 3.5, o.axis(k), C.axis, 'text-anchor="end"'); });
     const n = W < 560 ? 3 : 6, long = (t1 - t0) / 31557600000 > 4;
     for (let k = 0; k <= n; k++) { const d = new Date(t0 + (t1 - t0) * k / n).toISOString().slice(0, long ? 4 : 7); s += txt(m.l + (W - m.l - m.r) * k / n, H - 6, d, C.axis, `text-anchor="${k ? (k === n ? "end" : "middle") : "start"}"`); }
@@ -289,13 +288,13 @@
     const mk = market(), ev = mk.events, fresh = new Date(Date.parse(mk.as_of) - 31 * 864e5).toISOString().slice(0, 10);
     const row = (e) => `<tr${e.k === "any" ? "" : ` class="clickable${e.k === S.event ? " row-on" : ""}" tabindex="0" data-ev="${e.k}"`}><td class="g-name">${esc(t("r.e." + e.k))}</td><td class="muted">${e.n.toLocaleString("en-US")}</td>` +
       `<td>${e.last ? (e.last >= fresh ? `<span class="sig-tag">${esc(t("panic.now"))}</span> ` : "") + e.last : ""}</td>` + COLS.map((c) => `<td>${e.fwd[c] ? tone(e.fwd[c][0], 1) + ` <small>${e.fwd[c][1]}%</small>` : "—"}</td>`).join("") + "</tr>";
-    const now = ev.find((e) => e.k === S.event), list = now.list.slice(0, S.all.ev ? undefined : 10);
+    const now = ev.find((e) => e.k === S.event), list = PG.cut("ev", now.list, { size: 10, sig: S.m + S.event, paint: paint });
     host.innerHTML = block(t("r.events"), `<div class="table-wrap"><table class="data pin rows ev"><thead><tr><th>${esc(t("r.e.event"))}</th><th>${esc(t("r.e.n"))}</th><th>${esc(t("r.e.last"))}</th>${COLS.map((c) => `<th>${c.toUpperCase()}</th>`).join("")}</tr></thead>
       <tbody>${ev.slice(1).map(row).join("")}</tbody><tfoot>${row(ev[0])}</tfoot></table></div>
       <div class="panic-legend"><span>${esc(t("r.h.mid"))}</span><span class="muted">% ${esc(t("r.h.up"))}</span></div>`, priceOnly()) +
       block(t("r.e." + S.event), `<div class="table-wrap"><table class="data heat pin"><thead><tr><th>${esc(t("r.e.date"))}</th>${COLS.map((c) => `<th>${c.toUpperCase()}</th>`).join("")}</tr></thead><tbody>` +
-        list.map((r) => `<tr><td class="g-name">${full(r[0])}</td>${r.slice(1).map((v) => `<td class="heat-cell" style="background:${A().heatBg(v)}">${pctS(v, 1)}</td>`).join("")}</tr>`).join("") + "</tbody></table></div>" + more("ev", now.list.length, 10));
-    host.querySelectorAll("[data-ev]").forEach((tr) => tr.addEventListener("click", () => { S.event = tr.dataset.ev; S.all.ev = false; paint(); document.querySelector(`[data-ev="${S.event}"]`).focus({ preventScroll: true }); }));
+        list.map((r) => `<tr><td class="g-name">${full(r[0])}</td>${r.slice(1).map((v) => `<td class="heat-cell" style="background:${A().heatBg(v)}">${pctS(v, 1)}</td>`).join("")}</tr>`).join("") + "</tbody></table></div>" + PG.bar("ev"));
+    host.querySelectorAll("[data-ev]").forEach((tr) => tr.addEventListener("click", () => { S.event = tr.dataset.ev; paint(); document.querySelector(`[data-ev="${S.event}"]`).focus({ preventScroll: true }); }));
   }
 
   /* ---------------------------------------------------------------- by indicator level */
@@ -315,13 +314,13 @@
     const mk = market(), by = {}, cols = Array.from({ length: 12 }, () => []);
     mk.m.forEach((c, i) => { if (i) { const d = monthAt(mk, i), r = (c / mk.m[i - 1] - 1) * 100; (by[d.slice(0, 4)] = by[d.slice(0, 4)] || [])[+d.slice(5) - 1] = r; if (i < mk.m.length - 1) cols[+d.slice(5) - 1].push(r); } });
     const avg = cols.map(mean), win = cols.map((c) => c.filter((x) => x > 0).length / c.length * 100), mx = Math.max(...avg.map(Math.abs)), now = +mk.as_of.slice(5, 7) - 1;
-    const ys = Object.keys(by).reverse(), shown = S.all.season ? ys : ys.slice(0, 15), full2 = Object.fromEntries(mk.years.map((y) => [y[0], y[1]]));
+    const ys = Object.keys(by).reverse(), shown = PG.cut("season", ys, { size: 15, sig: S.m, paint: paint }), full2 = Object.fromEntries(mk.years.map((y) => [y[0], y[1]]));
     const heat = (v) => `<td class="heat-cell" style="background:${A().heatBg(v)}">${v == null ? "" : pctS(v, 1)}</td>`;
     host.innerHTML = block(t("research.season"), `<div class="season">${avg.map((v, i) => `<div class="season-col${i === now ? " now" : ""}"><div class="s-bars"><i class="${v >= 0 ? "pos" : "neg"}" style="height:${(Math.abs(v) / mx * (v >= 0 ? 64 : 40) + 1).toFixed(0)}px"></i></div>
       <div class="s-m">${monthName(i + 1)}</div><div class="${cls(v)}">${pctS(v, 1)}</div><div class="s-win">${win[i].toFixed(0)}%</div></div>`).join("")}</div>
       <div class="panic-legend"><span>${esc(t("r.y.avgrow"))}</span><span class="muted">% ${esc(t("r.h.up"))}</span></div>`, priceOnly()) +
       block(t("r.y.grid"), `<div class="table-wrap"><table class="data heat pin mgrid"><thead><tr><th>${esc(t("r.y.year"))}</th>${avg.map((_, i) => `<th>${monthName(i + 1)}</th>`).join("")}<th>${esc(t("r.y.ret"))}</th></tr></thead><tbody>` +
-        shown.map((y) => `<tr><td class="g-name">${y}</td>${avg.map((_, i) => heat(by[y][i])).join("")}<td class="${cls(full2[y])}"><b>${pctS(full2[y], 1)}</b></td></tr>`).join("") + "</tbody></table></div>" + more("season", ys.length, 15));
+        shown.map((y) => `<tr><td class="g-name">${y}</td>${avg.map((_, i) => heat(by[y][i])).join("")}<td class="${cls(full2[y])}"><b>${pctS(full2[y], 1)}</b></td></tr>`).join("") + "</tbody></table></div>" + PG.bar("season"));
   }
 
   /* ---------------------------------------------------------------- compare */
@@ -411,7 +410,6 @@
     if (get("c") != null) S.list = get("c").split(",").filter((x, i, a) => known(x) && a.indexOf(x) === i).slice(0, 4);
     $("res-tabs").onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) { S.v = b.dataset.v; paint(); link(); $("res-tabs").querySelector(".active").focus({ preventScroll: true }); } };
     $("res-markets").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b) { S.m = b.dataset.m; paint(); link(); } };
-    $("res-body").onclick = (e) => { const b = e.target.closest("[data-all]"); if (b) { S.all[b.dataset.all] = !S.all[b.dataset.all]; paint(); } };
     paint();
   }
   let rz = null;

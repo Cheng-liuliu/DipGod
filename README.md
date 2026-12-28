@@ -104,6 +104,7 @@ site/
   assets/styles.css  组件样式（含暗色覆盖）
   assets/i18n*.js    8 种语言文案（i18n-signals.js 为信号页专用，i18n-account.js 为「我的股票」专用，i18n-panic.js 为回撤路径专用，i18n-pages.js 为板块 / 持仓 / 形态页专用，i18n-research.js 为研究 / 近期信号 / 持仓排序专用，i18n-company.js 为内部人与财务专用，i18n-ui.js 为界面短文案、覆盖前面的同名键）
   assets/company.js     内部人页、个股页的财务与内部人两块、对比工具里的财务表
+  assets/pager.js       全站列表共用的分页：cut 取当前页，put / bar 画页码；每页条数存在浏览器里
   assets/share.js       分享窗口：把当前图表画成图片，复制、保存或发到各平台；点「Share」时才加载
   assets/research.js    研究页全部工具（下跌、逐年、持有、事件、指标位置、月份、对比）
   assets/flags/      各市场的国旗（手画 SVG，共约 10 KB；Windows 不显示国旗 emoji，所以用图片）

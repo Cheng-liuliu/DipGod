@@ -63,7 +63,7 @@ Object.assign(window.I18N.extra, {
     "scr.settings": "Parameters", "scr.mode": "Thresholds",
     "scr.adaptive": "Adaptive (own history percentile)", "scr.absolute": "Absolute",
     "scr.reset": "Reset", "scr.persist": "Saved in this browser",
-    "scr.show": "Show top", "scr.gateTrend": "Uptrend only (price above a rising 200-day)",
+    "scr.gateTrend": "Uptrend only (price above a rising 200-day)",
     "scr.gateMa": "50-day above 200-day only",
     "scr.col.stock": "Stock", "scr.col.sector": "Sector", "scr.col.price": "Price",
     "scr.col.chg": "1D", "scr.col.score": "Score", "scr.col.signals": "Triggers", "scr.col.trend": "1Y",

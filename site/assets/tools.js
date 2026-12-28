@@ -96,7 +96,7 @@
     var a = band("hot", 0, 90), b = band("cold", 210, 90), labels = [30, 50, 70], f = date(from), iso = f.toISOString().slice(0, 10);
     var plot = '<figure class="ct-plot" data-from="' + iso + '" data-unit="" data-dec="1" data-lo="0" data-hi="100"><div class="ct-in"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="' + esc(T("{0} RSI, past year", t)) + '">' +
       labels.map(function (y) { return '<line x1="0" x2="1000" y1="' + (100 - y) * 3 + '" y2="' + (100 - y) * 3 + '"/>'; }).join("") + a[0] + b[0] + '<path class="ln" d="' + path + '"/>' + a[1] + b[1] +
-      '</svg><b class="wm">DipGod.com</b><div class="ct-y">' + labels.map(function (y) { return '<span style="top:' + (100 - y) + '%">' + y + "</span>"; }).join("") + '</div></div><script type="application/json">' + JSON.stringify([xs, ys]) + "<\/script></figure>";
+      '</svg><div class="ct-y">' + labels.map(function (y) { return '<span style="top:' + (100 - y) + '%">' + y + "</span>"; }).join("") + '</div></div><script type="application/json">' + JSON.stringify([xs, ys]) + "<\/script></figure>";
     var past = turns.slice(-6).reverse().map(function (i) {
       function after(n) { return i + n <= last ? pct((c[i + n] / c[i] - 1) * 100) : "–"; }
       return '<tr><th scope="row">' + text(i) + '</th><td class="opt">' + c[i].toFixed(2) + "</td><td>" + after(21) + "</td><td>" + after(63) + '</td><td class="opt-s">' + after(252) + "</td></tr>";

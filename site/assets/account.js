@@ -158,6 +158,7 @@
     $("mine-ht").focus({ preventScroll: true });
   }
   function ownTable(rows) {
+    var PG = window.DIPGOD_PAGER;
     var a = A(), sum = 0, base = 0, paid = 0;
     if (!own.length) return '<p class="note">' + esc(t("mine.h.empty")) + "</p>";
     var list = own.map(function (p) {
@@ -169,14 +170,14 @@
     var dash = '<span class="muted">—</span>';
     return '<table class="scr scr-main"><thead><tr><th>' + t("scr.col.stock") + "</th><th>" + t("scr.col.signal") + "</th><th>" + esc(t("mine.b.value")) + "</th><th>" + esc(t("mine.b.gain")) +
       '</th><th class="c-m">' + esc(t("mine.b.units")) + '</th><th class="c-m">' + t("scr.col.price") + '</th><th class="c-m">' + esc(t("mine.b.cost")) + "</th><th></th></tr></thead><tbody>" +
-      list.map(function (r) {
+      PG.cut("own", list, { sizes: PG.ROWS, paint: paint }).map(function (r) {
         var s = r.s, sig = s && a.last(s);
         return "<tr" + (s ? ' tabindex="0" data-t="' + esc(s.t) + '"' : "") + "><td>" + (s ? a.stockCell(s) : '<span class="scr-id">' + a.logo(r.p.t) + '<b class="scr-tick">' + esc(r.p.t) + "</b></span>") + "</td><td>" +
           (s ? (sig ? a.sigCell(sig) : dash) : '<span class="muted">' + esc(t("mine.h.nodata")) + "</span>") + "</td><td>" + (r.val == null ? "—" : a.nf(r.val, 2)) +
           '</td><td class="' + a.clsOf(r.gain) + '">' + a.pctS(r.gain, 1) + '</td><td class="c-m">' + +r.p.units.toFixed(6) + '</td><td class="c-m">' + (s ? a.nf(s.px, 2) : "—") +
           '</td><td class="c-m">' + (r.p.cost == null ? "—" : a.nf(r.p.cost, 2)) + '</td><td><button type="button" class="star" data-do="hedit" data-id="' + esc(r.p.t) + '" aria-label="' + esc(t("mine.h.edit") + " " + r.p.t) + '" title="' + esc(t("mine.h.edit")) + '"><svg class="i"><use href="#i-pencil"></use></svg></button></td></tr>';
       }).join("") + "</tbody>" + (own.length > 1 && sum ? "<tfoot><tr><td>" + esc(t("mine.h.total")) + "</td><td></td><td>" + a.nf(sum, 2) + '</td><td class="' + a.clsOf(gain) + '">' + a.pctS(gain, 1) +
-      '</td><td class="c-m"></td><td class="c-m"></td><td class="c-m"></td><td></td></tr></tfoot>' : "") + "</table>";
+      '</td><td class="c-m"></td><td class="c-m"></td><td class="c-m"></td><td></td></tr></tfoot>' : "") + "</table>" + PG.bar("own");
   }
 
   /* ---------------------------------------------------------------- stars */
@@ -257,14 +258,14 @@
   }
 
   function watchTable(rows) {
-    var a = A();
+    var a = A(), PG = window.DIPGOD_PAGER;
     if (!store.list.length) return '<p class="note">' + esc(t("mine.empty")) + "</p>";
     var list = store.list.map(function (x) { return { x: x, s: rows[x], sig: rows[x] ? a.last(rows[x]) : null }; });
     // latest signals first, then the order they were added
     list.sort(function (x, y) { return (y.sig ? y.sig.d : "").localeCompare(x.sig ? x.sig.d : ""); });
     return '<table class="scr scr-main"><thead><tr><th>' + t("scr.col.stock") + "</th><th>" + t("scr.col.signal") + "</th><th>" +
       t("scr.col.price") + "</th><th>" + t("scr.col.chg") + '</th><th class="c-m">1M</th><th class="c-m">1Y</th><th class="c-m"></th></tr></thead><tbody>' +
-      list.map(function (r) {
+      PG.cut("watch", list, { sizes: PG.ROWS, paint: paint }).map(function (r) {
         var s = r.s;
         if (!s) return '<tr><td><span class="starred">' + starHTML(r.x) + '<b class="scr-tick">' + esc(r.x) + '</b></span></td><td colspan="6" class="muted">' + esc(t("mine.nodata")) + "</td></tr>";
         var pct = function (v, d, c) { return '<td class="' + (c || "") + " " + a.clsOf(v) + '">' + a.pctS(v, d) + "</td>"; };
@@ -272,7 +273,7 @@
           a.sigCell(r.sig) + "</td><td>" + a.nf(s.px, 2) + "</td>" +
           pct(s.chg, 2) + pct(s.r1m, 1, "c-m") + pct(s.r12m, 0, "c-m") +
           '<td class="scr-spark c-m">' + a.spark(s) + "</td></tr>";
-      }).join("") + "</tbody></table>";
+      }).join("") + "</tbody></table>" + PG.bar("watch");
   }
 
   var hitsHTML = function () {
@@ -283,7 +284,7 @@
   };
 
   function holdingsHTML(rows) {
-    var a = A();
+    var a = A(), PG = window.DIPGOD_PAGER;
     if (!user) return '<p class="note">' + esc(t("mine.b.signin")) + "</p>";
     var connect = '<button type="button" class="btn btn-sm" data-do="connect"' + (holdBusy ? " disabled" : "") + ">" + esc(t("mine.b.connect")) + "</button>";
     var note = '<p class="note">' + esc(t("mine.b.note")) + "</p>";
@@ -301,19 +302,20 @@
         (c.disabled ? '<button type="button" class="ghost-btn" data-do="reconnect" data-id="' + esc(c.id) + '">' + esc(t("mine.b.reconnect")) + "</button>" : "") +
         '<button type="button" class="ghost-btn" data-do="cut" data-id="' + esc(c.id) + '">' + esc(t(askCut === c.id ? "mine.b.cutSure" : "mine.b.cut")) + "</button></span></div>" +
         (c.disabled ? '<p class="note">' + esc(t("mine.b.broken")) + "</p>" : "") +
-        accts.map(function (x) {
+        accts.map(function (x, i) {
+          var key = "broker-" + c.id + "-" + i;
           var head = '<p class="muted mine-acct">' + esc([x.name, x.number].filter(Boolean).join(" · ")) + "</p>";
           if (x.failed) return head + '<p class="note">' + esc(t("mine.b.failed")) + "</p>";
           if (!x.positions.length) return head + '<p class="note">' + esc(t("mine.b.none")) + "</p>";
           return head + '<div class="table-wrap"><table class="scr scr-main"><thead><tr><th>' + t("scr.col.stock") + "</th><th>" + t("scr.col.signal") + "</th><th>" + esc(t("mine.b.value")) +
             "</th><th>" + esc(t("mine.b.gain")) + '</th><th class="c-m">' + esc(t("mine.b.units")) + '</th><th class="c-m">' + esc(t("scr.col.price")) + '</th><th class="c-m">' + esc(t("mine.b.cost")) + "</th></tr></thead><tbody>" +
-            x.positions.map(function (p) {
+            PG.cut(key, x.positions, { sizes: PG.ROWS, paint: paint }).map(function (p) {
               var k = signal(p), val = p.units != null && p.px != null ? p.units * p.px : null;
               var gain = p.cost > 0 && p.px != null ? (p.px / p.cost - 1) * 100 * (p.units < 0 ? -1 : 1) : null;
               return "<tr" + (k.s ? ' tabindex="0" data-t="' + esc(k.s.t) + '"' : "") + '><td><span class="scr-id">' + a.logo(p.t) + '<b class="scr-tick">' + esc(p.t) + '</b><span class="scr-name">' + esc(p.n) + "</span></span></td><td>" +
                 a.sigCell(k.sig) + "</td><td>" + (val == null ? "—" : a.nf(val, 2) + (p.cur && p.cur !== "USD" ? " " + esc(p.cur) : "")) +
                 '</td><td class="' + a.clsOf(gain) + '">' + a.pctS(gain, 1) + '</td><td class="c-m">' + (p.units == null ? "—" : +p.units.toFixed(4)) + '</td><td class="c-m">' + (p.px == null ? "—" : a.nf(p.px, 2)) + '</td><td class="c-m">' + (p.cost == null ? "—" : a.nf(p.cost, 2)) + "</td></tr>";
-            }).join("") + "</tbody></table></div>";
+            }).join("") + "</tbody></table></div>" + PG.bar(key);
         }).join("");
     }).join("");
     return body + "<p>" + connect + "</p>" + note;

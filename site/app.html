@@ -44,7 +44,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       </button>
     </div>
     <nav class="sb-nav" id="sidebar-nav">
-      <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">信号</span></a>
+      <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">信号</span><i class="live" aria-hidden="true"></i></a>
       <a href="#/overview" data-route="overview"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span data-i18n="nav.overview">概览</span></a>
       <a href="#/patterns" data-route="patterns"><svg class="i"><use href="#i-chart-line"></use></svg><span data-i18n="nav.patterns">Patterns</span></a>
   <a href="#/mine" data-route="mine"><svg class="i"><use href="#i-star"></use></svg><span data-i18n="nav.mine">My stocks</span></a>
@@ -86,7 +86,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
     <main class="wrap" id="main">
 
   <div class="view" id="view-overview" data-title="comp.name">
-    <div class="cells cells-top" id="snapshot"></div>
     <section class="ov-top">
       <div class="ov-gauge">
         <div id="gauge"></div>
@@ -100,6 +99,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       </div>
     </section>
     <div class="cells" id="subs"></div>
+    <div class="cells cells-top" id="snapshot"></div>
     <div class="cells" id="breadth"></div>
 
     <div class="two-col">
@@ -193,7 +193,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <div class="block-head">
         <div class="seg-tabs" id="scr-tabs"></div>
         <div class="scr-actions">
-          <span class="muted" id="scr-asof"></span>
           <div class="ranges" id="scr-window"></div>
         </div>
       </div>
@@ -205,11 +204,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
             <button type="button" id="scr-search-clear" aria-label="clear" hidden>&times;</button>
           </label>
           <div class="seg-tabs mini" id="scr-groups"></div>
-        </div>
-        <div class="scr-right">
-          <label class="scr-show"><span data-i18n="scr.show">显示前</span>
-            <select id="scr-limit"><option>20</option><option selected>50</option><option>100</option><option>200</option></select>
-          </label>
         </div>
       </div>
       <div class="table-wrap" id="scr-table"></div>
@@ -225,7 +219,6 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <div class="seg-tabs mini" id="pat-kinds"></div>
       </div>
       <div class="pat-grid" id="pat-grid"></div>
-      <button class="btn btn-sm" id="pat-more" hidden></button>
     </section>
     <section class="card-block">
       <div class="block-head"><h2 data-i18n="pat.record">60 trading days later</h2></div>
@@ -316,6 +309,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <div class="modal" id="modal" hidden>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="sheetTitle">
     <div class="sheet-head">
+      <span class="sheet-logo" id="sheetLogo"></span>
       <div class="sheet-title-wrap">
         <div class="sheet-name"><h2 id="sheetTitle">—</h2><span id="sheetStar"></span></div>
         <div class="sheet-meta" id="sheetMeta"></div>
@@ -347,7 +341,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </div>
 
 <nav class="tabbar" id="tabs" aria-label="Modules">
-  <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">信号</span></a>
+  <a href="#/screener" data-route="screener"><svg class="i"><use href="#i-target"></use></svg><span data-i18n="nav.screener">信号</span><i class="live" aria-hidden="true"></i></a>
   <a href="#/overview" data-route="overview"><svg class="i"><use href="#i-layout-dashboard"></use></svg><span data-i18n="nav.overview">概览</span></a>
   <a href="#/patterns" data-route="patterns"><svg class="i"><use href="#i-chart-line"></use></svg><span data-i18n="nav.patterns">Patterns</span></a>
   <a href="#/mine" data-route="mine"><svg class="i"><use href="#i-star"></use></svg><span data-i18n="nav.mine">My stocks</span></a>
@@ -384,6 +378,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 <script src="assets/i18n-company.js"></script>
 <script src="assets/i18n-account.js"></script>
 <script src="assets/zones.js"></script>
+<script src="assets/pager.js"></script>
 <script src="assets/account.js"></script>
 <script src="assets/research.js"></script>
 <script src="assets/company.js"></script>

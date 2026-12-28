@@ -164,6 +164,10 @@ body:not(.lp):not(.pg) { background: var(--frame); }
   overflow: hidden;
   transition: background var(--t-fast), color var(--t-fast);
 }
+/* signals arrive here: a dot that keeps sending out a ring */
+.live { position: relative; flex: none; width: 8px; height: 8px; margin-inline: auto 4px; border-radius: 50%; background: #00c104; }
+.live::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: live 2s ease-out infinite; }
+@keyframes live { from { opacity: .7; transform: none; } 75%, to { opacity: 0; transform: scale(3.2); } }
 .sb-nav a:hover, .sb-foot a:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--ink); text-decoration: none; }
 :is(.sb-nav, .sb-foot) a.active { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
 
@@ -186,6 +190,8 @@ body:not(.lp):not(.pg) { background: var(--frame); }
   .sb-mini .sb-brand { display: none; }
   .sb-mini .sb-top { justify-content: center; padding: 0; }
   .sb-mini :is(.sb-nav, .sb-foot) a span { opacity: 0; }
+  .sb-mini .sb-nav a { position: relative; }
+  .sb-mini .live { position: absolute; top: 7px; inset-inline-end: 7px; margin: 0; }
   .sb-mini .sb-group { height: 1px; margin: 9px 11px; padding: 0; background: var(--line); font-size: 0; }
 }
 
@@ -302,6 +308,8 @@ html[data-theme="dark"] :is(.cmd-q, .cmd-list) { border: 1px solid var(--line); 
   .tabbar a:hover { text-decoration: none; }
   .tabbar a.active { color: var(--ink); font-weight: 600; }
   .tabbar .i { width: 19px; height: 19px; }
+  .tabbar a { position: relative; }
+  .tabbar .live { position: absolute; top: 6px; inset-inline-start: calc(50% + 9px); width: 7px; height: 7px; margin: 0; }
   .shell-main { padding-bottom: 62px; }
 }
 
