@@ -2372,6 +2372,8 @@
     }
     const start = stockRangeCut(ctx.d, state.stockRange), pts = [];
     for (let i = start; i < ctx.n; i++) pts.push([ctx.d[i], ctx.c[i]]);
+    // a chart without a marker says so, rather than look as if something failed to load
+    $("#stk-none").innerHTML = sig.hits.some((h) => h.i >= start) ? "" : '<span class="muted">' + esc(t(sig.hits.length ? "stk.quiet" : "stk.none")) + "</span>";
     /* a stock's price line is neutral: colour marks signals and measured ranges */
     withCompare((c) => drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: 1, chg: "pct" }, Object.assign({
       height: 380, lineColor: "neutral",
@@ -2498,7 +2500,7 @@
     const sig = lastSignal(s), chg = [["1D", s.chg, 2], ["1M", s.r1m, 1], ["3M", s.r3m, 1], ["1Y", s.r12m, 1]];
     $("#sheetBody").innerHTML =
       sheetTop({ val: nf(s.px, 2), unit: "USD", ranges: "stk-ranges", chg: chg.map((c) => [c[0], pctS(c[1], c[2]), clsOf(c[1])]),
-        side: '<span id="stk-pats"></span>' }) +
+        side: '<span id="stk-pats"></span><span id="stk-none"></span>' }) +
       '<div id="stk-key"></div><div id="stk-trades"></div><div id="stk-versus"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
 
     const rb = $("#stk-ranges");
