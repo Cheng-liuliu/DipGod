@@ -427,6 +427,7 @@ CIK 列表 → data.sec.gov/submissions/CIK##########.json（找最新 13F-HR）
 | 事件日历 | 央行决议、CPI/非农发布、期权到期        | 手工维护 + FRED release dates            |
 | 每日摘要 | 昨日变化 Top 5 + 综合指数变动       | 构建期生成 + 邮件                           |
 | 信号提醒 ✅ | 自选股出现新买卖信号时发邮件 | Worker + D1 + Resend，每交易日最多一封 |
+| 更新监控 ✅ | 每日更新失败或数据过期时给站长发邮件，恢复后再发一封 | GitHub Actions 上报 + Worker 每小时检查 |
 | Google 登录 ✅ | 跨设备同步自选股 | Worker，只取邮箱 |
 | 手动持仓 ✅ | 手填数量和成本，显示市值、损益和当天信号 | localStorage；登录后同步到 D1 |
 | 券商持仓（已做，入口暂时隐藏） | 只读，持仓旁显示当天信号 | SnapTrade，不保存持仓 |
