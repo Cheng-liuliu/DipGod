@@ -422,7 +422,7 @@
     const cmpInd = opts.compareInd || null;
     const cmpPts = opts.comparePts || null;
     /* drawn at the size it is shown, so labels stay legible on a phone */
-    const W = Math.max(300, Math.min(1400, host.clientWidth || 920)), band = opts.brand ? 40 : 0, H = (opts.height || 330) + band;
+    const W = Math.max(300, Math.min(1400, host.clientWidth || 920)), H = opts.height || 330;
     host._chart = { args: [pts, ind, opts], w: host.clientWidth };
     const zones = opts.zones || [], shapes = opts.shapes || [];
     const narrow = W < 560;
@@ -443,9 +443,7 @@
     const wide = (u) => Math.ceil(textW(pctLab(u), 11.5)) + 12;
     const m = { l: cmpInd && !rebased ? Math.ceil(textW(nf(Math.max(...cvals.filter((v) => v != null), 0) * 1.08, Math.max(...cvals.filter((v) => v != null), 0) >= 100 ? 0 : 2), 11.5)) + 14 : 2, t: cmpInd ? 34 : 14, b: 30,
                 r: rebased ? Math.max(wide(lo), wide(hi)) + 6 : 0 };
-    /* `band`: a strip under the scale where only the fill goes, so the logo and name in it
-       never meet the line, a figure or a signal */
-    const ph = H - m.t - m.b - band, base = m.t + ph + band;
+    const ph = H - m.t - m.b;
     const room = opts.markers && opts.markers.length ? ZN.ROOM / Math.max(80, ph - ZN.ROOM * 2) : 0;
     const pad = (hi - lo) * Math.max(0.08, room) || 1;
     lo -= pad; hi += pad;
@@ -510,7 +508,7 @@
     let d = "";
     pts.forEach((p, i) => { d += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p[1]).toFixed(1); });
     const zbox = { d: d, Y: Y, x0: m.l, x1: W - m.r, top: m.t, bottom: m.t + ph, loc: loc, fmt: (v) => nf(v, v % 1 ? 2 : 0) };
-    const zp = ZN.paint(zones.filter((z) => z.up || Y(z.at) < zbox.bottom), Object.assign({}, zbox, { bottom: base }));
+    const zp = ZN.paint(zones, zbox);
     s += zp.under;
     yTicks.forEach((tk) => {
       const y = S(tk);
@@ -531,7 +529,7 @@
       arr.forEach((v, i) => { if (v == null) { on = false; return; } q += (on ? "L" : "M") + X(i).toFixed(1) + "," + y(v).toFixed(1); on = true; });
       return q;
     };
-    if (!cmpInd && !zones.length) s += `<path d="${d}L${X(pts.length - 1).toFixed(1)},${base} L${m.l},${base} Z" fill="${color}" fill-opacity="${ind.tone && opts.lineColor !== "neutral" ? ".1" : ".05"}"/>`;
+    if (!cmpInd && !zones.length) s += `<path d="${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z" fill="${color}" fill-opacity="${ind.tone && opts.lineColor !== "neutral" ? ".1" : ".05"}"/>`;
 
     if (cmpInd) {
       const cd = pathOf(cvals, CY);
@@ -623,22 +621,19 @@
       lx += 21 + textW(nm, 13) + 22;
     });
 
-    if (band) s += `<g transform="translate(${m.l + 10},${base - 30})"><g transform="scale(.5)"><rect width="40" height="40" fill="${C.ink}"/><g fill="none" stroke-width="4.4"><path d="M7 11L18 28" stroke="${C.halo}"/><path d="M16.2 30L33 10" stroke="#00c104"/></g></g>` +
-      `<text x="27" y="15.2" font-size="15" font-weight="600" fill="${C.ink}">DipGod</text></g>`;
-
     s += `<g id="sel" style="display:none">
-      <rect id="selRect" y="${m.t}" height="${ph + band}" fill="${C.bull}" fill-opacity=".10"/>
+      <rect id="selRect" y="${m.t}" height="${ph}" fill="${C.bull}" fill-opacity=".10"/>
       <path id="selPath" fill="none" stroke="${C.bull}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-      <line id="selL1" y1="${m.t}" y2="${base}" stroke="${C.axis}" stroke-width="1" stroke-dasharray="3 3"/>
-      <line id="selL2" y1="${m.t}" y2="${base}" stroke="${C.axis}" stroke-width="1" stroke-dasharray="3 3"/>
+      <line id="selL1" y1="${m.t}" y2="${m.t + ph}" stroke="${C.axis}" stroke-width="1" stroke-dasharray="3 3"/>
+      <line id="selL2" y1="${m.t}" y2="${m.t + ph}" stroke="${C.axis}" stroke-width="1" stroke-dasharray="3 3"/>
       <circle id="selD1" r="3.8" fill="${C.halo}" stroke="${C.bull}" stroke-width="2"/>
       <circle id="selD2" r="3.8" fill="${C.halo}" stroke="${C.bull}" stroke-width="2"/>
     </g>`;
-    s += `<g id="hover" style="display:none"><line id="hx" y1="${m.t}" y2="${base}" stroke="${C.axis}" stroke-width="1" stroke-dasharray="2 3"/>
+    s += `<g id="hover" style="display:none"><line id="hx" y1="${m.t}" y2="${m.t + ph}" stroke="${C.axis}" stroke-width="1" stroke-dasharray="2 3"/>
       <line id="hy" x1="${m.l}" x2="${W - m.r}" stroke="${C.axis}" stroke-width="1" stroke-dasharray="2 3"/>
       <circle id="hd" r="3.6" fill="${color}" stroke="${C.halo}" stroke-width="1.6"/>
       <circle id="hd2" r="3.2" fill="${cColor}" stroke="${C.halo}" stroke-width="1.4"/><g id="hv"></g><g id="ht"></g></g>`;
-    s += `<rect id="hit" x="${m.l}" y="${m.t}" width="${pw}" height="${ph + band}" fill="transparent" style="cursor:crosshair"/>`;
+    s += `<rect id="hit" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent" style="cursor:crosshair"/>`;
     s += "</svg>";
 
     host.innerHTML = s + '<div class="tip" id="tip"></div>';
@@ -821,7 +816,7 @@
     }
     const pts = filterRange(data.points, state.range), zones = ZN.of(ind.id, data.points);
     $("#zone-now").innerHTML = zoneTag(ZN.hit(zones, ind.latest.value));
-    withCompare((c) => drawChart(host, pts, ind, Object.assign({ height: chartHeight(), brand: true, lineColor: "neutral", zones: zones }, c)));
+    withCompare((c) => drawChart(host, pts, ind, Object.assign({ height: chartHeight(), lineColor: "neutral", zones: zones }, c)));
   }
 
   /* ---- a second line on the chart: any stock, ETF or indicator, found by typing.
@@ -979,11 +974,12 @@
     renderSheet(ind);
   }
 
-  /* What every panel opens with. First line: value and changes.
+  /* What every panel opens with. First line: value, changes and, at its end, our logo and name.
      Second line: the comparison, the range and the share button. Then the chart. */
   function sheetTop(o) {
     return `<div class="sheet-top"><div class="sheet-val">${o.val}${o.unit ? `<small>${o.unit}</small>` : ""}</div>` +
-      `<div class="sheet-chg">${o.chg.map((c) => `<span class="${c[2]}"><em>${c[0]}</em>${c[1]}</span>`).join("")}</div><div class="sheet-side">${o.side || ""}</div></div>` +
+      `<div class="sheet-chg">${o.chg.map((c) => `<span class="${c[2]}"><em>${c[0]}</em>${c[1]}</span>`).join("")}</div><div class="sheet-side">${o.side || ""}</div>` +
+      `<a class="sheet-brand" href="index.html">${document.querySelector(".sb-brand .mark").outerHTML}DipGod</a></div>` +
       `<div class="sheet-tools"><div class="compare-bar" id="compare"></div><div class="ranges" id="${o.ranges}"></div>` +
       `<button type="button" class="btn" id="btnShare" aria-label="${esc(t("share.t"))}"><svg class="i"><use href="#i-share"></use></svg><span>${esc(t("share.t"))}</span></button></div>` +
       `<div class="chart-box" id="chart"></div>`;
@@ -1004,7 +1000,7 @@
         : txt(z) ? [txt(z), z.firstChild.classList.contains("hot") ? "hot" : "cold", ""] : null,
       range: txt($(".sheet-tools .range-btn.active")), date: fullDay(s ? SCR.as_of : state.market ? state.market.date : BY_ID[state.current].latest.date),
       url: "https://dipgod.com/app.html" + location.hash,
-      draw: (host, h) => drawChart(host, c.args[0], c.args[1], Object.assign({}, c.args[2], { height: h, brand: false }))    // the picture has a footer of its own
+      draw: (host, h) => drawChart(host, c.args[0], c.args[1], Object.assign({}, c.args[2], { height: h }))
     };
     if (window.DIPGOD_SHARE) window.DIPGOD_SHARE(o);
     else lazyLoad("assets/share.js", (ok) => { if (ok) window.DIPGOD_SHARE(o); });
@@ -1903,7 +1899,7 @@
     if (!host) return;
     const pts = marketSeriesFor(m, state.marketRange);
     const pseudo = { id: m.id, name: m.name, dec: dec, chg: "pct", tone: pts && pts.length && pts[pts.length - 1][1] < pts[0][1] ? -1 : 1 };
-    if (pts && pts.length > 1) withCompare((c) => drawChart(host, pts, pseudo, Object.assign({ height: 300, brand: true }, c)));
+    if (pts && pts.length > 1) withCompare((c) => drawChart(host, pts, pseudo, Object.assign({ height: 300 }, c)));
     else host.innerHTML = '<div class="chart-empty">' + t("modal.error") + "</div>";
   }
 
@@ -2375,7 +2371,7 @@
     const start = stockRangeCut(ctx.d, state.stockRange), pts = [];
     for (let i = start; i < ctx.n; i++) pts.push([ctx.d[i], ctx.c[i]]);
     /* a stock's price line is neutral: colour marks signals and measured ranges */
-    withCompare((c) => drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: 1, chg: "pct" }, Object.assign({ brand: true,
+    withCompare((c) => drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: 1, chg: "pct" }, Object.assign({
       height: 380, lineColor: "neutral",
       markers: sig.hits.filter((h) => h.i >= start).map((h) => ({ d: ctx.d[h.i], type: h.type })),
       shapes: state.compare ? [] : patternsOf(s.t)
