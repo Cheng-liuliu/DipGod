@@ -26,7 +26,7 @@ A buy signal marks a moment when the price is low compared with where the stock 
 | Moving average cross | The trend turning up | Comes late, after part of the gain |
 | [Chart pattern](learn:chart-patterns) | A shape such as a double bottom | Needs a breakout, which can fail |
 
-[DipGod's signals](feature:screener) belong to the first kind. A stock has to fall far, measured against its own normal swings, and be at its lowest in about six months. A sell signal is the mirror image: a fast rise to the highest price in about a year. That is why most stocks get only one to three a year.
+[DipGod's signals](feature:screener) belong to the first kind. A stock has to fall far, measured against its own normal swings, and be at its lowest in months. A sell signal is the mirror image: a fast rise to the highest price in about a year. That is why most stocks get only one to three a year.
 
 ## Amazon: signals near the turns
 
@@ -34,19 +34,19 @@ Here is Amazon with every signal it was given, good and bad.
 
 {{marked_amzn}}
 
-The first two buys in 2022 were early, and the stock kept falling. The third, on November 2 at $92.12, was close to the bottom. The sell in November 2024 at $210.05 came before a slide that ended in the next buy, on April 3, 2025 at $178.41.
+The first two buys in 2022 were early, and the stock kept falling. The third, on November 2 at $92.12, was close to the bottom. The sell in December 2024 at $232.93 came before a slide that ended in the next buy, on April 3, 2025 at $178.41.
 
 ## Intel: a sell signal can be too early
 
 {{marked_intc}}
 
-Intel shows both sides. The buy in August 2024 came at $29.05 after years of decline. But the sell signals of September 2025 at $33.99 and April 2026 at $61.72 were far too early, because the stock went on to more than $120. A sell signal says that the price has run hot. It cannot say how far a strong rise will go.
+Intel shows both sides. The buy in August 2024 came at $21.48 after years of decline. But the sell signals of October 2025 at $37.80 and January 2026 at $45.55 were far too early, because the stock went on to more than $140. Only the last one, in June 2026 at $140.94, came at the top. A sell signal says that the price has run hot. It cannot say how far a strong rise will go.
 
 ## PayPal: when buying the fall goes wrong
 
 {{marked_pypl}}
 
-PayPal gave its first buy signal in November 2021 at $202.03. Three more followed by March 2022, each at a lower price, the last at $93.61. The price was falling because growth was slowing, and no signal can see that. This is the main risk of every buy signal: **a low price can be low for a good reason.**
+PayPal gave its first buy signal in November 2021 at $205.42. Four more followed by April 2022, each at a lower price, the last at $89.40. The price was falling because growth was slowing, and no signal can see that. This is the main risk of every buy signal: **a low price can be low for a good reason.**
 
 ## How close do signals come to the low?
 

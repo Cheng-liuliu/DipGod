@@ -7,10 +7,18 @@ CHANGES; signal_log.py refuses to run otherwise once markers are published.
   buy   low    the lowest close in 120 sessions, after a deep fall from the 120-session high
   sell  over   the highest close in 250 sessions, after a steep climb from the 120-session low
 
-Deep and steep mean three times the stock's own monthly volatility, so a utility
-and a chip maker are judged alike. A stock that falls while the market does not
+Deep means three times the stock's own monthly volatility and steep four times, so
+a utility and a chip maker are judged alike. A stock that falls while the market does not
 often keeps falling: unless the S&P 500 is itself well below its 120-session high,
-a buy needs a fall of four times. The same side then stays quiet for a while,
+a buy needs a fall of four times.
+
+A stock in an up-trend rarely gets that low, so its buys ask for less: the lowest
+close in 60 sessions and a fall of three times, or of 30% (for the most volatile
+stocks three times would be far more than that), once the market has slipped 3%.
+While the market sits near its high these buys need four times as well: the stock
+falling alone is often the end of its up-trend.
+
+The same side then stays quiet for a while,
 unless the price moves clearly beyond the last marker; a buy held back by the
 market condition starts that quiet period too. A signal uses only prices up to
 its own day.
@@ -40,12 +48,18 @@ CHANGES = [
 
 SPAN = 120             # sessions behind the fall and the climb
 LOW, HIGH = 120, 250   # a buy needs the lowest close in LOW sessions, a sell the highest in HIGH
-MOVE = 3.0             # size of the fall or climb, in monthly volatilities
+MOVE = 3.0             # size of the fall before a buy, in monthly volatilities
+CLIMB = 4.0            # size of the climb before a sell
 ALONE = 4.0            # size of the fall when the market is not down with the stock
 DIP = 0.06             # the market is down when SPY is this far below its SPAN-session high
-Z20 = 0.8              # distance beyond the 20-day average, in monthly volatilities
-QUIET = {"buy": 60, "sell": 90}      # sessions before the same side may signal again ...
-FURTHER = {"buy": 1.5, "sell": 3.0}  # ... unless price is this many volatilities beyond the last marker
+UP_LOW = 60            # in an up-trend a buy needs the lowest close in this many sessions
+UP_DIP = 0.03          # DIP for buys in an up-trend; from there a fall of MOVE is enough ...
+UP_FALL, UP_MIN = 0.30, 2.0          # ... or one of 30% and 2 volatilities
+UP_FURTHER = 0.7       # FURTHER for buys in an up-trend
+TREND, RISE = 200, 60  # up-trend: the 200-day average is above where it was 60 sessions ago, after a new HIGH-session high within SPAN
+Z20 = {"buy": 0.8, "sell": 0.5}      # distance beyond the 20-day average, in monthly volatilities
+QUIET = {"buy": 60, "sell": 60}      # sessions before the same side may signal again ...
+FURTHER = {"buy": 1.5, "sell": 2.0}  # ... unless price is this many volatilities beyond the last marker
 APART = 10             # and even then more than this many sessions later
 VOL = 126              # sessions behind the volatility estimate
 WARMUP = 253           # sessions of history needed before the first signal
@@ -99,16 +113,16 @@ def rolling(v, n, is_max):
 KIND = {"buy": "low", "sell": "over"}
 
 
-def market_down(spy):
-    """Per SPY close: is the market well below its recent high?"""
+def market_fall(spy):
+    """Per SPY close: how far the market is below its recent high, 0.06 for 6%."""
     seen = [-math.inf] * (SPAN - 1) + list(spy)          # the first sessions use what there is
-    return [x <= h * (1 - DIP) for x, h in zip(spy, rolling(seen, SPAN, True)[SPAN - 1:])]
+    return [1 - x / h for x, h in zip(spy, rolling(seen, SPAN, True)[SPAN - 1:])]
 
 
-def signals(c, down, kept=None, done=-1):
+def signals(c, market, kept=None, done=-1):
     """{"buy": [index], "sell": [index], "kind": {index: kind}, "z": [stretch]}
 
-    `down` says for each session whether the market was down (signal_log.rule fills it in).
+    `market` is market_fall() for each session (signal_log.rule fills it in).
     Sessions up to index `done` were decided before: their markers are exactly
     `kept` ({"buy": [index], "sell": [index]}), and the rule only decides later ones."""
     n = len(c)
@@ -125,6 +139,7 @@ def signals(c, down, kept=None, done=-1):
     ma = sma(lc, 20)
     top, bottom = rolling(lc, SPAN, True), rolling(lc, SPAN, False)
     low, high = rolling(lc, LOW, False), rolling(lc, HIGH, True)
+    low_up, trend = rolling(lc, UP_LOW, False), sma(lc, TREND)
     r = [0.0] + [lc[i] - lc[i - 1] for i in range(1, n)]
     m1, m2 = sma(r, VOL), sma([x * x for x in r], VOL)
     last = {}
@@ -134,17 +149,21 @@ def signals(c, down, kept=None, done=-1):
         if i in fixed:
             last[fixed[i]] = i
             continue
-        if lc[i] <= low[i] and z < -Z20 and top[i] - lc[i] >= MOVE * vol:
+        fall = top[i] - lc[i]
+        up = i >= TREND + RISE - 1 and trend[i] > trend[i - RISE] and top[i] >= high[i]
+        slipped = market[i] >= UP_DIP and fall >= UP_MIN * vol and 1 - math.exp(-fall) >= UP_FALL
+        pullback = up and lc[i] <= low_up[i] and (fall >= MOVE * vol or slipped)
+        if z < -Z20["buy"] and (pullback or lc[i] <= low[i] and fall >= MOVE * vol):
             side, sign = "buy", -1
-        elif lc[i] >= high[i] and z > Z20 and lc[i] - bottom[i] >= MOVE * vol:
+        elif lc[i] >= high[i] and z > Z20["sell"] and lc[i] - bottom[i] >= CLIMB * vol:
             side, sign = "sell", 1
         else:
             continue
         if side in last:
             gap, further = i - last[side], sign * (lc[i] - lc[last[side]])
-            if gap <= QUIET[side] and (gap <= APART or further < FURTHER[side] * vol):
+            if gap <= QUIET[side] and (gap <= APART or further < (UP_FURTHER if side == "buy" and up else FURTHER[side]) * vol):
                 continue
-        held = side == "buy" and not down[i] and top[i] - lc[i] < ALONE * vol
+        held = side == "buy" and market[i] < (UP_DIP if pullback else DIP) and fall < ALONE * vol
         if held:
             last[side] = i
         elif i > done:

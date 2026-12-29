@@ -47,7 +47,7 @@ def alerts(as_of, buys, sells):
 # Past stretches shown in the product window: large companies, 378 sessions, at least three
 # signals, every one of them close to a turn. They are a selection (about 3 in 10 signals of the
 # 200 largest companies do this well).
-EXAMPLES = [("AAPL", "2022-05-11"), ("ASML", "2022-07-11"), ("AXP", "2022-01-14"), ("SHW", "2024-01-29"), ("UPS", "2021-12-31")]
+EXAMPLES = [("BLK", "2025-02-24"), ("COST", "2025-01-03"), ("CSCO", "2022-05-02"), ("HSBC", "2022-01-07"), ("GOOGL", "2023-07-31")]
 SHOWN, AFTER = 378, 60
 
 
