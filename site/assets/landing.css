@@ -99,7 +99,7 @@
 .lw button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .lw-main { display: grid; grid-template-columns: 340px minmax(0, 1fr); }
 .lw-list { display: flex; flex-direction: column; border-inline-end: 1px solid var(--line); }
-.lw-list button { display: grid; grid-template-columns: 28px minmax(0, 1fr) 70px auto; flex: 1; align-items: center; gap: 14px; min-height: 76px; padding: 10px 20px; border-bottom: 1px solid var(--line); text-align: start; transition: background .15s ease-out; }
+.lw-list button { display: grid; grid-template-columns: 28px minmax(0, 1fr) 70px 46px; flex: 1; align-items: center; gap: 14px; min-height: 76px; padding: 10px 20px; border-bottom: 1px solid var(--line); text-align: start; transition: background .15s ease-out; }
 .lw-list button:hover { background: var(--hover); }
 .lw-list button[aria-pressed="true"] { background: var(--active); }
 .lw-list strong, .ml-r strong { font-size: 16px; font-weight: 650; }
@@ -117,6 +117,15 @@
 .lw-head em + b, .lw-head strong + b { margin-inline-start: auto; }
 .lw-head small { color: var(--muted); font-size: 13px; }
 .lw-list button:last-child { border-bottom: 0; }
+/* the rows take turns: the bar's end calls the next one (modules.js) */
+.lw-list button { position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .lw-list button[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--plot); transform-origin: left; animation: lw-turn 5s linear both paused; }
+  .lw.on .lw-list button::after { animation-play-state: running; }
+  .lw:has(:focus-visible) .lw-list button::after { animation-play-state: paused; }
+  @media (hover: hover) { .lw:hover .lw-list button::after { animation-play-state: paused; } }
+}
+@keyframes lw-turn { from { transform: scaleX(0); } }
 .lw-more { padding: 16px; border-top: 1px solid var(--line); }
 
 /* the search box for one stock (find.js) */
@@ -256,7 +265,7 @@
   .lp-cta .btn { width: 100%; justify-content: center; }
     .lw-list button { padding-inline: 16px; }
   .lw-chart { padding: 16px 10px 12px 14px; }
-  .lw-head span { max-width: 100%; }
+  .lw-head span { max-width: calc(100% - 130px); }
     .lp-stage { padding-bottom: 56px; }
   .lp-stats { grid-template-columns: 1fr 1fr; margin-top: 32px; }
   .lp-stats li { padding: 18px 16px; }
@@ -392,20 +401,31 @@
 .lp-foot .tape { margin-top: 32px; }
 
 /* past signals, four by three; three by four on a phone */
-.lp-wins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 48px; border: 1px solid var(--line); background: var(--line); }
-.win { min-width: 0; padding: 22px 24px 20px; background: var(--bg); color: var(--ink); }
-.win.win::after { top: 28px; inset-inline-end: 22px; }
+.lp-wins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 48px; padding: 1px; }
+/* each card draws its own hairline, so it can shrink and grow as a whole */
+.win { min-width: 0; padding: 22px 24px 16px; background: var(--bg); box-shadow: 0 0 0 1px var(--line); color: var(--ink); }
 .lp-card.lp-card::after { top: 32px; }
 .win:hover { background: var(--hover); text-decoration: none; }
 .win:focus-visible { outline-offset: -2px; }
 .win > div > span { display: flex; align-items: center; gap: 10px; }
 .win strong { font-size: 17px; font-weight: 650; }
 .win b { display: block; margin-top: 18px; font-size: 38px; font-weight: 650; letter-spacing: -.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+@media (max-width: 1000px) { .win b { font-size: 31px; } }
 .win.up b { color: var(--bull); }
 .win.down b { color: var(--bear); }
 .win small { display: block; margin-top: 4px; color: var(--muted); font-size: 15px; line-height: 1.35; }
-.win.out > div { opacity: 0; transform: scale(.86); transition: transform .22s ease-in, opacity .22s ease-in; }
-.win.in > div { animation: lp-grow .32s ease-out; }
+.win-c { position: relative; height: 64px; margin: 34px 0 24px; }
+.win-c svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.win-c path { vector-effect: non-scaling-stroke; }
+.win-c :is(.l, .q) { fill: none; stroke: var(--border-strong); stroke-width: 1.6; stroke-linejoin: round; }
+.win.up .win-c .l { stroke: var(--bull-fill); }
+.win.down .win-c .l { stroke: var(--bear-fill); }
+.win-c i { --c: var(--bull); position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px var(--bg); }
+.win-c .s { --c: var(--bear); }
+.win-c em { position: absolute; top: 9px; left: 50%; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--c); color: var(--pin); font-size: 11px; font-style: normal; font-weight: 700; line-height: 1; transform: translateX(-50%); }
+.win-c .s em { top: auto; bottom: 9px; }
+.win.out { opacity: 0; transform: scale(.86); transition: transform .22s ease-in, opacity .22s ease-in; }
+.win.in { animation: lp-grow .32s ease-out; }
 @keyframes lp-grow { from { opacity: 0; transform: scale(.86); } }
 
 /* company logos as a wall without edges; a scan lights them column by column */
@@ -438,12 +458,15 @@
 @media (max-width: 760px) {
   .lp-wins { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .win { padding: 14px 10px 12px 12px; }
-  .win.win::after { top: 18px; inset-inline-end: 8px; width: 12px; height: 12px; }
   .win > div > span { gap: 7px; }
   .win .logo { width: 22px; height: 22px; }
   .win strong { font-size: 15px; }
-  .win b { margin-top: 12px; font-size: 25px; }
+  .win b { margin-top: 12px; font-size: 23px; }
   .win small { font-size: 13px; }
+  .win-c { height: 40px; margin: 26px 0 20px; }
+  .win-c i { width: 6px; height: 6px; margin: -3px; }
+  .win-c em { top: 7px; width: 14px; height: 14px; font-size: 9px; }
+  .win-c .s em { bottom: 7px; }
   .lp-wall { --cols: 9; --rows: 8; --d: 40px; gap: 11px; height: calc(var(--d) * var(--rows) + 11px * (var(--rows) - 1)); }
   .lp-mail { padding: 0 16px; }
   .ml-letter { padding: 20px 16px 146px; }

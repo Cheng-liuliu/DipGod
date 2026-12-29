@@ -398,7 +398,7 @@ def b_zones():
 def b_wins():
     tiles = "".join(
         f'<a class="win {tone(r[2])}" href="{stock_href(r[0])}" title="{r[3]} → {r[4]}"><div><span>{logo(r[0])}<strong>{esc(r[0])}</strong></span>'
-        f'<b>{"+" if r[2] > 0 else "−"}{abs(r[2])}%</b><small>after {r[1]} signal</small></div></a>' for r in load("wins")[:12])
+        f'<b>{"+" if r[2] > 0 else "−"}{abs(r[2])}%</b><small>after {r[1]} signal</small><div class="win-c"></div></div></a>' for r in load("wins")[:12])
     return f'<div class="lp-wins" data-mod="wins">{tiles}</div>'
 
 
