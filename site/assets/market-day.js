@@ -1,5 +1,5 @@
-/* Where the US market stands against the day of our data. New data follows each close, so between two
-   closes the page can say what it waits for. Days are "YYYY-MM-DD" in New York. */
+/* Where the US market stands against the day of our data. New data follows each close, so after one
+   the page can say that it is on its way. Days are "YYYY-MM-DD" in New York. */
 (function (root) {
   "use strict";
   var iso = function (t) { return new Date(t).toISOString().slice(0, 10); }, DAY = 864e5;
@@ -28,15 +28,14 @@
   // 13:00 on the day after Thanksgiving, on Christmas Eve and on July 3
   function close(d) { return /-(12-24|07-03)$/.test(d) || d === iso(utc(nth(+d.slice(0, 4), 11, 4, 4)) + DAY) ? "13:00" : "16:00"; }
 
-  /* "wait" from the morning of the next trading day, here or in New York, until its close; "soon" until
-     its data is in; "" when the data is the newest there is */
-  function state(day, now) {
-    var ny = {}, two = function (n) { return (n < 10 ? "0" : "") + n; }, n = next(day), after = next(n);
+  /* whether a later day has closed and its data is still to come; not when it is more than a day late,
+     as there is nothing true to promise then */
+  function updating(day, now) {
+    var ny = {}, n = next(day), after = next(n);
     new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
       .formatToParts(now).forEach(function (p) { ny[p.type] = p.value; });
-    var here = now.getFullYear() + "-" + two(now.getMonth() + 1) + "-" + two(now.getDate()), there = ny.year + "-" + ny.month + "-" + ny.day, at = there + " " + ny.hour + ":" + ny.minute;
-    if (at >= after + " " + close(after)) return "";      // more than a day late: nothing true to promise
-    return at >= n + " " + close(n) ? "soon" : (here > there ? here : there) >= n ? "wait" : "";
+    var at = ny.year + "-" + ny.month + "-" + ny.day + " " + ny.hour + ":" + ny.minute;
+    return at >= n + " " + close(n) && at < after + " " + close(after);
   }
-  root.DIPGOD_MARKET_DAY = { state: state, open: open };
+  root.DIPGOD_MARKET_DAY = { updating: updating, open: open };
 })(typeof window === "undefined" ? globalThis : window);

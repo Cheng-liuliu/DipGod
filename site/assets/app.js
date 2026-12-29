@@ -238,10 +238,11 @@
     renderDate();
   }
 
-  /* the day of the data, and what the next one waits for */
+  /* the day of the data, and whether a newer one is on its way */
   function renderDate() {
-    const d = (window.DIPGOD_STATS || {}).as_of || CAT.composite.as_of, s = window.DIPGOD_MARKET_DAY.state(d, new Date());
-    $("#freshness").innerHTML = `<span>${esc(t("data.asof", { d: fullDay(d) }))}</span>` + (s ? `<small>${esc(t("data." + s))}</small>` : "");
+    const d = (window.DIPGOD_STATS || {}).as_of || CAT.composite.as_of, el = $("#freshness");
+    el.innerHTML = `<span>${esc(shortDay(d))}${window.DIPGOD_MARKET_DAY.updating(d, new Date()) ? " · " + esc(t("data.soon")) : ""}</span><i aria-hidden="true"></i>`;
+    el.title = t("data.asof", { d: fullDay(d) });
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) renderDate(); });
 
