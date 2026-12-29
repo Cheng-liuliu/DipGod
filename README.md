@@ -218,6 +218,7 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
 - **更新失败**：`daily-update.yml` 最后的 `notify` 任务把 main 的结果报给 `POST /ops/update`，失败马上发信，写明步骤和运行记录。身份用 GitHub 签发的短期令牌核对，只认本仓库 main 上的这个 workflow。
 - **数据过期**：每小时读一次线上的 `site_stats.json`。一个交易日的数据到次日 04:00 UTC（北京 12:00）还没上线就发信，周末和美股休市日不算；临时休市（如国葬）不在日历里，会误报一次。
   `px_as_of` 是九成股票都已到达的日期，能发现只更新了一部分的情况；FRED 每日指标落后 3 个交易日以上另发一封；网站连续 3 次打不开也会发。
+- **没能准点启动**：后端触发更新用密钥 `GITHUB_DISPATCH_TOKEN`（GitHub fine-grained token，只选本仓库，权限只给 Actions 读写）。令牌过期或被拒时发信，更新由 GitHub 自带的定时兜底。没设时只靠备用定时。
 - 同一个问题只发一封，恢复后再发一封；没发出去的下个小时重试。
 
 ## 静态页与站点地图
@@ -465,7 +466,7 @@ ADR 的股数与股价口径不同，算不出市值，不自动加入，除非�
   日志汇总分三类：`up to date` / `using an older copy` / `failed`，有沿用旧数据时在 Actions 运行页显示警告。
 - **自动更新**：GitHub Actions（`.github/workflows/daily-update.yml`）每天在云端跑两次 `update.sh`：
   22:17 UTC（北京 06:17）收盘后更新行情，02:47 UTC（北京 10:47）补上 Cboe 约 02:10–02:20 UTC 才发布的 VIX / SPX。
-  GitHub 会排队延迟，不保证准点。云端每次运行（定时、合并、手动）都只认 1 小时内的缓存，避免几小时前跑过一次就整轮跳过抓取。
+  这两个时间由后端准点触发（`api/src/trigger.js`）；GitHub 自带的定时常晚几个小时，只作备用，网站在该时间之后已更新过就跳过（`pipeline/backup_needed.py`）。云端每次运行（定时、合并、手动）都只认 1 小时内的缓存，避免几小时前跑过一次就整轮跳过抓取。
   通过 `verify.py` 后发布到 GitHub Pages；任何一步失败都不发布，并发邮件通知（见「后端」的更新监控）。也可在 Actions 页手动触发（可选强制全量、只构建不发布）。
 - **缓存与历史**：`data/raw` 与 `site/data/px` 放在 Actions 缓存里做增量抓取，丢了只是下一次变慢。
   Reddit 每日快照**不能重抓**，所以另存在孤儿分支 `data-history` 的 `reddit/daily/`，每次运行前取回、运行后提交。

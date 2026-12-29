@@ -34,6 +34,9 @@ jobs:
       - name: 已发布的信号不变
         if: ${{ !cancelled() }}
         run: python3 pipeline/test_signal_log.py
+      - name: 备用更新的跳过条件
+        if: ${{ !cancelled() }}
+        run: python3 pipeline/test_backup_needed.py
       - name: 后端
         if: ${{ !cancelled() }}
         run: npm --prefix api test

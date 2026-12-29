@@ -4,7 +4,8 @@ import * as google from "./google.js";
 import * as broker from "./snaptrade.js";
 import { sendAlerts, todaysSignals, unsubscribeUrl } from "./alerts.js";
 import { MAIL } from "./mail-text.js";
-import { checkSite, updateResult } from "./watch.js";
+import { UPDATE_CRONS } from "./trigger.js";
+import { checkSite, startOnTime, updateResult } from "./watch.js";
 import { HttpError, cookies, same, sha256, token } from "./util.js";
 
 const DAY = 86400;
@@ -260,6 +261,7 @@ export default {
   },
 
   async scheduled(event, env) {
+    if (UPDATE_CRONS.includes(event.cron)) { console.log(JSON.stringify(await startOnTime(env))); return; }
     await env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now()).run();
     // one failing must not keep the other from running
     const done = await Promise.allSettled([sendAlerts(env), checkSite(env)]);

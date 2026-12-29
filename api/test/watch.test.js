@@ -4,11 +4,12 @@ import { DatabaseSync } from "node:sqlite";
 import { beforeEach, test } from "node:test";
 import worker from "../src/index.js";
 import { b64url } from "../src/util.js";
+import { UPDATE_CRONS } from "../src/trigger.js";
 import { checkSite, holidays, session } from "../src/watch.js";
 
 const API = "https://api.dipgod.com", REPO = "Cheng-liuliu/DipGod";
 const NOON = Date.parse("2026-12-24T04:05:00Z");        // the session of the 23rd is due in the morning of the 24th
-let env, mails, site, mailStatus;
+let env, mails, site, mailStatus, starts, startStatus;
 
 function d1() {
   const db = new DatabaseSync(":memory:"), dir = new URL("../migrations/", import.meta.url);
@@ -24,12 +25,13 @@ const jwk = { ...await crypto.subtle.exportKey("jwk", pair.publicKey), kid: "k1"
 
 beforeEach(() => {
   env = { DB: d1(), SITE_URL: "https://dipgod.com", API_URL: API, GITHUB_REPO: REPO, RESEND_API_KEY: "rk", ALERT_EMAIL: "me@example.com", MAIL_FROM: "x", RETRY_MS: 0 };
-  mails = []; mailStatus = 200;
+  mails = []; mailStatus = 200; starts = []; startStatus = 204;
   site = { as_of: "2026-12-23", px_as_of: "2026-12-23", macro_as_of: "2026-12-22" };
   globalThis.fetch = async (url, init) => {
     if (url.endsWith("/site_stats.json")) return site ? Response.json(site) : new Response("", { status: 503 });
     if (url.endsWith("/jwks")) return Response.json({ keys: [jwk] });
     if (url.endsWith("/signals_today.json")) return new Response("", { status: 500 });
+    if (url.startsWith("https://api.github.com/")) { starts.push({ url, init }); return new Response(null, { status: startStatus }); }
     if (url === "https://api.resend.com/emails") { if (mailStatus === 200) mails.push(JSON.parse(init.body)); return new Response("{}", { status: mailStatus }); }
     throw new Error("unexpected fetch " + url);
   };
@@ -113,4 +115,39 @@ test("only this repository's update workflow on main can report", async () => {
   assert.equal((await report(bad, {}, other.privateKey)).status, 401);
   assert.equal((await worker.fetch(new Request(API + "/ops/update", { method: "POST" }), env)).status, 401);
   assert.equal(mails.length, 0);
+});
+
+test("the update starts at its two times only, and a refused token is mailed once", async () => {
+  const at = (cron) => worker.scheduled({ cron }, env);
+  await at("17 22 * * *");
+  assert.equal(starts.length, 0, "nothing without a token");
+  env.GITHUB_DISPATCH_TOKEN = "t";
+  await at("17 22 * * *");
+  await at("47 2 * * *");
+  assert.equal(starts.length, 2);
+  assert.ok(starts[0].url.endsWith(REPO + "/actions/workflows/daily-update.yml/dispatches"));
+  assert.deepEqual(JSON.parse(starts[0].init.body), { ref: "main" });
+  await at("23 * * * *").catch(() => {});
+  assert.equal(starts.length, 2);
+  mails = [];
+  startStatus = 401;
+  await at("17 22 * * *");
+  await at("47 2 * * *");
+  assert.equal(starts.length, 4, "a refused token is not tried again");
+  assert.equal(mails.length, 1);
+  assert.match(mails[0].text, /401/);
+  startStatus = 503;
+  await at("17 22 * * *");
+  assert.equal(starts.length, 7, "GitHub trouble is tried three times");
+  startStatus = 204;
+  await at("47 2 * * *");
+  assert.match(mails[1].subject, /已恢复/);
+});
+
+test("the start times are the same everywhere", () => {
+  const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
+  for (const c of UPDATE_CRONS) {
+    assert.ok(read("../wrangler.jsonc").includes(`"${c}"`));
+    assert.ok(read("../../.github/workflows/daily-update.yml").includes(`- cron: '${c}'`));
+  }
 });

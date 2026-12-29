@@ -26,7 +26,7 @@
 - Yahoo 日线收盘后几小时 `close` 仍为 null：凡是读 Yahoo chart 结果都要先过 `yahoo.fill_pending_close`，否则晚一天。
 - 广度与筛选统一读 `data/raw/universe_long`（compact d/c/v），`universe_px` 仅作 4 只回退。
 - 个股序列按需加载 `site/data/px/{T}.js`（用 script 注入，避开 file:// 的 fetch 限制）。
-- 每日 06:17 和 10:47（北京，会排队延迟）由 GitHub Actions 跑 `update.sh` 并发布到 GitHub Pages；本机 WorkBuddy 定时任务已停用（2026-11-21 后未再运行）。
+- 每日 06:17 和 10:47（北京）由后端 Worker 准点触发（GitHub 自带定时常晚几小时，仅备用）GitHub Actions 跑 `update.sh` 并发布到 GitHub Pages；本机 WorkBuddy 定时任务已停用（2026-11-21 后未再运行）。
 - Reddit 每日快照存孤儿分支 `data-history`，不能只放 Actions 缓存（7 天未访问即清除，且无法重抓）。
 - 冻结的个股信号参数正本在 `pipeline/seed/signal_params.{json,js}`：`site/data/` 不进 git，`update.sh` 每次复制过去，不要在流水线里重算。
 - 下载必须校验内容再写缓存（`common.cached_get(valid=…)`）：FRED 会随机回 403 HTML，曾被当数据缓存。FRED 优先走官方 API（Secret `FRED_API_KEY`，绝不能进日志：用 `http_get(secret=…)`），网站 CSV 只作后备；网站 CSV 用 curl 默认 UA，换成浏览器 UA 会一直挂起。
