@@ -73,7 +73,7 @@ pipeline/
   patterns.py        形态识别（8 种）与历史表现 -> data/patterns.json
   recent_signals.py  每只标的近 21 个交易日内最近一次买卖信号 -> data/recent.json
   fetch_logos.py     下载公司图标与机构头像（手动运行，结果进 git）
-  build_landing.py   落地页用的小数据包：历史走势与买卖点、持仓、跌幅（约 20 KB），以及跑马灯的历史信号成绩 wins.js（约 1 KB）
+  build_landing.py   落地页用的小数据包：历史走势与买卖点、持仓、跌幅（约 20 KB），以及跑马灯的历史信号成绩 wins.js（约 7 KB，每条带一段走势）
   site_shell.py      公开页面共用的页头与页脚、功能清单 FEATURES；直接运行会更新 6 个手写页面
   content/           功能落地页文案 features.py 与文章 learn/*.md
   build_content.py   功能落地页 site/features/ 与文章 site/learn/，由 build_pages.py 调用
@@ -95,7 +95,7 @@ site/
   assets/site.js     公开页面共用：Features 菜单、语言与主题的应用、回到顶部
   assets/content.css content.js   功能落地页与文章的样式、图表悬停
   assets/landing.css 落地页样式
-  assets/modules.js  首页和功能页共用的模块：信号走势图 calls、战绩网格 wins（轮流刷新）、logo 墙 wall，元素写 data-mod 即可
+  assets/modules.js  首页和功能页共用的模块：信号走势图 calls（5 只自动轮播）、战绩网格 wins（带走势小图，轮流刷新）、logo 墙 wall，元素写 data-mod 即可
   assets/landing.js  落地页文案（8 种语言）、图表、各模块预览
   assets/zones.js    指标的过高 / 过低区间：阈值、名称、着色（落地页与工作台共用）
   assets/icons.js    Phosphor 实心图标 sprite（MIT 许可）

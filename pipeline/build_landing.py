@@ -80,9 +80,27 @@ def example(t, name, start):
             "c": [float(f"{v:.4g}") for v in c[a:a + SHOWN]], "m": [[i - a, side] for i, side in marks]}
 
 
+LEAD, LEG, TAIL = 10, 40, 4      # points drawn before a signal, up to the opposite one, and after it (modules.js: `trace`)
+
+
+def shape(c, i, j):
+    """The closes around the move from i to j as whole numbers from 0 (lowest) to 99 (highest). The two
+    signals always fall on the same points, so every small chart has its marks in the same places."""
+    out = []
+    for k in range(-LEAD, LEG + TAIL + 1):
+        x = i + (j - i) * k / LEG
+        if x > len(c) - 1:
+            break
+        a = int(max(x, 0))
+        b = min(a + 1, len(c) - 1)
+        out.append(c[a] + (c[b] - c[a]) * (max(x, 0) - a))
+    lo, hi = min(out), max(out)
+    return [round((v - lo) / ((hi - lo) or 1) * 99) for v in out]
+
+
 def wins(since="2020-01-01", names=150, buys=24, sells=12):
     """The best past signals of the largest companies for the running line: one per company and side,
-    measured to the next opposite signal, as [ticker, side, move %, from, to]. Two buys, then a sell."""
+    measured to the next opposite signal, as [ticker, side, move %, from, to, shape]. Two buys, then a sell."""
     rows = [s for s in load("screener")["stocks"] if {"sp500", "ndx"} & set(s.get("g") or [])]
     best = {"buy": [], "sell": []}
     for s in sorted(rows, key=lambda s: -(s.get("cap") or 0))[:names]:
@@ -91,9 +109,10 @@ def wins(since="2020-01-01", names=150, buys=24, sells=12):
         hits = signal_log.signals(s["t"], d, c) if len(c) > 600 else {"buy": [], "sell": []}
         for side, other in (("buy", "sell"), ("sell", "buy")):
             legs = [(i, next((j for j in hits[other] if j > i), None)) for i in hits[side] if d[i] >= since]
-            moves = [(c[j] / c[i] - 1, s["t"], d[i], d[j]) for i, j in legs if j]
+            moves = [(c[j] / c[i] - 1, s["t"], d[i], d[j], i, j) for i, j in legs if j]
             if moves:
-                best[side].append((max if side == "buy" else min)(moves))
+                *top, i, j = (max if side == "buy" else min)(moves)
+                best[side].append((*top, shape(c, i, j)))
     up = sorted(best["buy"], reverse=True)[:buys]
     held = {r[1] for r in up}
     down = [r for r in sorted(best["sell"]) if r[1] not in held][:sells]
@@ -102,7 +121,7 @@ def wins(since="2020-01-01", names=150, buys=24, sells=12):
         out.append(("buy", r))
         if i % 2 and i // 2 < len(down):
             out.append(("sell", down[i // 2]))
-    return [[t, side, round(m * 100), a, b] for side, (m, t, a, b) in out]
+    return [[t, side, round(m * 100), a, b, line] for side, (m, t, a, b, line) in out]
 
 
 UP = ("flag", "cup", "ihs", "dbot", "atri")
