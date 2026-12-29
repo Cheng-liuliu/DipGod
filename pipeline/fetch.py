@@ -203,6 +203,11 @@ def fetch_fred_all(rounds: int = FRED_ROUNDS, budget: float = FRED_BUDGET, pause
     return out + [failed(sid, path(sid), valid(sid), errs[sid]) for sid in todo]
 
 
+# Cboe uploads its files one by one around 02:10-02:20 UTC. A copy taken just before that must not
+# serve the 02:47 run, so these seven small files are reused for ten minutes at most.
+CBOE_MAX_AGE = 10 / 60
+
+
 def fetch_cboe(name: str):
     path = os.path.join(RAW, "cboe", f"{name}.csv")
     url = f"https://cdn.cboe.com/api/global/us_indices/daily_prices/{name}_History.csv"
@@ -210,7 +215,7 @@ def fetch_cboe(name: str):
     def valid(data):
         return csv_ok(data, b"DATE,")
     try:
-        cached_get(url, path, REFRESH, max_age=MAX_AGE, valid=valid)
+        cached_get(url, path, REFRESH, max_age=min(MAX_AGE, CBOE_MAX_AGE), valid=valid)
         return name, True
     except Exception as e:  # noqa: BLE001
         return failed(name, path, valid, e)

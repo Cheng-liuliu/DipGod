@@ -2,7 +2,8 @@
 
 The backend starts the daily update on time (api/src/trigger.js); GitHub's schedule is the
 backup and usually begins hours later. It is needed only when the site has not been rebuilt
-since the slot it was scheduled for. Any doubt (site unreachable, odd content) means yes.
+since the slot it was scheduled for, or when the second slot, which is there for Cboe's VIX and
+SPX, went by without them. Any doubt (site unreachable, odd content) means yes.
 
 Usage: python3 pipeline/backup_needed.py "17 22 * * *"   -> prints needed=true or needed=false
 """
@@ -20,26 +21,32 @@ def slot(cron, now):
     return t if t <= now else t - timedelta(days=1)
 
 
-def needed(cron, generated_at, now):
+CBOE_SLOT = "47 2 * * *"
+
+
+def needed(cron, site, now):
+    """site: the published site_stats.json"""
     try:
-        built = datetime.strptime(generated_at, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+        if cron == CBOE_SLOT and site["cboe_as_of"] < site["px_as_of"]:
+            return True
+        built = datetime.strptime(site["generated_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
         return built < slot(cron, now)
-    except (TypeError, ValueError, AttributeError):
+    except (TypeError, ValueError, KeyError):
         return True
 
 
 def main():
     now = datetime.now(timezone.utc)
-    site = (os.environ.get("SITE_URL") or "https://dipgod.com").rstrip("/")
+    url = (os.environ.get("SITE_URL") or "https://dipgod.com").rstrip("/")
     try:
         # the query string gets past the page cache
-        with urllib.request.urlopen(f"{site}/data/site_stats.json?t={int(now.timestamp())}", timeout=20) as r:
-            built = json.load(r).get("generated_at")
+        with urllib.request.urlopen(f"{url}/data/site_stats.json?t={int(now.timestamp())}", timeout=20) as r:
+            site = json.load(r)
     except Exception as e:  # noqa: BLE001
         print(f"site not readable: {e}", file=sys.stderr)
-        built = None
-    out = needed(sys.argv[1], built, now)
-    print(f"built {built}, slot {slot(sys.argv[1], now):%Y-%m-%dT%H:%MZ}", file=sys.stderr)
+        site = None
+    out = needed(sys.argv[1], site, now)
+    print(f"site {site}, slot {slot(sys.argv[1], now):%Y-%m-%dT%H:%MZ}", file=sys.stderr)
     print(f"needed={'true' if out else 'false'}")
 
 

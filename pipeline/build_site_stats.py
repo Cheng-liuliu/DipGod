@@ -45,6 +45,12 @@ def px_as_of(scr):
     return days[len(days) // 10] if days else None
 
 
+def cboe_as_of(cat):
+    """The older of Cboe's VIX and SPX: their files are not uploaded at the same moment."""
+    days = [i["latest"]["date"] for i in cat.get("indicators") or [] if i["id"] in ("vix", "spx")]
+    return min(days) if days else None
+
+
 def compute():
     cat = load("catalog")
     scr = load("screener")
@@ -64,6 +70,7 @@ def compute():
         "as_of": max(filter(None, [scr.get("as_of"), extra.get("as_of"),
                                    ev.get("as_of")]), default=None),
         "px_as_of": px_as_of(scr),           # read by the backend's hourly check (api/src/watch.js)
+        "cboe_as_of": cboe_as_of(cat),       # read by backup_needed.py
         "macro_as_of": macro_as_of(cat),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }

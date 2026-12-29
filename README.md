@@ -466,7 +466,7 @@ ADR 的股数与股价口径不同，算不出市值，不自动加入，除非�
   日志汇总分三类：`up to date` / `using an older copy` / `failed`，有沿用旧数据时在 Actions 运行页显示警告。
 - **自动更新**：GitHub Actions（`.github/workflows/daily-update.yml`）每天在云端跑两次 `update.sh`：
   22:17 UTC（北京 06:17）收盘后更新行情，02:47 UTC（北京 10:47）补上 Cboe 约 02:10–02:20 UTC 才发布的 VIX / SPX。
-  这两个时间由后端准点触发（`api/src/trigger.js`）；GitHub 自带的定时常晚几个小时，只作备用，网站在该时间之后已更新过就跳过（`pipeline/backup_needed.py`）。云端每次运行（定时、合并、手动）都只认 1 小时内的缓存，避免几小时前跑过一次就整轮跳过抓取。
+  这两个时间由后端准点触发（`api/src/trigger.js`）；GitHub 自带的定时常晚几个小时，只作备用，网站在该时间之后已更新过就跳过；02:47 那轮还要求 Cboe 的 VIX / SPX 已跟上股票日期（`pipeline/backup_needed.py`）。云端每次运行（定时、合并、手动）都只认 1 小时内的缓存（Cboe 只认 10 分钟，因为它的文件在 02:10–02:20 UTC 陆续更新），避免几小时前跑过一次就整轮跳过抓取。
   通过 `verify.py` 后发布到 GitHub Pages；任何一步失败都不发布，并发邮件通知（见「后端」的更新监控）。也可在 Actions 页手动触发（可选强制全量、只构建不发布）。
 - **缓存与历史**：`data/raw` 与 `site/data/px` 放在 Actions 缓存里做增量抓取，丢了只是下一次变慢。
   Reddit 每日快照**不能重抓**，所以另存在孤儿分支 `data-history` 的 `reddit/daily/`，每次运行前取回、运行后提交。
