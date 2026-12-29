@@ -427,7 +427,7 @@ def build(raw, days):
     with open(os.path.join(SITE, "data", "site_stats.json"), encoding="utf-8") as f:
         STATS.update({k: f"{v:,}" for k, v in json.load(f).items() if isinstance(v, int)})
     docs = {p: d for p, d in raw.items() if shell.translated(p)}
-    for name in ("index.html", "faq.html", "about.html"):
+    for name in ("index.html", "faq.html", "about.html", "terms.html"):
         with open(os.path.join(SITE, name), encoding="utf-8") as f:
             docs[name] = re.sub(r'(data-stat="(\w+)">)[^<]*', lambda m: m[1] + STATS.get(m[2], "—"), f.read())
     PAGES[:] = docs

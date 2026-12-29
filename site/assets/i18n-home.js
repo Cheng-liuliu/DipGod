@@ -1,7 +1,7 @@
 /* Copy of the homepage, one line per key. Read when the pages are built (pipeline/localize.py), not by visitors.
    {i} indicators and {n} instruments are filled from the data. */
 (function () {
-  var KEYS = ("hero.h hero.sub cta.signals st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h end.h cta.all res.h wt.h em.new top mac.h mac.sub mac.all").split(" ");
+  var KEYS = ("hero.h hero.sub cta.signals st.hold st.day al.h al.sub al.1 al.2 al.3 al.cta mod.h end.h cta.all res.h res.sub wt.h em.new top mac.h mac.sub mac.all").split(" ");
   window.DIPGOD_SITE_ADD(KEYS, {
     en: `Know when to buy and when to sell
 DipGod watches thousands of stocks and ETFs every trading day and marks good times to buy and sell right on the chart. Free.
@@ -17,7 +17,8 @@ Start a watchlist
 Insider trades, 13F holdings, sectors and more
 Don’t miss the next turn
 All signals
-Some of our calls
+Biggest moves after a signal
+Backtest since 2020. Best result per company, not typical.
 We scan {n} stocks and ETFs every trading day
 New signals
 Back to top
@@ -38,7 +39,8 @@ DipGod 每個交易日追蹤數千檔股票和 ETF，直接在走勢圖上標出
 內部人交易、13F 持股、板塊表現，一次看齊
 別錯過下一次轉折
 全部訊號
-我們抓到的一些買賣點
+訊號後漲跌幅最大的例子
+2020 年以來的歷史回測。每家公司只取最佳結果，並非一般表現。
 每個交易日掃描 {n} 檔股票和 ETF
 新訊號
 回到頂部
@@ -59,7 +61,8 @@ DipGod 每個交易日追蹤數千檔股票和 ETF，直接在走勢圖上標出
 インサイダー取引、13F、セクターまで
 次の転換点を逃さない
 すべてのシグナル
-これまでのシグナルの一例
+シグナル後の値動きが特に大きかった例
+2020年以降の過去データによる検証。各社の最良の結果で、平均的な成績ではありません。
 取引日ごとに {n} 銘柄をスキャン
 新しいシグナル
 トップへ戻る
@@ -80,7 +83,8 @@ DipGod은 거래일마다 수천 개의 주식과 ETF를 살펴 사기 좋은 �
 내부자 거래, 13F 보유 종목, 섹터까지
 다음 전환점을 놓치지 마세요
 모든 신호
-우리가 포착한 신호들
+신호 후 움직임이 가장 컸던 사례
+2020년 이후 과거 데이터로 검증한 결과입니다. 회사별 최고 결과이며 평균적인 성과가 아닙니다.
 거래일마다 주식과 ETF {n}개를 스캔합니다
 새 신호
 맨 위로
@@ -101,7 +105,8 @@ Watchlist anlegen
 Insiderkäufe, 13F-Depots, Sektoren und mehr
 Verpasse die nächste Wende nicht
 Alle Signale
-Einige unserer Signale
+Größte Kursbewegungen nach einem Signal
+Backtest seit 2020. Bestes Ergebnis je Unternehmen, nicht typisch.
 Wir scannen {n} Aktien und ETFs an jedem Handelstag
 Neue Signale
 Nach oben
@@ -122,7 +127,8 @@ Créer ma liste
 Transactions d'initiés, portefeuilles 13F, secteurs et plus
 Ne manquez pas le prochain retournement
 Tous les signaux
-Quelques-uns de nos signaux
+Les plus fortes variations après un signal
+Backtest depuis 2020. Meilleur résultat par entreprise, non représentatif.
 Nous scannons {n} actions et ETF chaque jour de bourse
 Nouveaux signaux
 Haut de page
@@ -143,7 +149,8 @@ Maak een watchlist
 Insidertransacties, 13F-posities, sectoren en meer
 Mis de volgende omslag niet
 Alle signalen
-Enkele van onze signalen
+Grootste koersbewegingen na een signaal
+Backtest sinds 2020. Beste resultaat per bedrijf, niet typisch.
 We scannen elke handelsdag {n} aandelen en ETF's
 Nieuwe signalen
 Naar boven
@@ -164,7 +171,8 @@ Crear mi lista
 Operaciones de directivos, carteras 13F, sectores y más
 No te pierdas el próximo giro
 Todas las señales
-Algunas de nuestras señales
+Los mayores movimientos tras una señal
+Backtest desde 2020. Mejor resultado de cada empresa, no es lo habitual.
 Escaneamos {n} acciones y ETF cada día de bolsa
 Nuevas señales
 Volver arriba

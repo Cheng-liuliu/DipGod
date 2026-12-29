@@ -37,6 +37,7 @@ FREQ = {"日": "Daily", "周": "Weekly", "月": "Monthly", "季": "Quarterly"}
 esc = html.escape
 
 HELP_DAY = "2026-12-25"       # last change to the FAQ and About pages
+TERMS_DAY = "2026-12-29"      # last change to the terms
 
 
 def load(name):
@@ -264,7 +265,7 @@ def main():
     hub(cat, cats)
 
     day = scr["as_of"]
-    urls = [("", day), ("app.html", day), ("faq.html", HELP_DAY), ("about.html", HELP_DAY), ("indicators/index.html", day)] + build_content.build() + build_tools.build() + urls
+    urls = [("", day), ("app.html", day), ("faq.html", HELP_DAY), ("about.html", HELP_DAY), ("terms.html", TERMS_DAY), ("indicators/index.html", day)] + build_content.build() + build_tools.build() + urls
     urls += localize.build(build_content.RAW, dict(urls))
     xml = "".join(f"<url><loc>{esc(SITE_URL)}/{esc(p)}</loc><lastmod>{d}</lastmod></url>\n" for p, d in urls)
     with open(os.path.join(SITE, "sitemap.xml"), "w", encoding="utf-8") as f:
