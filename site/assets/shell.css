@@ -172,8 +172,8 @@ body:not(.lp):not(.pg) { background: var(--frame); }
 :is(.sb-nav, .sb-foot) a.active { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
 
 /* the day of the data; folded away with the sidebar */
-.sb-date { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 0 11px; color: var(--muted); font-size: 13px; line-height: 1.5; white-space: nowrap; }
-.sb-date i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #00c104; }
+.sb-date { margin: 0 0 6px; padding: 0 11px; color: var(--muted); font-size: 13px; line-height: 1.5; white-space: nowrap; }
+.fresh { display: inline-block; width: 6px; height: 6px; margin-inline-start: 7px; border-radius: 50%; background: #00c104; vertical-align: 1px; }
 
 .shell-main {
   flex: 1;

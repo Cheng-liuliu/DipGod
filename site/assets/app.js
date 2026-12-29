@@ -238,12 +238,14 @@
     renderDate();
   }
 
-  /* the day of the data, and whether a newer one is on its way */
-  function renderDate() {
-    const d = (window.DIPGOD_STATS || {}).as_of || CAT.composite.as_of, el = $("#freshness");
-    el.innerHTML = `<span>${esc(shortDay(d))}${window.DIPGOD_MARKET_DAY.updating(d, new Date()) ? " · " + esc(t("data.soon")) : ""}</span><i aria-hidden="true"></i>`;
-    el.title = t("data.asof", { d: fullDay(d) });
+  /* the day of the data with a green dot, and for US prices whether a newer day is on its way; an
+     older year is written out, without the dot */
+  const dataDate = () => (window.DIPGOD_STATS || {}).as_of || CAT.composite.as_of;
+  function freshDay(d, us) {
+    const old = d.slice(0, 4) < dataDate().slice(0, 4);
+    return `<span title="${esc(t("data.asof", { d: fullDay(d) }))}">${esc(old ? fullDay(d) : shortDay(d))}${us && window.DIPGOD_MARKET_DAY.updating(d, new Date()) ? " · " + esc(t("data.soon")) : ""}${old ? "" : '<i class="fresh" aria-hidden="true"></i>'}</span>`;
   }
+  const renderDate = () => { $("#freshness").innerHTML = freshDay(dataDate(), true); };
   document.addEventListener("visibilitychange", () => { if (!document.hidden) renderDate(); });
 
   /* the file keeps daily points for recent years and monthly ones before that; long
@@ -1021,7 +1023,7 @@
     $("#sheetLogo").innerHTML = coin(ind.id, true);
     $("#sheetTitle").textContent = indName(ind);
     $("#sheetMeta").innerHTML =
-      `<span>${catMeta(ind.cat).name}</span><span>${t("freq." + ind.freq)}</span><span>${fullDay(ind.latest.date)}</span>`;
+      `<span>${catMeta(ind.cat).name}</span><span>${t("freq." + ind.freq)}</span>${freshDay(ind.latest.date)}`;
     const st = ind.latest;
 
     $("#sheetBody").innerHTML = `
@@ -1924,8 +1926,8 @@
     $("#sheetStar").innerHTML = "";
     $("#sheetLogo").innerHTML = flags(m, isFx, true);
     $("#sheetTitle").textContent = title;
-    $("#sheetMeta").innerHTML = "<span>" + esc(m.symbol) + "</span><span>" + esc(fullDay(m.date)) + "</span>" +
-      (isFx ? "" : "<span>" + (m.above200 ? t("global.above") : t("global.below")) + "</span>");
+    $("#sheetMeta").innerHTML = "<span>" + esc(m.symbol) + "</span>" +
+      (isFx ? "" : "<span>" + (m.above200 ? t("global.above") : t("global.below")) + "</span>") + freshDay(m.date);
     const dec = isFx ? fxDec(m) : (m.px >= 1000 ? 0 : 2);
     $("#sheetBody").innerHTML =
       sheetTop({ val: nf(m.px, dec), ranges: "mkt-ranges",
@@ -2502,7 +2504,7 @@
     $("#sheetStar").innerHTML = window.DIPGOD_ACCOUNT.star(s.t);
     $("#sheetLogo").innerHTML = logo(s.t, true);
     $("#sheetTitle").textContent = s.t + " · " + s.n;
-    $("#sheetMeta").innerHTML = "<span>" + esc(sectorName(s.s)) + "</span><span>" + esc(fullDay(SCR.as_of)) + "</span>";
+    $("#sheetMeta").innerHTML = "<span>" + esc(sectorName(s.s)) + "</span>" + freshDay(SCR.as_of, true);
 
     const sig = lastSignal(s), chg = [["1D", s.chg, 2], ["1M", s.r1m, 1], ["3M", s.r3m, 1], ["1Y", s.r12m, 1]];
     $("#sheetBody").innerHTML =
