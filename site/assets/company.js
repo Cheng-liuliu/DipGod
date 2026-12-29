@@ -30,7 +30,7 @@
     const D = window.DIPGOD_INSIDERS, sectors = Array.from(new Set(A().rows().filter((r) => D.win.y[r.t]).map((r) => r.s))).filter(Boolean).sort();
     host.innerHTML = `<div class="two-col"><section><div class="block-head"><h2>${esc(t("ins.big"))}</h2></div><div class="table-wrap" id="ins-big"></div></section>
       <section><div class="block-head"><h2>${esc(t("ins.share"))}</h2></div><div class="chart-box" id="ins-share"></div></section></div>
-      <section class="card-block"><div class="block-head"><div class="seg-tabs" id="ins-side"></div><div class="ranges" id="ins-win"></div></div>
+      <section class="card-block"><div class="scr-toolbar"><div class="seg-tabs" id="ins-side"></div><div class="ranges" id="ins-win"></div></div>
       <div class="scr-toolbar"><label class="scr-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input type="search" id="ins-q" autocomplete="off" placeholder="${esc(t("scr.search"))}" aria-label="${esc(t("scr.search"))}" value="${esc(S.q)}"></label>
         <div class="filer-sort"><select id="ins-sector" aria-label="${esc(t("ins.sectors"))}"><option value="">${esc(t("ins.sectors"))}</option>${sectors.map((x) => `<option value="${esc(x)}"${x === S.sector ? " selected" : ""}>${esc(A().sectorName(x))}</option>`).join("")}</select>
           <select id="ins-people" aria-label="${esc(t("ins.people"))}">${[1, 2, 3, 5].map((n) => `<option value="${n}"${n === S.people ? " selected" : ""}>${esc(n === 1 ? t("ins.any") : t("ins.n", { n: n }))}</option>`).join("")}</select>
@@ -130,7 +130,7 @@
     if (!host || !has.length) return;
     const p = has.includes(per) ? per : has[0], rows = d[p], back = p === "a" ? 1 : 4;
     const sets = [["fin.rev", 1], ["fin.net", 2], ["fin.fcf", 3]].filter((x) => rows.filter((r) => r[x[1]] != null).length > 1);
-    host.innerHTML = `<div class="block-head"><h2>${esc(t("fin.title"))}</h2>${has.length > 1 ? `<div class="seg-tabs mini" id="fin-per">${has.map((k) => `<button type="button" class="${k === p ? "active" : ""}" aria-pressed="${k === p}" data-p="${k}">${esc(t("fin." + k))}</button>`).join("")}</div>` : ""}</div>
+    host.innerHTML = `<div class="block-head"><h2>${esc(t("fin.title"))}</h2></div>${has.length > 1 ? `<div class="panel-bar"><div class="seg-tabs mini" id="fin-per">${has.map((k) => `<button type="button" class="${k === p ? "active" : ""}" aria-pressed="${k === p}" data-p="${k}">${esc(t("fin." + k))}</button>`).join("")}</div>` : ""}</div>
       <div class="fin-grid" data-n="${sets.length}">${sets.map(([k, i]) => {
         const n = rows.length - 1, g = growth(rows[n][i], n >= back ? rows[n - back][i] : null);
         return `<section><h3>${esc(t(k))}</h3><p><b>${cash(rows[n][i], d.cur)}</b> <span class="${cls(g)}">${g == null ? "" : pctS(g, 1)}</span></p><div class="chart-box" data-i="${i}"></div></section>`;

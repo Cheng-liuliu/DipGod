@@ -83,26 +83,26 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
     <main class="wrap" id="main">
 
-  <div class="view" id="view-overview" data-title="comp.name">
+  <div class="view" id="view-overview" data-title="nav.overview">
+    <div class="block-head band"><h2 data-i18n="comp.name">Composite bull/bear index</h2></div>
     <section class="ov-top">
       <div class="ov-gauge">
         <div id="gauge"></div>
       </div>
       <div class="ov-chart">
-        <div class="hist-bar">
-          <div class="hist" id="hist"></div>
-          <div class="ranges" id="comp-ranges"></div>
-        </div>
+        <div class="panel-bar"><div class="hist" id="hist"></div><div class="ranges" id="comp-ranges"></div></div>
         <div class="chart-box" id="comp-chart"></div>
       </div>
     </section>
     <div class="cells" id="subs"></div>
+    <div class="block-head band"><h2 data-i18n="ov.markets">Key markets</h2><a class="more-link" href="#/indicators" data-i18n="nav.indicators">Indicators</a></div>
     <div class="cells cells-top" id="snapshot"></div>
+    <div class="block-head band"><h2 id="breadth-t"></h2></div>
     <div class="cells" id="breadth"></div>
 
-    <div class="two-col">
+    <div class="two-col c3-2">
       <section>
-        <div class="block-head"><h2 data-i18n="scr.title">Signals</h2><a class="more-link" href="#/screener" data-i18n="scr.tab.all">All signals</a></div>
+        <div class="block-head"><h2 data-i18n="scr.title">Signals</h2><span class="sig-n" id="ov-sig-n"></span><a class="more-link" href="#/screener" data-i18n="scr.tab.all">All signals</a></div>
         <div class="table-wrap" id="ov-signals"></div>
       </section>
       <section>
@@ -110,11 +110,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <div class="table-wrap" id="movers"></div>
       </section>
     </div>
-    <div class="three-col">
-      <section>
-        <div class="block-head"><h2 data-i18n="ov.dist">One-day moves, all stocks</h2></div>
-        <div id="ov-dist"></div>
-      </section>
+    <div class="three-col c2-2-1">
       <section>
         <div class="block-head"><h2><a href="#/sectors" data-i18n="sectors.title">Sector rotation</a></h2></div>
         <div id="ov-sectors"></div>
@@ -122,6 +118,10 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
       <section>
         <div class="block-head"><h2><a href="#/global" data-i18n="global.title">Global markets</a></h2></div>
         <div id="ov-global"></div>
+      </section>
+      <section>
+        <div class="block-head"><h2 data-i18n="ov.dist">One-day moves, all stocks</h2></div>
+        <div id="ov-dist"></div>
       </section>
     </div>
   </div>
@@ -136,7 +136,8 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
   <div class="view" id="view-sectors" data-title="sectors.title" hidden>
     <section class="card-block">
-      <div class="block-head"><h2 class="who" id="sec-name"></h2><div class="ranges" id="sec-ranges"></div></div>
+      <div class="block-head"><h2 class="who" id="sec-name"></h2></div>
+      <div class="panel-bar on-chart"><div class="ranges" id="sec-ranges"></div></div>
       <div class="chart-box" id="sec-chart"></div>
     </section>
     <section class="card-block">
@@ -156,15 +157,14 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   </div>
 
   <div class="view" id="view-crypto" data-title="crypto.title" hidden>
-    <section class="card-block" id="fng-panel" hidden>
-      <div class="block-head"><h2 data-i18n="crypto.fng">Fear &amp; Greed Index</h2></div>
-      <div class="fng-grid">
-        <div id="fng-gauge"></div>
-        <div id="fng-regimes"></div>
-      </div>
-      <div class="ranges" id="fng-ranges"></div>
-      <div class="chart-box" id="fng-chart"></div>
-    </section>
+    <div id="fng-panel" hidden>
+      <div class="block-head band"><h2 data-i18n="crypto.fng">Fear &amp; Greed Index</h2></div>
+      <section class="ov-top">
+        <div class="ov-gauge"><div id="fng-gauge"></div></div>
+        <div class="ov-chart"><div class="panel-bar on-chart"><div class="ranges" id="fng-ranges"></div></div><div class="chart-box" id="fng-chart"></div></div>
+      </section>
+    </div>
+    <div class="block-head band"><h2 data-i18n="nav.indicators">Indicators</h2></div>
     <div class="grid" id="crypto-grid"></div>
   </div>
 
@@ -188,11 +188,9 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 
   <div class="view" id="view-screener" data-title="scr.title" hidden>
     <section class="card-block">
-      <div class="block-head">
+      <div class="scr-toolbar">
         <div class="seg-tabs" id="scr-tabs"></div>
-        <div class="scr-actions">
-          <div class="ranges" id="scr-window"></div>
-        </div>
+        <div class="ranges" id="scr-window"></div>
       </div>
       <div class="scr-toolbar">
         <div class="scr-left">

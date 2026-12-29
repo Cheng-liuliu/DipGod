@@ -225,7 +225,7 @@
          ${subs[k].parts.map((p) => {
            const name = esc(indName(BY_ID[p.id] || { id: p.id, name: p.id }));
            return `<button class="part" data-ind="${p.id}" title="${name}"><span>${name}</span>
-             <i><u style="inset-inline-start:${Math.min(98, p.score)}%;background:${BANDS[zoneIdx(p.score)]}"></u></i><b>${p.score.toFixed(0)}</b></button>`;
+             <i><u style="width:${p.score}%;background:${BANDS[zoneIdx(p.score)]}"></u></i><b>${p.score.toFixed(0)}</b></button>`;
          }).join("")}
        </div>`).join("");
 
@@ -250,7 +250,9 @@
 
   /* the file keeps daily points for recent years and monthly ones before that; long
      ranges use one resolution throughout, or the recent years look falsely volatile */
-  const monthly = (pts) => pts.filter((p, i) => !pts[i + 1] || pts[i + 1][0].slice(0, 7) !== p[0].slice(0, 7));
+  const lastOf = (key) => (pts) => pts.filter((p, i) => !pts[i + 1] || key(pts[i + 1][0]) !== key(p[0]));
+  const monthly = lastOf((d) => d.slice(0, 7));
+  const weekly = lastOf((d) => Math.floor((Date.parse(d + "T00:00:00Z") / 864e5 + 3) / 7));      // Monday to Sunday
 
   let compRange = "5Y";
   function renderCompChart() {
@@ -263,9 +265,17 @@
       b.addEventListener("click", () => { compRange = b.dataset.k; renderCompChart(); });
     });
     const pts = filterRange(comp.series, compRange);
-    drawChart($("#comp-chart"), compRange === "1Y" ? pts : monthly(pts),
+    drawChart($("#comp-chart"), compRange === "1Y" ? pts : compRange === "5Y" ? weekly(pts) : monthly(pts),
       { id: "composite", name: t("comp.name"), dec: 0 },
-      { height: 236, lo: 0, hi: 100, lineColor: "neutral", zones: ZN.of("composite") });
+      { height: 264, lo: 0, hi: 100, lineColor: "neutral", zones: ZN.of("composite") });
+  }
+
+  /* the area under a line fades out towards the axis */
+  let fadeN = 0;
+  function fade(d, color, top) {
+    const id = "fd" + (++fadeN);
+    return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="${top}"/>` +
+      `<stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient><path d="${d}" fill="url(#${id})"/>`;
   }
 
   /* ---------------------------------------------------------------- sparkline */
@@ -284,8 +294,9 @@
     const color = ind.tone > 0 ? C.bull : ind.tone < 0 ? C.bear : C.legend;
     const z = ZN.paint(ind.zones || [], { d: d, Y: y, x0: p, x1: W - p, top: 0, bottom: H, spark: true });
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${z.under}
-      ${ind.tone ? `<path d="${d}L${W - p},${H} L${p},${H} Z" fill="${color}" opacity=".12"/>` : ""}
+      ${(ind.zones || []).length ? "" : fade(`${d}L${W - p},${H} L${p},${H} Z`, color, ind.tone ? ".26" : ".12")}
       <path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${z.over}
+      <path d="M${x(vals.length - 1).toFixed(1)},${y(vals[vals.length - 1]).toFixed(1)}h.01" fill="none" stroke="${color}" stroke-width="4.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
     </svg>`;
   }
 
@@ -538,7 +549,8 @@
       arr.forEach((v, i) => { if (v == null) { on = false; return; } q += (on ? "L" : "M") + X(i).toFixed(1) + "," + y(v).toFixed(1); on = true; });
       return q;
     };
-    if (!cmpInd && !zones.length) s += `<path d="${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z" fill="${color}" fill-opacity="${ind.tone && opts.lineColor !== "neutral" ? ".1" : ".05"}"/>`;
+    if (!cmpInd && !zones.length) s += fade(`${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z`, color, ind.tone && opts.lineColor !== "neutral" ? ".2" : ".12");
+    else if (!cmpInd) s += fade(`${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z`, color, ".09");
 
     if (cmpInd) {
       const cd = pathOf(cvals, CY);
@@ -1033,7 +1045,7 @@
         <div><div class="stat-k">${t("modal.pctlN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.pct_5y == null ? "—" : st.pct_5y.toFixed(0) + "%"}</div></div>
         <div><div class="stat-k">${t("modal.zN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.z_5y == null ? "—" : st.z_5y.toFixed(2)}</div></div>
         <div><div class="stat-k">${t("modal.rangeN", { y: st.pct_window || 5 })}</div><div class="stat-v">${fmtValue(ind, st.min_5y)} – ${fmtValue(ind, st.max_5y)}</div></div>
-        <div><div class="stat-k">${t("modal.start")}</div><div class="stat-v">${ind.range[0]}</div></div>
+        <div><div class="stat-k">${t("modal.start")}</div><div class="stat-v">${fullDay(ind.range[0])}</div></div>
       </div>
       <div id="ind-after"></div><div id="ind-runs"></div><div id="ind-near"></div>`;
 
@@ -1063,7 +1075,7 @@
 
   /* ---- under an indicator's chart: what the market did after past readings (pipeline/readings.py) */
   const marketOf = (ind) => (ind.cat === "crypto" ? { "zh-TW": "比特幣", ja: "ビットコイン", ko: "비트코인" }[loc] || "Bitcoin" : loc === "zh-TW" ? "標普 500" : "S&P 500");
-  const block = (title, body, side) => '<div class="block-head"><h2>' + esc(title) + "</h2>" + (side || "") + '</div><div class="table-wrap">' + body + "</div>";
+  const block = (title, body, bar) => '<div class="block-head"><h2>' + esc(title) + "</h2></div>" + (bar ? '<div class="panel-bar">' + bar + "</div>" : "") + '<div class="table-wrap">' + body + "</div>";
   const heads = (list) => "<thead><tr>" + list.map((h) => "<th>" + esc(h) + "</th>").join("") + "</tr></thead>";
 
   function paintAfter(ind, a) {
@@ -1315,20 +1327,18 @@
     $("#breadth").innerHTML =
       statCell(t("ov.up"), num(up), pc(up), share(up), "var(--bull-fill)") + statCell(t("ov.down"), num(down), pc(down), share(down), "var(--bear-fill)") +
       statCell(t("ov.above"), (above / SCR.breadth.aged * 100).toFixed(0) + "%", num(above), above / SCR.breadth.aged * 100) + statCell(t("ov.high"), num(high), pc(high), share(high)) +
-      statCell(t("ov.low"), num(low), pc(low), share(low)) +
-      `<a class="cell" href="#/screener"><span class="cell-k">${t("scr.title")}</span><span class="cell-v"><b class="up">${buys}</b><small>${t("scr.buy")}</small></span>
-        <span class="cell-v"><b class="down">${sells}</b><small>${t("scr.sell")}</small></span></a>`;
+      statCell(t("ov.low"), num(low), pc(low), share(low));
+    $("#breadth-t").textContent = catMeta("breadth").name;
+    $("#ov-sig-n").innerHTML = `<b class="up">${buys}</b> ${t("scr.buy")}<b class="down">${sells}</b> ${t("scr.sell")}`;
 
-    // one-point bins; everything past five points either way shares the end bars
+    // one-point steps; everything past five points either way shares the end rows
     const bins = new Array(12).fill(0);
     all.forEach((s) => { if (s.chg != null) bins[Math.max(0, Math.min(11, Math.floor(s.chg) + 6))]++; });
-    const W = 420, H = 312, top = 18, base = H - 20, mx = Math.max(...bins), w = W / 12, C = chartInk();
-    $("#ov-dist").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("ov.dist"))}">` + bins.map((k, i) => {
-      const h = k / mx * (base - top), x = i * w;
-      return `<rect x="${(x + 1).toFixed(1)}" y="${(base - h).toFixed(1)}" width="${(w - 2).toFixed(1)}" height="${h.toFixed(1)}" fill="${i < 6 ? C.bear : C.bull}"/>` +
-        `<text x="${(x + w / 2).toFixed(1)}" y="${(base - h - 5).toFixed(1)}" text-anchor="middle" font-size="12" fill="${C.legend}">${k}</text>`;
-    }).join("") + [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((v, i) =>
-      `<text x="${((i + 1) * w).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="12" fill="${C.axis}">${v > 0 ? "+" : ""}${v}${v ? "%" : ""}</text>`).join("") + "</svg>";
+    const mx = Math.max(...bins), step = (i) => {
+      const lo = i - 6;
+      return i === 11 ? "> +5%" : i === 0 ? "< −5%" : lo >= 0 ? `+${lo} – ${lo + 1}%` : `−${-lo - 1} – ${-lo}%`;
+    };
+    $("#ov-dist").innerHTML = bins.map((k, i) => `<div class="${i < 6 ? "dn" : "up"}"><span>${step(i)}</span><i><u style="width:${(k / mx * 100).toFixed(1)}%"></u></i><b>${num(k)}</b></div>`).reverse().join("");
   }
 
   /* sectors and indices side by side on one colour scale */
@@ -1346,13 +1356,14 @@
   function renderTopSignals() {
     renderHeatStrips();
     if (!SCR) return;
-    renderBreadth(signalsOf("buy", 1).length, signalsOf("sell", 1).length);
-    const rows = signalsOf("buy", 5).slice(0, 5).concat(signalsOf("sell", 5).slice(0, 5));
+    const buys = signalsOf("buy", 5), sells = signalsOf("sell", 5), rows = buys.slice(0, 5).concat(sells.slice(0, 5));
+    renderBreadth(buys.length, sells.length);
     $("#ov-signals").innerHTML = rows.length ? '<table class="scr scr-top"><thead><tr><th>' + t("scr.col.stock") + "</th><th>" +
-      t("scr.col.signal") + '</th><th class="c-w">' + t("sig.date") + "</th><th>" + t("scr.col.price") + "</th><th>" + t("scr.col.chg") + "</th></tr></thead><tbody>" +
+      t("scr.col.signal") + '</th><th class="c-w">' + t("sig.date") + "</th><th>" + t("scr.col.price") + "</th><th>" + t("scr.col.chg") + '</th><th class="c-y">1Y</th><th class="c-s"></th></tr></thead><tbody>' +
       rows.map((r) => '<tr tabindex="0" data-t="' + r.s.t + '"><td>' + stockCell(r.s) + "</td><td>" +
         sigBadge(r.sig.kind) + '</td><td class="c-w muted">' + shortDay(r.sig.d) + "</td><td>" + nf(r.s.px, 2) +
-        '</td><td class="' + clsOf(r.s.chg) + '">' + pctS(r.s.chg, 2) + "</td></tr>").join("") + "</tbody></table>"
+        '</td><td class="' + clsOf(r.s.chg) + '">' + pctS(r.s.chg, 2) + '</td><td class="c-y ' + clsOf(r.s.r12m) + '">' + pctS(r.s.r12m, 0) + '</td><td class="scr-spark c-s">' +
+        sparkline(r.s.spark, { tone: sparkTone(r.s.spark) }) + "</td></tr>").join("") + "</tbody></table>"
       : '<p class="note">' + t("scr.empty") + "</p>";
     $("#ov-signals").querySelectorAll("tr[data-t]").forEach((tr) => {
       tr.addEventListener("click", () => openStockModal(SCR_ROWS.find((x) => x.t === tr.dataset.t)));
@@ -1454,9 +1465,10 @@
     pts.forEach((p) => {
       const col = p.x >= 0 ? (p.y >= 0 ? K.bull : K.warn) : (p.y >= 0 ? K.alt : K.bear);
       const tr = trailOf(p.s);
+      svg += "<g>";
       if (tr.length > 1) {
         const d = tr.map((q, i) => `${i ? "L" : "M"}${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join("");
-        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.8" opacity=".45"/>`;
+        svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
       }
       const px = X(p.x), py = Y(p.y), flip = px > W - 60;
       let ly = py + 4;
@@ -1465,7 +1477,7 @@
       }
       placed.push([px, ly]);
       svg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${col}"><title>${esc(sectorName(p.s.name))}</title></circle>`;
-      svg += `<text x="${(px + (flip ? -8 : 8)).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${flip ? "end" : "start"}" font-size="12" fill="${K.legend}">${p.s.etf}</text>`;
+      svg += `<text x="${(px + (flip ? -8 : 8)).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${flip ? "end" : "start"}" font-size="12" font-weight="500" fill="${K.legend}">${p.s.etf}</text></g>`;
     });
     svg += "</svg>";
     $("#sec-rrg").innerHTML = svg;
@@ -1639,10 +1651,11 @@
       <div class="two-col card-block">
         <section>
           <div class="block-head"><h2>${t("holdings.top")}</h2></div>
-          <div class="table-wrap"><table class="data"><tbody id="filer-tops"></tbody></table></div>
+          <div class="table-wrap"><table class="data"><thead><tr><th>${esc(t("scr.col.stock"))}</th><th>${esc(t("holdings.value"))}</th><th>%</th></tr></thead><tbody id="filer-tops"></tbody></table></div>
         </section>
         ${f.changes.length ? `<section>
-          <div class="block-head"><h2>${t("holdings.changes")}</h2><div class="seg-tabs mini" id="filer-acts">${[""].concat(["new", "add", "trim", "exit"].filter((k) => f.changes.some((c) => c.action === k))).map((k) =>
+          <div class="block-head"><h2>${t("holdings.changes")}</h2></div>
+          <div class="panel-bar"><div class="seg-tabs mini" id="filer-acts">${[""].concat(["new", "add", "trim", "exit"].filter((k) => f.changes.some((c) => c.action === k))).map((k) =>
             `<button type="button" class="${k ? "" : "active"}" data-act="${k}">${esc(t(k ? "holdings." + k : "h.all"))}</button>`).join("")}</div></div>
           <div class="table-wrap"><table class="data"><tbody id="filer-changes"></tbody></table></div>
         </section>` : ""}
@@ -2048,29 +2061,12 @@
       { height: 300, lo: 0, hi: 100, lineColor: "neutral", zones: ZN.of("crypto_fng"), comparePts: bpts, compareInd: btcInd });
   }
 
-  /* parts of one whole: a ring and its key, whole percentages that add up to 100 */
-  function donutSVG(parts, label) {
-    const sum = parts.reduce((a, p) => a + p.v, 0) || 1, pc = parts.map((p) => p.v / sum * 100), n = pc.map(Math.floor);
-    pc.map((v, i) => [v - n[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - n.reduce((a, b) => a + b, 0)).forEach((x) => { n[x[1]]++; });
-    const r = 62, C = 2 * Math.PI * r, on = parts.findIndex((p) => p.on);
-    let at = 0;
-    const ring = parts.map((p, i) => {
-      const len = pc[i] / 100 * C, seg = `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${p.c}" stroke-width="${p.on ? 24 : 18}" stroke-dasharray="${Math.max(1, len - 2).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-at).toFixed(2)}" transform="rotate(-90 80 80)"><title>${esc(p.n)} ${n[i]}%</title></circle>`;
-      at += len;
-      return seg;
-    }).join("");
-    return `<svg class="donut" viewBox="0 0 160 160" role="img" aria-label="${esc(label)}">${ring}` +
-      (on < 0 ? "" : `<text x="80" y="88" text-anchor="middle" class="donut-n">${n[on]}%</text>`) + '</svg><ul class="donut-key">' +
-      parts.map((p, i) => `<li${p.on ? ' class="on"' : ""}><i style="background:${p.c}"></i><span>${esc(p.n)}</span><b>${n[i]}%</b></li>`).join("") + "</ul>";
-  }
   function renderFng() {
     const host = $("#fng-panel");
     if (!CRYPTO || !host) return;
     host.hidden = false;
     const now = CRYPTO.latest.value, key = fngKey(now);
     $("#fng-gauge").innerHTML = gaugeSVG(now, FNG_BANDS, t("fng." + key), t("crypto.fng"));
-    $("#fng-regimes").innerHTML = `<h3>${t("fng.share", { y: CRYPTO.fng_series[0][0].slice(0, 4) })}</h3><div class="donut-row">` +
-      donutSVG(CRYPTO.regimes.map((r, i) => ({ v: r.pct, c: `var(--z${i})`, n: t("fng." + r.key), on: r.key === key })), t("fng.share", { y: CRYPTO.fng_series[0][0].slice(0, 4) })) + "</div>";
     const rb = $("#fng-ranges");
     rb.innerHTML = FNG_RANGES.map((r) =>
       '<button class="range-btn' + (r[0] === fngRange ? " active" : "") +

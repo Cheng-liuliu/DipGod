@@ -23,7 +23,7 @@
   --s5: 20px;
   --s6: 24px;
   --s7: 32px;
-  --pad: 24px;            /* page gutter: section rules run through it to the panel edge */
+  --pad: 20px;            /* page gutter: section rules run through it to the panel edge */
 
   /* radius */
   --r-xs: 2px;
@@ -248,7 +248,7 @@ html[data-theme="dark"] :is(.cmd-q, .cmd-list) { border: 1px solid var(--line); 
 
 
 .block-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 32px; margin-bottom: var(--s2); }
-.block-head h2 { font-size: 16px; font-weight: 600; }
+.block-head h2 { font-size: 15px; font-weight: 600; }
 .more-link { font-size: var(--t-base); color: var(--muted); }
 .more-link:hover { color: var(--ink); }
 

@@ -23,7 +23,6 @@
     "theme.system": "System", "theme.light": "Light", "theme.dark": "Dark",
     "u.yr": "{n} yr", "u.d": "{n} d",
     "notes.more": "How it is built, and its limits",
-    "fng.share": "Share of days since {y}",
     "research.seasonNote": "Average S&P 500 return by month, with the share of years that rose. Price only.",
     "research.recover": "Recovery", "research.days": "Fall lasted",
     "col.name": "Name", "col.last": "Last", "col.ma200": "200-day average", "col.above": "Above", "col.below": "Below",
@@ -183,7 +182,6 @@
     "u.yr": "{n} 年",
     "u.d": "{n} 天",
     "notes.more": "構造方式與局限",
-    "fng.share": "{y} 年以來的天數占比",
     "research.seasonNote": "標普 500 各月平均漲跌幅，下方為上漲年份占比。價格指數，不含股息。",
     "col.name": "名稱",
     "col.last": "現值",
@@ -224,7 +222,7 @@
     "theme.system theme.light theme.dark u.yr u.d notes.more " +
     "col.name col.last col.ma200 col.above col.below " +
     "sectors.title sectors.sector sectors.vs sectors.breadth sectors.rrg sectors.rrgNote sectors.leading sectors.weakening sectors.lagging sectors.improving sectors.map sectors.mapNote " +
-    "crypto.title crypto.fng fng.extreme_fear fng.fear fng.neutral fng.greed fng.extreme_greed fng.share " +
+    "crypto.title crypto.fng fng.extreme_fear fng.fear fng.neutral fng.greed fng.extreme_greed " +
     "global.title global.market global.trend global.fx global.rate global.above global.below global.note " +
     "holdings.title holdings.quarter holdings.value holdings.positions holdings.top holdings.changes holdings.mix holdings.note holdings.new holdings.add holdings.trim holdings.exit holdings.dist holdings.trend " +
     "research.title research.base research.dd research.season research.seasonNote research.bucket research.peak research.trough research.depth research.days research.recover " +
@@ -239,7 +237,7 @@
 システム|ライト|ダーク|{n}年|{n}日|算出方法と限界
 名称|直近値|200日平均|上|下
 セクターローテーション|セクター|S&P比 3M|200日線を上回る銘柄|相対ローテーション（RRG）|横軸：S&P 500に対する3か月超過リターン。縦軸：1か月超過リターン。|先行|鈍化|遅行|改善|規模と1か月リターン|面積は構成銘柄数、色は1か月リターン。
-暗号資産|恐怖・強欲指数|極度の恐怖|恐怖|中立|強欲|極度の強欲|{y}年以降の日数の割合
+暗号資産|恐怖・強欲指数|極度の恐怖|恐怖|中立|強欲|極度の強欲
 世界の市場|市場|推移|為替|レート|200日平均を上回る|200日平均を下回る|現地通貨建て、配当を含まない価格指数。
 機関投資家の保有（13F）|四半期|評価額|銘柄数|上位10銘柄|四半期の変化|業種構成|13Fは米国株の買い持ちのみが対象で、空売り、オプション、海外株は含みません。約45日遅れで公表されます。|新規|買い増し|削減|売却|保有の内訳|保有額の推移
 過去の基準率|条件別の基準率|下落の記録|季節性|S&P 500の月別平均リターンと、上昇した年の割合。配当は含みません。|区間|高値|安値|下落率|下落期間|回復期間
@@ -252,7 +250,7 @@
 시스템|라이트|다크|{n}년|{n}일|산출 방식과 한계
 이름|현재 값|200일 평균|위|아래
 섹터 로테이션|섹터|S&P 대비 3M|200일선 위 종목|상대 로테이션(RRG)|가로축: S&P 500 대비 3개월 초과수익. 세로축: 1개월 초과수익.|선도|약화|부진|개선|규모와 1개월 수익률|면적은 구성 종목 수, 색은 1개월 수익률입니다.
-암호화폐|공포·탐욕 지수|극단적 공포|공포|중립|탐욕|극단적 탐욕|{y}년 이후 일수 비중
+암호화폐|공포·탐욕 지수|극단적 공포|공포|중립|탐욕|극단적 탐욕
 글로벌 시장|시장|추이|환율|환율|200일 평균 위|200일 평균 아래|현지 통화 기준, 배당을 제외한 가격 지수입니다.
 기관 보유 종목(13F)|분기|평가액|종목 수|상위 10개 종목|분기 변동|업종 구성|13F는 미국 주식 매수 포지션만 포함하며 공매도, 옵션, 해외 주식은 빠져 있습니다. 약 45일 늦게 공개됩니다.|신규|확대|축소|청산|보유 분포|보유액 추이
 과거 기준율|조건별 기준율|하락 기록|계절성|S&P 500의 월별 평균 수익률과 상승한 해의 비율입니다. 배당은 제외됩니다.|구간|고점|저점|하락폭|하락 기간|회복 기간
@@ -265,7 +263,7 @@ Zusammengesetzter Bullen-/Bären-Index|Stärkster Teil: {best} ({bv}). Schwächs
 System|Hell|Dunkel|{n} J.|{n} T.|Berechnung und Grenzen
 Name|Aktuell|200-Tage-Schnitt|Darüber|Darunter
 Sektorrotation|Sektor|ggü. S&P 3M|Titel über 200 Tagen|Relative Rotation (RRG)|Waagerecht: Mehrrendite zum S&P 500 über 3 Monate. Senkrecht: über 1 Monat.|Führend|Nachlassend|Zurückliegend|Aufholend|Größe und 1-Monats-Rendite|Fläche: Zahl der Titel. Farbe: Rendite über 1 Monat.
-Krypto|Fear-&-Greed-Index|Extreme Angst|Angst|Neutral|Gier|Extreme Gier|Anteil der Tage seit {y}
+Krypto|Fear-&-Greed-Index|Extreme Angst|Angst|Neutral|Gier|Extreme Gier
 Weltmärkte|Markt|Verlauf|Währungen|Kurs|Über dem 200-Tage-Schnitt|Unter dem 200-Tage-Schnitt|Kursindizes in Landeswährung, ohne Dividenden.
 Institutionelle Bestände (13F)|Quartal|Wert|Positionen|Top 10|Änderungen im Quartal|Sektoren|13F umfasst nur US-Aktien im Bestand, keine Leerverkäufe, Optionen oder Auslandstitel, und erscheint rund 45 Tage später.|Neu|Aufgestockt|Reduziert|Verkauft|Verteilung|Entwicklung des Bestandswerts
 Historische Basisraten|Bedingte Basisraten|Rückschläge|Saisonalität|Durchschnittliche Monatsrendite des S&P 500 und Anteil der Jahre mit Anstieg. Ohne Dividenden.|Bereich|Hoch|Tief|Rückgang|Dauer des Falls|Erholung
@@ -278,7 +276,7 @@ Indice composite haussier/baissier|Composante la plus forte : {best} ({bv}). La 
 Système|Clair|Sombre|{n} ans|{n} j|Méthode de calcul et limites
 Nom|Dernier|Moyenne 200 jours|Au-dessus|En dessous
 Rotation sectorielle|Secteur|vs S&P 3M|Titres au-dessus de 200 j|Rotation relative (RRG)|Horizontal : surperformance sur 3 mois face au S&P 500. Vertical : sur 1 mois.|En tête|En repli|À la traîne|En progrès|Taille et rendement sur 1 mois|Surface : nombre de titres. Couleur : rendement sur 1 mois.
-Crypto|Indice peur et avidité|Peur extrême|Peur|Neutre|Avidité|Avidité extrême|Part des jours depuis {y}
+Crypto|Indice peur et avidité|Peur extrême|Peur|Neutre|Avidité|Avidité extrême
 Marchés mondiaux|Marché|Évolution|Devises|Taux|Au-dessus de la moyenne 200 jours|Sous la moyenne 200 jours|Indices de prix en monnaie locale, hors dividendes.
 Portefeuilles institutionnels (13F)|Trimestre|Valeur|Positions|10 premières positions|Changements du trimestre|Répartition sectorielle|Le 13F couvre seulement les actions américaines détenues, sans ventes à découvert, options ni titres étrangers, avec environ 45 jours de retard.|Nouveau|Renforcé|Allégé|Soldé|Répartition|Évolution de la valeur détenue
 Taux de base historiques|Taux de base conditionnels|Historique des baisses|Saisonnalité|Rendement mensuel moyen du S&P 500 et part des années en hausse. Hors dividendes.|Tranche|Sommet|Creux|Baisse|Durée de la baisse|Reprise
@@ -291,7 +289,7 @@ Samengestelde bull/bear-index|Sterkste onderdeel: {best} ({bv}). Zwakste: {worst
 Systeem|Licht|Donker|{n} jr|{n} d|Berekening en beperkingen
 Naam|Laatste|200-daags gemiddelde|Erboven|Eronder
 Sectorrotatie|Sector|vs S&P 3M|Aandelen boven 200 dagen|Relatieve rotatie (RRG)|Horizontaal: extra rendement op 3 maanden t.o.v. de S&P 500. Verticaal: op 1 maand.|Leidend|Verzwakkend|Achterblijvend|Verbeterend|Omvang en rendement op 1 maand|Oppervlak: aantal aandelen. Kleur: rendement op 1 maand.
-Crypto|Angst- en hebzuchtindex|Extreme angst|Angst|Neutraal|Hebzucht|Extreme hebzucht|Aandeel van de dagen sinds {y}
+Crypto|Angst- en hebzuchtindex|Extreme angst|Angst|Neutraal|Hebzucht|Extreme hebzucht
 Wereldmarkten|Markt|Verloop|Valuta|Koers|Boven het 200-daags gemiddelde|Onder het 200-daags gemiddelde|Prijsindices in lokale valuta, zonder dividend.
 Institutionele posities (13F)|Kwartaal|Waarde|Posities|Top 10|Wijzigingen dit kwartaal|Sectorverdeling|13F omvat alleen gekochte Amerikaanse aandelen, geen shorts, opties of buitenlandse posities, en verschijnt circa 45 dagen later.|Nieuw|Uitgebreid|Afgebouwd|Verkocht|Verdeling|Verloop van de waarde
 Historische basiskansen|Voorwaardelijke basiskansen|Koersdalingen|Seizoenspatroon|Gemiddeld maandrendement van de S&P 500 en het aandeel jaren met winst. Zonder dividend.|Bereik|Top|Dal|Daling|Duur van de daling|Herstel
@@ -304,7 +302,7 @@ Acción|Sector|Precio|Condiciones cumplidas
 Sistema|Claro|Oscuro|{n} años|{n} d|Cómo se calcula y sus límites
 Nombre|Último|Media de 200 días|Por encima|Por debajo
 Rotación sectorial|Sector|vs S&P 3M|Valores sobre 200 días|Rotación relativa (RRG)|Horizontal: exceso de rentabilidad a 3 meses frente al S&P 500. Vertical: a 1 mes.|Líder|Perdiendo fuerza|Rezagado|Mejorando|Tamaño y rentabilidad a 1 mes|Área: número de valores. Color: rentabilidad a 1 mes.
-Cripto|Índice de miedo y codicia|Miedo extremo|Miedo|Neutral|Codicia|Codicia extrema|Porcentaje de días desde {y}
+Cripto|Índice de miedo y codicia|Miedo extremo|Miedo|Neutral|Codicia|Codicia extrema
 Mercados globales|Mercado|Evolución|Divisas|Cambio|Sobre la media de 200 días|Bajo la media de 200 días|Índices de precios en moneda local, sin dividendos.
 Carteras institucionales (13F)|Trimestre|Valor|Posiciones|10 mayores posiciones|Cambios del trimestre|Distribución sectorial|El 13F solo incluye acciones de EE. UU. compradas, sin cortos, opciones ni valores extranjeros, y llega unos 45 días después.|Nueva|Ampliada|Reducida|Cerrada|Distribución|Evolución del valor
 Tasas base históricas|Tasas base condicionales|Registro de caídas|Estacionalidad|Rentabilidad mensual media del S&P 500 y porcentaje de años con subida. Sin dividendos.|Tramo|Máximo|Mínimo|Caída|Duración de la caída|Recuperación
@@ -383,6 +381,8 @@ Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es 
   });
   [["en", "Share"], ["zh-TW", "分享"], ["ja", "シェア"], ["ko", "공유"], ["de", "Teilen"], ["fr", "Partager"], ["nl", "Delen"], ["es", "Compartir"]]
     .forEach(function (r) { put(r[0], { "share.t": r[1] }); });
+  [["en", "Key markets"], ["zh-TW", "主要市場"], ["ja", "主要市場"], ["ko", "주요 시장"], ["de", "Wichtige Märkte"], ["fr", "Marchés clés"], ["nl", "Belangrijke markten"], ["es", "Mercados clave"]]
+    .forEach(function (r) { put(r[0], { "ov.markets": r[1] }); });
   [["en", "Per page", "Previous page", "Next page", "Pages"], ["zh-TW", "每頁", "上一頁", "下一頁", "分頁"], ["ja", "表示件数", "前のページ", "次のページ", "ページ"],
    ["ko", "페이지당", "이전 페이지", "다음 페이지", "페이지"], ["de", "Pro Seite", "Vorherige Seite", "Nächste Seite", "Seiten"], ["fr", "Par page", "Page précédente", "Page suivante", "Pages"],
    ["nl", "Per pagina", "Vorige pagina", "Volgende pagina", "Pagina's"], ["es", "Por página", "Página anterior", "Página siguiente", "Páginas"]]

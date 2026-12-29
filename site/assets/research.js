@@ -49,12 +49,12 @@
     const mk = PANIC.markets.find((x) => x.k === S.m) || PANIC.markets[0], cur = mk.current, st = mk.stats;
     const rows = (cur ? [Object.assign({ now: true }, cur)] : []).concat(mk.past.slice().reverse());
     const shown = PG.cut("falls", rows, { size: 10, sig: S.m, paint: paint });
-    host.innerHTML = `<section class="card-block"><div class="block-head"><h2>${esc(t("panic.title"))}</h2><div class="ranges" id="fall-ranges"></div></div>
+    host.innerHTML = `<section class="card-block"><div class="block-head"><h2>${esc(t("panic.title"))}</h2></div>
       <div class="panic-stats" id="panic-stats">${(cur ? cell(t("panic.card.now"), pctS(cur.depth, 1), t("panic.card.highOn", { d: full(cur.peak) })) +
         cell(t("panic.card.since"), cur.days, t("panic.sessions")) : "") + cell(t("panic.card.median"), pctS(st.medDepth, 1), t("panic.medianSub", { n: st.medDays })) +
         cell(t("panic.card.worst20"), st.worst20 + " / " + st.n, t("panic.ofFalls", { n: st.n })) +
         (cur ? cell(t("panic.card.bottomed", { n: st.nowDays }), st.bottomedBy + " / " + st.n, t("panic.ofFalls", { n: st.n })) : "")}</div>
-      <div class="chart-box" id="panic-chart"></div><div class="panic-legend" id="panic-legend"></div></section>` +
+      <div class="panel-bar"><div class="ranges" id="fall-ranges"></div></div><div class="chart-box" id="panic-chart"></div><div class="panic-legend" id="panic-legend"></div></section>` +
       block(t("research.dd"), `<div class="table-wrap"><table class="data rows" id="dd-list"><thead><tr><th>${t("research.peak")}</th><th>${t("research.trough")}</th><th>${t("research.depth")}</th>
         <th>${t("research.days")}</th><th>${t("research.recover")}</th></tr></thead><tbody>${shown.map((d) => `<tr tabindex="0" data-peak="${d.peak}"><td class="g-name">${full(d.peak)}</td><td>${d.now ? full(d.low) + ` <small>${t("r.y.sofar")}</small>` : full(d.low)}</td>
         <td class="down">${(d.now ? d.trough : d.depth).toFixed(1)}%</td><td>${span(d.now ? d.daysToLow : d.days)}</td><td>${d.now ? t("research.ongoing") : d.rec == null ? "—" : span(d.rec)}</td></tr>`).join("")}</tbody></table></div>` + PG.bar("falls"));
@@ -332,9 +332,9 @@
       S.list = (Array.isArray(S.list) ? S.list : ["NVDA", "AAPL", "SPY"]).filter(known).slice(0, 4);
     }
     const C = A().chartInk(), colors = [C.ink, C.alt, C.warn, C.dark ? "#3d9dff" : "#168eff"];
-    host.innerHTML = `<section class="card-block"><div class="block-head"><h2>${esc(t("r.compare"))}</h2><div class="ranges" id="cmp-ranges"></div></div>
+    host.innerHTML = `<section class="card-block"><div class="block-head"><h2>${esc(t("r.compare"))}</h2></div>
       <div class="cmp-bar">${S.list.map((x, i) => `<span class="cmp-chip"><i style="background:${colors[i]}"></i>${A().logo(x)}<b>${esc(x)}</b><button type="button" data-drop="${esc(x)}" aria-label="${esc(t("r.c.remove") + " " + x)}">&times;</button></span>`).join("")}
-        ${S.list.length < 4 ? `<span class="cmp-add"><label class="scr-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input type="search" id="cmp-q" autocomplete="off" placeholder="${esc(t("r.c.add"))}" aria-label="${esc(t("r.c.add"))}"></label><span class="cmp-hits" id="cmp-hits"></span></span>` : ""}</div>
+        ${S.list.length < 4 ? `<span class="cmp-add"><label class="scr-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 14 14"/></svg><input type="search" id="cmp-q" autocomplete="off" placeholder="${esc(t("r.c.add"))}" aria-label="${esc(t("r.c.add"))}"></label><span class="cmp-hits" id="cmp-hits"></span></span>` : ""}<div class="ranges" id="cmp-ranges"></div></div>
       <div class="chart-box" id="cmp-chart"></div><div class="table-wrap" id="cmp-table"></div></section><section class="card-block" id="cmp-fin"></section>`;
     window.DIPGOD_COMPANY.compare($("cmp-fin"), S.list);
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S.list)); } catch (e) { /* private mode */ } link(); paint(); };
