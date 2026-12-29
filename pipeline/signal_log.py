@@ -77,10 +77,10 @@ def rule(dates, c, kept=None, done=-1):
         spy = pxstore.read(os.path.join(SITE_DATA, "px", "SPY.js"))
         if not spy:
             sys.exit("signal log: site/data/px/SPY.js is missing; the buy rule needs it")
-        _market = [r[0] for r in spy], sr.market_down([r[1] for r in spy])
-    days, down = _market
+        _market = [r[0] for r in spy], sr.market_fall([r[1] for r in spy])
+    days, fall = _market
     at = [bisect.bisect_right(days, d) - 1 for d in dates]
-    return sr.signals(c, [i >= 0 and down[i] for i in at], kept, done)
+    return sr.signals(c, [fall[i] if i >= 0 else 0 for i in at], kept, done)
 
 
 def signals(ticker, dates, c):
@@ -105,14 +105,15 @@ def today(ticker, dates, c):
 
 def fingerprint():
     """Changes whenever the rule does, but not with comments or layout."""
-    rng, out = random.Random(1), [sr.SPAN, sr.LOW, sr.HIGH, sr.MOVE, sr.ALONE, sr.DIP, sr.Z20, sr.APART, sr.VOL, sr.WARMUP,
+    rng, out = random.Random(1), [sr.SPAN, sr.LOW, sr.HIGH, sr.MOVE, sr.CLIMB, sr.ALONE, sr.DIP, sr.UP_LOW, sr.UP_FALL, sr.UP_MIN, sr.UP_DIP,
+                                  sr.UP_FURTHER, sr.TREND, sr.RISE, sorted(sr.Z20.items()), sr.APART, sr.VOL, sr.WARMUP,
                                   sorted(sr.QUIET.items()), sorted(sr.FURTHER.items())]
     for _ in range(20):
         x, c = 4.0, []
         for _ in range(1500):
             x += (rng.random() + rng.random() - 1) * 0.05
             c.append(math.exp(x))
-        h = sr.signals(c, [i // 100 % 2 == 0 for i in range(len(c))])
+        h = sr.signals(c, [i // 100 % 3 * 0.04 for i in range(len(c))])
         out.append([h["buy"], h["sell"]])
     return hashlib.sha256(json.dumps(out).encode()).hexdigest()[:16]
 

@@ -351,7 +351,7 @@ def main():
         "list_count": len(listing),
         "listed_count": ms.get("listed_count"),
         "history_count": len(by_etf),
-        "rules": {"span": sr.SPAN, "low": sr.LOW, "high": sr.HIGH, "move": sr.MOVE, "alone": sr.ALONE, "dip": sr.DIP, "z20": sr.Z20, "quiet": sr.QUIET, "further": sr.FURTHER},
+        "rules": {"span": sr.SPAN, "low": sr.LOW, "high": sr.HIGH, "move": sr.MOVE, "climb": sr.CLIMB, "alone": sr.ALONE, "dip": sr.DIP, "up_low": sr.UP_LOW, "up_fall": sr.UP_FALL, "up_dip": sr.UP_DIP, "up_further": sr.UP_FURTHER, "z20": sr.Z20, "quiet": sr.QUIET, "further": sr.FURTHER},
         "baseline": baseline,
         "summary": summary,
         "note": "win20 pools every signal; per-ETF averaging inflates tiny samples. "

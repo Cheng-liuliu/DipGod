@@ -49,7 +49,7 @@ class Record(unittest.TestCase):
         self.px["SPY"] = prices(99)
 
     def rule(self, c):
-        return sr.signals(c, sr.market_down(self.px["SPY"])[:len(c)])
+        return sr.signals(c, sr.market_fall(self.px["SPY"])[:len(c)])
 
     def run_day(self, i, px=None):
         """One nightly run with prices up to session i -> {ticker: {(date, side)}} on the charts."""
@@ -149,14 +149,42 @@ class MarketCondition(unittest.TestCase):
         held = 0
         for seed in range(12):
             c = prices(seed)
-            down, calm = sr.signals(c, [True] * N), sr.signals(c, [False] * N)
-            self.assertEqual(down["sell"], calm["sell"])
-            self.assertLessEqual(set(calm["buy"]), set(down["buy"]))    # a held-back buy opens no new place
-            held += len(down["buy"]) - len(calm["buy"])
+            down, slipped, calm = (sr.signals(c, [x] * N) for x in (.08, .04, 0))
+            self.assertTrue(down["sell"] == slipped["sell"] == calm["sell"])
+            self.assertLessEqual(set(slipped["buy"]), set(down["buy"]))    # a held-back buy opens no new place
+            held += len(down["buy"]) - len(slipped["buy"])
         self.assertGreater(held, 0)
 
-    def test_market_is_down_six_percent_below_its_high(self):
-        self.assertEqual(sr.market_down([100, 95, 94, 96, 101, 94.9]), [False, False, True, False, False, True])
+    def test_market_fall_is_measured_from_the_recent_high(self):
+        self.assertEqual([round(x, 3) for x in sr.market_fall([100, 95, 94, 96, 101, 94.94])], [0, .05, .06, .04, 0, .06])
+
+    def test_pullback_in_an_up_trend(self):
+        rise = [100 * 1.004 ** i * (1 + .01 * (i % 2)) for i in range(500)]
+        fall = [rise[-1] * .97 ** i for i in range(1, 9)]                 # 22%: still above the low of 120 sessions ago
+        c = rise + fall
+        self.assertGreater(c[-1], min(c[-120:]))
+        self.assertTrue([i for i in sr.signals(c, [0] * len(c))["buy"] if i >= 500])
+        c = rise + [rise[-1] * (1 - .01 * (i % 2)) for i in range(1, 46)] + fall[:7]    # between three and four volatilities
+        hits = lambda x: [i for i in sr.signals(c, [x] * len(c))["buy"] if i >= 500]
+        self.assertTrue(hits(.03))
+        self.assertFalse(hits(.029))                                      # the market is near its high: too little
+        flat = [100 + 20 * math.sin(i / 40) + i % 2 for i in range(500)]  # no new high, no up-trend: the same fall is not a buy
+        c = flat + [flat[-1] * .97 ** i for i in range(1, 4)]
+        self.assertFalse([i for i in sr.signals(c, [0] * len(c))["buy"] if i >= 500])
+
+
+class SellCondition(unittest.TestCase):
+    def test_sell_needs_a_climb_of_four_volatilities(self):
+        flat = [100 + i % 2 for i in range(400)]
+        for up, sold in ((1.16, False), (1.40, True)):
+            c = flat + [101 * up ** (i / 20) for i in range(1, 21)]
+            self.assertEqual(bool(sr.signals(c, [0] * len(c))["sell"]), sold)
+
+    def test_sell_repeats_after_sixty_sessions(self):
+        c = [100 * 1.004 ** i * (1 + .01 * (i % 2)) for i in range(700)]
+        s = sr.signals(c, [0] * len(c))["sell"]
+        self.assertGreater(len(s), 2)
+        self.assertTrue(all(b - a > sr.APART for a, b in zip(s, s[1:])))
 
 
 class OnePrice(unittest.TestCase):
