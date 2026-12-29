@@ -5,6 +5,8 @@ seo: 8 Chart Patterns to Know, With Real Stock Examples
 desc: A cheat sheet of 8 classic chart patterns: what each looks like, what usually comes next, where to buy, target and stop, plus real stocks and how they moved.
 date: 2026-12-25
 updated: 2026-12-25
+keyword: 8 chart / patterns
+cover: shapes | foot up Likely to rise > down Likely to fall
 features: patterns screener
 related: buy-the-dip insider-buying sector-rotation
 ref: cup | StockCharts | Cup With Handle | ChartSchool | https://chartschool.stockcharts.com/table-of-contents/chart-analysis/chart-patterns/cup-with-handle

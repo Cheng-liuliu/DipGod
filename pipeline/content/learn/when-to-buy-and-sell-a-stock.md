@@ -5,6 +5,8 @@ seo: When to Buy and Sell a Stock: Signals and Rules
 desc: How to spot a good time to buy or sell a stock, what buy and sell signals are, and what happened after real signals for Amazon, Intel and PayPal, with charts.
 date: 2026-12-26
 updated: 2026-12-26
+keyword: When to / buy and / sell
+cover: price | line 74 50 14 38 66 90 62 40 24 58 96 | buy 20 80 | sell 50 | foot up Buy signal > down Sell signal
 features: screener mine patterns
 related: buy-the-dip chart-patterns what-is-the-vix
 holds: near_buy > near_any

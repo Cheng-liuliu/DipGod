@@ -5,6 +5,8 @@ seo: Is the Yield Curve Inverted? What It Means Now
 desc: What an inverted yield curve is, whether it is inverted today, how long after each past inversion a recession came, and what the S&P 500 did in the meantime.
 date: 2026-12-25
 updated: 2026-12-25
+keyword: Inverted / yield / curve
+cover: curves | curve 22 62 72 muted Normal | curve 80 40 28 down Inverted | foot 2-year rate > 10-year rate
 features: indicators research
 related: stock-market-correction sector-rotation what-is-the-vix
 ref: ny | Federal Reserve Bank of New York | The Yield Curve as a Leading Indicator: Frequently Asked Questions | New York Fed | https://www.newyorkfed.org/medialibrary/media/research/capital_markets/ycfaq.pdf

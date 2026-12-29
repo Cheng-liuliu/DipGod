@@ -5,6 +5,8 @@ seo: 13F Filings: See What Buffett and Top Funds Buy
 desc: How to see what Buffett's Berkshire and big hedge funds own and just bought. When 13F filings come out, where to find them and how to use them for ideas.
 date: 2026-12-25
 updated: 2026-12-25
+keyword: 13F / filings
+cover: bars | bar 90 up New | bar 62 up Added | bar 78 muted Kept | bar 38 down Cut | foot Quarter ends > 45 days > Public
 features: holdings insiders
 related: insider-buying buy-the-dip sector-rotation
 ref: inv | US Securities and Exchange Commission | Form 13F: Reports Filed by Institutional Investment Managers | Investor.gov | https://www.investor.gov/introduction-investing/investing-basics/glossary/form-13f-reports-filed-institutional-investment

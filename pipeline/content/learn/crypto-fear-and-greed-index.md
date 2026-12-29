@@ -5,6 +5,8 @@ seo: Crypto Fear and Greed Index: Buy Extreme Fear?
 desc: What the Crypto Fear and Greed Index says today, what each level means, and what Bitcoin did 30 days, 90 days and a year after every past bout of extreme fear.
 date: 2026-12-25
 updated: 2026-12-25
+keyword: Crypto / Fear and / Greed
+cover: gauge | zone up Extreme fear | zone up-soft Fear | zone muted Neutral | zone down-soft Greed | zone down Extreme greed | needle 12
 features: crypto indicators
 related: what-is-the-vix buy-the-dip stock-market-correction
 ref: alt | Alternative.me | Crypto Fear & Greed Index | Alternative.me | https://alternative.me/crypto/fear-and-greed-index/
