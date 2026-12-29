@@ -70,8 +70,8 @@ LANGS = [
 
 
 def translated(path):
-    """Whether a page exists in every language. Articles, indicator pages and legal texts are English only."""
-    return path in ("index.html", "faq.html", "about.html") or path.startswith(("features/", "tools/"))
+    """Whether a page exists in every language. Articles, indicator pages and the privacy policy are English only."""
+    return path in ("index.html", "faq.html", "about.html", "terms.html") or path.startswith(("features/", "tools/"))
 
 
 def address(path, folder=""):
