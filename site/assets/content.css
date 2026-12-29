@@ -63,7 +63,7 @@
 .ct-in svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ct-in line { stroke: var(--line); vector-effect: non-scaling-stroke; }
 .ct-in .base { stroke: var(--muted); }
-.ct-in .ln { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ct-in .ln { fill: none; stroke: var(--plot); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .ct-in .ln.hot { stroke: var(--hot-fill); }
 .ct-in .ln.cold { stroke: var(--cold-fill); }
 .ct-in .z.hot { fill: var(--hot-fill); opacity: .06; }
@@ -188,7 +188,7 @@
 .ct-case .ct-stock, .ct-case .ct-stock span { min-width: 0; }
 .ct-case svg { display: block; width: 100%; margin: 10px 0; }
 .ct-case path { fill: none; stroke-width: 1.5; stroke-linejoin: round; }
-.ct-case .c { stroke: var(--ink-2); }
+.ct-case .c { stroke: var(--plot); }
 .ct-case .l { stroke: var(--alt); stroke-dasharray: 3 3; }
 .ct-case .k { stroke: var(--alt); stroke-width: 2; }
 .ct-case .a { stroke: var(--bull-fill); stroke-width: 2; } .ct-case .a.down { stroke: var(--bear-fill); }
