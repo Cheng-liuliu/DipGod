@@ -14,8 +14,6 @@
 "The opposite: the price has run up fast to its highest in about a year. It is a moment to take some profit or check whether you still want to hold the stock.": "Das Gegenteil: Der Kurs ist schnell auf den höchsten Stand seit rund einem Jahr gestiegen. Ein guter Moment, um Gewinne mitzunehmen oder zu prüfen, ob du die Aktie noch halten willst.",
 "How often does a stock get a signal?": "Wie oft bekommt eine Aktie ein Signal?",
 "Rarely. Most stocks get one to three signals a year. Across the whole market, {0} stocks had one in the past month.": "Selten. Bei den meisten Aktien sind es ein bis drei Signale im Jahr. Im gesamten Markt hatten im letzten Monat {0} Aktien eines.",
-"Do the signals change afterwards?": "Ändern sich Signale im Nachhinein?",
-"Later prices never move a signal: it is worked out from the prices up to that day only. When we improve the rules, past signals are worked out again with the new ones.": "Spätere Kurse verschieben ein Signal nie: Es wird nur aus den Kursen bis zu diesem Tag berechnet. Wenn wir die Regeln verbessern, berechnen wir frühere Signale nach den neuen Regeln neu.",
 "Which large companies have a buy signal now?": "Welche großen Unternehmen haben gerade ein Kaufsignal?",
 "{0} of the {1} largest companies had a buy signal in the past month. The biggest are: {2}.": "{0} der {1} größten Unternehmen hatten im letzten Monat ein Kaufsignal. Die größten sind: {2}.",
 "Are there signals for SPY, QQQ and other ETFs?": "Gibt es Signale für SPY, QQQ und andere ETFs?",
@@ -32,7 +30,7 @@
 "See the latest signals": "Neueste Signale ansehen",
 "All signals": "Alle Signale",
 "Biggest moves after a signal": "Größte Kursbewegungen nach einem Signal",
-"Backtest since {0}. Best result per company, not typical.": "Backtest seit {0}. Bestes Ergebnis je Unternehmen, nicht typisch.",
+"Some of our backtest results, not all of them.": "Einige unserer Backtest-Ergebnisse, nicht alle.",
 "Only a few signals a year": "Nur wenige Signale im Jahr",
 "Most stocks get one to three signals a year. When one appears, it is worth a look.": "Die meisten Aktien bekommen ein bis drei Signale im Jahr. Wenn eines kommt, lohnt sich ein Blick.",
 "Past signals stay on the chart": "Frühere Signale bleiben im Chart",
@@ -790,7 +788,7 @@
 "DipGod publishes market data and the output of fixed technical rules, for research and learning only. The rules are the same for everyone and take no account of your finances, goals or holdings. A “buy” or “sell” signal is the name of a rule, not a recommendation to you, even when it appears next to a stock you own. DipGod is not a broker or an investment adviser. Decisions and their results are yours.": "DipGod veröffentlicht Marktdaten und die Ergebnisse fester technischer Regeln, ausschließlich zu Recherche- und Lernzwecken. Die Regeln sind für alle gleich und berücksichtigen weder deine Finanzen noch deine Ziele oder Bestände. Ein Kauf- oder Verkaufssignal ist der Name einer Regel und keine Empfehlung an dich, auch wenn es neben einer Aktie steht, die du besitzt. DipGod ist weder Broker noch Anlageberater. Entscheidungen und ihre Folgen liegen bei dir.",
 "Data and past results": "Daten und frühere Ergebnisse",
 "Data comes from public sources: FRED, Cboe, CFTC, SEC EDGAR, Yahoo Finance, Nasdaq, Binance, CoinMarketCap, CoinMetrics, DefiLlama, ApeWisdom and Wikipedia. It may be late, incomplete or wrong. Backtests are hypothetical, include only companies that are still listed, and do not predict future returns.": "Die Daten stammen aus öffentlichen Quellen: FRED, Cboe, CFTC, SEC EDGAR, Yahoo Finance, Nasdaq, Binance, CoinMarketCap, CoinMetrics, DefiLlama, ApeWisdom und Wikipedia. Sie können verspätet, unvollständig oder falsch sein. Backtests sind hypothetisch, umfassen nur Unternehmen, die noch börsennotiert sind, und sagen keine künftigen Renditen voraus.",
-"Past signals shown on DipGod come from applying the rules to past prices, so most were not published at the time. Examples such as “Biggest moves after a signal” are chosen because their results were the best; most signals did less well, and some were wrong. We may change the rules, and past signals may then be worked out again.": "Frühere Signale auf DipGod entstehen, indem die Regeln auf vergangene Kurse angewendet werden. Die meisten wurden damals also nicht veröffentlicht. Beispiele wie „Größte Kursbewegungen nach einem Signal“ sind ausgewählt, weil ihre Ergebnisse die besten waren. Die meisten Signale schnitten schlechter ab, und einige lagen falsch. Wir können die Regeln ändern und frühere Signale dann neu berechnen.",
+"Past results shown on DipGod are backtests, which apply the rules to past prices. They are only some of the results and do not represent all of them. Following a signal does not mean you will make a profit, and you may lose money. We may change the rules and the signals shown at any time.": "Frühere Ergebnisse auf DipGod sind Backtests, bei denen die Regeln auf vergangene Kurse angewendet werden. Gezeigt wird nur ein Teil der Ergebnisse, der nicht für alle steht. Einem Signal zu folgen bedeutet nicht, dass du Gewinn machst; du kannst Geld verlieren. Wir können die Regeln und die angezeigten Signale jederzeit ändern.",
 "Portraits come from Wikimedia Commons: see the <1>image credits</1>.": "Die Porträts stammen von Wikimedia Commons: siehe <1>Bildnachweise</1>.",
 "Accounts": "Konten",
 "Keep your Google account secure, since it opens your DipGod account. Do not use the service to break the law, overload it, collect its data in bulk or reach other people's accounts. Accounts that do so may be suspended. You can delete your account at any time.": "Schütze dein Google-Konto, denn damit öffnest du dein DipGod-Konto. Nutze den Dienst nicht, um gegen Gesetze zu verstoßen, ihn zu überlasten, massenhaft Daten zu sammeln oder auf Konten anderer zuzugreifen. Solche Konten können gesperrt werden. Du kannst dein Konto jederzeit löschen.",
@@ -801,5 +799,6 @@
 "Changes and languages": "Änderungen und Sprachen",
 "We may update these terms. The date above shows the latest version, and account holders are told by email before an important change takes effect. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.": "Wir können diese Bedingungen aktualisieren. Das Datum oben zeigt den neuesten Stand. Über wichtige Änderungen informieren wir Kontoinhaber per E-Mail, bevor sie gelten. Weicht eine Übersetzung von der englischen Fassung ab, gilt die englische, sofern das Recht an deinem Wohnort nichts anderes vorsieht.",
 "Contact": "Kontakt",
-"Questions: <1>contact@dipgod.com</1>.": "Fragen: <1>contact@dipgod.com</1>."
+"Questions: <1>contact@dipgod.com</1>.": "Fragen: <1>contact@dipgod.com</1>.",
+"DipGod is run by Brooks Marquez.": "DipGod wird von Brooks Marquez betrieben."
 }

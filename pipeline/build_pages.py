@@ -36,7 +36,7 @@ FREQ = {"日": "Daily", "周": "Weekly", "月": "Monthly", "季": "Quarterly"}
 
 esc = html.escape
 
-HELP_DAY = "2026-12-25"       # last change to the FAQ and About pages
+HELP_DAY = "2026-12-29"       # last change to the FAQ and About pages
 TERMS_DAY = "2026-12-29"      # last change to the terms
 
 

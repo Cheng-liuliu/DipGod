@@ -1,7 +1,7 @@
 /* The rest of the FAQ, the About page and the 404 page, one line per key. Not loaded by the landing page. */
 (function () {
   var KEYS = ("faq.g1 faq.g2 faq.g3 q6 a6 q7 a7 q8 a8 q9 a9 q10 a10 q11 a11 q12 a12 q13 a13 q14 a14 faq.more " +
-    "ab.h ab.lead ab.1h ab.1p ab.2h ab.2p ab.3h ab.d1 ab.d2 ab.d3 ab.d4 ab.d5 ab.d6 ab.4h ab.4p ab.5h ab.5p nf.h nf.p").split(" ");
+    "ab.h ab.lead ab.1h ab.1p ab.2h ab.2p ab.3h ab.d1 ab.d2 ab.d3 ab.d4 ab.d5 ab.d6 ab.4h ab.4p ab.5h ab.5p nf.h nf.p ab.by").split(" ");
   window.DIPGOD_SITE_ADD(KEYS, {
     en: `Signals
 Market and data
@@ -43,7 +43,8 @@ DipGod is not a broker or an investment adviser. It does not know your finances 
 Contact
 Questions, ideas or a mistake in the data:
 This page does not exist
-The link may be old or mistyped.`,
+The link may be old or mistyped.
+DipGod is run by Brooks Marquez.`,
     "zh-TW": `訊號
 市場與資料
 帳號與提醒
@@ -84,7 +85,8 @@ DipGod 不是券商，也不是投資顧問。它不了解你的財務狀況，�
 聯絡我們
 有問題、有建議，或發現資料有誤，請來信：
 找不到這個頁面
-連結可能已經失效，或網址打錯了。`,
+連結可能已經失效，或網址打錯了。
+DipGod 由 Brooks Marquez 營運。`,
     ja: `シグナル
 市場とデータ
 アカウントと通知
@@ -125,7 +127,8 @@ DipGod は証券会社でも投資顧問でもありません。お客様の資�
 お問い合わせ
 ご質問、ご提案、データの誤りはこちらへ：
 ページが見つかりません
-リンクが古いか、アドレスが間違っている可能性があります。`,
+リンクが古いか、アドレスが間違っている可能性があります。
+DipGod の運営者は Brooks Marquez です。`,
     ko: `신호
 시장과 데이터
 계정과 알림
@@ -166,7 +169,8 @@ DipGod은 증권사도 투자 자문사도 아닙니다. 이용자의 재정 상
 문의
 질문, 제안, 데이터 오류는 여기로 보내 주세요:
 페이지를 찾을 수 없습니다
-링크가 오래되었거나 주소가 잘못되었을 수 있습니다.`,
+링크가 오래되었거나 주소가 잘못되었을 수 있습니다.
+DipGod 운영자는 Brooks Marquez입니다.`,
     de: `Signale
 Markt und Daten
 Konto und Hinweise
@@ -207,7 +211,8 @@ DipGod ist weder Broker noch Anlageberater. Es kennt deine Finanzen nicht und ka
 Kontakt
 Fragen, Ideen oder ein Fehler in den Daten:
 Diese Seite gibt es nicht
-Der Link ist vielleicht veraltet oder falsch geschrieben.`,
+Der Link ist vielleicht veraltet oder falsch geschrieben.
+DipGod wird von Brooks Marquez betrieben.`,
     fr: `Signaux
 Marché et données
 Compte et alertes
@@ -248,7 +253,8 @@ DipGod n'est ni un courtier ni un conseiller en investissement. Il ne connaît p
 Contact
 Une question, une idée, une erreur dans les données :
 Cette page n'existe pas
-Le lien est peut-être ancien ou mal saisi.`,
+Le lien est peut-être ancien ou mal saisi.
+DipGod est exploité par Brooks Marquez.`,
     nl: `Signalen
 Markt en gegevens
 Account en meldingen
@@ -289,7 +295,8 @@ DipGod is geen broker en geen beleggingsadviseur. Het kent je financiën niet en
 Contact
 Een vraag, een idee of een fout in de gegevens:
 Deze pagina bestaat niet
-De link is misschien oud of verkeerd getypt.`,
+De link is misschien oud of verkeerd getypt.
+DipGod wordt beheerd door Brooks Marquez.`,
     es: `Señales
 Mercado y datos
 Cuenta y alertas
@@ -330,6 +337,7 @@ DipGod no es un bróker ni un asesor de inversiones. No conoce tus finanzas ni p
 Contacto
 Preguntas, ideas o un error en los datos:
 Esta página no existe
-Puede que el enlace sea antiguo o esté mal escrito.`
+Puede que el enlace sea antiguo o esté mal escrito.
+DipGod está gestionado por Brooks Marquez.`
   });
 })();

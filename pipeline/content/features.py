@@ -46,7 +46,7 @@ COPY = {
             ("Filter by index or ETF", "Narrow the list to the S&P 500, the Nasdaq 100 or ETFs, pick buys or sells, and sort it your way."),
         ],
         "more": [
-            ("Biggest moves after a signal", "Backtest since 2020. Best result per company, not typical.", "wins"),
+            ("Biggest moves after a signal", "Some of our backtest results, not all of them.", "wins"),
             ("Our buy signals land near the low", "For the 100 largest companies, {{big_buy}}% came within 10% of the lowest price of the three months before and after.", "dots"),
             ("When the market falls, we find the buys", "Buy signals gathered around the big market lows.", "zones"),
             ("Signals for {{stocks}} stocks and ETFs", "The latest for the best-known names.", "stock_signals"),
@@ -56,7 +56,6 @@ COPY = {
             ("What is a buy signal for a stock?", "A sign that the price has reached a relatively good point to buy. On DipGod it appears after a deep fall, when a stock is at its lowest in months. [Our guide](learn:when-to-buy-and-sell-a-stock) explains how to use one."),
             ("What is a sell signal?", "The opposite: the price has run up fast to its highest in about a year. It is a moment to take some profit or check whether you still want to hold the stock."),
             ("How often does a stock get a signal?", "Rarely. Most stocks get one to three signals a year. Across the whole market, {{signals_month}} stocks had one in the past month."),
-            ("Do the signals change afterwards?", "Later prices never move a signal: it is worked out from the prices up to that day only. When we improve the rules, past signals are worked out again with the new ones."),
             ("Which large companies have a buy signal now?", "{{fresh_n}} of the 100 largest companies had a buy signal in the past month. The biggest are: {{fresh}}."),
             ("Are there signals for SPY, QQQ and other ETFs?", "Yes. DipGod covers {{etf_n}} ETFs, from SPY and QQQ to sector, bond and gold funds."),
             ("What are the signals based on?", "We combine several kinds of price data: how far and how fast a stock has moved, how much it normally swings, and whether a move is starting to turn."),
@@ -111,7 +110,7 @@ COPY = {
         "more": [
             ("One buy signal, one year later", "{{ex_t}} got a buy signal on {{ex_day}}. A year later it was up {{ex_gain}}.", "example"),
             ("Set it up in a minute", "", "steps"),
-            ("Biggest moves after a signal", "Backtest since 2020. Best result per company, not typical.", "wins"),
+            ("Biggest moves after a signal", "Some of our backtest results, not all of them.", "wins"),
             ("Signals from the past month", "{{signals_month}} stocks and ETFs had one.", "signals"),
         ],
         "faq": [

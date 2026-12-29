@@ -14,8 +14,6 @@
 "The opposite: the price has run up fast to its highest in about a year. It is a moment to take some profit or check whether you still want to hold the stock.": "和買進訊號相反：股價短時間內急漲，來到大約一年來的高點。這時可以考慮先獲利了結一部分，或重新想想還要不要繼續持有。",
 "How often does a stock get a signal?": "一檔股票多久會出現一次訊號？",
 "Rarely. Most stocks get one to three signals a year. Across the whole market, {0} stocks had one in the past month.": "不常出現。大多數股票一年只有一到三次。以整個市場來看，過去一個月有 {0} 檔股票出現訊號。",
-"Do the signals change afterwards?": "訊號出現後還會改變嗎？",
-"Later prices never move a signal: it is worked out from the prices up to that day only. When we improve the rules, past signals are worked out again with the new ones.": "之後的漲跌不會移動訊號：訊號只用當天為止的股價計算。不過當我們改進規則時，過去的訊號會用新規則重新計算。",
 "Which large companies have a buy signal now?": "現在有哪些大型股出現買進訊號？",
 "{0} of the {1} largest companies had a buy signal in the past month. The biggest are: {2}.": "市值最大的 {1} 家公司中，過去一個月有 {0} 家出現買進訊號。市值由大到小為：{2}。",
 "Are there signals for SPY, QQQ and other ETFs?": "SPY、QQQ 等 ETF 也有訊號嗎？",
@@ -32,7 +30,7 @@
 "See the latest signals": "查看最新訊號",
 "All signals": "所有訊號",
 "Biggest moves after a signal": "訊號後漲跌幅最大的例子",
-"Backtest since {0}. Best result per company, not typical.": "{0} 年以來的歷史回測。每家公司只取最佳結果，並非一般表現。",
+"Some of our backtest results, not all of them.": "部分回測結果，不代表全部。",
 "Only a few signals a year": "一年只有幾次訊號",
 "Most stocks get one to three signals a year. When one appears, it is worth a look.": "大多數股票一年只有一到三次訊號，出現時就值得看一眼。",
 "Past signals stay on the chart": "歷史訊號都留在圖上",
@@ -790,7 +788,7 @@
 "DipGod publishes market data and the output of fixed technical rules, for research and learning only. The rules are the same for everyone and take no account of your finances, goals or holdings. A “buy” or “sell” signal is the name of a rule, not a recommendation to you, even when it appears next to a stock you own. DipGod is not a broker or an investment adviser. Decisions and their results are yours.": "DipGod 發布市場數據以及固定技術規則的計算結果，僅供研究與學習。規則對所有人都相同，不考慮你的財務狀況、目標或持股。「買進」或「賣出」訊號只是規則的名稱，即使出現在你持有的股票旁邊，也不是對你的推薦。DipGod 不是券商，也不是投資顧問。投資決定及其結果由你自行承擔。",
 "Data and past results": "數據與過去的結果",
 "Data comes from public sources: FRED, Cboe, CFTC, SEC EDGAR, Yahoo Finance, Nasdaq, Binance, CoinMarketCap, CoinMetrics, DefiLlama, ApeWisdom and Wikipedia. It may be late, incomplete or wrong. Backtests are hypothetical, include only companies that are still listed, and do not predict future returns.": "數據來自公開來源：FRED、Cboe、CFTC、SEC EDGAR、Yahoo Finance、Nasdaq、Binance、CoinMarketCap、CoinMetrics、DefiLlama、ApeWisdom 和 Wikipedia，可能延遲、不完整或有誤。回測屬於假設性結果，只包含目前仍上市的公司，不代表未來報酬。",
-"Past signals shown on DipGod come from applying the rules to past prices, so most were not published at the time. Examples such as “Biggest moves after a signal” are chosen because their results were the best; most signals did less well, and some were wrong. We may change the rules, and past signals may then be worked out again.": "DipGod 顯示的過去訊號，是把規則套用在歷史股價上算出來的，因此大多數並未在當時發布。「訊號後漲跌幅最大的例子」等範例是因為結果最好才被選出；大多數訊號的表現不如這些例子，也有一些判斷錯誤。我們可能調整規則，屆時過去的訊號可能會重新計算。",
+"Past results shown on DipGod are backtests, which apply the rules to past prices. They are only some of the results and do not represent all of them. Following a signal does not mean you will make a profit, and you may lose money. We may change the rules and the signals shown at any time.": "DipGod 顯示的過去結果是回測，也就是把規則套用在歷史股價上。所展示的只是部分結果，不代表全部。跟隨訊號不代表能夠獲利，也可能造成虧損。我們可能隨時調整規則及所顯示的訊號。",
 "Portraits come from Wikimedia Commons: see the <1>image credits</1>.": "人物照片來自 Wikimedia Commons，請見<1>圖片來源</1>。",
 "Accounts": "帳戶",
 "Keep your Google account secure, since it opens your DipGod account. Do not use the service to break the law, overload it, collect its data in bulk or reach other people's accounts. Accounts that do so may be suspended. You can delete your account at any time.": "請妥善保護你的 Google 帳戶，因為 DipGod 帳戶是用它登入的。請勿利用本服務從事違法行為、造成過度負載、大量蒐集資料或存取他人帳戶，違者帳戶可能被停用。你可以隨時刪除帳戶。",
@@ -801,5 +799,6 @@
 "Changes and languages": "條款變更與語言",
 "We may update these terms. The date above shows the latest version, and account holders are told by email before an important change takes effect. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.": "我們可能更新本條款。上方日期為最新版本的日期；重大變更生效前，我們會以電子郵件通知帳戶持有人。若譯文與英文版不一致，以英文版為準，除非你居住地的法律另有規定。",
 "Contact": "聯絡我們",
-"Questions: <1>contact@dipgod.com</1>.": "如有問題，請來信 <1>contact@dipgod.com</1>。"
+"Questions: <1>contact@dipgod.com</1>.": "如有問題，請來信 <1>contact@dipgod.com</1>。",
+"DipGod is run by Brooks Marquez.": "DipGod 由 Brooks Marquez 營運。"
 }

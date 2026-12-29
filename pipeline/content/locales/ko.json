@@ -14,8 +14,6 @@
 "The opposite: the price has run up fast to its highest in about a year. It is a moment to take some profit or check whether you still want to hold the stock.": "매수 신호의 반대입니다. 주가가 빠르게 올라 약 1년 만의 고점에 이르렀다는 뜻으로, 일부 차익을 실현하거나 계속 보유할지 다시 생각해 볼 시점입니다.",
 "How often does a stock get a signal?": "한 종목에 신호가 얼마나 자주 나오나요?",
 "Rarely. Most stocks get one to three signals a year. Across the whole market, {0} stocks had one in the past month.": "드뭅니다. 대부분의 종목은 1년에 한 번에서 세 번입니다. 시장 전체로는 지난 한 달 동안 {0}개 종목에서 나왔습니다.",
-"Do the signals change afterwards?": "나온 신호가 나중에 바뀌기도 하나요?",
-"Later prices never move a signal: it is worked out from the prices up to that day only. When we improve the rules, past signals are worked out again with the new ones.": "이후 주가 때문에 바뀌지는 않습니다. 신호는 그날까지의 주가만으로 계산합니다. 다만 규칙을 개선하면 과거 신호도 새 규칙으로 다시 계산합니다.",
 "Which large companies have a buy signal now?": "지금 매수 신호가 나온 대형주는 무엇인가요?",
 "{0} of the {1} largest companies had a buy signal in the past month. The biggest are: {2}.": "시가총액 상위 {1}개 기업 중 {0}곳에서 지난 한 달 사이 매수 신호가 나왔습니다. 규모가 큰 순서로 {2}입니다.",
 "Are there signals for SPY, QQQ and other ETFs?": "SPY, QQQ 같은 ETF에도 신호가 있나요?",
@@ -32,7 +30,7 @@
 "See the latest signals": "최신 신호 보기",
 "All signals": "전체 신호",
 "Biggest moves after a signal": "신호 후 움직임이 가장 컸던 사례",
-"Backtest since {0}. Best result per company, not typical.": "{0}년 이후 과거 데이터로 검증한 결과입니다. 회사별 최고 결과이며 평균적인 성과가 아닙니다.",
+"Some of our backtest results, not all of them.": "백테스트 결과의 일부이며 전체를 나타내지 않습니다.",
 "Only a few signals a year": "신호는 1년에 몇 번뿐",
 "Most stocks get one to three signals a year. When one appears, it is worth a look.": "대부분의 종목은 1년에 한 번에서 세 번 신호가 나옵니다. 신호가 나오면 한번 살펴볼 만합니다.",
 "Past signals stay on the chart": "지난 신호도 차트에 그대로",
@@ -790,7 +788,7 @@
 "DipGod publishes market data and the output of fixed technical rules, for research and learning only. The rules are the same for everyone and take no account of your finances, goals or holdings. A “buy” or “sell” signal is the name of a rule, not a recommendation to you, even when it appears next to a stock you own. DipGod is not a broker or an investment adviser. Decisions and their results are yours.": "DipGod는 시장 데이터와 정해진 기술적 규칙의 계산 결과를 조사와 학습 목적으로만 제공합니다. 규칙은 모두에게 똑같이 적용되며 이용자의 재정 상황, 목표, 보유 종목은 고려하지 않습니다. ‘매수’ 또는 ‘매도’ 신호는 규칙의 이름일 뿐이며, 보유 종목 옆에 표시되더라도 이용자에 대한 추천이 아닙니다. DipGod는 증권사나 투자자문사가 아닙니다. 투자 결정과 그 결과는 이용자의 책임입니다.",
 "Data and past results": "데이터와 과거 결과",
 "Data comes from public sources: FRED, Cboe, CFTC, SEC EDGAR, Yahoo Finance, Nasdaq, Binance, CoinMarketCap, CoinMetrics, DefiLlama, ApeWisdom and Wikipedia. It may be late, incomplete or wrong. Backtests are hypothetical, include only companies that are still listed, and do not predict future returns.": "데이터는 FRED, Cboe, CFTC, SEC EDGAR, Yahoo Finance, Nasdaq, Binance, CoinMarketCap, CoinMetrics, DefiLlama, ApeWisdom, Wikipedia의 공개 자료에서 가져옵니다. 늦거나 빠져 있거나 틀릴 수 있습니다. 백테스트는 가상의 결과이며 현재 상장된 회사만 포함하고, 미래 수익을 예측하지 않습니다.",
-"Past signals shown on DipGod come from applying the rules to past prices, so most were not published at the time. Examples such as “Biggest moves after a signal” are chosen because their results were the best; most signals did less well, and some were wrong. We may change the rules, and past signals may then be worked out again.": "DipGod에 표시되는 과거 신호는 과거 주가에 규칙을 적용해 계산한 것으로, 대부분 당시에 공개된 신호가 아닙니다. ‘신호 후 움직임이 가장 컸던 사례’ 같은 예시는 결과가 가장 좋았던 것을 고른 것입니다. 대부분의 신호는 결과가 이보다 못했고, 틀린 신호도 있습니다. 규칙은 바뀔 수 있으며, 그때 과거 신호를 다시 계산할 수 있습니다.",
+"Past results shown on DipGod are backtests, which apply the rules to past prices. They are only some of the results and do not represent all of them. Following a signal does not mean you will make a profit, and you may lose money. We may change the rules and the signals shown at any time.": "DipGod에 표시되는 과거 결과는 과거 주가에 규칙을 적용한 백테스트입니다. 표시된 것은 결과의 일부이며 전체를 나타내지 않습니다. 신호를 따른다고 해서 수익이 나는 것은 아니며 손실을 볼 수 있습니다. 규칙과 표시되는 신호는 언제든지 변경될 수 있습니다.",
 "Portraits come from Wikimedia Commons: see the <1>image credits</1>.": "인물 사진은 Wikimedia Commons에서 가져왔습니다. <1>이미지 출처</1>를 참고하세요.",
 "Accounts": "계정",
 "Keep your Google account secure, since it opens your DipGod account. Do not use the service to break the law, overload it, collect its data in bulk or reach other people's accounts. Accounts that do so may be suspended. You can delete your account at any time.": "Google 계정으로 DipGod 계정에 로그인하므로 Google 계정을 안전하게 관리하세요. 법을 어기거나, 서비스에 과도한 부하를 주거나, 데이터를 대량으로 수집하거나, 다른 사람의 계정에 접근하는 데 서비스를 이용해서는 안 됩니다. 이를 어긴 계정은 정지될 수 있습니다. 계정은 언제든지 삭제할 수 있습니다.",
@@ -801,5 +799,6 @@
 "Changes and languages": "약관 변경과 언어",
 "We may update these terms. The date above shows the latest version, and account holders are told by email before an important change takes effect. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.": "본 약관은 업데이트될 수 있습니다. 위 날짜가 최신 버전의 날짜이며, 중요한 변경은 적용되기 전에 계정 보유자에게 이메일로 알립니다. 번역본과 영어 원문이 다르면 거주지 법에서 달리 정하지 않는 한 영어 원문이 우선합니다.",
 "Contact": "문의",
-"Questions: <1>contact@dipgod.com</1>.": "문의: <1>contact@dipgod.com</1>"
+"Questions: <1>contact@dipgod.com</1>.": "문의: <1>contact@dipgod.com</1>",
+"DipGod is run by Brooks Marquez.": "DipGod 운영자는 Brooks Marquez입니다."
 }

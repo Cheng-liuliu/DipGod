@@ -14,8 +14,6 @@
 "The opposite: the price has run up fast to its highest in about a year. It is a moment to take some profit or check whether you still want to hold the stock.": "Het omgekeerde: de koers is snel gestegen naar het hoogste punt in ongeveer een jaar. Een moment om wat winst te nemen of na te gaan of je het aandeel nog wilt houden.",
 "How often does a stock get a signal?": "Hoe vaak krijgt een aandeel een signaal?",
 "Rarely. Most stocks get one to three signals a year. Across the whole market, {0} stocks had one in the past month.": "Zelden. De meeste aandelen krijgen één tot drie signalen per jaar. In de hele markt kregen de afgelopen maand {0} aandelen er een.",
-"Do the signals change afterwards?": "Veranderen signalen achteraf nog?",
-"Later prices never move a signal: it is worked out from the prices up to that day only. When we improve the rules, past signals are worked out again with the new ones.": "Latere koersen verschuiven een signaal nooit: het wordt alleen berekend met de koersen tot en met die dag. Als we de regels verbeteren, berekenen we eerdere signalen opnieuw met de nieuwe regels.",
 "Which large companies have a buy signal now?": "Welke grote bedrijven hebben nu een koopsignaal?",
 "{0} of the {1} largest companies had a buy signal in the past month. The biggest are: {2}.": "{0} van de {1} grootste bedrijven kregen de afgelopen maand een koopsignaal. De grootste zijn: {2}.",
 "Are there signals for SPY, QQQ and other ETFs?": "Zijn er signalen voor SPY, QQQ en andere ETF's?",
@@ -32,7 +30,7 @@
 "See the latest signals": "Bekijk de nieuwste signalen",
 "All signals": "Alle signalen",
 "Biggest moves after a signal": "Grootste koersbewegingen na een signaal",
-"Backtest since {0}. Best result per company, not typical.": "Backtest sinds {0}. Beste resultaat per bedrijf, niet typisch.",
+"Some of our backtest results, not all of them.": "Een deel van onze backtestresultaten, niet allemaal.",
 "Only a few signals a year": "Maar een paar signalen per jaar",
 "Most stocks get one to three signals a year. When one appears, it is worth a look.": "De meeste aandelen krijgen één tot drie signalen per jaar. Komt er een, dan is het de moeite waard om te kijken.",
 "Past signals stay on the chart": "Oude signalen blijven in de grafiek staan",
@@ -790,7 +788,7 @@
 "DipGod publishes market data and the output of fixed technical rules, for research and learning only. The rules are the same for everyone and take no account of your finances, goals or holdings. A “buy” or “sell” signal is the name of a rule, not a recommendation to you, even when it appears next to a stock you own. DipGod is not a broker or an investment adviser. Decisions and their results are yours.": "DipGod publiceert marktgegevens en de uitkomst van vaste technische regels, uitsluitend voor onderzoek en om van te leren. De regels zijn voor iedereen gelijk en houden geen rekening met je financiën, doelen of posities. Een koop- of verkoopsignaal is de naam van een regel en geen aanbeveling aan jou, ook niet als het naast een aandeel staat dat je bezit. DipGod is geen broker of beleggingsadviseur. Beslissingen en de gevolgen daarvan zijn voor jezelf.",
 "Data and past results": "Gegevens en eerdere resultaten",
 "Data comes from public sources: FRED, Cboe, CFTC, SEC EDGAR, Yahoo Finance, Nasdaq, Binance, CoinMarketCap, CoinMetrics, DefiLlama, ApeWisdom and Wikipedia. It may be late, incomplete or wrong. Backtests are hypothetical, include only companies that are still listed, and do not predict future returns.": "De gegevens komen uit openbare bronnen: FRED, Cboe, CFTC, SEC EDGAR, Yahoo Finance, Nasdaq, Binance, CoinMarketCap, CoinMetrics, DefiLlama, ApeWisdom en Wikipedia. Ze kunnen te laat, onvolledig of onjuist zijn. Backtests zijn hypothetisch, bevatten alleen bedrijven die nog genoteerd zijn en voorspellen geen toekomstig rendement.",
-"Past signals shown on DipGod come from applying the rules to past prices, so most were not published at the time. Examples such as “Biggest moves after a signal” are chosen because their results were the best; most signals did less well, and some were wrong. We may change the rules, and past signals may then be worked out again.": "Eerdere signalen op DipGod ontstaan door de regels toe te passen op koersen uit het verleden. De meeste zijn destijds dus niet gepubliceerd. Voorbeelden zoals ‘Grootste koersbewegingen na een signaal’ zijn gekozen omdat hun resultaten de beste waren. De meeste signalen deden het minder goed en sommige zaten ernaast. We kunnen de regels wijzigen en eerdere signalen dan opnieuw berekenen.",
+"Past results shown on DipGod are backtests, which apply the rules to past prices. They are only some of the results and do not represent all of them. Following a signal does not mean you will make a profit, and you may lose money. We may change the rules and the signals shown at any time.": "Eerdere resultaten op DipGod zijn backtests, waarbij de regels op koersen uit het verleden worden toegepast. Het is maar een deel van de resultaten en staat niet voor alle resultaten. Een signaal volgen betekent niet dat je winst maakt, en je kunt geld verliezen. We kunnen de regels en de getoonde signalen op elk moment wijzigen.",
 "Portraits come from Wikimedia Commons: see the <1>image credits</1>.": "De portretten komen van Wikimedia Commons: zie de <1>fotoverantwoording</1>.",
 "Accounts": "Accounts",
 "Keep your Google account secure, since it opens your DipGod account. Do not use the service to break the law, overload it, collect its data in bulk or reach other people's accounts. Accounts that do so may be suspended. You can delete your account at any time.": "Beveilig je Google-account goed, want daarmee open je je DipGod-account. Gebruik de dienst niet om de wet te overtreden, hem te overbelasten, op grote schaal gegevens te verzamelen of bij accounts van anderen te komen. Accounts die dat doen, kunnen worden geblokkeerd. Je kunt je account op elk moment verwijderen.",
@@ -801,5 +799,6 @@
 "Changes and languages": "Wijzigingen en talen",
 "We may update these terms. The date above shows the latest version, and account holders are told by email before an important change takes effect. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.": "We kunnen deze voorwaarden bijwerken. De datum hierboven hoort bij de nieuwste versie. Accounthouders krijgen een e-mail voordat een belangrijke wijziging ingaat. Als een vertaling afwijkt van de Engelse versie, geldt de Engelse versie, tenzij de wet in jouw woonplaats anders bepaalt.",
 "Contact": "Contact",
-"Questions: <1>contact@dipgod.com</1>.": "Vragen: <1>contact@dipgod.com</1>."
+"Questions: <1>contact@dipgod.com</1>.": "Vragen: <1>contact@dipgod.com</1>.",
+"DipGod is run by Brooks Marquez.": "DipGod wordt beheerd door Brooks Marquez."
 }

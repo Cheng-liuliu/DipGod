@@ -18,7 +18,7 @@ Insider trades, 13F holdings, sectors and more
 Don’t miss the next turn
 All signals
 Biggest moves after a signal
-Backtest since 2020. Best result per company, not typical.
+Some of our backtest results, not all of them.
 We scan {n} stocks and ETFs every trading day
 New signals
 Back to top
@@ -40,7 +40,7 @@ DipGod 每個交易日追蹤數千檔股票和 ETF，直接在走勢圖上標出
 別錯過下一次轉折
 全部訊號
 訊號後漲跌幅最大的例子
-2020 年以來的歷史回測。每家公司只取最佳結果，並非一般表現。
+部分回測結果，不代表全部。
 每個交易日掃描 {n} 檔股票和 ETF
 新訊號
 回到頂部
@@ -62,7 +62,7 @@ DipGod 每個交易日追蹤數千檔股票和 ETF，直接在走勢圖上標出
 次の転換点を逃さない
 すべてのシグナル
 シグナル後の値動きが特に大きかった例
-2020年以降の過去データによる検証。各社の最良の結果で、平均的な成績ではありません。
+バックテスト結果の一部です。すべての結果を示すものではありません。
 取引日ごとに {n} 銘柄をスキャン
 新しいシグナル
 トップへ戻る
@@ -84,7 +84,7 @@ DipGod은 거래일마다 수천 개의 주식과 ETF를 살펴 사기 좋은 �
 다음 전환점을 놓치지 마세요
 모든 신호
 신호 후 움직임이 가장 컸던 사례
-2020년 이후 과거 데이터로 검증한 결과입니다. 회사별 최고 결과이며 평균적인 성과가 아닙니다.
+백테스트 결과의 일부이며 전체를 나타내지 않습니다.
 거래일마다 주식과 ETF {n}개를 스캔합니다
 새 신호
 맨 위로
@@ -106,7 +106,7 @@ Insiderkäufe, 13F-Depots, Sektoren und mehr
 Verpasse die nächste Wende nicht
 Alle Signale
 Größte Kursbewegungen nach einem Signal
-Backtest seit 2020. Bestes Ergebnis je Unternehmen, nicht typisch.
+Einige unserer Backtest-Ergebnisse, nicht alle.
 Wir scannen {n} Aktien und ETFs an jedem Handelstag
 Neue Signale
 Nach oben
@@ -128,7 +128,7 @@ Transactions d'initiés, portefeuilles 13F, secteurs et plus
 Ne manquez pas le prochain retournement
 Tous les signaux
 Les plus fortes variations après un signal
-Backtest depuis 2020. Meilleur résultat par entreprise, non représentatif.
+Une partie de nos résultats de backtest, pas la totalité.
 Nous scannons {n} actions et ETF chaque jour de bourse
 Nouveaux signaux
 Haut de page
@@ -150,7 +150,7 @@ Insidertransacties, 13F-posities, sectoren en meer
 Mis de volgende omslag niet
 Alle signalen
 Grootste koersbewegingen na een signaal
-Backtest sinds 2020. Beste resultaat per bedrijf, niet typisch.
+Een deel van onze backtestresultaten, niet allemaal.
 We scannen elke handelsdag {n} aandelen en ETF's
 Nieuwe signalen
 Naar boven
@@ -172,7 +172,7 @@ Operaciones de directivos, carteras 13F, sectores y más
 No te pierdas el próximo giro
 Todas las señales
 Los mayores movimientos tras una señal
-Backtest desde 2020. Mejor resultado de cada empresa, no es lo habitual.
+Algunos de nuestros resultados de backtest, no todos.
 Escaneamos {n} acciones y ETF cada día de bolsa
 Nuevas señales
 Volver arriba

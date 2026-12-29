@@ -14,8 +14,6 @@
 "The opposite: the price has run up fast to its highest in about a year. It is a moment to take some profit or check whether you still want to hold the stock.": "買いシグナルの逆で、株価が短期間で急騰し、約1年ぶりの高値圏にあることを示します。一部を利益確定するか、このまま持ち続けるかを見直すタイミングです。",
 "How often does a stock get a signal?": "シグナルはどのくらいの頻度で出ますか？",
 "Rarely. Most stocks get one to three signals a year. Across the whole market, {0} stocks had one in the past month.": "多くはありません。ほとんどの銘柄で年に1〜3回です。市場全体では、この1か月に{0}銘柄で出ました。",
-"Do the signals change afterwards?": "出たシグナルが後から変わることはありますか？",
-"Later prices never move a signal: it is worked out from the prices up to that day only. When we improve the rules, past signals are worked out again with the new ones.": "その後の値動きで変わることはありません。シグナルはその日までの株価だけで計算しています。ただし、ルールを改良したときは、過去のシグナルも新しいルールで計算し直します。",
 "Which large companies have a buy signal now?": "いま買いシグナルが出ている大型株は？",
 "{0} of the {1} largest companies had a buy signal in the past month. The biggest are: {2}.": "時価総額上位{1}社のうち、この1か月に買いシグナルが出たのは{0}社です。規模の大きい順に、{2}です。",
 "Are there signals for SPY, QQQ and other ETFs?": "SPYやQQQなどのETFにもシグナルはありますか？",
@@ -32,7 +30,7 @@
 "See the latest signals": "最新のシグナルを見る",
 "All signals": "すべてのシグナル",
 "Biggest moves after a signal": "シグナル後の値動きが特に大きかった例",
-"Backtest since {0}. Best result per company, not typical.": "{0}年以降の過去データによる検証。各社の最良の結果で、平均的な成績ではありません。",
+"Some of our backtest results, not all of them.": "バックテスト結果の一部です。すべての結果を示すものではありません。",
 "Only a few signals a year": "シグナルは年に数回だけ",
 "Most stocks get one to three signals a year. When one appears, it is worth a look.": "ほとんどの銘柄で、シグナルは年に1〜3回。出たときは、チェックする価値があります。",
 "Past signals stay on the chart": "過去のシグナルもチャートに残る",
@@ -790,7 +788,7 @@
 "DipGod publishes market data and the output of fixed technical rules, for research and learning only. The rules are the same for everyone and take no account of your finances, goals or holdings. A “buy” or “sell” signal is the name of a rule, not a recommendation to you, even when it appears next to a stock you own. DipGod is not a broker or an investment adviser. Decisions and their results are yours.": "DipGod は、市場データと一定のテクニカルルールによる計算結果を、調査と学習の目的に限って公開しています。ルールはすべての人に共通で、利用者の資産状況、目的、保有銘柄は考慮しません。「買い」「売り」のシグナルはルールの名称であり、保有銘柄の横に表示される場合でも、利用者への推奨ではありません。DipGod は証券会社でも投資助言業者でもありません。投資の判断とその結果は、利用者ご自身の責任となります。",
 "Data and past results": "データと過去の結果",
 "Data comes from public sources: FRED, Cboe, CFTC, SEC EDGAR, Yahoo Finance, Nasdaq, Binance, CoinMarketCap, CoinMetrics, DefiLlama, ApeWisdom and Wikipedia. It may be late, incomplete or wrong. Backtests are hypothetical, include only companies that are still listed, and do not predict future returns.": "データは、FRED、Cboe、CFTC、SEC EDGAR、Yahoo Finance、Nasdaq、Binance、CoinMarketCap、CoinMetrics、DefiLlama、ApeWisdom、Wikipedia の公開情報に基づいています。遅延、欠落、誤りが含まれる場合があります。バックテストは仮定に基づくもので、現在も上場している企業だけを対象としており、将来の収益を予測するものではありません。",
-"Past signals shown on DipGod come from applying the rules to past prices, so most were not published at the time. Examples such as “Biggest moves after a signal” are chosen because their results were the best; most signals did less well, and some were wrong. We may change the rules, and past signals may then be worked out again.": "DipGod に表示される過去のシグナルは、過去の株価にルールを当てはめて算出したもので、その大半は当時に公開されたものではありません。「シグナル後の値動きが特に大きかった例」などの事例は、結果が最も良かったものを選んでいます。ほとんどのシグナルの結果はこれを下回り、外れたものもあります。ルールは変更されることがあり、その場合は過去のシグナルを計算し直すことがあります。",
+"Past results shown on DipGod are backtests, which apply the rules to past prices. They are only some of the results and do not represent all of them. Following a signal does not mean you will make a profit, and you may lose money. We may change the rules and the signals shown at any time.": "DipGod に表示される過去の結果は、過去の株価にルールを当てはめたバックテストです。表示しているのは結果の一部であり、すべてを示すものではありません。シグナルに従っても利益が出るとは限らず、損失が生じる場合があります。ルールおよび表示するシグナルは、いつでも変更されることがあります。",
 "Portraits come from Wikimedia Commons: see the <1>image credits</1>.": "人物写真は Wikimedia Commons のものです。<1>画像クレジット</1>をご覧ください。",
 "Accounts": "アカウント",
 "Keep your Google account secure, since it opens your DipGod account. Do not use the service to break the law, overload it, collect its data in bulk or reach other people's accounts. Accounts that do so may be suspended. You can delete your account at any time.": "Google アカウントで DipGod にログインするため、Google アカウントは安全に管理してください。法令に違反する行為、過度な負荷をかける行為、データの大量収集、他人のアカウントへのアクセスに本サービスを利用することはできません。これらの行為があったアカウントは停止することがあります。アカウントはいつでも削除できます。",
@@ -801,5 +799,6 @@
 "Changes and languages": "規約の変更と言語",
 "We may update these terms. The date above shows the latest version, and account holders are told by email before an important change takes effect. If a translation differs from the English version, the English version applies, unless the law where you live says otherwise.": "本規約は更新されることがあります。上記の日付が最新版の日付です。重要な変更については、適用前にアカウントをお持ちの方へメールでお知らせします。翻訳と英語版の内容が異なる場合は、お住まいの地域の法令に別段の定めがない限り、英語版が優先されます。",
 "Contact": "お問い合わせ",
-"Questions: <1>contact@dipgod.com</1>.": "ご質問は <1>contact@dipgod.com</1> までお寄せください。"
+"Questions: <1>contact@dipgod.com</1>.": "ご質問は <1>contact@dipgod.com</1> までお寄せください。",
+"DipGod is run by Brooks Marquez.": "DipGod の運営者は Brooks Marquez です。"
 }
