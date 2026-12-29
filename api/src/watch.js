@@ -2,12 +2,13 @@
    A failed run reports itself at once (POST /ops/update, from daily-update.yml). The hourly
    cron looks at the dates on the site, which also covers a run that never started and one
    that "succeeded" with old data. Each problem is mailed once, and once more when it is over. */
+import { startUpdate } from "./trigger.js";
 import { HttpError, escapeHtml, jwtClaims, sha256, unb64 } from "./util.js";
 
 const GITHUB = "https://token.actions.githubusercontent.com";
 const DEADLINE = 28;          // hours after 00:00 UTC of a session: 04:00 UTC the next day, noon in Beijing
 const MACRO_LAG = 3;          // sessions FRED's daily series may trail the newest one; one or two is normal
-const NAMES = { update: "每日更新失败", site: "网站数据打不开", stocks: "股票数据没有更新", macro: "FRED 宏观数据没有更新" };
+const NAMES = { trigger: "每日更新没能准点启动", update: "每日更新失败", site: "网站数据打不开", stocks: "股票数据没有更新", macro: "FRED 宏观数据没有更新" };
 
 /* ---- trading days */
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -68,6 +69,14 @@ async function tell(env) {
 }
 
 const ready = (env) => !!(env.ALERT_EMAIL && env.RESEND_API_KEY);
+
+/* ---- starting the update; a failure is mailed, because the token can expire */
+export async function startOnTime(env) {
+  const r = await startUpdate(env);
+  if (r.skipped || !ready(env)) return r;
+  await set(env, "trigger", r.error ? "failed" : "", r.error ? `GitHub 没有接受启动请求（${r.error}）。401 或 403 通常是令牌过期或权限不对，要换新的 GITHUB_DISPATCH_TOKEN。\nGitHub 自带的定时仍会更新，只是可能晚几个小时。` : "");
+  return { ...r, mailed: await tell(env) };
+}
 
 /* ---- hourly: what the site says about itself */
 async function stats(env) {
