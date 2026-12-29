@@ -114,15 +114,17 @@ def streak_negative(points):
     return out
 
 
-def weekly(points, weekday=2):
-    """Keep one observation per ISO week (default Wednesday)."""
+def weekly(points, weekday=2, last=False):
+    """Keep the first observation of each ISO week, or the last one."""
     out, seen = [], set()
-    for d, v in points:
+    for d, v in reversed(points) if last else points:
         y, w, _ = __import__("datetime").date.fromisoformat(d).isocalendar()
         key = (y, w)
         if key not in seen:
             seen.add(key)
             out.append([d, v])
+    if last:
+        out.reverse()
     return out
 
 
@@ -722,12 +724,14 @@ def composite(indicators):
     if not pct:
         return None
 
-    # date grid: month-end history + daily detail for the last two years
+    # date grid: month-end history, plus every week for five years and every day for two
     spx = by_id.get("spx")
     if spx:
         pts = spx["series"]
         cut = add_days(pts[-1][0], -730)
-        grid = monthly([p for p in pts if p[0] < cut]) + [p for p in pts if p[0] >= cut]
+        old, wk = [p for p in pts if p[0] < cut], add_days(pts[-1][0], -1860)
+        keep = {p[0] for p in monthly(old)} | {p[0] for p in weekly(old, last=True) if p[0] >= wk}
+        grid = [p for p in old if p[0] in keep] + [p for p in pts if p[0] >= cut]
     else:
         grid = []
     hist = []
