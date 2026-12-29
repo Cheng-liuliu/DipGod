@@ -40,7 +40,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import SITE_DATA  # noqa: E402
 
-OUT = os.path.join(SITE_DATA, "..", "assets", "covers")
+OUT = os.path.normpath(os.path.join(SITE_DATA, "..", "assets", "covers"))   # site/data may not exist yet
 LOG = os.path.join(OUT, "covers.json")       # what each picture was drawn from
 W, H = 1200, 630
 M = 56                                       # margin on every side
