@@ -211,7 +211,7 @@
       while (a < b) { const k = (a + b) >> 1; if (T(ref[k][0]) < want) a = k + 1; else b = k; }
       const d = ref[a][0], x = X(d), at = series.map((q) => { let i = Math.min(a, q.pts.length - 1); while (i > 0 && q.pts[i][0] > d) i--; while (i < q.pts.length - 1 && q.pts[i + 1][0] <= d) i++; return q.pts[i][1]; });
       on.innerHTML = `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="${C.axis}" stroke-dasharray="2 3"/>` + at.map((k, i) => `<circle cx="${x}" cy="${Y(k)}" r="3.6" fill="${series[i].color}" stroke="${C.halo}" stroke-width="1.5"/>`).join("");
-      tip.innerHTML = `<b>${o.month ? my(d) : d}</b>` + series.map((q, i) => `<br><i style="background:${q.color === "#16171a" ? "#fff" : q.color}"></i>${esc(q.name)} <b>${o.fmt(at[i])}</b>`).join("");
+      tip.innerHTML = `<b>${o.month ? my(d) : d}</b>` + series.map((q, i) => `<br><i style="background:${q.color === A().chartInk().ink ? "#fff" : q.color}"></i>${esc(q.name)} <b>${o.fmt(at[i])}</b>`).join("");
       placeTip(tip, host, x * r.width / W, Math.min(...at.map(Y)) * r.height / H);
     };
     host.style.touchAction = "pan-y";

@@ -291,10 +291,10 @@
     let d = "";
     vals.forEach((v, i) => { d += (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1); });
     const C = chartInk();
-    const color = ind.tone > 0 ? C.bull : ind.tone < 0 ? C.bear : C.legend;
+    const color = ind.tone > 0 ? C.bull : ind.tone < 0 ? C.bear : C.ink;
     const z = ZN.paint(ind.zones || [], { d: d, Y: y, x0: p, x1: W - p, top: 0, bottom: H, spark: true });
     return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${z.under}
-      ${(ind.zones || []).length ? "" : fade(`${d}L${W - p},${H} L${p},${H} Z`, color, ind.tone ? ".26" : ".12")}
+      ${(ind.zones || []).length ? "" : fade(`${d}L${W - p},${H} L${p},${H} Z`, color, ind.tone ? ".36" : ".22")}
       <path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>${z.over}
       <path d="M${x(vals.length - 1).toFixed(1)},${y(vals[vals.length - 1]).toFixed(1)}h.01" fill="none" stroke="${color}" stroke-width="4.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
     </svg>`;
@@ -421,7 +421,7 @@
     const dark = document.documentElement.dataset.theme === "dark";
     return {
       dark: dark,
-      ink: dark ? "#ededed" : "#16171a",      // series line, hover rule, needle
+      ink: dark ? "#c9c9d0" : "#50515b",      // series line, hover rule, needle: softer than text
       grid: dark ? "#424242" : "#dcdce0",     // horizontal rules: barely there
       axis: dark ? "#92929a" : "#75757e",     // tick and date labels
       halo: dark ? "#121212" : "#ffffff",     // marker outline = canvas colour
@@ -549,8 +549,8 @@
       arr.forEach((v, i) => { if (v == null) { on = false; return; } q += (on ? "L" : "M") + X(i).toFixed(1) + "," + y(v).toFixed(1); on = true; });
       return q;
     };
-    if (!cmpInd && !zones.length) s += fade(`${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z`, color, ind.tone && opts.lineColor !== "neutral" ? ".2" : ".12");
-    else if (!cmpInd) s += fade(`${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z`, color, ".09");
+    if (!cmpInd && !zones.length) s += fade(`${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z`, color, ind.tone && opts.lineColor !== "neutral" ? ".3" : ".22");
+    else if (!cmpInd) s += fade(`${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z`, color, ".18");
 
     if (cmpInd) {
       const cd = pathOf(cvals, CY);

@@ -44,6 +44,7 @@
   /* `o`: d dates, v values, h height, zones, marks [[index, side]],
      lo/hi fixed scale, tone "up" or "down", fmt. Redrawn when the width changes. */
   var drawn = [];
+  var fades = 0;
   function plot(host, o) {
     var W = Math.max(240, host.clientWidth), H = o.h, T = 14, B = 24, R = 58, n = o.v.length;
     drawn = drawn.filter(function (x) { return x.host !== host; }).concat({ host: host, o: o, w: host.clientWidth });
@@ -54,8 +55,8 @@
     var X = function (k) { return (ms[k] - t0) / (t1 - t0) * (W - R); }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
     var path = function (v) { var on = false; return v.map(function (y, k) { if (y == null) { on = false; return ""; } var s = (on ? "L" : "M") + X(k).toFixed(1) + "," + Y(y).toFixed(1); on = true; return s; }).join(""); };
     var d = path(o.v), f = o.fmt || function (v) { return v.toFixed(0); }, box = { d: d, Y: Y, x0: 0, x1: W - R, top: T, bottom: H - B, loc: lang, fmt: function (v) { return String(v); } };
-    var zp = Z.paint(zs, box), last = o.v[n - 1], z = Z.hit(zs, last), ink = z ? "var(--" + z.tone + ")" : o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + ")" : "var(--ink)";
-    var stroke = o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + "-fill)" : "var(--ink)";
+    var zp = Z.paint(zs, box), last = o.v[n - 1], z = Z.hit(zs, last), ink = z ? "var(--" + z.tone + ")" : o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + ")" : "var(--plot)";
+    var stroke = o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + "-fill)" : "var(--plot)";
     var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.name) + '">' + zp.under;
     for (var i = 0; i < 5; i++) {
       var v = lo + (hi - lo) * (i + .5) / 5, y = Y(v);
@@ -79,7 +80,11 @@
         if (k && (+x.slice(5, 7) - 1) % gap === 0 && X(k) > 26 && X(k) < W - R - 26) s += '<text x="' + X(k).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle">' + (x.slice(5, 7) === "01" || !shown++ ? yf : mf).format(ms[k]) + "</text>";
       });
     }
-    if (!zs.length) s += '<path d="' + d + "L" + (W - R) + "," + (H - B) + "L0," + (H - B) + 'Z" fill="' + stroke + '" opacity=".1"/>';
+    if (!zs.length) {
+      var fd = "pf" + (++fades);
+      s += '<linearGradient id="' + fd + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + stroke + '" stop-opacity=".24"/><stop offset="1" stop-color="' + stroke + '" stop-opacity="0"/></linearGradient>' +
+        '<path d="' + d + "L" + (W - R) + "," + (H - B) + "L0," + (H - B) + 'Z" fill="url(#' + fd + ')"/>';
+    }
     s += '<path class="ln" pathLength="1" d="' + d + '" stroke="' + stroke + '"/>' + zp.over + Z.labels(zs, box);
     if ((o.marks || []).length) s += Z.pins(o.marks.map(function (m) { return { x: X(m[0]), y: Y(o.v[m[0]]), side: m[1] }; }), box);
     s += '<circle cx="' + (W - R) + '" cy="' + Y(last).toFixed(1) + '" r="4" fill="' + ink + '"/>' + tag(Y(last), f(last), ink) + '<g class="hv"></g></svg>';
@@ -92,9 +97,9 @@
       var px = e.clientX - host.getBoundingClientRect().left, want = t0 + px / (W - R) * (t1 - t0), a = 0, b = n - 1;
       if (px > W - R) { g.innerHTML = ""; return; }
       while (a < b) { var mid = (a + b) >> 1; if (ms[mid] < want) a = mid + 1; else b = mid; }
-      var y = Y(o.v[a]), q = Z.hit(zs, o.v[a]), c = q ? "var(--" + q.tone + ")" : "var(--ink)", dx = Math.max(38, Math.min(W - R - 38, X(a)));
+      var y = Y(o.v[a]), q = Z.hit(zs, o.v[a]), c = q ? "var(--" + q.tone + ")" : "var(--plot)", dx = Math.max(38, Math.min(W - R - 38, X(a)));
       g.innerHTML = '<line x1="' + X(a) + '" x2="' + X(a) + '" y1="' + T + '" y2="' + (H - B) + '"/><circle cx="' + X(a) + '" cy="' + y + '" r="4" fill="' + c + '"/>' + tag(y, f(o.v[a]), c) +
-        '<rect x="' + (dx - 38) + '" y="' + (H - 19) + '" width="76" height="19" rx="2" fill="var(--ink)"/><text class="tg" x="' + dx + '" y="' + (H - 5) + '" text-anchor="middle">' + o.d[a] + "</text>";
+        '<rect x="' + (dx - 38) + '" y="' + (H - 19) + '" width="76" height="19" rx="2" fill="var(--plot)"/><text class="tg" x="' + dx + '" y="' + (H - 5) + '" text-anchor="middle">' + o.d[a] + "</text>";
     };
     host.onpointerleave = function () { g.innerHTML = ""; };
   }

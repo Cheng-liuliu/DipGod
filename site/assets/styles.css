@@ -10,6 +10,7 @@
   --panel-2: #f7f7f7;     /* quiet fills */
   --ink: #16171a;
   --ink-2: #3f3f46;
+  --plot: #50515b;        /* neutral chart lines, same as chartInk() */
   --muted: #6b6b74;
   --line: #e6e6e8;
   --line-soft: #efeff1;
@@ -39,6 +40,7 @@ html[data-theme="dark"] {
   --panel-2: #191919;
   --ink: #ededed;
   --ink-2: #d0d0d0;
+  --plot: #c9c9d0;
   --muted: #9a9aa1;
   --line: #292929;
   --line-soft: #212121;

@@ -136,7 +136,7 @@
 .lw .tl-find { margin-top: 0; }
 .lw :focus-visible { outline-offset: -2px; }
 .sp { display: block; width: 100%; }
-.sp .sl { fill: none; stroke: var(--ink-2); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.sp .sl { fill: none; stroke: var(--plot); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .sp.up .sl { stroke: var(--bull-fill); }
 .sp.down .sl { stroke: var(--bear-fill); }
 .sp .ar { opacity: .12; }
@@ -301,7 +301,7 @@
 .pv-s em { font-style: normal; }
 #pvInsiders .pv-s { border-top: 1px solid var(--line); }
 .pv-aim { position: relative; }
-.pv-svg .px { stroke: var(--ink); stroke-width: 1.6; }
+.pv-svg .px { stroke: var(--plot); stroke-width: 1.6; }
 .pv-svg .shape { stroke: var(--alt); stroke-width: 2; }
 .pv-aim span { position: absolute; inset-inline-end: 0; padding-inline-start: 6px; background: var(--bg); color: var(--muted); font-size: 13px; line-height: 1.25; text-align: end; transform: translateY(-50%); }
 .pv-aim span b { display: block; font-weight: 600; }
