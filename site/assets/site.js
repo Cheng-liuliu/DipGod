@@ -56,16 +56,16 @@
   // signed in or out in another tab, or before coming back here
   window.addEventListener("storage", function (e) { if (e.key === "dipgod.watch") mark(); });
   window.addEventListener("pageshow", mark);
-  var leaf = function (path) { return path.split("/").pop().replace(/^index\.html$/, ""); };
 
   function language() {
     var box = document.querySelector(".lp-lang"), member = false;
     try { member = !!JSON.parse(item("dipgod.watch")).owner; } catch (e) { /* no list here */ }
     if (lang !== "en" && !item(LANG_KEY)) item(LANG_KEY, lang);
     if (!box) return;
-    // this page in language l, or null where there is only an English one
+    // this page in language l, or null where there is only an English one: the menu of such a page leads to the homepages
+    var all = document.querySelector('link[rel="alternate"][hreflang]');
     var twin = function (l) {
-      return [].filter.call(box.querySelectorAll("div a"), function (a) { return a.lang === l && leaf(a.pathname) === leaf(location.pathname); })[0] || null;
+      return all && [].filter.call(box.querySelectorAll("div a"), function (a) { return a.lang === l; })[0] || null;
     };
     var go = function (l) { var a = l && l !== lang && twin(l); if (a) location.replace(a.href + location.search + location.hash); return !!a; };
     var send = function (l) {
