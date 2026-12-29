@@ -161,11 +161,11 @@ def plot(pts, name, unit="", dec=1, zones=(), recessions=False, base=None, lo=No
     HTML, so they keep their size when the drawing is stretched to the width of the page.
     marks: (day, "buy" or "sell") on days that are in pts. bands: (first day, last day, big, small) stretches of time
     drawn in the colour of band, with a label above. cols: (day, height 0 to 1) bars along the bottom. notes: (day, text) under the line."""
-    if len(pts) > steps * 2 + 200:                       # the low and the high of each step keep every spike
-        k, thin = math.ceil(len(pts) / steps), []
+    if len(pts) > steps * 2 + 200:                       # the low and the high of each step keep every spike; days with a mark stay
+        k, thin, keep = math.ceil(len(pts) / steps), [], {d for d, _ in marks}
         for i in range(0, len(pts), k):
             part = pts[i:i + k]
-            thin += sorted({tuple(min(part, key=lambda p: p[1])), tuple(max(part, key=lambda p: p[1]))})
+            thin += sorted({tuple(min(part, key=lambda p: p[1])), tuple(max(part, key=lambda p: p[1])), *(tuple(p) for p in part if p[0] in keep)})
         pts = thin + ([pts[-1]] if thin[-1][0] != pts[-1][0] else [])
     xs = [dt.date.fromisoformat(p[0]).toordinal() for p in pts]
     ys = [p[1] for p in pts]
