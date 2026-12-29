@@ -206,6 +206,16 @@
   put("nl", { "a11y.skip": "Naar de inhoud" });
   put("es", { "a11y.skip": "Ir al contenido" });
 
+  /* under the day of the data, until the next close and its data (market-day.js) */
+  put("en", { "data.wait": "Waiting for the market to close", "data.soon": "Update on the way" });
+  put("zh-TW", { "data.wait": "等待美股收盤", "data.soon": "即將更新" });
+  put("ja", { "data.wait": "米国市場の取引終了待ち", "data.soon": "まもなく更新" });
+  put("ko", { "data.wait": "미국 장 마감 대기 중", "data.soon": "곧 업데이트" });
+  put("de", { "data.wait": "Wartet auf Börsenschluss", "data.soon": "Wird bald aktualisiert" });
+  put("fr", { "data.wait": "En attente de la clôture", "data.soon": "Mise à jour imminente" });
+  put("nl", { "data.wait": "Wacht op sluiting van de beurs", "data.soon": "Wordt zo bijgewerkt" });
+  put("es", { "data.wait": "A la espera del cierre", "data.soon": "Se actualiza pronto" });
+
   var KEYS = ("nav.overview nav.indicators nav.sectors nav.crypto nav.global nav.holdings nav.research nav.home nav.method " +
     "unit.tn unit.kbtc unit.day " +
     "scr.settings scr.reset scr.persist scr.empty scr.detail scr.search scr.grp.all scr.resetOne scr.resetAll scr.threshold " +

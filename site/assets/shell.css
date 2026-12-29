@@ -171,6 +171,11 @@ body:not(.lp):not(.pg) { background: var(--frame); }
 .sb-nav a:hover, .sb-foot a:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--ink); text-decoration: none; }
 :is(.sb-nav, .sb-foot) a.active { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
 
+/* the day of the data; folded away with the sidebar */
+.sb-date { margin: 0 0 8px; padding: 0 11px; overflow: hidden; color: var(--muted); font-size: 13px; line-height: 1.5; white-space: nowrap; }
+.sb-date :is(span, small) { display: block; overflow: hidden; text-overflow: ellipsis; }
+.sb-date small { font-size: 12px; opacity: .75; }
+
 .shell-main {
   flex: 1;
   min-width: 0;
@@ -190,6 +195,7 @@ body:not(.lp):not(.pg) { background: var(--frame); }
   .sb-mini .sb-brand { display: none; }
   .sb-mini .sb-top { justify-content: center; padding: 0; }
   .sb-mini :is(.sb-nav, .sb-foot) a span { opacity: 0; }
+  .sb-mini .sb-date { display: none; }
   .sb-mini .sb-nav a { position: relative; }
   .sb-mini .live { position: absolute; top: 7px; inset-inline-end: 7px; margin: 0; }
   .sb-mini .sb-group { height: 1px; margin: 9px 11px; padding: 0; background: var(--line); font-size: 0; }
@@ -213,7 +219,6 @@ body:not(.lp):not(.pg) { background: var(--frame); }
 .tb-search kbd { font-family: var(--font); font-size: 12px; }
 
 .tb-right { display: flex; flex: none; align-items: center; gap: var(--s1); margin-inline-start: auto; }
-.tb-fresh { padding-inline-end: var(--s2); font-size: var(--t-sm); color: var(--muted); white-space: nowrap; }
 .sb-toggle { display: none; }
 
 /* ------------------------------------------------------------------ search panel */
@@ -279,7 +284,7 @@ html[data-theme="dark"] :is(.cmd-q, .cmd-list) { border: 1px solid var(--line); 
 @media (max-width: 760px) {
   :root { --pad: 16px; }
   .topbar-inner { gap: var(--s1); }
-  .tb-fresh, .tb-search span, .tb-search kbd { display: none; }
+  .tb-search span, .tb-search kbd { display: none; }
   .tb-search { justify-content: center; width: 36px; height: 36px; padding: 0; border-color: transparent; color: var(--ink-2); }
   .tb-search .i { width: 16px; height: 16px; }
   .tb-right .btn-icon, .sb-toggle { width: 36px; height: 36px; }

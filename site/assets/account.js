@@ -222,7 +222,6 @@
   function paint() {
     if (!A()) return;
     paintStars();
-    paintButton();
     if (shown("mine")) render();
     if (shown("account")) renderAccount();
     say();
@@ -238,17 +237,6 @@
     el.hidden = !msg;
     clearTimeout(sayTimer);
     if (msg) sayTimer = setTimeout(function () { msg = null; say(); }, 8000);
-  }
-
-  function paintButton() {
-    var b = $("acctBtn");
-    if (!b) return;
-    var can = !!(features && features.signin);
-    b.hidden = !can || !user && shown("account");       // that page has the button itself
-    b.className = "btn btn-sm" + (user ? " acct-in" : "");
-    b.textContent = user ? user.email.charAt(0).toUpperCase() : t("mine.signin");
-    b.setAttribute("aria-label", user ? user.email : t("mine.signin"));
-    b.title = user ? user.email : "";
   }
 
   function byTicker() {

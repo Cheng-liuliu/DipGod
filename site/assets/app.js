@@ -235,9 +235,15 @@
         <span class="cell-v"><b>${fmtValue(i, i.latest.value)}${i.unit === "%" ? "%" : ""}</b>
         <span class="${deltaClass(i, i.latest.chg_1m)}">${fmtDelta(i, i.latest.chg_1m)}</span><small>1M</small></span>
         ${indSpark(i)}</button>`).join("");
-    const st = window.DIPGOD_STATS || {};
-    $("#freshness").textContent = t("data.asof", { d: fullDay(st.as_of || comp.as_of) });
+    renderDate();
   }
+
+  /* the day of the data, and what the next one waits for */
+  function renderDate() {
+    const d = (window.DIPGOD_STATS || {}).as_of || CAT.composite.as_of, s = window.DIPGOD_MARKET_DAY.state(d, new Date());
+    $("#freshness").innerHTML = `<span>${esc(t("data.asof", { d: fullDay(d) }))}</span>` + (s ? `<small>${esc(t("data." + s))}</small>` : "");
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) renderDate(); });
 
   /* the file keeps daily points for recent years and monthly ones before that; long
      ranges use one resolution throughout, or the recent years look falsely volatile */
