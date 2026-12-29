@@ -38,9 +38,13 @@ def today():
     return scr["as_of"], buys, sells
 
 
+def logo_file(t):
+    return os.path.join(SITE_DATA, "..", "assets", "logos", f"{t}.webp")
+
+
 def alerts(as_of, buys, sells):
-    def side(rows):
-        return {s["t"]: {"n": s.get("n"), "px": s.get("px"), "chg": s.get("chg"), "k": k} for s, k in rows}
+    def side(rows):   # i: there is a logo file
+        return {s["t"]: {"n": s.get("n"), "px": s.get("px"), "chg": s.get("chg"), "k": k, "i": int(os.path.exists(logo_file(s["t"])))} for s, k in rows}
     return {"as_of": as_of, "buy": side(buys), "sell": side(sells)}
 
 
@@ -133,7 +137,7 @@ def wall(pool, n=168):
     """The largest companies for the wall on the landing page, each logo once: share classes use the same file."""
     seen, out = set(), []
     for s in sorted(pool.values(), key=lambda s: -(s.get("cap") or 0)):
-        path = os.path.join(SITE_DATA, "..", "assets", "logos", f"{s['t']}.webp")
+        path = logo_file(s["t"])
         if "etf" in (s.get("g") or []) or not os.path.exists(path):
             continue
         with open(path, "rb") as f:

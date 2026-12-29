@@ -29,7 +29,7 @@ function d1() {
   return { raw: db, prepare: (q) => prep(q), batch: (xs) => Promise.all(xs.map((x) => x.run())) };
 }
 
-const SIG = { as_of: "2026-12-23", buy: { AAPL: { n: "Apple <Inc>", px: 200.5, chg: 1.2, k: ["strong"] } }, sell: { TSLA: { n: "Tesla", px: 300, chg: -2, k: ["weak"] } } };
+const SIG = { as_of: "2026-12-23", buy: { AAPL: { n: "Apple <Inc>", px: 200.5, chg: 1.2, k: ["strong"], i: 1 } }, sell: { TSLA: { n: "Tesla", px: 300, chg: -2, k: ["weak"], i: 0 } } };
 
 beforeEach(() => {
   env = { DB: d1(), SITE_URL: SITE, API_URL: API, GOOGLE_CLIENT_ID: "cid", GOOGLE_CLIENT_SECRET: "gs", APP_SECRET: "app",
@@ -172,6 +172,9 @@ test("alerts: next close only, one email a day, matching stocks only, retried af
   assert.deepEqual(m.to, ["a@example.com"]);
   assert.match(m.subject, /^Neue Signale: AAPL, TSLA$/);
   assert.ok(m.html.includes("Apple &#60;Inc&#62;") && !m.html.includes("MSFT"));
+  assert.ok(m.html.includes("/logos/AAPL.webp") && !m.html.includes("/logos/TSLA.webp"), "a letter stands in for a missing logo");
+  assert.match(m.html, /24\. Dez\./);
+  assert.match(m.text, /AAPL {2}Apple <Inc> {2}200,50\s\$ {2}\+1,20\s%/);
   assert.ok(mails[0].headers["Idempotency-Key"].startsWith("2026-12-24/"));
 
   const link = new URL(m.headers["List-Unsubscribe"].slice(1, -1)), path = link.pathname + link.search;
