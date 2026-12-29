@@ -5,6 +5,8 @@ seo: Stock Market Correction: How Long Do They Last?
 desc: Are we in a correction? What the word means, how long corrections and bear markets last, how far past ones fell, and what to do with your money while it lasts.
 date: 2026-12-25
 updated: 2026-12-25
+keyword: Market / correction
+cover: price | line 84 92 98 90 78 60 46 24 12 30 44 52 | level 66 −10% Correction | level 34 −20% Bear market
 features: research overview global
 related: buy-the-dip what-is-the-vix inverted-yield-curve
 ref: bear | US Securities and Exchange Commission | Bear Market | Investor.gov | https://www.investor.gov/introduction-investing/investing-basics/glossary/bear-market

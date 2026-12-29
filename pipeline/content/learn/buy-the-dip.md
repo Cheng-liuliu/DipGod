@@ -5,6 +5,8 @@ seo: How to Buy the Dip (and When Not To)
 desc: What buying the dip means, how to tell a dip from a crash, five steps for doing it, and what stocks did after every 10% fall since 1980, with real examples.
 date: 2026-12-25
 updated: 2026-12-25
+keyword: Buy / the dip
+cover: price | line 66 78 88 66 44 26 10 16 32 46 58 76 96 | drop 17 50 −20% | buy 31 40 50 | foot up Buy in parts > Give it time
 features: screener mine overview
 related: stock-market-correction what-is-the-vix chart-patterns
 ref: fed | G. Richardson and others | Stock Market Crash of 1929 | Federal Reserve History | https://www.federalreservehistory.org/essays/stock-market-crash-of-1929

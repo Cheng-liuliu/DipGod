@@ -5,6 +5,8 @@ seo: What Is the VIX? High, Low and Normal Levels
 desc: What the VIX tells you, which levels are low, normal and high, what to do at each one, and how the S&P 500 did after every spike above 30 since 2010.
 date: 2026-12-25
 updated: 2026-12-25
+keyword: What is / the VIX?
+cover: bands | line 13 12 11 15 21 41 29 21 16 13 12 | band 0 15 cold Calm | band 15 20 muted Normal | band 20 30 warn Nervous | band 30 45 down Fear
 features: indicators overview
 related: buy-the-dip stock-market-correction crypto-fear-and-greed-index
 holds: vix_top_12m > vix_low_12m

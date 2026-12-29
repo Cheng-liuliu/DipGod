@@ -5,6 +5,8 @@ seo: Insider Buying: Stocks Executives Are Buying Now
 desc: Which stocks CEOs and directors are buying with their own money right now, which purchases matter, how past clusters turned out and how to follow them for free.
 date: 2026-12-25
 updated: 2026-12-25
+keyword: Insider / buying
+cover: dots | row CEO 14 70 | row CFO 60 | row Director 30 80 | window 48 92 | foot Purchase > 2 days > Public
 features: insiders mine
 related: what-is-a-13f-filing buy-the-dip chart-patterns
 ref: sec | US Securities and Exchange Commission | Insider Transactions and Forms 3, 4, and 5 | Investor.gov | https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-69

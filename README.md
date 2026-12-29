@@ -79,6 +79,7 @@ pipeline/
   build_content.py   功能落地页 site/features/ 与文章 site/learn/，由 build_pages.py 调用
   freeze_cases.py    文章里的历史案例（形态、深跌、倒挂、板块年度涨跌）写进 content/cases.json，改了案例清单后手动跑一次
   build_tools.py     免费工具页 site/tools/（超卖股票、标普回撤、牛熊市），由 build_pages.py 调用
+  covers.py          按文章开头的 keyword 与 cover 画封面（手动运行，结果进 git）
   build_pages.py     个股 / 指标静态页、sitemap.xml、robots.txt（供搜索引擎收录）
   indexnow.py        发布后把有变化的页面通知 Bing、Yandex 等（IndexNow），由 daily-update.yml 调用
   stamp_assets.py    发布时给脚本和样式的地址加内容版本号（只改 _site），避免新页面用到缓存里的旧脚本
@@ -238,6 +239,11 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
 
 **文章**（`site/learn/`）：`content/learn/*.md`，一篇一个文件，开头写标题、描述、相关功能与文章、参考来源。至少 4 个参考来源、
 5 个站内链接，数字尽量用 `{…}` 从当天数据取；写死的结论用 `holds` 声明，数据不再支持时构建会提示。
+
+**文章封面**：开头再写两行，`keyword`（左侧大字，用 ` / ` 换行，最多 3 行）和 `cover`（右侧示意图，用来总结全文），然后运行 `python3 pipeline/covers.py`。
+它只重画改过的封面，浅色和深色各一张，存到 `site/assets/covers/` 并进 git；文章页、各处文章卡片和社交分享图会自动用上。
+示意图有 8 种：价格线、分区、横条、时间点、对应关系、两条曲线、仪表盘、形态，写法见 `covers.py` 开头。封面上只写不随每日数据变化的内容。
+要在装有 Chrome 和 Pillow 的电脑上画；没写封面、关键词太长或改了没重画，`verify_code.py` 都会报错。
 
 **页脚外链徽标**：在 `site_shell.py` 的 `BADGES` 加一行链接，再运行 `python3 pipeline/site_shell.py`。一次显示一个，多于一个时每 5 秒轮播；图片徽标统一显示为灰度。图片从对方网站加载，加新的图片徽标时要同步更新 `privacy.html` 里的名单。
 

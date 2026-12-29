@@ -216,7 +216,7 @@ def sync(write=True):
     return old
 
 
-def document(path, title, desc, main, css=(), ld="", kind="article"):
+def document(path, title, desc, main, css=(), ld="", kind="article", image="share.png"):
     """A complete generated page one folder below the root."""
     base = SITE_URL
     e = html.escape
@@ -235,7 +235,7 @@ def document(path, title, desc, main, css=(), ld="", kind="article"):
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{base}/{path}">
-<meta property="og:image" content="{base}/assets/share.png">
+<meta property="og:image" content="{base}/assets/{image}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="{SOCIAL[0][2]}">
 <link rel="apple-touch-icon" href="../assets/touch-icon.png">

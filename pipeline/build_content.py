@@ -1354,10 +1354,10 @@ def crumbs(*items):
         {"@type": "ListItem", "position": k + 1, "name": n, "item": f"{SITE_URL}/{p}"} for k, (n, p) in enumerate((("DipGod", ""), *items))]}
 
 
-def write(path, title, desc, main, data, kind="website", script=""):
+def write(path, title, desc, main, data, kind="website", script="", image="share.png"):
     out = os.path.join(SITE, path)
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    doc = shell.document(path, title, desc, main, css=("content",), ld=data, kind=kind)
+    doc = shell.document(path, title, desc, main, css=("content",), ld=data, kind=kind, image=image)
     mods = set(re.findall(r'data-mod="(\w+)"', main))
     if mods:
         need = (["data/landing.js"] if "calls" in mods else []) + (["assets/zones.js", "assets/find.js"] if "calls" in mods else []) + ["assets/modules.js"]
@@ -1388,9 +1388,15 @@ def minutes(a):
     return max(2, round(len(re.sub(r"\{\{\w+\}\}|\(\w+:[^)]*\)", "", a["body"]).split()) / 220))
 
 
+def cover(a):
+    """The article's picture in both themes; the page shows the one it needs (covers.py draws them)."""
+    return '<span class="ct-cover">' + "".join(
+        f'<img class="{c}" src="../assets/covers/{a["slug"]}{t}.png" alt="" width="1200" height="630" loading="lazy">' for c, t in (("day", ""), ("night", "-dark"))) + "</span>"
+
+
 def article_cards(arts, h="h3"):
     return '<div class="ct-arts">' + "".join(
-        f'<a href="../learn/{a["slug"]}.html"><small>{esc(a["topic"])}</small><{h}>{esc(a["title"])}</{h}><p>{esc(a["desc"])}</p></a>' for a in arts) + "</div>"
+        f'<a href="../learn/{a["slug"]}.html">{cover(a)}<small>{esc(a["topic"])}</small><{h}>{esc(a["title"])}</{h}></a>' for a in arts) + "</div>"
 
 
 def end(route, words):
@@ -1455,6 +1461,7 @@ def article_page(a, vals, arts):
 {trail(("Learn", "index.html"), (a["topic"], "index.html"))}
 <h1>{esc(a["title"])}</h1>
 <p class="ct-by"><a href="../about.html">DipGod</a> · <time datetime="{a["updated"]}">{d:%B} {d.day}, {d.year}</time> · {minutes(a)} min read</p>
+{cover(a)}
 <div class="ct-body">{markdown(lead, vals, a["cited"])}
 <nav class="ct-toc" aria-label="Contents"><ul>{toc}</ul></nav>
 {markdown(rest, vals, a["cited"])}
@@ -1468,11 +1475,11 @@ def article_page(a, vals, arts):
                                                for q, t in (x.split("\n", 1) for x in asked)]}] if asked else []
     data = ld(*faq, crumbs(("Learn", "learn/index.html"), (a["title"], path)),
               {"@type": "Article", "headline": a["title"], "description": a["desc"], "datePublished": a["date"], "dateModified": a["updated"],
-               "mainEntityOfPage": f"{SITE_URL}/{path}", "image": f"{SITE_URL}/assets/share.png",
+               "mainEntityOfPage": f"{SITE_URL}/{path}", "image": f"{SITE_URL}/assets/covers/{a['slug']}.png",
                "author": {"@type": "Organization", "name": "DipGod", "url": f"{SITE_URL}/about.html"},
                "publisher": {"@type": "Organization", "name": "DipGod", "url": SITE_URL, "logo": {"@type": "ImageObject", "url": f"{SITE_URL}/assets/touch-icon.png"}},
                "citation": [a["refs"][r][3] for r in a["cited"]]})
-    write(path, a["seo"], a["desc"], main, data, "article")
+    write(path, a["seo"], a["desc"], main, data, "article", image=f"covers/{a['slug']}.png")
     return path, a["updated"]
 
 
@@ -1540,6 +1547,8 @@ def lint():
         if not any(r in a["features"] for a in arts):
             bad.append(f"{r}: no Learn article belongs to it")
         bad += [f"{r}: next → {x}" for x in c["next"] if x not in routes or x == r]
+    import covers
+    bad += covers.lint(arts)
     for a in arts:
         meta(a["slug"], a["seo"], a["desc"])
         links(a["slug"], a["body"])

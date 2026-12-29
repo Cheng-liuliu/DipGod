@@ -5,6 +5,8 @@ seo: Sector Rotation: Which Sectors Do Best and When
 desc: Which stock sectors do best when rates fall, inflation rises or a recession hits, how each of the 11 sectors did every year since 2017, and who is leading now.
 date: 2026-12-25
 updated: 2026-12-25
+keyword: Sector / rotation
+cover: pairs | pair Recovery > Technology | pair Inflation > Energy | pair Recession > Utilities | pair Rate cuts > Financials
 features: sectors global
 related: inverted-yield-curve stock-market-correction chart-patterns
 ref: sc | StockCharts | Sector Rotation Analysis | ChartSchool | https://chartschool.stockcharts.com/table-of-contents/market-analysis/sector-rotation-analysis
