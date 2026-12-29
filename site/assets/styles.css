@@ -733,8 +733,6 @@ svg { direction: ltr; }
 .mine-acct { margin: 12px 0 4px; }
 .mine-acts { display: flex; align-items: center; gap: 16px; }
 .mine-check { display: flex; align-items: center; cursor: pointer; }
-.btn.acct-in { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 50%; background: var(--ink); color: var(--bg); font-weight: 600; }
-.btn.acct-in:hover { background: var(--ink); color: var(--bg); opacity: .85; }
 @media (max-width: 760px) { .star { width: 36px; height: 40px; margin-inline-start: -11px; } }
 
 /* ---------------------------------------------------------------- insiders and company figures */

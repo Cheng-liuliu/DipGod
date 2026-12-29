@@ -206,6 +206,16 @@
   put("nl", { "a11y.skip": "Naar de inhoud" });
   put("es", { "a11y.skip": "Ir al contenido" });
 
+  /* after the day of the data, once a newer day has closed (market-day.js) */
+  put("en", { "data.soon": "Updating" });
+  put("zh-TW", { "data.soon": "更新中" });
+  put("ja", { "data.soon": "更新中" });
+  put("ko", { "data.soon": "업데이트 중" });
+  put("de", { "data.soon": "Wird aktualisiert" });
+  put("fr", { "data.soon": "Mise à jour en cours" });
+  put("nl", { "data.soon": "Wordt bijgewerkt" });
+  put("es", { "data.soon": "Actualizando" });
+
   var KEYS = ("nav.overview nav.indicators nav.sectors nav.crypto nav.global nav.holdings nav.research nav.home nav.method " +
     "unit.tn unit.kbtc unit.day " +
     "scr.settings scr.reset scr.persist scr.empty scr.detail scr.search scr.grp.all scr.resetOne scr.resetAll scr.threshold " +
