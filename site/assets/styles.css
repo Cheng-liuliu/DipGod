@@ -509,6 +509,11 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
   transform: translate(-50%, -120%); transition: opacity .1s;
 }
 .tip.on { opacity: 1; }
+.tip table { margin-top: 4px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tip :is(th, td) { padding: 0 0 0 16px; font-weight: 400; text-align: end; }
+.tip th { color: #a9adb5; font-size: 12px; }
+.tip :is(th, td):first-child { padding: 0; text-align: start; }
+.tip td[colspan] { padding-top: 4px; font-weight: 600; }
 .tip i { display: inline-block; width: 10px; height: 3px; margin-inline-end: 6px; border-radius: 2px; vertical-align: 3px; }
 #chart-rsi { margin-top: 0; }
 .compare-bar { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; color: var(--muted); }

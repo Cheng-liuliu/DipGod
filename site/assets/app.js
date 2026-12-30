@@ -464,7 +464,7 @@
     const m = { l: cmpInd && !rebased ? Math.ceil(textW(nf(Math.max(...cvals.filter((v) => v != null), 0) * 1.08, Math.max(...cvals.filter((v) => v != null), 0) >= 100 ? 0 : 2), 11.5)) + 14 : 2, t: cmpInd ? 34 : 14, b: 30,
                 r: rebased ? Math.max(wide(lo), wide(hi)) + 6 : 0 };
     const ph = H - m.t - m.b;
-    const room = opts.markers && opts.markers.length ? ZN.ROOM / Math.max(80, ph - ZN.ROOM * 2) : 0;
+    const room = (opts.markers && opts.markers.length) || (opts.insiders || []).some((r) => r[0] >= pts[0][0]) ? ZN.ROOM / Math.max(80, ph - ZN.ROOM * 2) : 0;
     const pad = (hi - lo) * Math.max(0.08, room) || 1;
     lo -= pad; hi += pad;
     if (zones.length) [lo, hi] = ZN.reach(zones, lo, hi);
@@ -584,24 +584,65 @@
         `<path d="M${g.level.map(([d, v]) => xy([X(at(d)), Y(v)])).join("L")}" fill="none" stroke="${C.alt}" stroke-width="1.6"/>`;
     });
 
-    /* insider trades: small triangles, buys under the line and sales over it; days that would touch share one */
-    const people = [];
-    (opts.insiders || []).filter((r) => r[0] >= firstD).sort((a, b) => (a[0] < b[0] ? -1 : 1)).forEach((r) => {
-      const i = at(r[0]), x = X(i), g = people.filter((q) => q.side === r[3]).pop();
-      if (g && x - g.x0 < 13) { g.rows.push(r); g.x1 = x; g.y = r[3] > 0 ? Math.max(g.y, Y(pts[i][1])) : Math.min(g.y, Y(pts[i][1])); }
-      else people.push({ side: r[3], x0: x, x1: x, y: Y(pts[i][1]), rows: [r] });
+    /* insider trades: a dot on the line for each day, and see-through tags that say who did what, "CEO Sell".
+       Buys hang under the line and sales stand over it; tags of one side that would touch become one */
+    const people = [], TAG = 17, taken = (opts.markers || []).filter((mk) => mk.d >= firstD).map((mk) => {   // [left, right, top, bottom] of the B and S marks
+      const i = at(mk.d), y = Y(pts[i][1]), k = mk.type === "buy" ? 1 : -1;
+      return [X(i) - 11, X(i) + 11, Math.min(y, y + k * 30), Math.max(y, y + k * 30)];
+    });
+    const place = (g) => {
+      const by = {}, k = g.side;
+      g.rows.forEach((r) => { (by[r[1]] = by[r[1]] || [r[2], 0])[1] += r[4]; });
+      const all = Object.values(by).sort((p, q) => q[1] - p[1]);
+      g.text = t("role." + all[0][0]) + " " + t(k > 0 ? "scr.sig.low" : "scr.sig.over") + (all.length > 1 ? " +" + (all.length - 1) : "");
+      g.w = textW(g.text, 10.5) + 11;
+      g.at = (X(g.i0) + X(g.i1)) / 2;
+      g.x = Math.max(m.l + g.w / 2, Math.min(W - m.r - g.w / 2, g.at));
+      // it points at the line, and moves out past whatever is there already
+      const ys = pts.map((q, i) => i).filter((i) => Math.abs(X(i) - g.at) <= 6).concat(nearestIdx(g.at)).map((i) => Y(pts[i][1]));
+      g.tip = k > 0 ? Math.max(...ys) + 9 : Math.min(...ys) - 9 - TAG;
+      for (let n = 0; n < 4; n++) {
+        const hit = taken.find((o) => o[0] < g.x + g.w / 2 && o[1] > g.x - g.w / 2 && o[2] < g.tip + TAG && o[3] > g.tip);
+        if (!hit) break;
+        g.tip = k > 0 ? hit[3] + 1 : hit[2] - TAG - 1;
+      }
+      g.tip = Math.max(m.t + 1, Math.min(m.t + ph - TAG - 1, g.tip));
+      return g;
+    };
+    [1, -1].forEach((side) => {
+      const line = [];
+      (opts.insiders || []).filter((r) => r[3] === side && r[0] >= firstD).sort((a, b) => (a[0] < b[0] ? -1 : 1)).forEach((r) => {
+        const i = at(r[0]), g = line[line.length - 1];
+        if (g && g.i1 === i) g.rows.push(r); else line.push({ side: side, i0: i, i1: i, rows: [r] });
+        s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(pts[i][1]).toFixed(1)}" r="2.2" fill="${side > 0 ? C.bull : C.bear}"/>`;
+      });
+      line.forEach(place);
+      const touch = (p, g) => Math.abs(g.x - p.x) < (g.w + p.w) / 2 + 3 && Math.abs(g.tip - p.tip) < TAG + 2;
+      for (let j = 0; j < line.length; j++) {
+        const k = line.findIndex((g, n) => n > j && touch(line[j], g));
+        if (k < 0) continue;
+        const run = line.slice(j, k + 1);
+        line.splice(j, run.length, place({ side: side, i0: run[0].i0, i1: run[run.length - 1].i1, rows: run.flatMap((g) => g.rows) }));
+        j = -1;
+      }
+      people.push(...line);
+      line.forEach((g) => taken.push([g.x - g.w / 2, g.x + g.w / 2, g.tip, g.tip + TAG]));
     });
     people.forEach((g) => {
-      const k = g.side, x = g.x = (g.x0 + g.x1) / 2, y = Math.max(m.t + 1, Math.min(m.t + ph - 1, g.y + k * 8));
-      g.tip = y;
-      s += `<path d="M${(x - 5.5).toFixed(1)},${(y + k * 9).toFixed(1)}h11L${x.toFixed(1)},${y.toFixed(1)}Z" fill="${k > 0 ? C.bull : C.bear}" stroke="${C.halo}" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/>`;
+      const c = g.side > 0 ? "var(--bull)" : "var(--bear)", x = g.x - g.w / 2, y = g.tip, k = g.side, e = k > 0 ? y : y + TAG, px = Math.max(x + 7, Math.min(x + g.w - 7, g.at)), n = (v) => v.toFixed(1);
+      // a box with a small point towards the line
+      const box = `M${n(x)},${n(y)}` + (k > 0 ? `H${n(px - 4)}L${n(px)},${n(e - 4)}L${n(px + 4)},${n(e)}` : "") + `H${n(x + g.w)}V${n(y + TAG)}` + (k < 0 ? `H${n(px + 4)}L${n(px)},${n(e + 4)}L${n(px - 4)},${n(e)}` : "") + `H${n(x)}Z`;
+      s += `<path class="ins-tag" d="${box}" fill="${C.halo}" fill-opacity=".55"/><path d="${box}" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-opacity=".5" stroke-linejoin="round"/>` +
+        `<text x="${n(g.x)}" y="${n(y + 12.2)}" text-anchor="middle" font-size="10.5" font-weight="600" style="fill:${c}">${esc(g.text)}</text>`;
     });
     const traders = (g) => {
       const by = {}, a = g.rows[0][0], b = g.rows[g.rows.length - 1][0];
-      g.rows.forEach((r) => { (by[r[1]] = by[r[1]] || [r[1], r[2], 0])[2] += r[4]; });
-      const all = Object.values(by).sort((p, q) => q[2] - p[2]);
+      g.rows.forEach((r) => { const p = by[r[1]] = by[r[1]] || [r[1], r[2], 0, 0]; p[2] += r[4]; p[3] += r[5]; });
+      const all = Object.values(by).sort((p, q) => q[2] - p[2]), cells = (tag, xs) => "<tr>" + xs.map((x) => `<${tag}>${x}</${tag}>`).join("") + "</tr>";
       return `<b>${shortDay(a)}${a === b ? "" : " – " + shortDay(b)}</b> · ${esc(t(g.side > 0 ? "ins.bought" : "ins.sold"))}` +
-        all.slice(0, 3).map((p) => `<br>${esc(p[0])} · ${esc(t("role." + p[1]))} <b>${money(p[2])}</b>`).join("") + (all.length > 3 ? `<br>+${all.length - 3}` : "");
+        "<table>" + cells("th", ["ins.shares", "scr.col.price", "ins.value"].map((k) => esc(t(k)))) + all.slice(0, 3).map((p) =>
+          `<tr><td colspan="3">${esc(p[0])} · ${esc(t("role." + p[1]))}</td></tr>` + cells("td", [nf(p[3], 0), "$" + nf(p[2] / p[3], 2), "$" + nf(p[2], 0)])).join("") +
+        "</table>" + (all.length > 3 ? "+" + (all.length - 3) : "");
     };
 
     // buys sit below the price and sells above it, so a marker never hides the line
@@ -762,13 +803,13 @@
       const dt = fullDay(pts[i][0]), dw = textW(dt, 11.5) + 14, dx = Math.max(m.l, Math.min(W - m.r - dw, x - dw / 2));
       ht.innerHTML = `<rect x="${dx.toFixed(1)}" y="${H - 22}" width="${dw.toFixed(1)}" height="19" rx="3" fill="${C.ink}"/>` +
         `<text x="${(dx + dw / 2).toFixed(1)}" y="${H - 8.6}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${C.halo}">${dt}</text>`;
-      const my = (ev.clientY - rect.top) * (H / rect.height), near = people.filter((g) => Math.abs(g.x - mx) < 9);
-      const who = near.sort((a, b) => Math.abs(a.tip - my) - Math.abs(b.tip - my))[0];
+      const my = (ev.clientY - rect.top) * (H / rect.height), over = (g) => Math.abs(g.x - mx) <= g.w / 2 && my > g.tip - 3 && my < g.tip + TAG + 3;
+      const who = people.find(over) || people.find((g) => Math.abs(my - y) < 14 && g.rows.some((r) => at(r[0]) === i));
       if (who) {
         tip.innerHTML = traders(who);
         const half = tip.offsetWidth / 2 + 4;
         tip.style.left = Math.max(half, Math.min(rect.width - half, (who.x / W) * rect.width)) + "px";
-        tip.style.top = Math.max(tip.offsetHeight * 1.2, ((who.tip - (who.side < 0 ? 12 : 16)) / H) * rect.height) + "px";
+        tip.style.top = Math.max(tip.offsetHeight * 1.2, (who.tip / H) * rect.height) + "px";
         tip.classList.add("on");
         if (!cmpInd) hd2.style.display = "none";
         return;
@@ -2427,13 +2468,13 @@
     Object.keys(marksOn).forEach((k) => { if (typeof kept[k] === "boolean") marksOn[k] = kept[k]; });
   } catch (e) { /* private mode */ }
 
-  /* [day, name, role, 1 buy | -1 sale, value], one per person, day and side */
+  /* [day, name, role, 1 buy | -1 sale, value, shares], one per person, day and side */
   function insiderDays(tk) {
     const d = (window.DIPGOD_CO || {})[tk], sum = {};
     if (!d) return [];
-    d.i.map((r) => [r[1], r[2], r[3], r[4], r[7]]).concat(d.m || []).forEach((r) => {
+    d.i.map((r) => [r[1], r[2], r[3], r[4], r[7], r[5]]).concat(d.m || []).forEach((r) => {
       const k = r.slice(0, 4).join("|");
-      if (sum[k]) sum[k][4] += r[4]; else sum[k] = r.slice();
+      if (sum[k]) { sum[k][4] += r[4]; sum[k][5] += r[5]; } else sum[k] = r.slice();
     });
     return Object.values(sum);
   }
