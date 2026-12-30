@@ -194,7 +194,7 @@
           esc(T("after " + r[1] + " signal")) + "</span></a>";
       }).join("") + "</div>";
     };
-    el.innerHTML = row(false) + row(true);
+    el.innerHTML = '<b class="tape-tag">' + esc(T("Backtest")) + "</b>" + row(false) + row(true);
   }
 
   /* the footer's badges take turns; the one being pointed at or focused stays */

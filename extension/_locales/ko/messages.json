@@ -27,6 +27,7 @@
   "search": {"message": "종목 코드 또는 회사 검색"},
   "settings": {"message": "설정"},
   "more": {"message": "더 많은 신호 보기"},
+  "nfa": {"message": "투자 조언이 아닙니다"},
   "count": {"message": "DipGod: 이 페이지에서 최근 신호가 나온 종목 {0}개"},
   "settingsTitle": {"message": "DipGod 설정"},
   "allTitle": {"message": "모든 사이트에서 종목 표시"},

@@ -27,6 +27,7 @@
   "search": {"message": "Zoek op ticker of bedrijf"},
   "settings": {"message": "Instellingen"},
   "more": {"message": "Meer signalen bekijken"},
+  "nfa": {"message": "Geen beleggingsadvies"},
   "count": {"message": "DipGod: aandelen op deze pagina met een recent signaal: {0}"},
   "settingsTitle": {"message": "DipGod-instellingen"},
   "allTitle": {"message": "Aandelen op alle sites markeren"},

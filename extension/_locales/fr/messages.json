@@ -27,6 +27,7 @@
   "search": {"message": "Symbole ou société"},
   "settings": {"message": "Paramètres"},
   "more": {"message": "Voir plus de signaux"},
+  "nfa": {"message": "Pas un conseil en investissement"},
   "count": {"message": "DipGod : actions de cette page avec un signal récent : {0}"},
   "settingsTitle": {"message": "Paramètres de DipGod"},
   "allTitle": {"message": "Repérer les actions sur tous les sites"},

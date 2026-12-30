@@ -189,7 +189,7 @@ def footer(root=""):
       <div class="lp-about"><a class="lp-brand" href="{root}index.html">{MARK}<b>DipGod</b></a><p data-l="f.about">{W["f.about"]}</p><div class="lp-social">{social}</div><ul class="lp-badges">{badges}</ul></div>
       {cols}<nav><h3>DipGod</h3>{company}</nav>
     </div>
-    <div class="lp-legalese"><p>© <span data-year>2026</span> DipGod. <span data-l="f.rights">{W["f.rights"]}</span></p><p data-l="footer.disc">{W["footer.disc"]}</p></div>
+    <div class="lp-legalese"><p>© <span data-year>2026</span> DipGod. <span data-l="f.rights">{W["f.rights"]}</span></p><p data-l="footer.disc">{W["footer.disc"]}</p><p class="lp-fred" lang="en" translate="no">This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis.</p></div>
   </div>
 </footer>"""
 

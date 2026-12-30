@@ -214,6 +214,16 @@
   put("nl", { "data.soon": "Wordt bijgewerkt" });
   put("es", { "data.soon": "Actualizando" });
 
+  /* the short line under a stock's chart */
+  put("en", { "nfa": "Not investment advice" });
+  put("zh-TW", { "nfa": "不構成投資建議" });
+  put("ja", { "nfa": "投資助言ではありません" });
+  put("ko", { "nfa": "투자 조언이 아닙니다" });
+  put("de", { "nfa": "Keine Anlageberatung" });
+  put("fr", { "nfa": "Pas un conseil en investissement" });
+  put("nl", { "nfa": "Geen beleggingsadvies" });
+  put("es", { "nfa": "No es asesoramiento de inversión" });
+
   var KEYS = ("nav.overview nav.indicators nav.sectors nav.crypto nav.global nav.holdings nav.research nav.home nav.method " +
     "unit.tn unit.kbtc unit.day " +
     "scr.settings scr.reset scr.persist scr.empty scr.detail scr.search scr.grp.all scr.resetOne scr.resetAll scr.threshold " +

@@ -27,6 +27,7 @@
   "search": {"message": "銘柄コード・会社名で検索"},
   "settings": {"message": "設定"},
   "more": {"message": "ほかのシグナルを見る"},
+  "nfa": {"message": "投資助言ではありません"},
   "count": {"message": "DipGod：最近シグナルが出た銘柄がこのページに{0}件"},
   "settingsTitle": {"message": "DipGodの設定"},
   "allTitle": {"message": "すべてのサイトで銘柄を表示"},

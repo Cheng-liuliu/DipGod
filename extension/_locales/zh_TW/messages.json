@@ -27,6 +27,7 @@
   "search": {"message": "搜尋股票代號或公司"},
   "settings": {"message": "設定"},
   "more": {"message": "查看更多訊號"},
+  "nfa": {"message": "不構成投資建議"},
   "count": {"message": "DipGod：本頁有 {0} 檔股票近期出現訊號"},
   "settingsTitle": {"message": "DipGod 設定"},
   "allTitle": {"message": "在所有網站標出股票"},
