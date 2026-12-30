@@ -366,6 +366,7 @@
 .tape a:hover { background: #232326; text-decoration: none; }
 .tape a:focus-visible { outline-offset: -2px; }
 .tape b { font-weight: 650; }
+.tape > .tape-tag { position: relative; z-index: 2; display: flex; flex: none; align-items: center; padding: 0 12px; border-inline-end: 1px solid #3f3f46; background: #0b0b0b; color: #a1a1aa; font-size: 12px; }
 .tape span { color: #a1a1aa; }
 .tape i { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
 .tape .up { color: var(--bull-tip); }
@@ -398,6 +399,7 @@
 @media (prefers-reduced-motion: reduce) { .lp-badges li { transition: none; } }
 .lp-legalese { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); }
 .lp-foot .lp-legalese p { margin: 0; }
+.lp-legalese .lp-fred { flex-basis: 100%; }
 .lp-foot .tape { margin-top: 32px; }
 
 /* past signals, four by three; three by four on a phone */
