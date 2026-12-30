@@ -367,8 +367,6 @@ h2.who small { color: var(--muted); font-size: 14px; font-weight: 400; }
 .pat-f { color: var(--muted); font-size: 12.5px; letter-spacing: -.005em; }
 .pat-f b { font-weight: 600; }
 .pat-grid > .note { margin: 0; padding: 24px var(--pad); background: var(--bg); grid-column: 1 / -1; }
-#pat-stats .hit td { font-weight: 500; }
-@media (max-width: 1279px) { #pat-stats :is(th, td) { padding-inline: 5px; font-size: 13px; } }
 .filer-stats { display: flex; gap: 40px; }
 .filer-stats span { display: block; font-size: 13px; color: var(--muted); }
 .filer-stats b { font-size: 22px; font-weight: 600; letter-spacing: -.015em; }

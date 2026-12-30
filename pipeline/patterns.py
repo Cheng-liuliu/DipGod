@@ -4,6 +4,10 @@ Works on closing prices. Swing points come from a zigzag whose reversal size fol
 own volatility, and a pattern counts on the day the close breaks its level, using nothing later than
 that day. The limits below are the textbook ones, set once before any result was looked at.
 
+Each break has two targets, half a pattern height and a full one past it, and has failed half a
+height the other way. Nearer targets are reached more often, on random days too: the two levels
+say what to expect, they are not an edge (research/signals/pattern-targets.md).
+
 Output: site/data/patterns.{json,js}
 Usage:  python3 pipeline/patterns.py [--n 400]
 """
@@ -28,6 +32,7 @@ SELL = ("hs", "dtop", "dtri")
 HOLD = (20, 60)            # sessions after the break
 RECENT = 10                # a break stays on the page for two weeks
 TALL = (.02, .8)           # pattern heights, as a share of the price, that give a usable target
+SPAN = 60                  # a target further off than the stock's normal move over this many sessions is not listed
 GAP = 20                   # the same pattern again within a month is the same event
 DRAWS = 20                 # random days each past break is compared with
 CTX = {}
@@ -138,6 +143,30 @@ def aims(c, i, k, pts, lvl):
     return c[i] + s * tall, c[i] - s * tall / 2
 
 
+def first(price, goal):
+    """The first target: half the way to the full one."""
+    return (price + goal) / 2
+
+
+def reach(c):
+    """Per day, the stock's normal move over SPAN sessions, as a share of the price."""
+    out, s2, sq = [], 0.0, [0.0] + [math.log(b / a) ** 2 for a, b in zip(c, c[1:])]
+    for i, x in enumerate(sq):
+        s2 += x - (sq[i - SPAN] if i >= SPAN else 0)
+        out.append(math.sqrt(max(s2, 0)))
+    return out
+
+
+def listed(c, far):
+    """Every completed pattern with a usable target within reach (`far`): find()'s fields and aims()."""
+    out = []
+    for i, k, pts, lvl in find(c):
+        aim = aims(c, i, k, pts, lvl)
+        if aim and abs(aim[0] / c[i] - 1) <= far[i]:
+            out.append((i, k, pts, lvl, aim))
+    return out
+
+
 def race(c, i, goal, fail):
     """Which close came first within the holding time: (1 target / -1 failure / 0 neither, sessions)."""
     s = 1 if goal > fail else -1
@@ -168,33 +197,41 @@ def scan(tk):
             r = (c[x] / c[e] - 1) * 100 if ok else 0
             out.append((r, r - (b[d[x]] / b[d[e]] - 1) * 100) if ok and -95 < r < 400 else None)
         return out
-    hits = find(c)
+    far = reach(c)
+    hits = listed(c, far)
 
-    def card(i, k, pts, lvl, end):
-        """What one card on the page draws: closes from just before the pattern to index `end`."""
-        a, aim = max(0, pts[0][0] - 12), aims(c, i, k, pts, lvl)
-        more = {"goal": float(f"{aim[0]:.4g}"), "fail": float(f"{aim[1]:.4g}"), "hit": race(c[:end + 1], i, *aim)} if aim else {}
-        return {**more, "t": tk, "k": k, "d": d[i], "since": round((c[end] / c[i] - 1) * 100, 2),
+    def card(i, k, pts, lvl, aim, end):
+        """What one card on the page draws: closes from just before the pattern to index `end`.
+        goal1 and hit1 are the first target and what came of it, goal and hit the full one."""
+        a, (goal, fail), px = max(0, pts[0][0] - 12), aim, c[:end + 1]
+        near1 = first(c[i], goal)
+        return {"goal1": float(f"{near1:.4g}"), "goal": float(f"{goal:.4g}"), "fail": float(f"{fail:.4g}"),
+                "hit1": race(px, i, near1, fail), "hit": race(px, i, goal, fail), "t": tk, "k": k, "d": d[i], "since": round((c[end] / c[i] - 1) * 100, 2),
                 "points": [[d[j], round(v, 4)] for j, v in pts] + [[d[i], round(c[i], 4)]],
                 "level": [[d[pts[0][0]], round(lvl, 4)], [d[end], round(lvl, 4)]],
                 "c": [float(f"{v:.4g}") for v in c[a:end + 1]], "x": [j - a for j, _ in pts] + [i - a]}
-    past = [(k, d[i][:7], after(i)) for i, k, _, _ in hits]
+    past = [(k, d[i][:7], after(i)) for i, k, *_ in hits]
     rng = random.Random(tk)
     past += [("any", d[i][:7], after(i)) for i in range(60, n - 1) if rng.random() < .01]
-    # each past break against the same target and failure distances from random days of the same stock
+    # each past break against the same target and failure distances from random days of the same stock,
+    # days on which that target was within reach too: calm days would make every pattern look good
     races, pick = [], random.Random(tk + "race")
-    for i, k, pts, lvl in hits:
-        aim = aims(c, i, k, pts, lvl) if i + HOLD[1] < n else None
-        if aim:
-            rnd = [race(c, j, *(c[j] * a / c[i] for a in aim))[0] for j in (pick.randrange(60, n - HOLD[1]) for _ in range(DRAWS))]
-            races.append((k, d[i][:7], race(c, i, *aim)[0], rnd.count(1) / DRAWS, rnd.count(-1) / DRAWS))
+    for i, k, _, _, (goal, fail) in hits:
+        if i + HOLD[1] < n:
+            tall = abs(goal / c[i] - 1)
+            days, row = [j for j in range(60, n - HOLD[1]) if far[j] >= tall], [k, d[i][:7]]
+            days = pick.sample(days, min(DRAWS, len(days)))
+            for g in (goal, first(c[i], goal)):
+                rnd = [race(c, j, c[j] * g / c[i], c[j] * fail / c[i])[0] for j in days]
+                row += [race(c, i, g, fail)[0], rnd.count(1) / len(rnd), rnd.count(-1) / len(rnd)]
+            races.append(row)
     live, done = [], []
     if d[-1] == CTX["as_of"]:
-        for i, k, pts, lvl in hits:
+        for i, k, pts, lvl, aim in hits:
             if i >= n - RECENT and (c[-1] > lvl if k in BUY else c[-1] < lvl):
-                live.append(card(i, k, pts, lvl, n - 1))
+                live.append(card(i, k, pts, lvl, aim, n - 1))
             elif 0 <= n - 1 - HOLD[1] - i < RECENT:           # every break of two weeks, 60 sessions on
-                done.append(card(i, k, pts, lvl, i + HOLD[1]))
+                done.append(card(i, k, pts, lvl, aim, i + HOLD[1]))
     return past, live, done, races
 
 
@@ -226,12 +263,13 @@ def summarise(ev, side):
 def odds(rows):
     """How often the target came before the failure price, next to random days. `edge` is set only
     when the gain per case (two for a target, minus one for a failure) beats the random days' in
-    99% of resamplings by month: eight patterns are tested, so one would pass 95% by luck too often."""
+    99% of resamplings by month: eight patterns are tested, so one would pass 95% by luck too often.
+    hit1, fail1 and any1 are the same shares for the first target."""
     if len(rows) < 50:
         return None
     pct = lambda xs: round(sum(xs) / len(rows) * 100, 1)  # noqa: E731
     gain, months = {1: 2, -1: -1, 0: 0}, {}
-    for m, a, up, down in rows:
+    for m, a, up, down, *_ in rows:
         e = months.setdefault(m, [0, 0])
         e[0] += gain[a] - (2 * up - down)
         e[1] += 1
@@ -242,6 +280,7 @@ def odds(rows):
     boot.sort()
     return {"n": len(rows), "hit": pct(r[1] == 1 for r in rows), "fail": pct(r[1] == -1 for r in rows),
             "any": pct(r[2] for r in rows), "any_fail": pct(r[3] for r in rows),
+            "hit1": pct(r[4] == 1 for r in rows), "fail1": pct(r[4] == -1 for r in rows), "any1": pct(r[5] for r in rows),
             "ci": [round(boot[5], 3), round(boot[994], 3)], "edge": boot[5] > 0}
 
 
@@ -272,13 +311,13 @@ def main():
     out = {"as_of": scr["as_of"], "stocks": len(res), "stats": stats, "odds": race_stats, "rows": live, "done": done}
     save_json(os.path.join(SITE_DATA, "patterns.json"), out)
     with open(os.path.join(SITE_DATA, "patterns.js"), "w", encoding="utf-8") as f:
-        f.write("window.DIPGOD_PATTERNS=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";")
+        f.write("window.DIPGOD_PATTERNS=" + json.dumps({k: v for k, v in out.items() if k != "stats"}, ensure_ascii=False, separators=(",", ":")) + ";")
     print(f"patterns: {len(res)} stocks, {len(live)} live, {len(done)} from {HOLD[1]} sessions ago")
     for k, s in stats.items():
         print(f"  {k:5}", *(f"{h}d n={v['n']} win {v['win']} beat {v['beat']} avg {v['avg']} {v['ci']}" for h, v in (s or {}).items()), sep="  ")
 
     for k, o in race_stats.items():
-        print(f"  {k:5} target first {o['hit']}% / failed {o['fail']}%, random day {o['any']}% / {o['any_fail']}%, 99% {o['ci']}{'  EDGE' if o['edge'] else ''}")
+        print(f"  {k:5} first target {o['hit1']}% (random day {o['any1']}%), full target {o['hit']}% / failed {o['fail']}%, random day {o['any']}% / {o['any_fail']}%, 99% {o['ci']}{'  EDGE' if o['edge'] else ''}")
 
 
 if __name__ == "__main__":

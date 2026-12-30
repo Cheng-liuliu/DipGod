@@ -68,14 +68,14 @@ COPY = {
     },
     "patterns": {
         "title": "Free Chart Pattern Screener for US Stocks",
-        "desc": "Find stocks breaking out of double bottoms, bull flags, triangles and head and shoulders patterns, each with a target price and a failure price. Free.",
+        "desc": "Find stocks breaking out of double bottoms, bull flags, triangles and head and shoulders patterns, each with two target prices and a failure price. Free.",
         "h1": "Chart pattern screener",
-        "sub": "Eight classic chart patterns, found for you across the market every trading day. Each one comes with a target and a line where it fails.",
+        "sub": "Eight classic chart patterns, found for you across the market every trading day. Each one comes with two targets and a line where it fails.",
         "cta": "See new breakouts",
         "block": "patterns",
         "points": [
             ("New breakouts every trading day", "{{pat_now}} stocks have just broken out. You see them all in one list."),
-            ("Target price and failure price", "Every breakout shows a target price and the price at which the pattern has failed."),
+            ("Two targets and a failure price", "Every breakout shows a near target, a full target and the price at which the pattern has failed."),
             ("Results after 60 trading days", "Older breakouts stay on the page for 60 trading days, so you can follow how each one turned out."),
         ],
         "more": [
@@ -86,7 +86,7 @@ COPY = {
         ],
         "faq": [
             ("Which chart patterns does DipGod find?", "Cup with handle, inverse head and shoulders, double bottom, ascending triangle and bull flag on the way up. Head and shoulders, double top and descending triangle on the way down."),
-            ("How is the target price set?", "It is one pattern height beyond the breakout. The failure price is half a height back on the other side."),
+            ("How is the target price set?", "There are two. The first is half a pattern height beyond the breakout, the second a full height. The failure price is half a height back on the other side."),
             ("Do chart patterns work?", "They give you three clear prices: where to buy, where to take profit and where to get out. [Our guide](learn:chart-patterns) shows real examples of all eight."),
             ("How often is the list updated?", "Every trading day after the US market closes."),
             ("Which chart patterns are bullish?", "Cup with handle, inverse head and shoulders, double bottom, ascending triangle and bull flag. The price breaks out upward."),
