@@ -514,6 +514,9 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .tip th { color: #a9adb5; font-size: 12px; }
 .tip :is(th, td):first-child { padding: 0; text-align: start; }
 .tip td[colspan] { padding-top: 4px; font-weight: 600; }
+.tip .up { color: #3ddb55; }
+.tip .down { color: #ff7a42; }
+.ins-tag.on > path:first-child { fill-opacity: 1; }
 .tip i { display: inline-block; width: 10px; height: 3px; margin-inline-end: 6px; border-radius: 2px; vertical-align: 3px; }
 #chart-rsi { margin-top: 0; }
 .compare-bar { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; color: var(--muted); }

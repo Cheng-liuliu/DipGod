@@ -584,64 +584,50 @@
         `<path d="M${g.level.map(([d, v]) => xy([X(at(d)), Y(v)])).join("L")}" fill="none" stroke="${C.alt}" stroke-width="1.6"/>`;
     });
 
-    /* insider trades: a dot on the line for each day, and see-through tags that say who did what, "CEO Sell".
-       Buys hang under the line and sales stand over it; tags of one side that would touch become one */
+    /* insider trades: a dot on the line for each day, and a see-through tag with the title of each person who
+       traded. Buys hang under the line and sales stand over it; tags of nearby days may cover each other */
     const people = [], TAG = 17, taken = (opts.markers || []).filter((mk) => mk.d >= firstD).map((mk) => {   // [left, right, top, bottom] of the B and S marks
       const i = at(mk.d), y = Y(pts[i][1]), k = mk.type === "buy" ? 1 : -1;
       return [X(i) - 11, X(i) + 11, Math.min(y, y + k * 30), Math.max(y, y + k * 30)];
     });
-    const place = (g) => {
-      const by = {}, k = g.side;
-      g.rows.forEach((r) => { (by[r[1]] = by[r[1]] || [r[2], 0])[1] += r[4]; });
-      const all = Object.values(by).sort((p, q) => q[1] - p[1]);
-      g.text = t("role." + all[0][0]) + " " + t(k > 0 ? "scr.sig.low" : "scr.sig.over") + (all.length > 1 ? " +" + (all.length - 1) : "");
-      g.w = textW(g.text, 10.5) + 11;
-      g.at = (X(g.i0) + X(g.i1)) / 2;
-      g.x = Math.max(m.l + g.w / 2, Math.min(W - m.r - g.w / 2, g.at));
-      // it points at the line, and moves out past whatever is there already
-      const ys = pts.map((q, i) => i).filter((i) => Math.abs(X(i) - g.at) <= 6).concat(nearestIdx(g.at)).map((i) => Y(pts[i][1]));
-      g.tip = k > 0 ? Math.max(...ys) + 9 : Math.min(...ys) - 9 - TAG;
-      for (let n = 0; n < 4; n++) {
-        const hit = taken.find((o) => o[0] < g.x + g.w / 2 && o[1] > g.x - g.w / 2 && o[2] < g.tip + TAG && o[3] > g.tip);
-        if (!hit) break;
-        g.tip = k > 0 ? hit[3] + 1 : hit[2] - TAG - 1;
-      }
-      g.tip = Math.max(m.t + 1, Math.min(m.t + ph - TAG - 1, g.tip));
-      return g;
-    };
     [1, -1].forEach((side) => {
-      const line = [];
-      (opts.insiders || []).filter((r) => r[3] === side && r[0] >= firstD).sort((a, b) => (a[0] < b[0] ? -1 : 1)).forEach((r) => {
-        const i = at(r[0]), g = line[line.length - 1];
-        if (g && g.i1 === i) g.rows.push(r); else line.push({ side: side, i0: i, i1: i, rows: [r] });
-        s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(pts[i][1]).toFixed(1)}" r="2.2" fill="${side > 0 ? C.bull : C.bear}"/>`;
+      const days = {};
+      (opts.insiders || []).filter((r) => r[3] === side && r[0] >= firstD).sort((a, b) => b[4] - a[4]).forEach((r) => {
+        const i = at(r[0]), day = days[i] = days[i] || {};
+        (day[r[1]] = day[r[1]] || []).push(r);
       });
-      line.forEach(place);
-      const touch = (p, g) => Math.abs(g.x - p.x) < (g.w + p.w) / 2 + 3 && Math.abs(g.tip - p.tip) < TAG + 2;
-      for (let j = 0; j < line.length; j++) {
-        const k = line.findIndex((g, n) => n > j && touch(line[j], g));
-        if (k < 0) continue;
-        const run = line.slice(j, k + 1);
-        line.splice(j, run.length, place({ side: side, i0: run[0].i0, i1: run[run.length - 1].i1, rows: run.flatMap((g) => g.rows) }));
-        j = -1;
-      }
-      people.push(...line);
-      line.forEach((g) => taken.push([g.x - g.w / 2, g.x + g.w / 2, g.tip, g.tip + TAG]));
+      Object.entries(days).forEach(([i, day]) => {
+        const y = Y(pts[i][1]), all = Object.values(day);
+        s += `<circle cx="${X(i).toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="${side > 0 ? C.bull : C.bear}"/>`;
+        const tags = all.map((rows) => {
+          const text = t("role." + rows[0][2]), w = textW(text, 10.5) + 6;
+          return { side: side, i: +i, rows: rows, text: text, w: w, at: X(i), x: Math.max(m.l + w / 2, Math.min(W - m.r - w / 2, X(i))) };
+        });
+        // clear of a B or S mark, and people of one day stand in a pile, the largest trade next to the line
+        const wide = Math.max(...tags.map((g) => g.w)) / 2, base = side > 0 ? y + 9 : y - 9 - TAG;
+        const hit = taken.find((o) => o[0] < tags[0].x + wide && o[1] > tags[0].x - wide && o[2] < base + TAG && o[3] > base);
+        const from = Math.max(m.t + 1, Math.min(m.t + ph - TAG - 1, hit ? (side > 0 ? hit[3] + 1 : hit[2] - TAG - 1) : base));
+        const step = Math.min(TAG + 1, (side > 0 ? m.t + ph - TAG - 1 - from : from - m.t - 1) / Math.max(1, tags.length - 1));
+        tags.forEach((g, n) => { g.tip = from + side * n * step; });
+        people.push(...tags.reverse());      // the one next to the line is drawn last, on top
+      });
     });
+    s += `<g id="people">`;
     people.forEach((g) => {
       const c = g.side > 0 ? "var(--bull)" : "var(--bear)", x = g.x - g.w / 2, y = g.tip, k = g.side, e = k > 0 ? y : y + TAG, px = Math.max(x + 7, Math.min(x + g.w - 7, g.at)), n = (v) => v.toFixed(1);
       // a box with a small point towards the line
       const box = `M${n(x)},${n(y)}` + (k > 0 ? `H${n(px - 4)}L${n(px)},${n(e - 4)}L${n(px + 4)},${n(e)}` : "") + `H${n(x + g.w)}V${n(y + TAG)}` + (k < 0 ? `H${n(px + 4)}L${n(px)},${n(e + 4)}L${n(px - 4)},${n(e)}` : "") + `H${n(x)}Z`;
-      s += `<path class="ins-tag" d="${box}" fill="${C.halo}" fill-opacity=".55"/><path d="${box}" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-opacity=".5" stroke-linejoin="round"/>` +
-        `<text x="${n(g.x)}" y="${n(y + 12.2)}" text-anchor="middle" font-size="10.5" font-weight="600" style="fill:${c}">${esc(g.text)}</text>`;
+      s += `<g class="ins-tag"><path d="${box}" fill="${C.halo}" fill-opacity=".82"/><path d="${box}" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-opacity=".5" stroke-linejoin="round"/>` +
+        `<text x="${n(g.x)}" y="${n(y + 12.2)}" text-anchor="middle" font-size="10.5" font-weight="600" style="fill:${c}">${esc(g.text)}</text></g>`;
     });
+    s += "</g>";
     const traders = (g) => {
-      const by = {}, a = g.rows[0][0], b = g.rows[g.rows.length - 1][0];
+      const by = {}, a = g.rows[0][0];
       g.rows.forEach((r) => { const p = by[r[1]] = by[r[1]] || [r[1], r[2], 0, 0]; p[2] += r[4]; p[3] += r[5]; });
       const all = Object.values(by).sort((p, q) => q[2] - p[2]), cells = (tag, xs) => "<tr>" + xs.map((x) => `<${tag}>${x}</${tag}>`).join("") + "</tr>";
-      return `<b>${shortDay(a)}${a === b ? "" : " – " + shortDay(b)}</b> · ${esc(t(g.side > 0 ? "ins.bought" : "ins.sold"))}` +
+      return `<b>${shortDay(a)}</b> · <b class="${g.side > 0 ? "up" : "down"}">${esc(t(g.side > 0 ? "scr.sig.low" : "scr.sig.over"))}</b>` +
         "<table>" + cells("th", ["ins.shares", "scr.col.price", "ins.value"].map((k) => esc(t(k)))) + all.slice(0, 3).map((p) =>
-          `<tr><td colspan="3">${esc(p[0])} · ${esc(t("role." + p[1]))}</td></tr>` + cells("td", [nf(p[3], 0), "$" + nf(p[2] / p[3], 2), "$" + nf(p[2], 0)])).join("") +
+          `<tr><td colspan="3">${esc(p[0])} · ${esc(t("role." + p[1]))}</td></tr>` + cells("td", [nf(p[3], 0), "$" + nf(p[2] / p[3], 2), window.DIPGOD_COMPANY.cash(p[2])])).join("") +
         "</table>" + (all.length > 3 ? "+" + (all.length - 3) : "");
     };
 
@@ -789,10 +775,22 @@
       hov.style.display = "none";
     }
 
+    /* the tag being read comes to the front of the ones it stands among */
+    const layer = host.querySelector("#people"), tags = [...layer.children];
+    let front = -1;
+    function raise(n) {
+      if (n === front) return;
+      if (front >= 0) { tags[front].classList.remove("on"); layer.insertBefore(tags[front], tags[front + 1] || null); }
+      front = n;
+      if (n >= 0) { tags[n].classList.add("on"); layer.appendChild(tags[n]); }
+    }
+
     function showHover(ev) {
       const rect = svg.getBoundingClientRect();
       const mx = (ev.clientX - rect.left) * (W / rect.width);
-      const i = nearestIdx(mx);
+      const my = (ev.clientY - rect.top) * (H / rect.height), over = (g) => Math.abs(g.x - mx) <= g.w / 2 && my > g.tip - 1 && my < g.tip + TAG + 1;
+      let n = people.findLastIndex(over), who = people[n];
+      const i = who ? who.i : nearestIdx(mx);      // on a tag, the cross goes to the day of its trade
       const x = X(i), y = Y(pts[i][1]);
       hov.style.display = "";
       hx.setAttribute("x1", x); hx.setAttribute("x2", x);
@@ -803,8 +801,11 @@
       const dt = fullDay(pts[i][0]), dw = textW(dt, 11.5) + 14, dx = Math.max(m.l, Math.min(W - m.r - dw, x - dw / 2));
       ht.innerHTML = `<rect x="${dx.toFixed(1)}" y="${H - 22}" width="${dw.toFixed(1)}" height="19" rx="3" fill="${C.ink}"/>` +
         `<text x="${(dx + dw / 2).toFixed(1)}" y="${H - 8.6}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${C.halo}">${dt}</text>`;
-      const my = (ev.clientY - rect.top) * (H / rect.height), over = (g) => Math.abs(g.x - mx) <= g.w / 2 && my > g.tip - 3 && my < g.tip + TAG + 3;
-      const who = people.find(over) || people.find((g) => Math.abs(my - y) < 14 && g.rows.some((r) => at(r[0]) === i));
+      if (!who && Math.abs(my - y) < 14) {          // on the line itself: everyone who traded that day
+        n = people.findLastIndex((g) => g.i === i);
+        if (n >= 0) who = Object.assign({}, people[n], { rows: people.filter((g) => g.i === i && g.side === people[n].side).flatMap((g) => g.rows) });
+      }
+      raise(who ? n : -1);
       if (who) {
         tip.innerHTML = traders(who);
         const half = tip.offsetWidth / 2 + 4;
@@ -858,6 +859,7 @@
         dragging = false;
         if (selA === selB) clearSel(); else drawSel();
       } else if (selA == null) {
+        raise(-1);
         tip.classList.remove("on");
         hov.style.display = "none";
       }
