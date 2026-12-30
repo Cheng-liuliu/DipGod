@@ -5,7 +5,7 @@ import { MAIL } from "./mail-text.js";
 
 const BATCH = 90;           // D1 takes at most 100 bound values, Resend 100 emails per call
 const MAX_ROUNDS = 20;
-const BUY = "#00871c", SELL = "#d93a00", MUTED = "#6b6d73";
+const GREEN = "#00871c", RED = "#d93a00", MUTED = "#6b6d73";
 
 export async function todaysSignals(env) {
   const r = await fetch(env.SITE_URL + "/data/signals_today.json", { signal: AbortSignal.timeout(15000) });
@@ -25,6 +25,8 @@ export function compose(env, user, tickers, sig, unsub) {
   const buy = pick("buy"), sell = pick("sell");
   if (!buy.length && !sell.length) return null;
   const lang = MAIL[user.lang] ? user.lang : "en";
+  // the choice from the settings, else the habit of the language, as on the site
+  const red = user.up_color ? user.up_color === "red" : /^(ja|zh)/.test(lang), BUY = red ? RED : GREEN, SELL = red ? GREEN : RED;
   const usd = (v) => (v == null ? "" : new Intl.NumberFormat(lang, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol" }).format(v));
   const pct = (v) => (v == null ? "" : new Intl.NumberFormat(lang, { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero" }).format(v / 100));
   const day = new Intl.DateTimeFormat(lang, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(sig.as_of + "T00:00:00Z"));
@@ -66,7 +68,7 @@ export async function sendAlerts(env) {
   let sent = 0, checked = 0;
   for (let round = 0; round < MAX_ROUNDS; round++) {
     const { results: users } = await env.DB.prepare(
-      "SELECT id, email, lang FROM users WHERE alerts = 1 AND (last_alert IS NULL OR last_alert < ?) ORDER BY id LIMIT ?")
+      "SELECT id, email, lang, up_color FROM users WHERE alerts = 1 AND (last_alert IS NULL OR last_alert < ?) ORDER BY id LIMIT ?")
       .bind(sig.as_of, BATCH).all();
     if (!users.length) break;
     const marks = users.map(() => "?").join(",");

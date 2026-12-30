@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, test } from "node:test";
+import { compose } from "../src/alerts.js";
 import worker from "../src/index.js";
 import { MAIL } from "../src/mail-text.js";
 import { canonical } from "../src/snaptrade.js";
@@ -183,6 +184,19 @@ test("alerts: next close only, one email a day, matching stocks only, retried af
   assert.equal((await req("POST", path.replace(/.$/, "!"), { origin: null })).status, 400);
   assert.equal((await req("POST", path, { origin: null })).status, 200);
   assert.equal((await json(req("GET", "/me", { cookie: a }))).user.alerts, false);
+});
+
+test("up colour: kept with the account, and used in the emails", async () => {
+  const a = await session("g1"), up = async (cookie) => (await json(req("GET", "/me", { cookie }))).user.up;
+  assert.equal(await up(a), null);
+  await req("PUT", "/settings", { cookie: a, body: { up: "red" } });
+  await req("PUT", "/settings", { cookie: a, body: { lang: "de" } });
+  assert.equal(await up(await session("g1")), "red");
+  assert.equal((await req("PUT", "/settings", { cookie: a, body: { up: "blue" } })).status, 400);
+  const badge = (user) => /background:(#\w+);color:#fff;font-size:12px/.exec(compose(env, { email: "a@example.com", ...user }, ["AAPL"], SIG, "u").html)[1];
+  const buy = Object.hasOwn(SIG.buy, "AAPL"), GREEN = "#00871c", RED = "#d93a00";
+  for (const [user, red] of [[{ lang: "en" }, false], [{ lang: "ja" }, true], [{ lang: "zh-TW" }, true], [{ lang: "ja", up_color: "green" }, false], [{ lang: "en", up_color: "red" }, true]])
+    assert.equal(badge(user), red === buy ? RED : GREEN, JSON.stringify(user));
 });
 
 test("alerts reach every user when there are more than one batch", async () => {
