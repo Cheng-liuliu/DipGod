@@ -508,6 +508,7 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .share-to svg { width: 26px; height: 26px; fill: currentColor; }
 .share-msg { min-height: 21px; margin: 8px 0 0; color: var(--muted); font-size: 14px; text-align: center; }
 .chart-box { position: relative; margin: 8px 0; }
+.sheet-nfa { margin: 0 0 8px; color: var(--muted); font-size: 12px; text-align: end; }
 .chart-box svg { display: block; width: 100%; height: auto; }
 .chart-empty { display: flex; align-items: center; justify-content: center; height: 400px; color: var(--muted); }
 .tip {

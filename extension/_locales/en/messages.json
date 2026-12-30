@@ -27,6 +27,7 @@
   "search": {"message": "Search ticker or company"},
   "settings": {"message": "Settings"},
   "more": {"message": "View more signals"},
+  "nfa": {"message": "Not investment advice"},
   "count": {"message": "DipGod: stocks on this page with a recent signal: {0}"},
   "settingsTitle": {"message": "DipGod settings"},
   "allTitle": {"message": "Mark stocks on all sites"},

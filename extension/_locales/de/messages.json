@@ -27,6 +27,7 @@
   "search": {"message": "Kürzel oder Firma suchen"},
   "settings": {"message": "Einstellungen"},
   "more": {"message": "Mehr Signale ansehen"},
+  "nfa": {"message": "Keine Anlageberatung"},
   "count": {"message": "DipGod: Aktien mit aktuellem Signal auf dieser Seite: {0}"},
   "settingsTitle": {"message": "DipGod-Einstellungen"},
   "allTitle": {"message": "Aktien auf allen Websites markieren"},

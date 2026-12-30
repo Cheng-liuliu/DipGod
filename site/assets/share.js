@@ -4,14 +4,14 @@
   "use strict";
   const A = () => window.DIPGOD_APP, W = 720, H = 405, SCALE = 2.5, PAD = 24;
   const TEXT = {
-    en: ["Share", "Copy image", "Copied", "Save image", "More apps", "Image copied. Paste it into your post.", "The image could not be copied. Save it instead.", "Close"],
-    "zh-TW": ["分享", "複製圖片", "已複製", "儲存圖片", "更多應用程式", "圖片已複製，貼到貼文裡即可。", "無法複製圖片，請改用儲存。", "關閉"],
-    ja: ["シェア", "画像をコピー", "コピーしました", "画像を保存", "その他のアプリ", "画像をコピーしました。投稿に貼り付けてください。", "画像をコピーできませんでした。保存してご利用ください。", "閉じる"],
-    ko: ["공유", "이미지 복사", "복사됨", "이미지 저장", "다른 앱", "이미지를 복사했습니다. 게시물에 붙여넣으세요.", "이미지를 복사할 수 없습니다. 저장해서 사용하세요.", "닫기"],
-    de: ["Teilen", "Bild kopieren", "Kopiert", "Bild speichern", "Weitere Apps", "Bild kopiert. Füge es in deinen Beitrag ein.", "Das Bild konnte nicht kopiert werden. Speichere es stattdessen.", "Schließen"],
-    fr: ["Partager", "Copier l'image", "Copié", "Enregistrer l'image", "Autres applis", "Image copiée. Collez-la dans votre publication.", "Impossible de copier l'image. Enregistrez-la plutôt.", "Fermer"],
-    nl: ["Delen", "Afbeelding kopiëren", "Gekopieerd", "Afbeelding opslaan", "Meer apps", "Afbeelding gekopieerd. Plak hem in je bericht.", "De afbeelding kon niet worden gekopieerd. Sla hem op.", "Sluiten"],
-    es: ["Compartir", "Copiar imagen", "Copiada", "Guardar imagen", "Más apps", "Imagen copiada. Pégala en tu publicación.", "No se pudo copiar la imagen. Guárdala en su lugar.", "Cerrar"]
+    en: ["Share", "Copy image", "Copied", "Save image", "More apps", "Image copied. Paste it into your post.", "The image could not be copied. Save it instead.", "Close", "Not investment advice"],
+    "zh-TW": ["分享", "複製圖片", "已複製", "儲存圖片", "更多應用程式", "圖片已複製，貼到貼文裡即可。", "無法複製圖片，請改用儲存。", "關閉", "不構成投資建議"],
+    ja: ["シェア", "画像をコピー", "コピーしました", "画像を保存", "その他のアプリ", "画像をコピーしました。投稿に貼り付けてください。", "画像をコピーできませんでした。保存してご利用ください。", "閉じる", "投資助言ではありません"],
+    ko: ["공유", "이미지 복사", "복사됨", "이미지 저장", "다른 앱", "이미지를 복사했습니다. 게시물에 붙여넣으세요.", "이미지를 복사할 수 없습니다. 저장해서 사용하세요.", "닫기", "투자 조언이 아닙니다"],
+    de: ["Teilen", "Bild kopieren", "Kopiert", "Bild speichern", "Weitere Apps", "Bild kopiert. Füge es in deinen Beitrag ein.", "Das Bild konnte nicht kopiert werden. Speichere es stattdessen.", "Schließen", "Keine Anlageberatung"],
+    fr: ["Partager", "Copier l'image", "Copié", "Enregistrer l'image", "Autres applis", "Image copiée. Collez-la dans votre publication.", "Impossible de copier l'image. Enregistrez-la plutôt.", "Fermer", "Pas un conseil en investissement"],
+    nl: ["Delen", "Afbeelding kopiëren", "Gekopieerd", "Afbeelding opslaan", "Meer apps", "Afbeelding gekopieerd. Plak hem in je bericht.", "De afbeelding kon niet worden gekopieerd. Sla hem op.", "Sluiten", "Geen beleggingsadvies"],
+    es: ["Compartir", "Copiar imagen", "Copiada", "Guardar imagen", "Más apps", "Imagen copiada. Pégala en tu publicación.", "No se pudo copiar la imagen. Guárdala en su lugar.", "Cerrar", "No es asesoramiento de inversión"]
   };
   const e = encodeURIComponent;
   /* the sites take a link and some take words; none takes a picture, so that goes to the clipboard */
@@ -109,8 +109,9 @@
     g.strokeStyle = css("--bg"); g.beginPath(); g.moveTo(7, 11); g.lineTo(18, 28); g.stroke();
     g.strokeStyle = "#00c104"; g.beginPath(); g.moveTo(16.2, 30); g.lineTo(33, 10); g.stroke();
     g.restore();
-    put("DipGod.com", PAD + 30, y + 17, 17, 700, "--ink");
-    put([o.range, o.date].filter(Boolean).join(" · "), W - PAD, y + 16.5, 14, 400, "--muted", true);
+    const mark = PAD + 30 + put("DipGod.com", PAD + 30, y + 17, 17, 700, "--ink") + 14;
+    const when = put([o.range, o.date].filter(Boolean).join(" · "), W - PAD, y + 16.5, 14, 400, "--muted", true);
+    put(fit((TEXT[A().lang()] || TEXT.en)[8], 14, 400, W - PAD - when - 14 - mark), mark, y + 16.5, 14, 400, "--muted");
     return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error("picture"))), "image/png"));
   }
 

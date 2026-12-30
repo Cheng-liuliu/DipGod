@@ -2578,6 +2578,7 @@
     $("#sheetBody").innerHTML =
       sheetTop({ val: nf(s.px, 2), unit: "USD", ranges: "stk-ranges", marks: true, chg: chg.map((c) => [c[0], pctS(c[1], c[2]), clsOf(c[1])]),
         side: '<span id="stk-pats"></span><span id="stk-none"></span>' }) +
+      `<p class="sheet-nfa">${esc(t("nfa"))}</p>` +
       '<div id="stk-key"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
 
     const rb = $("#stk-ranges");
