@@ -551,7 +551,6 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
   #ind-near :is(th:last-child, .spark-cell) { display: none; } #ind-near td.g-name { white-space: normal; overflow-wrap: anywhere; min-width: 96px; } #ind-near :is(th, td):nth-child(3) { padding-inline-end: var(--pad); } }
 #ind-after tr.any td { color: var(--muted); }
 #stk-key .stats { margin-bottom: 0; }
-#stk-key + #stk-trades .stats { margin-top: 0; border-top: 0; }
 #stk-key .pbar { margin: 8px 0 3px; }
 .stat-k { font-size: 13px; color: var(--muted); }
 .stat-v { font-size: 16px; font-weight: 600; }
