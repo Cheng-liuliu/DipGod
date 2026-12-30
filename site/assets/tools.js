@@ -64,7 +64,7 @@
     }
     return out;
   }
-  function pct(v) { return '<span class="' + (v > 0 ? "up" : v < 0 ? "down" : "") + '">' + (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "%</span>"; }
+  function pct(v) { return '<span class="' + (v > 0 ? "up" : v < 0 ? "down" : "") + '">' + (v > 0 ? "+" : v < 0 ? "−" : "") + window.DIPGOD_NUM(Math.abs(v).toFixed(1)) + "%</span>"; }
 
   function go(t) {
     var mine = ++asked;
@@ -82,6 +82,7 @@
     if (v === undefined) return say(T("{0} has not traded long enough to have an RSI.", esc(t)));
     function date(i) { var d = new Date(start); d.setDate(d.getDate() + px.d[i]); return d; }
     function text(i) { return date(i).toLocaleDateString(document.documentElement.lang, { year: "numeric", month: "short", day: "numeric" }); }
+    function price(i) { return window.DIPGOD_NUM(c[i].toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })); }
     // an RSI of 29.96 is oversold, so it must not read as 30.0
     var word = v < 30 ? "oversold" : v > 70 ? "overbought" : "", num = (v < 30 ? Math.min(v, 29.9) : v > 70 ? Math.max(v, 70.1) : v).toFixed(1);
     var side = v > 50 ? "high" : "low", hot = side === "high", turns = [];
@@ -99,12 +100,12 @@
       '</svg><div class="ct-y">' + labels.map(function (y) { return '<span style="top:' + (100 - y) + '%">' + y + "</span>"; }).join("") + '</div></div><script type="application/json">' + JSON.stringify([xs, ys]) + "<\/script></figure>";
     var past = turns.slice(-6).reverse().map(function (i) {
       function after(n) { return i + n <= last ? pct((c[i + n] / c[i] - 1) * 100) : "–"; }
-      return '<tr><th scope="row">' + text(i) + '</th><td class="opt">' + c[i].toFixed(2) + "</td><td>" + after(21) + "</td><td>" + after(63) + '</td><td class="opt-s">' + after(252) + "</td></tr>";
+      return '<tr><th scope="row">' + text(i) + '</th><td class="opt">' + price(i) + "</td><td>" + after(21) + "</td><td>" + after(63) + '</td><td class="opt-s">' + after(252) + "</td></tr>";
     }).join("");
     var ans = T(word ? "Yes, {0} is " + word : "{0} is not " + (hot ? "overbought" : "oversold"), t);
     res.hidden = false;
     res.innerHTML = '<div class="ct-win"><div class="ct-h"><strong>' + esc(name) + "</strong><span>" + text(last) + '</span></div><div class="tl-ans"><div><h2>' + esc(ans) + '</h2><p>' +
-      c[last].toFixed(2) + " " + (last ? pct((c[last] / c[last - 1] - 1) * 100) : "") + '</p></div><div class="tl-rsi ' + (v < 30 ? "cold" : v > 70 ? "hot" : "") + '"><b>' + num + "</b><small>RSI</small></div></div>" + plot +
+      price(last) + " " + (last ? pct((c[last] / c[last - 1] - 1) * 100) : "") + '</p></div><div class="tl-rsi ' + (v < 30 ? "cold" : v > 70 ? "hot" : "") + '"><b>' + window.DIPGOD_NUM(num) + "</b><small>RSI</small></div></div>" + plot +
       (past ? '<h3>' + T("After it last turned " + (hot ? "overbought" : "oversold")) + '</h3><div class="ct-table"><table><thead><tr><th scope="col">' + T("Date") + '</th><th scope="col" class="opt">' + T("Price") + '</th><th scope="col">' + T("1 month") + '</th><th scope="col">' + T("3 months") + '</th><th scope="col" class="opt-s">' + T("12 months") + '</th></tr></thead><tbody>' + past + "</tbody></table></div>" : "") +
       '<p class="tl-go"><a class="btn btn-primary btn-lg" href="' + root + 'app.html#/overview?s=' + encodeURIComponent(t) + '">' + T("See buy and sell signals for {0}", esc(t)) + "</a></p></div>";
     window.ctHover($(".ct-plot", res));

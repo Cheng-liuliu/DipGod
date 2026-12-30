@@ -9,7 +9,7 @@
   try { kept = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* private mode */ }
   var ROWS = [25, 50, 100], CARDS = [24, 48, 96];
   var T = function (k) { return window.DIPGOD_APP.t(k); };
-  var n0 = function (n) { return n.toLocaleString("en-US"); };
+  var n0 = function (n) { return window.DIPGOD_NUM(n.toLocaleString("en-US")); };
 
   function cut(key, list, o) {
     var s = S[key] || (S[key] = { at: 0 }), sig = String(o.sig == null ? "" : o.sig), picked = o.sizes && kept[o.sizes[0]];

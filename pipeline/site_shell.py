@@ -254,6 +254,7 @@ def document(path, title, desc, main, css=(), ld="", kind="article", image="shar
 
 {footer("../")}
 
+<script src="../assets/numbers.js"></script>
 <script src="../assets/icons.js"></script>
 <script src="../data/wins.js"></script>
 <script src="../assets/site.js"></script>

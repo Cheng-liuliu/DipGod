@@ -12,7 +12,7 @@
   /* a figure in the currency the company reports in */
   function cash(v, cur) {
     if (v == null) return "—";
-    const a = Math.abs(v), n = a >= 1e12 ? (a / 1e12).toFixed(2) + "T" : a >= 1e9 ? (a / 1e9).toFixed(1) + "B" : a >= 1e6 ? (a / 1e6).toFixed(a < 1e7 ? 1 : 0) + "M" : (a / 1e3).toFixed(0) + "K";
+    const a = Math.abs(v), n = window.DIPGOD_NUM(a >= 1e12 ? (a / 1e12).toFixed(2) + "T" : a >= 1e9 ? (a / 1e9).toFixed(1) + "B" : a >= 1e6 ? (a / 1e6).toFixed(a < 1e7 ? 1 : 0) + "M" : (a / 1e3).toFixed(0) + "K");
     return "\u200e" + (v < 0 ? "−" : "") + (!cur || cur === "USD" ? "$" : cur + " ") + n;
   }
   const growth = (now, was) => (now == null || !(was > 0) ? null : (now / was - 1) * 100);
@@ -164,7 +164,7 @@
     if (!host || !d.i.length) return;
     host.innerHTML = `<div class="block-head"><h2>${esc(t("ins.trades"))}</h2></div><div class="table-wrap"><table class="data"><thead><tr><th>${esc(t("h.s.name"))}</th><th>${esc(t("ins.type"))}</th><th class="c-m">${esc(t("ins.shares"))}</th><th class="c-m">${esc(t("scr.col.price"))}</th><th>${esc(t("ins.value"))}</th><th>${esc(t("ins.date"))}</th></tr></thead><tbody>` +
       PG.cut("stk-ins", d.i, { size: 8, sig: d.i[0][2] + d.i[0][1] + d.i.length, paint: () => paintTrades(d) }).map((r) => `<tr><td class="g-name"><span class="who"><b>${esc(r[2])}</b><span class="muted">${esc(t("role." + r[3]))}</span></span></td><td class="${r[4] > 0 ? "up" : "down"}">${esc(t(r[4] > 0 ? "ins.bought" : "ins.sold"))}${r[8] ? ` <small>${esc(t("ins.plan"))}</small>` : ""}</td>
-        <td class="c-m">${r[5].toLocaleString("en-US")}</td><td class="c-m">${A().nf(r[6], 2)}</td><td>${cash(r[7])}</td><td class="muted day">${A().shortDay(r[1])}</td></tr>`).join("") + "</tbody></table></div>" + PG.bar("stk-ins");
+        <td class="c-m">${A().nf(r[5], 0)}</td><td class="c-m">${A().nf(r[6], 2)}</td><td>${cash(r[7])}</td><td class="muted day">${A().shortDay(r[1])}</td></tr>`).join("") + "</tbody></table></div>" + PG.bar("stk-ins");
   }
 
   /* ---------------------------------------------------------------- the comparison tool */
@@ -180,7 +180,7 @@
       host.innerHTML = `<div class="block-head"><h2>${esc(t("fin.title"))}</h2></div><div class="table-wrap"><table class="data"><thead><tr><th>${esc(t("scr.col.stock"))}</th><th class="c-m">${esc(t("fin.year"))}</th><th>${esc(t("fin.rev"))}</th><th>${esc(t("fin.grow"))}</th><th class="c-m">${esc(t("fin.five"))}</th><th>${esc(t("fin.margin"))}</th><th class="c-m">${esc(t("fin.fcf"))}</th></tr></thead><tbody>` +
         rows.map((x) => {
           const a = got[x].a, n = a[a.length - 1], b = a[a.length - 2], f = a[a.length - 6], g = growth(n[1], b && b[1]), five = f && f[1] > 0 && n[1] > 0 ? (Math.pow(n[1] / f[1], .2) - 1) * 100 : null, m = n[1] > 0 && n[2] != null ? n[2] / n[1] * 100 : null;
-          return `<tr class="clickable" tabindex="0" data-t="${esc(x)}"><td class="g-name"><span class="who">${A().logo(x)}<b>${esc(x)}</b></span></td><td class="c-m muted">${n[0].slice(0, 7)}</td><td>${cash(n[1], got[x].cur)}</td><td class="${cls(g)}">${pctS(g, 1)}</td><td class="c-m ${cls(five)}">${pctS(five, 1)}</td><td>${m == null ? "—" : m.toFixed(1) + "%"}</td><td class="c-m">${cash(n[3], got[x].cur)}</td></tr>`;
+          return `<tr class="clickable" tabindex="0" data-t="${esc(x)}"><td class="g-name"><span class="who">${A().logo(x)}<b>${esc(x)}</b></span></td><td class="c-m muted">${n[0].slice(0, 7)}</td><td>${cash(n[1], got[x].cur)}</td><td class="${cls(g)}">${pctS(g, 1)}</td><td class="c-m ${cls(five)}">${pctS(five, 1)}</td><td>${m == null ? "—" : A().nf(m, 1) + "%"}</td><td class="c-m">${cash(n[3], got[x].cur)}</td></tr>`;
         }).join("") + "</tbody></table></div>";
       host.querySelectorAll("[data-t]").forEach((tr) => tr.addEventListener("click", () => A().open(tr.dataset.t)));
     }));

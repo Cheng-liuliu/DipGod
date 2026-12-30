@@ -25,8 +25,11 @@
     return n;
   }
 
-  const price = (v) => "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: v < 1 ? 4 : 2 });
-  const pct = (v) => { const s = Math.abs(v).toFixed(2); return (+s === 0 ? "" : v > 0 ? "+" : "\u2212") + s + "%"; };
+  /* 1.234,56 in German, Dutch and Spanish, 1 234,56 in French */
+  const MARKS = { de: ".,", nl: ".,", es: ".,", fr: "\u202f," };
+  const num = (s) => { const m = MARKS[t("lang")]; return m ? s.replace(/(\d)([.,])(?=\d)/g, (x, d, c) => d + m[c === "," ? 0 : 1]) : s; };
+  const price = (v) => "$" + num(v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: v < 1 ? 4 : 2 }));
+  const pct = (v) => { const s = Math.abs(v).toFixed(2); return (+s === 0 ? "" : v > 0 ? "+" : "\u2212") + num(s) + "%"; };
   const tone = (v) => (Math.abs(v) < 0.005 ? "" : v > 0 ? "up" : "down");
   function date(day) {
     const year = day.slice(0, 4) === String(new Date().getFullYear()) ? undefined : "numeric";

@@ -190,7 +190,7 @@
     if (!rows.length) { el.hidden = true; return; }
     var row = function (copy) {
       return '<div' + (copy ? ' aria-hidden="true"' : "") + ">" + rows.map(function (r) {
-        return '<a href="' + app + "#/overview?s=" + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"' + (copy ? ' tabindex="-1"' : "") + '><em class="' + r[1] + '" aria-hidden="true">' + (r[1] === "buy" ? "B" : "S") + "</em><b>" + esc(r[0]) + '</b><i class="' + (r[2] > 0 ? "up" : "down") + '">' + (r[2] > 0 ? "+" : "−") + Math.abs(r[2]) + "%</i><span>" +
+        return '<a href="' + app + "#/overview?s=" + encodeURIComponent(r[0]) + '" title="' + r[3] + " → " + r[4] + '"' + (copy ? ' tabindex="-1"' : "") + '><em class="' + r[1] + '" aria-hidden="true">' + (r[1] === "buy" ? "B" : "S") + "</em><b>" + esc(r[0]) + '</b><i class="' + (r[2] > 0 ? "up" : "down") + '">' + (r[2] > 0 ? "+" : "−") + window.DIPGOD_NUM(Math.abs(r[2])) + "%</i><span>" +
           esc(T("after " + r[1] + " signal")) + "</span></a>";
       }).join("") + "</div>";
     };
