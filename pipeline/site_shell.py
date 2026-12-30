@@ -89,7 +89,7 @@ def alternates(path):
 
 MARK = ('<svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M0 0h40v40H0z" fill="var(--ink)"/>'
         '<path d="M7 11l11 17" stroke="var(--bg)" stroke-width="4.4"/><path d="M16.2 30L33 10" stroke="#00c104" stroke-width="4.4"/></svg>')
-THEME = ('<script>(function(){try{var p=localStorage.getItem("dipgod.theme")||"system";document.documentElement.dataset.theme='
+THEME = ('<script>(function(){try{var u=localStorage.getItem("dipgod.up");if(u)document.documentElement.dataset.up=u;var p=localStorage.getItem("dipgod.theme")||"system";document.documentElement.dataset.theme='
          'p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";'
          'if(/"owner":"/.test(localStorage.getItem("dipgod.watch")))document.documentElement.dataset.member=""}catch(e){}})();</script>')
 # files, not data: addresses: Google shows a logo in its results only if it can fetch one

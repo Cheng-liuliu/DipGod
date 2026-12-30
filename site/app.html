@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://dipgod.com/app.html">
 <meta name="description" content="Buy and sell signals, chart patterns, market score, sectors, crypto, global indices, big investors' holdings and market history.">
 <script>
-(function(){try{var p=localStorage.getItem("dipgod.theme")||"system";
+(function(){try{var u=localStorage.getItem("dipgod.up");if(u)document.documentElement.dataset.up=u;var p=localStorage.getItem("dipgod.theme")||"system";
 var d=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
 document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
 </script>
@@ -282,6 +282,14 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <option value="system">System</option>
         <option value="light">Light</option>
         <option value="dark">Dark</option>
+      </select>
+    </section>
+    <section class="set-row">
+      <h2 data-i18n="set.up">Up and down colors</h2>
+      <div class="set-opts" id="setUp" role="radiogroup" data-i18n-label="set.up"></div>
+      <select id="upColor" hidden aria-hidden="true">
+        <option value="green">Green up</option>
+        <option value="red">Red up</option>
       </select>
     </section>
     <section class="set-row" id="acc-end" hidden>

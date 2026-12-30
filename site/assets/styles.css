@@ -19,8 +19,11 @@
   --active: #ededee;
   --border-strong: #cdcdd2;
   /* text, then the brighter tone for lines, bars and areas */
-  --pin: #fff;  --bull: #00871c;  --bull-fill: #00b812;  --bull-bg: #dcf8df;
-  --bear: #d93a00;  --bear-fill: #f74d05;  --bear-bg: #ffe6da;
+  --pin: #fff;  --green: #00871c;  --green-fill: #00b812;  --green-bg: #dcf8df;
+  --red: #d93a00;  --red-fill: #f74d05;  --red-bg: #ffe6da;
+  /* what goes up or says buy, and what goes down or says sell; -tip is for the dark tooltip */
+  --bull: var(--green);  --bull-fill: var(--green-fill);  --bull-bg: var(--green-bg);  --bull-tip: #3ddb55;
+  --bear: var(--red);  --bear-fill: var(--red-fill);  --bear-bg: var(--red-bg);  --bear-tip: #ff7a42;
   /* temperature of a reading: too high is red, too low is blue */
   --hot: #d93a00;   --hot-fill: #f74d05;   --hot-bg: #ffe6da;
   --cold: #0b62c4;  --cold-fill: #168eff;  --cold-bg: #dcecff;
@@ -48,8 +51,8 @@ html[data-theme="dark"] {
   --hover: #1c1c1c;
   --active: #272727;
   --border-strong: #444444;
-  --pin: #0b0b0b;  --bull: #1fd13a;  --bull-fill: #1fd13a;  --bull-bg: #0d3214;
-  --bear: #ff6a2b;  --bear-fill: #ff5a1f;  --bear-bg: #40190a;
+  --pin: #0b0b0b;  --green: #1fd13a;  --green-fill: #1fd13a;  --green-bg: #0d3214;
+  --red: #ff6a2b;  --red-fill: #ff5a1f;  --red-bg: #40190a;
   --hot: #ff6a2b;   --hot-fill: #ff5a1f;   --hot-bg: #40190a;
   --cold: #5aa9ff;  --cold-fill: #3d9dff;  --cold-bg: #0e2a49;
   --warn: #f5a524;
@@ -57,6 +60,12 @@ html[data-theme="dark"] {
   --accent: #5aa9ff;
   --hit: #26221a;
   --z0: #3d9dff; --z1: #8cc4ff; --z2: #a5a5ac; --z3: #f5a524; --z4: #ff5a1f;
+}
+
+/* red up and green down: the habit in Japan and Taiwan, or picked in the settings (redUp() in app.js) */
+html[data-up="red"], html:is(:lang(ja), :lang(zh)):not([data-up]) {
+  --bull: var(--red);  --bull-fill: var(--red-fill);  --bull-bg: var(--red-bg);  --bull-tip: #ff7a42;
+  --bear: var(--green);  --bear-fill: var(--green-fill);  --bear-bg: var(--green-bg);  --bear-tip: #3ddb55;
 }
 
 * { box-sizing: border-box; }
@@ -339,8 +348,7 @@ h2.who small { color: var(--muted); font-size: 14px; font-weight: 400; }
 #holdings-body .table-wrap, :is(#stk-held, #stk-peers) .table-wrap { margin-inline: calc(var(--pad) * -1); }
 :is(#holdings-body, :is(#stk-held, #stk-peers)) :is(th, td):first-child { padding-inline-start: var(--pad); }
 :is(#holdings-body, :is(#stk-held, #stk-peers)) :is(th, td):last-child { padding-inline-end: var(--pad); }
-:is(#stk-held, #stk-peers), #stk-trades .table-wrap { margin-top: 20px; }
-#stk-trades td { white-space: nowrap; }
+:is(#stk-held, #stk-peers) { margin-top: 20px; }
 .seg-tabs button small { margin-inline-start: 6px; color: var(--muted); font-size: 12px; font-weight: 400; }
 
 /* ---------------------------------------------------------------- chart patterns */
@@ -476,6 +484,12 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .sheet-tools { display: flex; align-items: center; gap: 8px 16px; margin: 14px 0 12px; }
 .sheet-tools .compare-bar { flex: none; min-width: 0; }
 .sheet-tools .ranges { flex: none; flex-wrap: nowrap; }
+.mk-pick { position: relative; flex: none; }
+.mk-menu { position: absolute; z-index: 5; top: calc(100% + 4px); inset-inline-end: 0; min-width: 100%; padding: 4px 0; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
+.mk-menu label { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 14px; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.mk-menu label:hover { background: var(--hover); }
+.mk-menu label:has(:disabled) { color: var(--muted); cursor: default; }
+.mk-menu input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); }
 .sheet-tools .btn { flex: none; height: 32px; padding-block: 0; }
 
 /* the share picture and where to send it; styled here, built by share.js */
@@ -504,6 +518,14 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
   transform: translate(-50%, -120%); transition: opacity .1s;
 }
 .tip.on { opacity: 1; }
+.tip table { margin-top: 4px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tip :is(th, td) { padding: 0 0 0 16px; font-weight: 400; text-align: end; }
+.tip th { color: #a9adb5; font-size: 12px; }
+.tip :is(th, td):first-child { padding: 0; text-align: start; }
+.tip td[colspan] { padding-top: 4px; font-weight: 600; }
+.tip .up { color: var(--bull-tip); }
+.tip .down { color: var(--bear-tip); }
+.ins-tag.on > path:first-child { fill-opacity: 1; }
 .tip i { display: inline-block; width: 10px; height: 3px; margin-inline-end: 6px; border-radius: 2px; vertical-align: 3px; }
 #chart-rsi { margin-top: 0; }
 .compare-bar { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; color: var(--muted); }
@@ -517,10 +539,10 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .compare-bar .mine-hit[aria-selected="true"] { background: var(--hover); }
 .stats { margin: 20px calc(var(--pad) * -1) 24px; border-block: 1px solid var(--line); }
 /* the blocks under a panel's chart run edge to edge like the rest of it */
-:is(#ind-after, #ind-runs, #ind-near, #stk-versus):not(:empty) { margin-top: 28px; }
-:is(#ind-after, #ind-runs, #ind-near, #stk-versus) .table-wrap { margin-inline: calc(var(--pad) * -1); }
-:is(#ind-after, #ind-runs, #ind-near, #stk-versus) :is(th, td):first-child { padding-inline-start: var(--pad); }
-:is(#ind-after, #ind-runs, #ind-near, #stk-versus) :is(th, td):last-child { padding-inline-end: var(--pad); }
+:is(#ind-after, #ind-runs, #ind-near):not(:empty) { margin-top: 28px; }
+:is(#ind-after, #ind-runs, #ind-near) .table-wrap { margin-inline: calc(var(--pad) * -1); }
+:is(#ind-after, #ind-runs, #ind-near) :is(th, td):first-child { padding-inline-start: var(--pad); }
+:is(#ind-after, #ind-runs, #ind-near) :is(th, td):last-child { padding-inline-end: var(--pad); }
 :is(#ind-after, #ind-runs) td:first-child small { margin-inline-start: 8px; padding: 1px 6px; border-radius: 3px; background: var(--ink); color: var(--bg); font-size: 12px; }
 #ind-after td small { color: var(--muted); }
 #ind-after td b { font-weight: 600; }
@@ -675,8 +697,10 @@ td.scr-name { display: table-cell; }
   .compare-bar .cmp-add input { font-size: 16px; text-overflow: ellipsis; }
   .sheet-tools .range-btn { padding: 0 8px; }
   /* five ranges: the search box keeps its word and gives up its icon */
-  .sheet-tools:has(.range-btn:nth-child(5)) .range-btn { padding: 0 6px; }
-  .sheet-tools:has(.range-btn:nth-child(5)) .scr-q svg { display: none; }
+  .sheet-tools:has(.range-btn:nth-child(5), .mk-pick) .range-btn { padding: 0 6px; }
+  .sheet-tools:has(.range-btn:nth-child(5), .mk-pick) .scr-q svg { display: none; }
+  .sheet-tools:has(.mk-pick) .scr-q { padding: 0 8px; }
+  .sheet-tools:has(.mk-pick) input::placeholder { font-size: 14px; }
   .sheet-tools .btn { width: 38px; height: 38px; padding: 0; justify-content: center; }
   .sheet-tools .btn span { display: none; }
   .pg-go { flex: 1 0 auto; justify-content: space-between; margin: 0; }
@@ -691,9 +715,8 @@ td.scr-name { display: table-cell; }
   .block-head { flex-wrap: wrap; }
   /* sector, triggers and the 1Y line give way to name, signal, price and move */
   table.scr :is(th, td) { padding-inline: 5px; }
-  :is(.scr-main, #stk-trades, #insiders-body, #stk-ins, #stk-peers, #cmp-fin) .c-m, #insiders-body .c-w { display: none; }
+  :is(.scr-main, #insiders-body, #stk-ins, #stk-peers, #cmp-fin) .c-m, #insiders-body .c-w { display: none; }
   .sig-d { display: block; margin-top: 2px; }
-  #stk-trades table.scr :is(th, td) { padding: 4px 6px; font-size: 13px; }
   #subs { grid-template-columns: minmax(0, 1fr); }
   #subs > :nth-child(n) { grid-column: auto; }
   :is(.scr-main, .scr-top) .scr-id { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 8px; }

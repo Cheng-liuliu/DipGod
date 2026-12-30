@@ -352,16 +352,16 @@ Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es 
   });
   /* what sits under the chart of an indicator and of a stock */
   var PANEL = ("after.t after.read after.later after.up after.any after.now runs.t runs.from runs.hi runs.lo runs.days runs.months near.t " +
-    "key.cap key.pe key.ps key.margin key.growth key.range versus.t").split(" ");
+    "key.cap key.pe key.ps key.margin key.growth key.range").split(" ");
   var P = {
-    en: "Median {m} return after each reading|Reading|{p} later|{n}% up|Any month|now|Past extremes and {m} returns after them|Started|Peak|Low|Days|Months|Related indicators|Market cap|P/E|P/S|Net margin|Revenue growth|52-week range|Compared with its sector and the S&P 500",
-    "zh-TW": "各讀數之後，{m}的報酬中位數|讀數|{p} 後|{n}% 上漲|任意月份|目前|歷次極端，以及{m}之後的漲跌|開始|最高|最低|天數|月數|相關指標|市值|本益比|股價營收比|淨利率|營收成長|52 週區間|與所屬板塊和標普 500 比較",
-    ja: "各水準のあとの{m}リターン（中央値）|水準|{p}後|{n}%が上昇|全期間|現在|過去の極端な局面とその後の{m}|開始|最高|最低|日数|月数|関連指標|時価総額|PER|PSR|純利益率|売上成長率|52週レンジ|セクター・S&P 500との比較",
-    ko: "수치별 이후 {m} 수익률 중앙값|수치|{p} 후|{n}% 상승|전체 기간|현재|과거 극단 구간과 이후 {m}|시작|최고|최저|일수|개월 수|관련 지표|시가총액|PER|PSR|순이익률|매출 성장률|52주 범위|섹터 및 S&P 500과 비교",
-    de: "{m}: mittlere Rendite nach jedem Stand (Median)|Stand|{p} später|{n} % gestiegen|Alle Monate|jetzt|Frühere Extreme und der {m} danach|Beginn|Hoch|Tief|Tage|Monate|Verwandte Indikatoren|Marktwert|KGV|KUV|Nettomarge|Umsatzwachstum|52-Wochen-Spanne|Vergleich mit Sektor und S&P 500",
-    fr: "Rendement médian du {m} après chaque niveau|Niveau|{p} après|{n} % en hausse|Tous les mois|actuel|Extrêmes passés et {m} ensuite|Début|Plus haut|Plus bas|Jours|Mois|Indicateurs liés|Capitalisation|PER|Cours/ventes|Marge nette|Croissance du CA|Fourchette 52 sem.|Face à son secteur et au S&P 500",
-    nl: "Mediaan rendement van {m} na elke stand|Stand|{p} later|{n}% gestegen|Alle maanden|nu|Eerdere uitersten en {m} daarna|Begin|Piek|Dal|Dagen|Maanden|Verwante indicatoren|Beurswaarde|K/W|K/O|Nettomarge|Omzetgroei|52-weeks bereik|Vergeleken met sector en S&P 500",
-    es: "Rentabilidad mediana del {m} tras cada nivel|Nivel|Tras {p}|{n} % al alza|Todos los meses|ahora|Extremos pasados y el {m} después|Inicio|Máximo|Mínimo|Días|Meses|Indicadores relacionados|Capitalización|PER|Precio/ventas|Margen neto|Crecimiento de ingresos|Rango de 52 semanas|Frente a su sector y al S&P 500"
+    en: "Median {m} return after each reading|Reading|{p} later|{n}% up|Any month|now|Past extremes and {m} returns after them|Started|Peak|Low|Days|Months|Related indicators|Market cap|P/E|P/S|Net margin|Revenue growth|52-week range",
+    "zh-TW": "各讀數之後，{m}的報酬中位數|讀數|{p} 後|{n}% 上漲|任意月份|目前|歷次極端，以及{m}之後的漲跌|開始|最高|最低|天數|月數|相關指標|市值|本益比|股價營收比|淨利率|營收成長|52 週區間",
+    ja: "各水準のあとの{m}リターン（中央値）|水準|{p}後|{n}%が上昇|全期間|現在|過去の極端な局面とその後の{m}|開始|最高|最低|日数|月数|関連指標|時価総額|PER|PSR|純利益率|売上成長率|52週レンジ",
+    ko: "수치별 이후 {m} 수익률 중앙값|수치|{p} 후|{n}% 상승|전체 기간|현재|과거 극단 구간과 이후 {m}|시작|최고|최저|일수|개월 수|관련 지표|시가총액|PER|PSR|순이익률|매출 성장률|52주 범위",
+    de: "{m}: mittlere Rendite nach jedem Stand (Median)|Stand|{p} später|{n} % gestiegen|Alle Monate|jetzt|Frühere Extreme und der {m} danach|Beginn|Hoch|Tief|Tage|Monate|Verwandte Indikatoren|Marktwert|KGV|KUV|Nettomarge|Umsatzwachstum|52-Wochen-Spanne",
+    fr: "Rendement médian du {m} après chaque niveau|Niveau|{p} après|{n} % en hausse|Tous les mois|actuel|Extrêmes passés et {m} ensuite|Début|Plus haut|Plus bas|Jours|Mois|Indicateurs liés|Capitalisation|PER|Cours/ventes|Marge nette|Croissance du CA|Fourchette 52 sem.",
+    nl: "Mediaan rendement van {m} na elke stand|Stand|{p} later|{n}% gestegen|Alle maanden|nu|Eerdere uitersten en {m} daarna|Begin|Piek|Dal|Dagen|Maanden|Verwante indicatoren|Beurswaarde|K/W|K/O|Nettomarge|Omzetgroei|52-weeks bereik",
+    es: "Rentabilidad mediana del {m} tras cada nivel|Nivel|Tras {p}|{n} % al alza|Todos los meses|ahora|Extremos pasados y el {m} después|Inicio|Máximo|Mínimo|Días|Meses|Indicadores relacionados|Capitalización|PER|Precio/ventas|Margen neto|Crecimiento de ingresos|Rango de 52 semanas"
   };
   Object.keys(P).forEach(function (loc) {
     var vals = P[loc].split("|"), dict = {};
@@ -379,8 +379,14 @@ Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es 
    ["es", "Mi cuenta", "Cuenta de Google", "Avisos por correo", "Idioma", "Apariencia"]].forEach(function (r) {
     put(r[0], { "nav.account": r[1], "set.google": r[2], "set.alerts": r[3], "set.lang": r[4], "set.theme": r[5] });
   });
+  [["en", "Up and down colors", "Green up", "Red up"], ["zh-TW", "漲跌顏色", "綠漲紅跌", "紅漲綠跌"], ["ja", "値動きの色", "緑が上昇", "赤が上昇"], ["ko", "등락 색상", "상승은 초록", "상승은 빨강"],
+   ["de", "Farben für Kurse", "Grün steigt", "Rot steigt"], ["fr", "Couleurs des cours", "Hausse en vert", "Hausse en rouge"], ["nl", "Koerskleuren", "Stijging groen", "Stijging rood"],
+   ["es", "Colores de los precios", "Subida en verde", "Subida en rojo"]].forEach(function (r) { put(r[0], { "set.up": r[1], "up.green": r[2], "up.red": r[3] }); });
   [["en", "Share"], ["zh-TW", "分享"], ["ja", "シェア"], ["ko", "공유"], ["de", "Teilen"], ["fr", "Partager"], ["nl", "Delen"], ["es", "Compartir"]]
     .forEach(function (r) { put(r[0], { "share.t": r[1] }); });
+  [["en", "Markers", "Buy and sell signals"], ["zh-TW", "標記", "買賣訊號"], ["ja", "マーカー", "売買シグナル"], ["ko", "표시", "매수·매도 신호"], ["de", "Marker", "Kauf- und Verkaufssignale"],
+   ["fr", "Repères", "Signaux d'achat et de vente"], ["nl", "Markeringen", "Koop- en verkoopsignalen"], ["es", "Marcas", "Señales de compra y venta"]]
+    .forEach(function (r) { put(r[0], { "mk.t": r[1], "mk.signals": r[2] }); });
   [["en", "Key markets"], ["zh-TW", "主要市場"], ["ja", "主要市場"], ["ko", "주요 시장"], ["de", "Wichtige Märkte"], ["fr", "Marchés clés"], ["nl", "Belangrijke markten"], ["es", "Mercados clave"]]
     .forEach(function (r) { put(r[0], { "ov.markets": r[1] }); });
   [["en", "Per page", "Previous page", "Next page", "Pages"], ["zh-TW", "每頁", "上一頁", "下一頁", "分頁"], ["ja", "表示件数", "前のページ", "次のページ", "ページ"],

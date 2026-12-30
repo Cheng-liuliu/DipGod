@@ -192,5 +192,5 @@
     const d = sheet && (window.DIPGOD_CO || {})[sheet];
     if (d && $("stk-fin")) paintFin(d);
   }, 120); });
-  window.DIPGOD_COMPANY = { render: render, onSheet: onSheet, compare: compare };
+  window.DIPGOD_COMPANY = { render: render, onSheet: onSheet, compare: compare, cash: cash };
 })();
