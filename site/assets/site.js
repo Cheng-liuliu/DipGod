@@ -240,7 +240,7 @@
       draw(last || 4000);
     }
     new ResizeObserver(size).observe(cv);
-    new MutationObserver(function () { draw(last || 4000); }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
+    new MutationObserver(function () { draw(last || 4000); }).observe(document.documentElement, { attributeFilter: ["data-theme", "data-up"] });
     new IntersectionObserver(function (e) { var was = on; on = e[e.length - 1].isIntersecting; if (on && !was) requestAnimationFrame(tick); }).observe(cv);
   }
 })();

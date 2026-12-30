@@ -65,15 +65,15 @@
   }
 
   /* settings: the buttons show and change the two hidden selects that app.js owns */
-  function options(boxId, selId, icons) {
+  function options(boxId, selId, words, mark) {
     var box = $(boxId), sel = $(selId);
     if (!box || !sel) return;
     function draw() {
       var had = box.contains(document.activeElement);
       box.innerHTML = Array.prototype.map.call(sel.options, function (o) {
-        var name = icons && window.DIPGOD_T ? window.DIPGOD_T("theme." + o.value) : o.textContent, on = o.value === sel.value;
-        return '<button type="button" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-v="' + o.value + '"' + (icons ? "" : ' lang="' + o.value + '"') + ">" +
-          (icons ? '<svg class="i"><use href="#i-' + icons[o.value] + '"></use></svg>' : "") + "<span>" + name + '</span><svg class="i tick"><use href="#i-check"></use></svg></button>';
+        var name = words && window.DIPGOD_T ? window.DIPGOD_T(words + o.value) : o.textContent, on = o.value === sel.value;
+        return '<button type="button" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-v="' + o.value + '"' + (words ? "" : ' lang="' + o.value + '"') + ">" +
+          (mark ? mark(o.value) : "") + "<span>" + name + '</span><svg class="i tick"><use href="#i-check"></use></svg></button>';
       }).join("");
       if (had) box.querySelector('[aria-checked="true"]').focus();
     }
@@ -96,11 +96,17 @@
     document.addEventListener("dipgod:lang", draw);
   }
 
+  function icon(name, cls) { return '<svg class="i' + (cls ? " " + cls : "") + '"><use href="#i-' + name + '"></use></svg>'; }
+
   document.addEventListener("DOMContentLoaded", function () {
     setupDrawer();
     setupCollapse();
     setupHome();
     options("setLang", "lang");
-    options("setTheme", "theme", { system: "monitor", light: "sun", dark: "moon" });
+    options("setTheme", "theme", "theme.", function (v) { return icon({ system: "monitor", light: "sun", dark: "moon" }[v]); });
+    options("setUp", "upColor", "up.", function (v) {
+      var red = v === "red";
+      return '<span class="updown">' + icon("arrow-up", red ? "r" : "g") + icon("arrow-down", red ? "g" : "r") + "</span>";
+    });
   });
 })();

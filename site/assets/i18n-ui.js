@@ -379,6 +379,9 @@ Definición|Cálculo|Limitaciones|Solo para investigación y aprendizaje. No es 
    ["es", "Mi cuenta", "Cuenta de Google", "Avisos por correo", "Idioma", "Apariencia"]].forEach(function (r) {
     put(r[0], { "nav.account": r[1], "set.google": r[2], "set.alerts": r[3], "set.lang": r[4], "set.theme": r[5] });
   });
+  [["en", "Up and down colors", "Green up", "Red up"], ["zh-TW", "漲跌顏色", "綠漲紅跌", "紅漲綠跌"], ["ja", "値動きの色", "緑が上昇", "赤が上昇"], ["ko", "등락 색상", "상승은 초록", "상승은 빨강"],
+   ["de", "Farben für Kurse", "Grün steigt", "Rot steigt"], ["fr", "Couleurs des cours", "Hausse en vert", "Hausse en rouge"], ["nl", "Koerskleuren", "Stijging groen", "Stijging rood"],
+   ["es", "Colores de los precios", "Subida en verde", "Subida en rojo"]].forEach(function (r) { put(r[0], { "set.up": r[1], "up.green": r[2], "up.red": r[3] }); });
   [["en", "Share"], ["zh-TW", "分享"], ["ja", "シェア"], ["ko", "공유"], ["de", "Teilen"], ["fr", "Partager"], ["nl", "Delen"], ["es", "Compartir"]]
     .forEach(function (r) { put(r[0], { "share.t": r[1] }); });
   [["en", "Markers", "Buy and sell signals"], ["zh-TW", "標記", "買賣訊號"], ["ja", "マーカー", "売買シグナル"], ["ko", "표시", "매수·매도 신호"], ["de", "Marker", "Kauf- und Verkaufssignale"],

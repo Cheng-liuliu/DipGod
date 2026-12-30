@@ -418,7 +418,8 @@
      palette. Without this a fixed dark stroke disappears on the dark canvas and
      a fixed light grid glares on it. */
   function chartInk() {
-    const dark = document.documentElement.dataset.theme === "dark";
+    const dark = document.documentElement.dataset.theme === "dark", red = redUp();
+    const green = dark ? "#1fd13a" : "#00b812", hot = dark ? "#ff5a1f" : "#f74d05";
     return {
       dark: dark,
       ink: dark ? "#c9c9d0" : "#50515b",      // series line, hover rule, needle: softer than text
@@ -428,8 +429,8 @@
       legend: dark ? "#d4d4d4" : "#3f3f46",
       alt: dark ? "#a78bfa" : "#8b5cf6",      // second series
       warn: dark ? "#f5a524" : "#c97a00",
-      bull: dark ? "#1fd13a" : "#00b812",
-      bear: dark ? "#ff5a1f" : "#f74d05"
+      bull: red ? hot : green,
+      bear: red ? green : hot
     };
   }
 
@@ -763,7 +764,7 @@
       selD2.setAttribute("stroke", col);
 
       const pct = p0 ? (p1 / p0 - 1) * 100 : 0;
-      const tone = pct >= 0 ? "#2bd94a" : "#ff7a45";
+      const tone = pct >= 0 ? "var(--bull-tip)" : "var(--bear-tip)";
       const html = '<b style="color:' + tone + '">' + (pct > 0 ? "+" : "") + pct.toFixed(2) + "%</b>" +
         "<br>" + fullDay(pts[a][0]) + " → " + fullDay(pts[b][0]) +
         "<br>" + fmtValue(ind, p0) + " → " + fmtValue(ind, p1);
@@ -1240,6 +1241,7 @@
       n.setAttribute("aria-label", t(n.getAttribute("data-i18n-label")));
     });
     $("#btnFull").title = t("modal.full");
+    $("#upColor").value = redUp() ? "red" : "green";      // without a choice it follows the language
     // the shell menus translate themselves
     window.DIPGOD_T = t;
     document.dispatchEvent(new Event("dipgod:lang"));
@@ -1303,7 +1305,7 @@
   function heatBg(v) {
     if (v == null || Math.abs(v) < 0.05) return "transparent";   // reads as 0.0%
     const a = Math.min(0.62, Math.abs(v) / 12 * 0.54 + 0.07);
-    return v >= 0 ? `rgba(0,193,4,${a})` : `rgba(247,77,5,${a})`;
+    return (v >= 0) !== redUp() ? `rgba(0,193,4,${a})` : `rgba(247,77,5,${a})`;
   }
   const ETF_CAT_ZH = (window.DIPGOD_EXTRA && window.DIPGOD_EXTRA.categories) || {};
   const SECTOR_NAMES = window.DIPGOD_SECTOR_NAMES || {};
@@ -1877,7 +1879,7 @@
   function treemapFill(v) {
     if (v == null) return chartInk().grid;
     const a = Math.min(0.86, 0.16 + Math.abs(v) / 10 * 0.62);
-    return v >= 0 ? "rgba(0,193,4," + a.toFixed(2) + ")" : "rgba(247,77,5," + a.toFixed(2) + ")";
+    return (v >= 0) !== redUp() ? "rgba(0,193,4," + a.toFixed(2) + ")" : "rgba(247,77,5," + a.toFixed(2) + ")";
   }
 
   /* Squarified treemap: lays out `value` as area inside a W x H box. */
@@ -2495,6 +2497,7 @@
     const btn = $("#btnMarks"), box = $("#mkMenu"), pick = btn.parentNode;
     paintMarks();
     btn.onclick = () => { if (!closeMarks()) { box.hidden = false; btn.setAttribute("aria-expanded", "true"); } };
+    box.onmousedown = (e) => e.preventDefault();      // the focus stays here, or a press on a name would close the menu
     box.onchange = (e) => {
       marksOn[e.target.dataset.mk] = e.target.checked;
       try { localStorage.setItem(MARKS_KEY, JSON.stringify(marksOn)); } catch (err) { /* private mode */ }
@@ -2657,6 +2660,12 @@
 
   /* ---------------------------------------------------------------- theme */
   const THEME_KEY = "dipgod.theme";
+  /* which colour means up: the choice from the settings, else the habit of the language, as in styles.css */
+  const UP_KEY = "dipgod.up";
+  function redUp() {
+    const root = document.documentElement;
+    return root.dataset.up ? root.dataset.up === "red" : /^(ja|zh)/.test(root.lang);
+  }
   const isDark = () => document.documentElement.dataset.theme === "dark";
 
   function themePref() {
@@ -2840,6 +2849,11 @@
         applyTheme(v, true);
       });
     }
+    $("#upColor").addEventListener("change", (e) => {
+      document.documentElement.dataset.up = e.target.value;
+      try { localStorage.setItem(UP_KEY, e.target.value); } catch (err) { /* private mode */ }
+      applyTheme(themePref(), true);
+    });
     if (window.matchMedia) {
       const mq = window.matchMedia("(prefers-color-scheme: dark)");
       const onSys = () => { if (themePref() === "system") applyTheme("system", true); };

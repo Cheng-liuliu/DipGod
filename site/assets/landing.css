@@ -175,7 +175,7 @@
 .lp-split .lp-sub { margin-inline: 0; text-align: start; }
 .lp-ticks { display: grid; gap: 14px; margin: 28px 0 32px; padding: 0; list-style: none; font-size: 17px; }
 .lp-ticks li { display: flex; align-items: flex-start; gap: 12px; }
-.lp-ticks .i { flex: none; width: 18px; height: 18px; margin-top: 3px; color: var(--bull-fill); }
+.lp-ticks .i { flex: none; width: 18px; height: 18px; margin-top: 3px; color: var(--green-fill); }
 .ml-r { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
 .lp-end { padding: 96px 0; background: #0b0b0b; color: #fff; text-align: center; }
 .lp-end h2 { margin-bottom: 32px; }
@@ -358,8 +358,8 @@
 .tape::before, .tape::after { content: ""; position: absolute; inset-block: 0; z-index: 1; width: 56px; pointer-events: none; }
 .tape::before { left: 0; background: linear-gradient(90deg, #0b0b0b, transparent); }
 .tape::after { right: 0; background: linear-gradient(-90deg, #0b0b0b, transparent); }
-.tape em { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #00d605; color: #0b0b0b; font-size: 11px; font-style: normal; font-weight: 700; line-height: 1; }
-.tape em.sell { background: #ff6a33; }
+.tape em { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--bull-tip); color: #0b0b0b; font-size: 11px; font-style: normal; font-weight: 700; line-height: 1; }
+.tape em.sell { background: var(--bear-tip); }
 .tape > div { display: flex; flex: none; align-items: center; animation: lp-tape 120s linear infinite; }
 .tape:hover > div, .tape:focus-within > div { animation-play-state: paused; }
 .tape a { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 20px; color: #fff; white-space: nowrap; }
@@ -368,8 +368,8 @@
 .tape b { font-weight: 650; }
 .tape span { color: #a1a1aa; }
 .tape i { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
-.tape .up { color: #00d605; }
-.tape .down { color: #ff6a33; }
+.tape .up { color: var(--bull-tip); }
+.tape .down { color: var(--bear-tip); }
 [data-theme="dark"] .tape { box-shadow: inset 0 -1px var(--line), inset 0 1px var(--line); }
 @media (max-width: 640px) { .tape { height: 32px; font-size: 13px; } .tape::before, .tape::after { width: 24px; } .tape a { gap: 6px; padding: 0 12px; } .tape em { width: 16px; height: 16px; font-size: 10px; } .tape span { position: absolute; clip-path: inset(50%); } }
 @keyframes lp-tape { to { transform: translateX(-100%); } }
