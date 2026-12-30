@@ -65,6 +65,7 @@
       user = r.user;
       if (!user) { if (store.owner) signedOut(); return paint(); }
       syncLang();
+      syncUp();
       mergeOwn();
       if (store.owner === user.id) { store.list = user.watchlist; save(); return paint(); }
       var mine = store.owner ? [] : store.list.filter(function (x) { return user.watchlist.indexOf(x) < 0; });
@@ -97,6 +98,21 @@
     if (!store.owner) return;
     item(NEW, "1");
     if (user) sendLang(l);
+  }
+
+  /* which colour means up goes the same way: the emails use it too */
+  var UP = "dipgod.up", UPNEW = "dipgod.up.new";
+  function sendUp(v) {
+    api("PUT", "/settings", { up: v }).then(function () { if (item(UP) === v) item(UPNEW, null); }).catch(function () { /* the next visit sends it */ });
+  }
+  function syncUp() {
+    var v = item(UP);
+    if (item(UPNEW) || !user.up) { if (v) sendUp(v); } else if (user.up !== v) A().setUp(user.up);
+  }
+  function upColor(v) {
+    if (!store.owner) return;
+    item(UPNEW, "1");
+    if (user) sendUp(v);
   }
 
   function fail(e) { msg = t(e && e.message === "broker_full" ? "mine.e.full" : e && e.message === "broker_busy" ? "mine.e.busy" : "mine.e.any"); paint(); }
@@ -419,5 +435,5 @@
   });
   window.addEventListener("storage", function (e) { if (e.key === KEY) { store = load(); paint(); } if (e.key === HKEY) { own = loadOwn(); paint(); } });
 
-  window.DIPGOD_ACCOUNT = { star: starHTML, show: function () { msg = null; if (!shown("account")) askDelete = false; paint(); }, boot: boot, language: language };
+  window.DIPGOD_ACCOUNT = { star: starHTML, show: function () { msg = null; if (!shown("account")) askDelete = false; paint(); }, boot: boot, language: language, upColor: upColor };
 })();

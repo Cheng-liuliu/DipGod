@@ -1210,7 +1210,7 @@
   function closeModal() {
     hideSheet();
     if (sheetPushed) { sheetPushed = false; history.back(); }
-    else history.replaceState(null, "", "#/" + (curRoute || "overview"));
+    else history.replaceState(null, "", "#/" + (curRoute || ROUTES[0]));
   }
 
   /* redraw whatever dialog is open after a language or theme change */
@@ -1327,7 +1327,7 @@
   /* ---------------------------------------------------------------- router */
   function routeFromHash() {
     const h = (location.hash || "").replace(/^#\/?/, "").split("?")[0];
-    return ROUTES.includes(h) ? h : h === "settings" ? "account" : "overview";   // its name until December 2026
+    return ROUTES.includes(h) ? h : h === "settings" ? "account" : ROUTES[0];   // its name until December 2026
   }
 
   let curRoute = null;
@@ -2662,6 +2662,13 @@
   const THEME_KEY = "dipgod.theme";
   /* which colour means up: the choice from the settings, else the habit of the language, as in styles.css */
   const UP_KEY = "dipgod.up";
+  function setUp(v) {
+    document.documentElement.dataset.up = v;
+    try { localStorage.setItem(UP_KEY, v); } catch (e) { /* private mode */ }
+    $("#upColor").value = v;
+    applyTheme(themePref(), true);
+    document.dispatchEvent(new Event("dipgod:lang"));      // the buttons on the settings page
+  }
   function redUp() {
     const root = document.documentElement;
     return root.dataset.up ? root.dataset.up === "red" : /^(ja|zh)/.test(root.lang);
@@ -2849,11 +2856,7 @@
         applyTheme(v, true);
       });
     }
-    $("#upColor").addEventListener("change", (e) => {
-      document.documentElement.dataset.up = e.target.value;
-      try { localStorage.setItem(UP_KEY, e.target.value); } catch (err) { /* private mode */ }
-      applyTheme(themePref(), true);
-    });
+    $("#upColor").addEventListener("change", (e) => { setUp(e.target.value); window.DIPGOD_ACCOUNT.upColor(e.target.value); });
     if (window.matchMedia) {
       const mq = window.matchMedia("(prefers-color-scheme: dark)");
       const onSys = () => { if (themePref() === "system") applyTheme("system", true); };
@@ -2870,7 +2873,7 @@
   window.DIPGOD_APP = {
     t: t, rows: () => SCR_ROWS, hits: stockHits, last: lastSignal, sigCell: (g) => sigCell(g),
     logo: (tk) => logo(tk), stockCell: stockCell, nf: nf, pctS: pctS, clsOf: clsOf, spark: (s) => sparkline(s.spark, { tone: sparkTone(s.spark) }),
-    esc: esc, lang: () => loc, setLang: (l) => { $("#lang").value = l; setLocale(l); }, chartInk: chartInk, isDark: isDark, rangeButtons: rangeButtons, fitText: fitText, textW: textW, heatBg: heatBg, loadPx: loadPx,
+    esc: esc, lang: () => loc, setLang: (l) => { $("#lang").value = l; setLocale(l); }, setUp: setUp, chartInk: chartInk, isDark: isDark, rangeButtons: rangeButtons, fitText: fitText, textW: textW, heatBg: heatBg, loadPx: loadPx,
     ind: (id) => BY_ID[id], indName: indName, lazyLoad: lazyLoad, shortDay: shortDay, sectorName: sectorName,
     open: (tk) => { const s = SCR_ROWS.find((x) => x.t === tk); if (s) openStockModal(s); }
   };
