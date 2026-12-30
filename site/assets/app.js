@@ -584,6 +584,26 @@
         `<path d="M${g.level.map(([d, v]) => xy([X(at(d)), Y(v)])).join("L")}" fill="none" stroke="${C.alt}" stroke-width="1.6"/>`;
     });
 
+    /* insider trades: small triangles, buys under the line and sales over it; days that would touch share one */
+    const people = [];
+    (opts.insiders || []).filter((r) => r[0] >= firstD).sort((a, b) => (a[0] < b[0] ? -1 : 1)).forEach((r) => {
+      const i = at(r[0]), x = X(i), g = people.filter((q) => q.side === r[3]).pop();
+      if (g && x - g.x0 < 13) { g.rows.push(r); g.x1 = x; g.y = r[3] > 0 ? Math.max(g.y, Y(pts[i][1])) : Math.min(g.y, Y(pts[i][1])); }
+      else people.push({ side: r[3], x0: x, x1: x, y: Y(pts[i][1]), rows: [r] });
+    });
+    people.forEach((g) => {
+      const k = g.side, x = g.x = (g.x0 + g.x1) / 2, y = Math.max(m.t + 1, Math.min(m.t + ph - 1, g.y + k * 8));
+      g.tip = y;
+      s += `<path d="M${(x - 5.5).toFixed(1)},${(y + k * 9).toFixed(1)}h11L${x.toFixed(1)},${y.toFixed(1)}Z" fill="${k > 0 ? C.bull : C.bear}" stroke="${C.halo}" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/>`;
+    });
+    const traders = (g) => {
+      const by = {}, a = g.rows[0][0], b = g.rows[g.rows.length - 1][0];
+      g.rows.forEach((r) => { (by[r[1]] = by[r[1]] || [r[1], r[2], 0])[2] += r[4]; });
+      const all = Object.values(by).sort((p, q) => q[2] - p[2]);
+      return `<b>${shortDay(a)}${a === b ? "" : " – " + shortDay(b)}</b> · ${esc(t(g.side > 0 ? "ins.bought" : "ins.sold"))}` +
+        all.slice(0, 3).map((p) => `<br>${esc(p[0])} · ${esc(t("role." + p[1]))} <b>${money(p[2])}</b>`).join("") + (all.length > 3 ? `<br>+${all.length - 3}` : "");
+    };
+
     // buys sit below the price and sells above it, so a marker never hides the line
     if (opts.markers && opts.markers.length) {
       const byDate = {};
@@ -742,6 +762,17 @@
       const dt = fullDay(pts[i][0]), dw = textW(dt, 11.5) + 14, dx = Math.max(m.l, Math.min(W - m.r - dw, x - dw / 2));
       ht.innerHTML = `<rect x="${dx.toFixed(1)}" y="${H - 22}" width="${dw.toFixed(1)}" height="19" rx="3" fill="${C.ink}"/>` +
         `<text x="${(dx + dw / 2).toFixed(1)}" y="${H - 8.6}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${C.halo}">${dt}</text>`;
+      const my = (ev.clientY - rect.top) * (H / rect.height), near = people.filter((g) => Math.abs(g.x - mx) < 9);
+      const who = near.sort((a, b) => Math.abs(a.tip - my) - Math.abs(b.tip - my))[0];
+      if (who) {
+        tip.innerHTML = traders(who);
+        const half = tip.offsetWidth / 2 + 4;
+        tip.style.left = Math.max(half, Math.min(rect.width - half, (who.x / W) * rect.width)) + "px";
+        tip.style.top = Math.max(tip.offsetHeight * 1.2, ((who.tip - (who.side < 0 ? 12 : 16)) / H) * rect.height) + "px";
+        tip.classList.add("on");
+        if (!cmpInd) hd2.style.display = "none";
+        return;
+      }
       if (!cmpInd) { hd2.style.display = "none"; tip.classList.remove("on"); return; }   // the axes already say it
       const key = (c) => `<i style="background:${c}"></i>`, chg = (v, base) => (rebased ? " · " + pctLab(rel(v, base)) : "");
       let html = `<b>${fullDay(pts[i][0])}</b><br>${key(C.dark ? color : "#fff")}${indName(ind)} <b>${fmtValue(ind, pts[i][1])}</b> ${unitOf(ind)}${chg(pts[i][1], vals[i0])}`;
@@ -760,7 +791,7 @@
 
     hit.addEventListener("pointerdown", (ev) => {
       /* touch keeps scrolling; the measure tool is a pointer device affordance */
-      if (ev.pointerType && ev.pointerType !== "mouse") return;
+      if (ev.pointerType && ev.pointerType !== "mouse") { if (people.length) showHover(ev); return; }
       ev.preventDefault();
       dragging = true;
       selA = selB = idxAt(ev);
@@ -1004,6 +1035,7 @@
       `<div class="sheet-chg">${o.chg.map((c) => `<span class="${c[2]}"><em>${c[0]}</em>${c[1]}</span>`).join("")}</div><div class="sheet-side">${o.side || ""}</div>` +
       `<a class="sheet-brand" href="index.html">${document.querySelector(".sb-brand .mark").outerHTML}DipGod</a></div>` +
       `<div class="sheet-tools"><div class="compare-bar" id="compare"></div><div class="ranges" id="${o.ranges}"></div>` +
+      (o.marks ? `<div class="mk-pick"><button type="button" class="btn" id="btnMarks" aria-expanded="false" aria-controls="mkMenu" aria-label="${esc(t("mk.t"))}"><svg class="i"><use href="#i-sliders"></use></svg><span>${esc(t("mk.t"))}</span></button><div class="mk-menu" id="mkMenu" hidden></div></div>` : "") +
       `<button type="button" class="btn" id="btnShare" aria-label="${esc(t("share.t"))}"><svg class="i"><use href="#i-share"></use></svg><span>${esc(t("share.t"))}</span></button></div>` +
       `<div class="chart-box" id="chart"></div>`;
   }
@@ -2378,14 +2410,65 @@
     const start = stockRangeCut(ctx.d, state.stockRange), pts = [];
     for (let i = start; i < ctx.n; i++) pts.push([ctx.d[i], ctx.c[i]]);
     // a chart without a marker says so, rather than look as if something failed to load
-    $("#stk-none").innerHTML = sig.hits.some((h) => h.i >= start) ? "" : '<span class="muted">' + esc(t(sig.hits.length ? "stk.quiet" : "stk.none")) + "</span>";
+    $("#stk-none").innerHTML = !marksOn.signals || sig.hits.some((h) => h.i >= start) ? "" : '<span class="muted">' + esc(t(sig.hits.length ? "stk.quiet" : "stk.none")) + "</span>";
     /* a stock's price line is neutral: colour marks signals and measured ranges */
     withCompare((c) => drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: 1, chg: "pct" }, Object.assign({
       height: 380, lineColor: "neutral",
-      markers: sig.hits.filter((h) => h.i >= start).map((h) => ({ d: ctx.d[h.i], type: h.type })),
-      shapes: state.compare ? [] : patternsOf(s.t)
+      markers: marksOn.signals ? sig.hits.filter((h) => h.i >= start).map((h) => ({ d: ctx.d[h.i], type: h.type })) : [],
+      insiders: marksOn.insiders ? insiderDays(s.t) : [],
+      shapes: state.compare || !marksOn.patterns ? [] : patternsOf(s.t)
     }, c)));
   }
+
+  /* ---- what is drawn on a stock's chart, picked in the toolbar and kept in this browser */
+  const MARKS_KEY = "dipgod.marks", marksOn = { signals: true, patterns: true, insiders: false };
+  try {
+    const kept = JSON.parse(localStorage.getItem(MARKS_KEY) || "{}");
+    Object.keys(marksOn).forEach((k) => { if (typeof kept[k] === "boolean") marksOn[k] = kept[k]; });
+  } catch (e) { /* private mode */ }
+
+  /* [day, name, role, 1 buy | -1 sale, value], one per person, day and side */
+  function insiderDays(tk) {
+    const d = (window.DIPGOD_CO || {})[tk], sum = {};
+    if (!d) return [];
+    d.i.map((r) => [r[1], r[2], r[3], r[4], r[7]]).concat(d.m || []).forEach((r) => {
+      const k = r.slice(0, 4).join("|");
+      if (sum[k]) sum[k][4] += r[4]; else sum[k] = r.slice();
+    });
+    return Object.values(sum);
+  }
+
+  function paintMarks() {
+    const box = $("#mkMenu"), s = state.stock;
+    if (!box || !s) return;
+    const at = document.activeElement && document.activeElement.dataset.mk;
+    box.innerHTML = [["signals", "mk.signals", true], ["patterns", "nav.patterns", patternsOf(s.t).length], ["insiders", "ins.trades", insiderDays(s.t).length]]
+      .filter((r) => r[0] !== "patterns" || r[2])
+      .map(([k, label, any]) => `<label><input type="checkbox" data-mk="${k}"${marksOn[k] && any ? " checked" : ""}${any ? "" : " disabled"}><span>${esc(t(label))}</span></label>`).join("");
+    if (at) { const n = box.querySelector(`[data-mk="${at}"]`); if (n) n.focus(); }
+  }
+
+  function marksMenu(s) {
+    const btn = $("#btnMarks"), box = $("#mkMenu"), pick = btn.parentNode;
+    paintMarks();
+    btn.onclick = () => { if (!closeMarks()) { box.hidden = false; btn.setAttribute("aria-expanded", "true"); } };
+    box.onchange = (e) => {
+      marksOn[e.target.dataset.mk] = e.target.checked;
+      try { localStorage.setItem(MARKS_KEY, JSON.stringify(marksOn)); } catch (err) { /* private mode */ }
+      if (state.stockSig) paintStockChart(s, state.stockCtx, state.stockSig);
+    };
+    pick.addEventListener("focusout", (e) => { if (e.relatedTarget && !pick.contains(e.relatedTarget)) closeMarks(); });
+  }
+  /* true when it was open */
+  function closeMarks() {
+    const box = $("#mkMenu");
+    if (!box || box.hidden) return false;
+    if (box.contains(document.activeElement)) $("#btnMarks").focus();
+    box.hidden = true;
+    $("#btnMarks").setAttribute("aria-expanded", "false");
+    return true;
+  }
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".mk-pick")) closeMarks(); });
 
   /* the holders we follow that own this stock; the list loads with the first panel opened */
   function paintHeld(s) {
@@ -2404,10 +2487,7 @@
     need(["holders", "holdings"], draw);
   }
 
-  /* ---- under a stock's chart: its size, price tag and margins, then its returns beside its sector's */
-  const SECTOR_FUND = { Finance: "XLF", "Consumer Discretionary": "XLY", "Health Care": "XLV", Technology: "XLK", Industrials: "XLI", "Real Estate": "XLRE",
-    Energy: "XLE", Utilities: "XLU", "Basic Materials": "XLB", "Consumer Staples": "XLP", Telecommunications: "XLC" };
-  const rowOf = (tk) => SCR_ROWS.find((r) => r.t === tk);
+  /* ---- under a stock's chart: its size, price tag and margins */
   /* revenue and profit over the last four quarters, or the last full year */
   function lastYear(d) {
     const age = (r) => (Date.parse(SCR.as_of) - Date.parse(r[0])) / 864e5, sum = (l, i) => l.reduce((a, r) => a + r[i], 0);
@@ -2444,16 +2524,6 @@
     box.innerHTML = out.length ? '<div class="stats">' + out.join("") + "</div>" : "";
   }
 
-  function paintVersus(s) {
-    const spy = rowOf("SPY"), fund = rowOf(SECTOR_FUND[s.s]), rows = [s].concat(fund && fund !== s ? fund : [], spy && spy !== s ? spy : []);
-    if (rows.length < 2) return;
-    const name = (r) => (r === s ? `<b>${esc(s.t)}</b>` : r === spy ? "S&amp;P 500" : esc(sectorName(s.s)));
-    const box = $("#stk-versus");
-    box.innerHTML = block(t(rows.length > 2 ? "versus.t" : "stk.vs"), '<table class="data">' + heads(["", "1M", "3M", "1Y"]) + "<tbody>" + rows.map((r) =>
-      `<tr${r === s ? "" : ` class="clickable" tabindex="0" data-t="${r.t}"`}><td>${name(r)}</td>` + ["r1m", "r3m", "r12m"].map((k) => `<td class="${clsOf(r[k])}">${pctS(r[k], 1)}</td>`).join("") + "</tr>").join("") + "</tbody></table>");
-    box.onclick = (e) => { const tr = e.target.closest("[data-t]"); if (tr) openStockModal(rowOf(tr.dataset.t)); };
-  }
-
   /* the companies of the same industry closest in size, larger ones first */
   function paintPeers(s) {
     if (!s.i) return [];
@@ -2471,21 +2541,15 @@
     return rows;
   }
 
-  /* what following this stock's signals would have done, trade by trade */
-  function renderStockTrades(ctx, sig) {
+  /* what following this stock's signals would have done */
+  function renderStockTrades(sig) {
     const box = $("#stk-trades"), ps = sig.pairs;
     if (!box) return;
     if (!ps.length) { box.innerHTML = ""; return; }
-    const shown = PG.cut("trades", ps.slice().reverse(), { size: 8, sig: state.stock.t, paint: () => renderStockTrades(ctx, sig) });
     const mean = (k) => ps.reduce((a, p) => a + p[k], 0) / ps.length;
     const cell = (k, v, c) => '<div><span class="cell-k">' + esc(k) + '</span><span class="cell-v"><b class="' + (c || "") + '">' + v + "</b></span></div>";
     box.innerHTML = '<div class="stats">' + cell(t("stk.trades"), ps.length) +
-      cell(t("stk.avg"), pctS(mean("r"), 1), clsOf(mean("r"))) + cell(t("stk.vs"), pctS(mean("vs"), 1), clsOf(mean("vs"))) + "</div>" +
-      '<div class="table-wrap"><table class="scr"><thead><tr><th>' + esc(t("scr.buy")) + "</th><th>" + esc(t("scr.col.price")) + "</th><th>" + esc(t("scr.sell")) + "</th><th>" +
-      esc(t("scr.col.price")) + "</th><th>" + esc(t("stk.result")) + '</th><th class="c-m">' + esc(t("stk.vs")) + "</th></tr></thead><tbody>" +
-      shown.map((p) => "<tr><td>" + fullDay(ctx.d[p.e]) + "</td><td>" + nf(ctx.c[p.e], 2) + "</td><td>" +
-        (p.open ? '<span class="muted">' + esc(t("stk.open")) + "</span>" : fullDay(ctx.d[p.x])) + "</td><td>" + nf(ctx.c[p.x], 2) + '</td><td class="' + clsOf(p.r) + '">' + pctS(p.r, 1) +
-        '</td><td class="c-m ' + clsOf(p.vs) + '">' + pctS(p.vs, 1) + "</td></tr>").join("") + "</tbody></table></div>" + PG.bar("trades");
+      cell(t("stk.avg"), pctS(mean("r"), 1), clsOf(mean("r"))) + cell(t("stk.vs"), pctS(mean("vs"), 1), clsOf(mean("vs"))) + "</div>";
   }
 
   function openStockModal(s) {
@@ -2504,9 +2568,9 @@
 
     const sig = lastSignal(s), chg = [["1D", s.chg, 2], ["1M", s.r1m, 1], ["3M", s.r3m, 1], ["1Y", s.r12m, 1]];
     $("#sheetBody").innerHTML =
-      sheetTop({ val: nf(s.px, 2), unit: "USD", ranges: "stk-ranges", chg: chg.map((c) => [c[0], pctS(c[1], c[2]), clsOf(c[1])]),
+      sheetTop({ val: nf(s.px, 2), unit: "USD", ranges: "stk-ranges", marks: true, chg: chg.map((c) => [c[0], pctS(c[1], c[2]), clsOf(c[1])]),
         side: '<span id="stk-pats"></span><span id="stk-none"></span>' }) +
-      '<div id="stk-key"></div><div id="stk-trades"></div><div id="stk-versus"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
+      '<div id="stk-key"></div><div id="stk-trades"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
 
     const rb = $("#stk-ranges");
     rb.innerHTML = STK_RANGES.map((r) => '<button class="range-btn' +
@@ -2521,8 +2585,14 @@
     paintHeld(s);
     const near = paintPeers(s);
     compareBar(["i:spx", "i:ndx"].concat(near.slice(0, 4).map((r) => "s:" + r.t)), () => { if (state.stockSig) paintStockChart(s, state.stockCtx, state.stockSig); });
-    paintVersus(s);
-    window.DIPGOD_COMPANY.onSheet(s, () => { if (state.stock === s) { $("#stk-key").dataset.ready = 1; paintKey(s); } });
+    window.DIPGOD_COMPANY.onSheet(s, () => {
+      if (state.stock !== s) return;
+      $("#stk-key").dataset.ready = 1;
+      paintKey(s);
+      paintMarks();
+      if (marksOn.insiders && state.stockSig && insiderDays(s.t).length) paintStockChart(s, state.stockCtx, state.stockSig);
+    });
+    marksMenu(s);
 
     $("#chart").innerHTML = '<div class="chart-empty">' + t("modal.loading") + "</div>";
     const got = {};
@@ -2535,7 +2605,7 @@
       state.stockSig = stockSignals(state.stockCtx);
       paintKey(s);
       paintStockChart(s, state.stockCtx, state.stockSig);
-      renderStockTrades(state.stockCtx, state.stockSig);
+      renderStockTrades(state.stockSig);
     };
     loadPx(s.t, (px) => draw("px", px));
     loadPx("_BENCH", (px) => draw("bench", px));
@@ -2687,7 +2757,7 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !$("#modal").hidden) closeModal();
+      if (e.key === "Escape" && !$("#modal").hidden && !closeMarks()) closeModal();
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "");
       if ((e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) { e.preventDefault(); openSearch(); }
       else if (!typing && !$("#modal").hidden && !e.metaKey && !e.ctrlKey && !e.altKey && (e.key === "j" || e.key === "k")) step(e.key === "j" ? 1 : -1);

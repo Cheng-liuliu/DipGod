@@ -339,8 +339,7 @@ h2.who small { color: var(--muted); font-size: 14px; font-weight: 400; }
 #holdings-body .table-wrap, :is(#stk-held, #stk-peers) .table-wrap { margin-inline: calc(var(--pad) * -1); }
 :is(#holdings-body, :is(#stk-held, #stk-peers)) :is(th, td):first-child { padding-inline-start: var(--pad); }
 :is(#holdings-body, :is(#stk-held, #stk-peers)) :is(th, td):last-child { padding-inline-end: var(--pad); }
-:is(#stk-held, #stk-peers), #stk-trades .table-wrap { margin-top: 20px; }
-#stk-trades td { white-space: nowrap; }
+:is(#stk-held, #stk-peers) { margin-top: 20px; }
 .seg-tabs button small { margin-inline-start: 6px; color: var(--muted); font-size: 12px; font-weight: 400; }
 
 /* ---------------------------------------------------------------- chart patterns */
@@ -476,6 +475,12 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .sheet-tools { display: flex; align-items: center; gap: 8px 16px; margin: 14px 0 12px; }
 .sheet-tools .compare-bar { flex: none; min-width: 0; }
 .sheet-tools .ranges { flex: none; flex-wrap: nowrap; }
+.mk-pick { position: relative; flex: none; }
+.mk-menu { position: absolute; z-index: 5; top: calc(100% + 4px); inset-inline-end: 0; min-width: 100%; padding: 4px 0; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
+.mk-menu label { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 14px; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.mk-menu label:hover { background: var(--hover); }
+.mk-menu label:has(:disabled) { color: var(--muted); cursor: default; }
+.mk-menu input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); }
 .sheet-tools .btn { flex: none; height: 32px; padding-block: 0; }
 
 /* the share picture and where to send it; styled here, built by share.js */
@@ -517,10 +522,10 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .compare-bar .mine-hit[aria-selected="true"] { background: var(--hover); }
 .stats { margin: 20px calc(var(--pad) * -1) 24px; border-block: 1px solid var(--line); }
 /* the blocks under a panel's chart run edge to edge like the rest of it */
-:is(#ind-after, #ind-runs, #ind-near, #stk-versus):not(:empty) { margin-top: 28px; }
-:is(#ind-after, #ind-runs, #ind-near, #stk-versus) .table-wrap { margin-inline: calc(var(--pad) * -1); }
-:is(#ind-after, #ind-runs, #ind-near, #stk-versus) :is(th, td):first-child { padding-inline-start: var(--pad); }
-:is(#ind-after, #ind-runs, #ind-near, #stk-versus) :is(th, td):last-child { padding-inline-end: var(--pad); }
+:is(#ind-after, #ind-runs, #ind-near):not(:empty) { margin-top: 28px; }
+:is(#ind-after, #ind-runs, #ind-near) .table-wrap { margin-inline: calc(var(--pad) * -1); }
+:is(#ind-after, #ind-runs, #ind-near) :is(th, td):first-child { padding-inline-start: var(--pad); }
+:is(#ind-after, #ind-runs, #ind-near) :is(th, td):last-child { padding-inline-end: var(--pad); }
 :is(#ind-after, #ind-runs) td:first-child small { margin-inline-start: 8px; padding: 1px 6px; border-radius: 3px; background: var(--ink); color: var(--bg); font-size: 12px; }
 #ind-after td small { color: var(--muted); }
 #ind-after td b { font-weight: 600; }
@@ -675,8 +680,10 @@ td.scr-name { display: table-cell; }
   .compare-bar .cmp-add input { font-size: 16px; text-overflow: ellipsis; }
   .sheet-tools .range-btn { padding: 0 8px; }
   /* five ranges: the search box keeps its word and gives up its icon */
-  .sheet-tools:has(.range-btn:nth-child(5)) .range-btn { padding: 0 6px; }
-  .sheet-tools:has(.range-btn:nth-child(5)) .scr-q svg { display: none; }
+  .sheet-tools:has(.range-btn:nth-child(5), .mk-pick) .range-btn { padding: 0 6px; }
+  .sheet-tools:has(.range-btn:nth-child(5), .mk-pick) .scr-q svg { display: none; }
+  .sheet-tools:has(.mk-pick) .scr-q { padding: 0 8px; }
+  .sheet-tools:has(.mk-pick) input::placeholder { font-size: 14px; }
   .sheet-tools .btn { width: 38px; height: 38px; padding: 0; justify-content: center; }
   .sheet-tools .btn span { display: none; }
   .pg-go { flex: 1 0 auto; justify-content: space-between; margin: 0; }
@@ -691,9 +698,8 @@ td.scr-name { display: table-cell; }
   .block-head { flex-wrap: wrap; }
   /* sector, triggers and the 1Y line give way to name, signal, price and move */
   table.scr :is(th, td) { padding-inline: 5px; }
-  :is(.scr-main, #stk-trades, #insiders-body, #stk-ins, #stk-peers, #cmp-fin) .c-m, #insiders-body .c-w { display: none; }
+  :is(.scr-main, #insiders-body, #stk-ins, #stk-peers, #cmp-fin) .c-m, #insiders-body .c-w { display: none; }
   .sig-d { display: block; margin-top: 2px; }
-  #stk-trades table.scr :is(th, td) { padding: 4px 6px; font-size: 13px; }
   #subs { grid-template-columns: minmax(0, 1fr); }
   #subs > :nth-child(n) { grid-column: auto; }
   :is(.scr-main, .scr-top) .scr-id { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 8px; }

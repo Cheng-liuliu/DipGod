@@ -5,6 +5,7 @@ insiders.json  {"as_of", "win": {"w"|"m"|"q"|"y": {ticker: [buyers, bought, sell
                 "months": [[YYYY-MM, companies with buyers, companies with sellers]]}
 co/{T}.js      {"cur", "a": [[end, revenue, profit, free cash flow]], "q": [[end, revenue, profit]],
                 "i": [[filed, traded, name, role, 1 buy | -1 sale, shares, price, value, planned]],
+                "m": [[traded, name, role, 1 buy | -1 sale, value]], older trades than those in "i", a day's added up,
                 "x": 1 for a preferred share or a note}
 
 Usage: python3 pipeline/build_company.py   (after build_screener, fetch_insiders, fetch_financials)
@@ -186,7 +187,13 @@ def main():
         rows = moved([r for i in ids for r in by.get(i, []) if fits(r, px)])
         out = company(ids, fr)
         out["i"] = [[r[1], r[2], person(r[4]), r[5], 1 if r[6] == "P" else -1, r[7], round(r[8] / r[7], 2), r[8], r[10]]
-                    for r in sorted(rows, key=lambda r: (r[1], r[2]), reverse=True) if r[8] >= MIN_VALUE][:60]
+                    for r in sorted(rows, key=lambda r: (r[1], r[2]), reverse=True) if r[8] >= MIN_VALUE]
+        # the table stops at 60 trades; the marks on the chart cover the whole year
+        rest, out["i"] = defaultdict(int), out["i"][:60]
+        for r in sorted((r for r in rows if r[8] >= MIN_VALUE), key=lambda r: (r[1], r[2]), reverse=True)[60:]:
+            rest[(r[2], person(r[4]), r[5], 1 if r[6] == "P" else -1)] += r[8]
+        if rest:
+            out["m"] = [[*k, v] for k, v in rest.items()]
         if not (out["a"] or out["q"] or out["i"]):
             continue
         if t in other:
