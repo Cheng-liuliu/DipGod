@@ -92,8 +92,10 @@ MARK = ('<svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><p
 THEME = ('<script>(function(){try{var u=localStorage.getItem("dipgod.up");if(u)document.documentElement.dataset.up=u;var p=localStorage.getItem("dipgod.theme")||"system";document.documentElement.dataset.theme='
          'p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";'
          'if(/"owner":"/.test(localStorage.getItem("dipgod.watch")))document.documentElement.dataset.member=""}catch(e){}})();</script>')
-ICON = ("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path d='M0 0h40v40H0z' fill='%2316171a'/>"
-        "<path d='M7 11l11 17' stroke='%23fff' stroke-width='4.4'/><path d='M16.2 30L33 10' stroke='%2300c104' stroke-width='4.4'/></svg>")
+# files, not data: addresses: Google shows a logo in its results only if it can fetch one
+ICONS = """<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">"""
 
 # our accounts elsewhere: icon, name, handle, address. The footer shows them all; about.html, faq.html and
 # the Organization in index.html name them too
@@ -240,7 +242,7 @@ def document(path, title, desc, main, css=(), ld="", kind="article", image="shar
 <meta name="twitter:site" content="{SOCIAL[0][2]}">
 <link rel="apple-touch-icon" href="../assets/touch-icon.png">
 {sheets}
-<link rel="icon" href="{ICON}">
+{ICONS}
 {ld}<script async src="../assets/analytics.js"></script>
 </head>
 <body class="lp">
