@@ -56,6 +56,15 @@ LONG = {
     "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre"}
 
 
+# how a language writes 1,234.56; assets/numbers.js has the same for the figures that scripts write
+FIGURES = {"de": ".,", "nl": ".,", "es": ".,", "fr": "\u202f,"}
+
+
+def number(lang, text):
+    s = FIGURES.get(lang)
+    return re.sub(r"(?<=\d)[.,](?=\d)", lambda m: s[m[0] == "."], text) if s else text
+
+
 def month_no(name):
     return next(k for k, m in enumerate(MONTHS) if m[:3] == name[:3]) + 1
 
@@ -73,6 +82,8 @@ def date(lang, y, m, d, full):
 
 def show(lang, kind, text, look):
     """A figure, date or name in the language."""
+    if kind == "num":
+        return number(lang, text)
     if kind == "date":
         m = re.fullmatch(rf"({MON}) (?:(\d+), )?(\d{{4}})", text)
         return date(lang, int(m[3]), month_no(m[1]), int(m[2] or 0), len(m[1]) > 3 and m[1] != "May")
@@ -90,7 +101,7 @@ def show(lang, kind, text, look):
         return {"ja": f"{y}年第{q}四半期", "ko": f"{y}년 {q}분기", "fr": f"T{q} {y}", "es": f"T{q} {y}", "zh-TW": f"{y} 年第 {q} 季", "nl": f"Q{q} {y}", "de": f"Q{q} {y}"}[lang]
     if kind == "name":                                # a sector or country, a length of time, or a proper name
         entry, vals = split(text)
-        return re.sub(r"\{(\d+)\}", lambda m: vals[int(m[1])][1], look[entry]) if entry in look else look.get(text, text)
+        return re.sub(r"\{(\d+)\}", lambda m: show(lang, *vals[int(m[1])], look), look[entry]) if entry in look else look.get(text, text)
     return text
 
 
@@ -128,7 +139,7 @@ class Unit:
                 else:
                     out += f"<{k}>"
                     open_.append(k)
-        self.source = " ".join(out.split())
+        self.source = re.sub(r"[ \t\r\n]+", " ", out).strip(" ")
 
 
 def says(text):
@@ -246,6 +257,8 @@ class Words:
 
     def text(self, text, where, plain=False):
         """The translation, or None when there is none."""
+        if DONE in text and not says(text):           # its figures are already in the language's way
+            return text
         flat = " ".join(text.replace(NAME, "").replace("\u2011", "-").split())
         look = self.plain if plain else self.all
         if flat in look:                              # a name or a label with fixed figures in it
@@ -331,7 +344,7 @@ def page(path, doc, words, folder, locale):
         got = words.pack["l"].get(m[3])
         if got is None:
             return m[0]
-        got = got.replace("{n}", STATS["instruments"]).replace("{i}", STATS["indicators"])
+        got = got.replace("{n}", number(lang, STATS["instruments"])).replace("{i}", number(lang, STATS["indicators"]))
         got = e(got, quote=False)
         if m[3] == "hero.h":                          # buy and sell in their colours
             for word, cls in zip(HERO[lang], ("up", "down")):

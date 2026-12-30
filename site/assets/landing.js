@@ -15,19 +15,20 @@
 
   /* names and labels in the page's language: data/words/<language>.js, written by pipeline/localize.py */
   var lang = document.documentElement.lang, WORDS = window.DIPGOD_LABELS || { t: {}, names: {}, cats: {}, subs: {}, sectors: {} };
+  var num = window.DIPGOD_NUM;
   var t = function (key) { return WORDS.t[key] || key; };
 
   function indName(i) {
     return WORDS.names[i.id] || i.name;
   }
 
-  function count(k) { return STATS[k] == null ? "—" : STATS[k].toLocaleString("en-US"); }
+  function count(k) { return STATS[k] == null ? "—" : num(STATS[k].toLocaleString("en-US")); }
 
   // counts in the HTML are placeholders; the pipeline's figures replace them
   function applyStats() {
     document.querySelectorAll("[data-stat]").forEach(function (el) {
       var v = STATS[el.getAttribute("data-stat")];
-      if (typeof v === "number") el.textContent = v.toLocaleString("en-US");
+      if (typeof v === "number") el.textContent = num(v.toLocaleString("en-US"));
     });
   }
 
@@ -63,7 +64,7 @@
   function byId(id) { return (CAT.indicators || []).filter(function (x) { return x.id === id; })[0]; }
   function value(i) {
     var dec = i.dec == null ? 2 : i.dec;
-    return i.latest.value.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (i.unit === "%" ? "%" : "");
+    return num(i.latest.value.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec })) + (i.unit === "%" ? "%" : "");
   }
   function delta(i, k) {
     var v = i.latest[k], unit = i.chg === "pct" ? "%" : i.unit === "%" ? "pp" : "";
@@ -85,7 +86,7 @@
   /* twelve indicators, each opening its own page, then every category with its count */
   function figure(i) {
     var v = i.latest.value, k = i.unit === "千人" || i.unit === "千套" ? 1000 : 1, usd = /美元$/.test(i.unit || ""), dec = k > 1 ? 0 : i.dec == null ? 2 : i.dec;
-    return (usd ? "$" : "") + (v * k).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (i.unit === "%" ? "%" : i.unit === "十亿美元" ? "B" : i.unit === "万亿美元" ? "T" : "");
+    return (usd ? "$" : "") + num((v * k).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec })) + (i.unit === "%" ? "%" : i.unit === "十亿美元" ? "B" : i.unit === "万亿美元" ? "T" : "");
   }
   function macro() {
     document.querySelectorAll("[data-ind]").forEach(function (a) {
@@ -114,7 +115,7 @@
   function previews() {
     if (LAND.filer) {
       $("pvHoldings").innerHTML = '<div class="pv-h"><strong>' + esc(LAND.filer.name) + "</strong><small>" + LAND.filer.quarter + "</small></div>" +
-        bars(LAND.filer.top.map(function (p) { return { n: p.t, v: p.w, c: "var(--alt)", t: p.w.toFixed(1) + "%" }; }), LAND.filer.top[0].w);
+        bars(LAND.filer.top.map(function (p) { return { n: p.t, v: p.w, c: "var(--alt)", t: num(p.w.toFixed(1)) + "%" }; }), LAND.filer.top[0].w);
       falls();
     }
 
@@ -139,7 +140,7 @@
     if (LAND.fin) fin();
   }
 
-  var cash = function (v) { return "$" + (v >= 1e9 ? (v / 1e9).toFixed(1) + "B" : (v / 1e6).toFixed(v >= 1e8 ? 0 : 1) + "M"); };
+  var cash = function (v) { return "$" + num(v >= 1e9 ? (v / 1e9).toFixed(1) + "B" : (v / 1e6).toFixed(v >= 1e8 ? 0 : 1) + "M"); };
   var head = function (r, right) { return '<div class="pv-s">' + logo(r.t) + "<span><strong>" + esc(r.t) + "</strong><small>" + esc(r.n) + "</small></span>" + right + "</div>"; };
 
   /* the shape, its breakout, and the two targets and the failure price to its right */

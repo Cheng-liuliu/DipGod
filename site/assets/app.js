@@ -104,9 +104,10 @@
   /* ---------------------------------------------------------------- format */
   // left-to-right mark: in Arabic a leading sign would otherwise jump behind its number
   const LRM = "\u200e";
+  const num = (text) => window.DIPGOD_NUM(text, loc);        // in the reader's way of writing figures: numbers.js
   const nf = (v, d) =>
     v == null || !isFinite(v) ? "—"
-      : v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+      : num(v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
 
   const UNIT_KEY = {
     "点": "unit.point", "张": "unit.contract", "十亿美元": "unit.bn", "美元": "unit.usd",
@@ -765,7 +766,7 @@
 
       const pct = p0 ? (p1 / p0 - 1) * 100 : 0;
       const tone = pct >= 0 ? "var(--bull-tip)" : "var(--bear-tip)";
-      const html = '<b style="color:' + tone + '">' + (pct > 0 ? "+" : "") + pct.toFixed(2) + "%</b>" +
+      const html = '<b style="color:' + tone + '">' + (pct > 0 ? "+" : "") + nf(pct, 2) + "%</b>" +
         "<br>" + fullDay(pts[a][0]) + " → " + fullDay(pts[b][0]) +
         "<br>" + fmtValue(ind, p0) + " → " + fmtValue(ind, p1);
       const rect = svg.getBoundingClientRect();
@@ -1119,7 +1120,7 @@
         chg: [["1M", st.chg_1m], ["3M", st.chg_3m], ["1Y", st.chg_1y]].map((c) => [c[0], fmtDelta(ind, c[1]), deltaClass(ind, c[1])]) })}
       <div class="stats">
         <div><div class="stat-k">${t("modal.pctlN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.pct_5y == null ? "—" : st.pct_5y.toFixed(0) + "%"}</div></div>
-        <div><div class="stat-k">${t("modal.zN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.z_5y == null ? "—" : st.z_5y.toFixed(2)}</div></div>
+        <div><div class="stat-k">${t("modal.zN", { y: st.pct_window || 5 })}</div><div class="stat-v">${st.z_5y == null ? "—" : nf(st.z_5y, 2)}</div></div>
         <div><div class="stat-k">${t("modal.rangeN", { y: st.pct_window || 5 })}</div><div class="stat-v">${fmtValue(ind, st.min_5y)} – ${fmtValue(ind, st.max_5y)}</div></div>
         <div><div class="stat-k">${t("modal.start")}</div><div class="stat-v">${fullDay(ind.range[0])}</div></div>
       </div>
@@ -1299,7 +1300,7 @@
   const pctS = (v, d) => {
     if (v == null) return "—";
     const s = v.toFixed(d == null ? 1 : d);
-    return LRM + (+s === 0 ? s.replace("-", "") : (v > 0 ? "+" : "") + s) + "%";   // no "-0.0%"
+    return LRM + num(+s === 0 ? s.replace("-", "") : (v > 0 ? "+" : "") + s) + "%";   // no "-0.0%"
   };
   const clsOf = (v) => (v == null ? "flat" : v > 0 ? "up" : v < 0 ? "down" : "flat");
   function heatBg(v) {
@@ -1400,7 +1401,7 @@
     const share = (k) => k / n * 100;
     const up = count((s) => s.chg > 0), down = count((s) => s.chg < 0), above = SCR.breadth.above;
     const high = SCR.breadth.high, low = SCR.breadth.low;
-    const num = (k) => k.toLocaleString("en-US"), pc = (k) => share(k).toFixed(0) + "%";
+    const num = (k) => nf(k, 0), pc = (k) => share(k).toFixed(0) + "%";
     $("#breadth").innerHTML =
       statCell(t("ov.up"), num(up), pc(up), share(up), "var(--bull-fill)") + statCell(t("ov.down"), num(down), pc(down), share(down), "var(--bear-fill)") +
       statCell(t("ov.above"), (above / SCR.breadth.aged * 100).toFixed(0) + "%", num(above), above / SCR.breadth.aged * 100) + statCell(t("ov.high"), num(high), pc(high), share(high)) +
@@ -1689,8 +1690,8 @@
         .sort((a, b) => { const x = val(a), y = val(b); return (x == null) - (y == null) || hold.dir * (typeof x === "string" ? x.localeCompare(y) : x - y); });
       /* the small figure is the one the list is sorted by */
       const sub = (f) => {
-        if (hold.sort === "count") return esc(t("holdings.positions")) + " " + f.count.toLocaleString("en-US");
-        if (hold.sort === "conc") return f.top[0] ? esc(f.top[0].ticker || f.top[0].name) + " " + f.top[0].weight.toFixed(1) + "%" : "";
+        if (hold.sort === "count") return esc(t("holdings.positions")) + " " + nf(f.count, 0);
+        if (hold.sort === "conc") return f.top[0] ? esc(f.top[0].ticker || f.top[0].name) + " " + nf(f.top[0].weight, 1) + "%" : "";
         const c = filerChange(f);
         return c == null ? f.quarter : `<span class="${clsOf(c)}">${pctS(c, 1)}</span>`;
       };
@@ -1708,7 +1709,7 @@
 
   const money = (v) => {
     const a = Math.abs(v), sign = v < 0 ? "−" : "";
-    return LRM + sign + "$" + (a >= 1e12 ? (a / 1e12).toFixed(2) + "T" : a >= 1e9 ? (a / 1e9).toFixed(1) + "B" : a >= 1e6 ? (a / 1e6).toFixed(0) + "M" : (a / 1e3).toFixed(0) + "K");
+    return LRM + sign + "$" + num(a >= 1e12 ? (a / 1e12).toFixed(2) + "T" : a >= 1e9 ? (a / 1e9).toFixed(1) + "B" : a >= 1e6 ? (a / 1e6).toFixed(0) + "M" : (a / 1e3).toFixed(0) + "K");
   };
 
   function paintFiler(f) {
@@ -1722,7 +1723,7 @@
         <div class="filer-id">${avatar(f, "lg")}<div><h2>${esc(f.name)}</h2><p>${f.person ? esc(f.person) + " · " : ""}${f.quarter}</p></div></div>
         <div class="filer-stats">
           <div><span>${t("holdings.value")}</span><b>${money(f.value)}</b></div>
-          <div><span>${t("holdings.positions")}</span><b>${f.count.toLocaleString("en-US")}</b></div>
+          <div><span>${t("holdings.positions")}</span><b>${nf(f.count, 0)}</b></div>
         </div>
       </div>
       <div class="two-col card-block">
@@ -1746,13 +1747,13 @@
             <div class="bar-row">
               <span>${sectorName(s.name)}</span>
               <div class="b-track"><i style="width:${s.pct}%"></i></div>
-              <span class="b-val">${s.pct}%</span>
+              <span class="b-val">${num(s.pct)}%</span>
             </div>`).join("")}
         </section>
       </div>`;
     const tops = () => {
       const box = $("#filer-tops");
-      box.innerHTML = PG.cut("tops", f.top, { size: 10, sig: f.id, paint: tops }).map((p) => `<tr${stockRow(p.ticker)}>${org(p)}<td>${money(p.value)}</td><td class="barcell"><i><u style="width:${p.weight / f.top[0].weight * 100}%"></u></i>${p.weight.toFixed(1)}%</td></tr>`).join("");
+      box.innerHTML = PG.cut("tops", f.top, { size: 10, sig: f.id, paint: tops }).map((p) => `<tr${stockRow(p.ticker)}>${org(p)}<td>${money(p.value)}</td><td class="barcell"><i><u style="width:${p.weight / f.top[0].weight * 100}%"></u></i>${nf(p.weight, 1)}%</td></tr>`).join("");
       PG.put(box.closest(".table-wrap"), "tops");
     };
     tops();
@@ -1949,7 +1950,7 @@
     });
 
     let s = '<svg viewBox="0 0 ' + W + " " + H + '" class="tm" role="img" aria-label="' +
-      esc(opts.label || "treemap") + '">';
+      esc(opts.title || "treemap") + '">';
     s += "<defs>" + defs + "</defs>";
 
     boxes.forEach((b, i) => {
@@ -2050,7 +2051,7 @@
       value: Math.max(1, x.members || 1), pct: x.ret.m
     }));
     host.innerHTML = treemapSVG(items, {
-      W: 520, H: 380, label: t("sectors.map"),
+      W: 520, H: 380, title: t("sectors.map"),
       fill: (b) => treemapFill(b.pct),
       textColor: (b) => (isDark() ? "#ffffff" : "#16171a"),
       tip: (b) => b.name + " " + pctS(b.pct, 1),
@@ -2066,11 +2067,11 @@
     if (!items.length) return "";
     const mx = Math.max.apply(null, items.map((i) => i.weight)) || 1;
     return treemapSVG(items, {
-      W: 520, H: 320, label: t("holdings.dist"),
+      W: 520, H: 320, title: t("holdings.dist"),
       fill: (b) => `color-mix(in srgb, var(--accent) ${Math.round(14 + 70 * (b.weight / mx))}%, var(--bg))`,
       textColor: (b) => (b.weight / mx > 0.5 ? "var(--bg)" : "var(--ink)"),
-      tip: (b) => b.name + " $" + (b.value / 1e9).toFixed(2) + "B",
-      label: (b) => [b.ticker || b.name, "$" + (b.value / 1e9).toFixed(1) + "B", b.weight + "%"]
+      tip: (b) => b.name + " $" + nf(b.value / 1e9, 2) + "B",
+      label: (b) => [b.ticker || b.name, "$" + nf(b.value / 1e9, 1) + "B", num(b.weight) + "%"]
     });
   }
 
@@ -2096,7 +2097,7 @@
       s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="3.4" fill="' + A.alt + '"/>';
       const anc = i === 0 ? "start" : (i === pts.length - 1 ? "end" : "middle");
       s += '<text x="' + X(i).toFixed(1) + '" y="' + (Y(p.v) - 9).toFixed(1) +
-        '" text-anchor="' + anc + '" font-size="12" fill="' + A.legend + '">$' + p.v.toFixed(0) + "B</text>";
+        '" text-anchor="' + anc + '" font-size="12" fill="' + A.legend + '">$' + nf(p.v, 0) + "B</text>";
       s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 7).toFixed(1) +
         '" text-anchor="' + anc + '" font-size="12" fill="' + A.axis + '">' + esc(p.q) + "</text>";
     });
@@ -2228,7 +2229,7 @@
     }));
     box.innerHTML = SCR_GROUPS.map((g) => {
       const n = g[0] === "all" ? SCR_ROWS.length : (counts[g[0]] || 0);
-      const tip = n.toLocaleString("en-US");
+      const tip = nf(n, 0);
       return '<button data-g="' + g[0] + '" class="' + (g[0] === state.scrGroup ? "active" : "") +
         '" data-tip="' + tip + '" aria-label="' + esc(t(g[1])) + ", " + tip + '">' + esc(t(g[1])) + "</button>";
     }).join("");
@@ -2499,7 +2500,7 @@
         PG.cut("held", rows, { size: 8, sig: s.t, paint: draw }).map(([i, v, w, d]) => {
           const f = HOLDINGS.filers[i];
           return `<tr class="clickable" tabindex="0" data-filer="${f.id}"><td class="g-name"><span class="who">${avatar(f, "sm")}<span>${esc(f.name)}</span></span></td><td>${money(v * 1e6)}</td>` +
-            `<td>${w.toFixed(1)}%</td><td class="${clsOf(d)}">${d ? (d > 0 ? LRM + "+" : "") + money(d * 1e6) : "—"}</td></tr>`;
+            `<td>${nf(w, 1)}%</td><td class="${clsOf(d)}">${d ? (d > 0 ? LRM + "+" : "") + money(d * 1e6) : "—"}</td></tr>`;
         }).join("") + "</tbody></table></div>" + PG.bar("held");
       box.querySelectorAll("[data-filer]").forEach((tr) => tr.addEventListener("click", () => { hideSheet(); sheetPushed = false; openFiler(tr.dataset.filer); }));
     };

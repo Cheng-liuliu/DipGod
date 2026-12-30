@@ -7,14 +7,14 @@
   "use strict";
   var LAND = window.DIPGOD_LANDING || {}, Z = window.DIPGOD_ZONES;
   var root = new URL(".", document.currentScript.src).href, app = new URL("../app.html", root).href;
-  var lang = document.documentElement.lang;
+  var lang = document.documentElement.lang, num = window.DIPGOD_NUM;
   var esc = function (v) {
     return String(v == null ? "" : v).replace(/[&<>"]/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
     });
   };
   var signed = function (v, d) {
-    return v == null ? "—" : "\u200e" + (v > 0 ? "+" : "") + v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    return v == null ? "—" : "\u200e" + (v > 0 ? "+" : "") + num(v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
   };
 
   /* a company's logo over the first letter, which stays when there is no image */
@@ -54,7 +54,7 @@
     var ms = o.d.map(function (x) { return Date.parse(x + "T00:00:00Z"); }), t0 = ms[0], t1 = ms[n - 1];
     var X = function (k) { return (ms[k] - t0) / (t1 - t0) * (W - R); }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
     var path = function (v) { var on = false; return v.map(function (y, k) { if (y == null) { on = false; return ""; } var s = (on ? "L" : "M") + X(k).toFixed(1) + "," + Y(y).toFixed(1); on = true; return s; }).join(""); };
-    var d = path(o.v), f = o.fmt || function (v) { return v.toFixed(0); }, box = { d: d, Y: Y, x0: 0, x1: W - R, top: T, bottom: H - B, loc: lang, fmt: function (v) { return String(v); } };
+    var d = path(o.v), f = o.fmt || function (v) { return v.toFixed(0); }, box = { d: d, Y: Y, x0: 0, x1: W - R, top: T, bottom: H - B, loc: lang, fmt: num };
     var zp = Z.paint(zs, box), last = o.v[n - 1], z = Z.hit(zs, last), ink = z ? "var(--" + z.tone + ")" : o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + ")" : "var(--plot)";
     var stroke = o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + "-fill)" : "var(--plot)";
     var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.name) + '">' + zp.under;
@@ -104,7 +104,7 @@
     host.onpointerleave = function () { g.innerHTML = ""; };
   }
   var tall = function (a, b) { return window.matchMedia("(max-width: 760px)").matches ? b : a; };
-  var money = function (v) { return v.toLocaleString("en-US", v >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var money = function (v) { return num(v.toLocaleString("en-US", v >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })); };
 
   /* ------------------------------------------------------------------ signals */
   var at = null;
@@ -156,7 +156,7 @@
   function tile(r) {
     var up = r[2] > 0;
     return '<a class="win ' + (up ? "up" : "down") + '" href="' + app + '#/overview?s=' + encodeURIComponent(r[0]) + '" title="' + longDay(r[3]) + " → " + longDay(r[4]) + '"><div><span>' + logo(r[0]) + "<strong>" + esc(r[0]) +
-      "</strong></span><b>" + (up ? "+" : "−") + Math.abs(r[2]) + "%</b><small>" + esc(T("after " + r[1] + " signal")) + '</small><div class="win-c" aria-hidden="true">' + trace(r) + "</div></div></a>";
+      "</strong></span><b>" + (up ? "+" : "−") + num(Math.abs(r[2])) + "%</b><small>" + esc(T("after " + r[1] + " signal")) + '</small><div class="win-c" aria-hidden="true">' + trace(r) + "</div></div></a>";
   }
   function results(box) {
     wall = box;

@@ -190,7 +190,7 @@
         var s = r.s, sig = s && a.last(s);
         return "<tr" + (s ? ' tabindex="0" data-t="' + esc(s.t) + '"' : "") + "><td>" + (s ? a.stockCell(s) : '<span class="scr-id">' + a.logo(r.p.t) + '<b class="scr-tick">' + esc(r.p.t) + "</b></span>") + "</td><td>" +
           (s ? (sig ? a.sigCell(sig) : dash) : '<span class="muted">' + esc(t("mine.h.nodata")) + "</span>") + "</td><td>" + (r.val == null ? "—" : a.nf(r.val, 2)) +
-          '</td><td class="' + a.clsOf(r.gain) + '">' + a.pctS(r.gain, 1) + '</td><td class="c-m">' + +r.p.units.toFixed(6) + '</td><td class="c-m">' + (s ? a.nf(s.px, 2) : "—") +
+          '</td><td class="' + a.clsOf(r.gain) + '">' + a.pctS(r.gain, 1) + '</td><td class="c-m">' + window.DIPGOD_NUM(+r.p.units.toFixed(6)) + '</td><td class="c-m">' + (s ? a.nf(s.px, 2) : "—") +
           '</td><td class="c-m">' + (r.p.cost == null ? "—" : a.nf(r.p.cost, 2)) + '</td><td><button type="button" class="star" data-do="hedit" data-id="' + esc(r.p.t) + '" aria-label="' + esc(t("mine.h.edit") + " " + r.p.t) + '" title="' + esc(t("mine.h.edit")) + '"><svg class="i"><use href="#i-pencil"></use></svg></button></td></tr>';
       }).join("") + "</tbody>" + (own.length > 1 && sum ? "<tfoot><tr><td>" + esc(t("mine.h.total")) + "</td><td></td><td>" + a.nf(sum, 2) + '</td><td class="' + a.clsOf(gain) + '">' + a.pctS(gain, 1) +
       '</td><td class="c-m"></td><td class="c-m"></td><td class="c-m"></td><td></td></tr></tfoot>' : "") + "</table>" + PG.bar("own");
@@ -318,7 +318,7 @@
               var gain = p.cost > 0 && p.px != null ? (p.px / p.cost - 1) * 100 * (p.units < 0 ? -1 : 1) : null;
               return "<tr" + (k.s ? ' tabindex="0" data-t="' + esc(k.s.t) + '"' : "") + '><td><span class="scr-id">' + a.logo(p.t) + '<b class="scr-tick">' + esc(p.t) + '</b><span class="scr-name">' + esc(p.n) + "</span></span></td><td>" +
                 a.sigCell(k.sig) + "</td><td>" + (val == null ? "—" : a.nf(val, 2) + (p.cur && p.cur !== "USD" ? " " + esc(p.cur) : "")) +
-                '</td><td class="' + a.clsOf(gain) + '">' + a.pctS(gain, 1) + '</td><td class="c-m">' + (p.units == null ? "—" : +p.units.toFixed(4)) + '</td><td class="c-m">' + (p.px == null ? "—" : a.nf(p.px, 2)) + '</td><td class="c-m">' + (p.cost == null ? "—" : a.nf(p.cost, 2)) + "</td></tr>";
+                '</td><td class="' + a.clsOf(gain) + '">' + a.pctS(gain, 1) + '</td><td class="c-m">' + (p.units == null ? "—" : window.DIPGOD_NUM(+p.units.toFixed(4))) + '</td><td class="c-m">' + (p.px == null ? "—" : a.nf(p.px, 2)) + '</td><td class="c-m">' + (p.cost == null ? "—" : a.nf(p.cost, 2)) + "</td></tr>";
             }).join("") + "</tbody></table></div>" + PG.bar(key);
         }).join("");
     }).join("");
