@@ -405,9 +405,9 @@ def b_wins():
 def b_patterns():
     p, n = load("patterns"), names()
     cap = {s["t"]: s["cap"] or 0 for s in load("screener")["stocks"]}
-    rows = [[stock(r["t"], n.get(r["t"], "")), KINDS[r["k"]], f'<span class="ct-sp">{spark(r["c"])}</span>', day(r["d"]), f'{r["goal"]:,.2f}', f'{r["fail"]:,.2f}']
-            for r in sorted(p["rows"], key=lambda r: -cap.get(r["t"], 0))[:8]]
-    return window("New breakouts", f'{len(p["rows"])} stocks', table(["Stock", "*Pattern", "*Chart", "+Breakout", "Target", "Fails at"], rows))
+    rows = [[stock(r["t"], n.get(r["t"], "")), KINDS[r["k"]], f'<span class="ct-sp">{spark(r["c"])}</span>', day(r["d"]), f'{r["goal1"]:,.2f}', f'{r["goal"]:,.2f}', f'{r["fail"]:,.2f}']
+            for r in sorted(p["rows"], key=lambda r: (r["k"] not in BULL, -cap.get(r["t"], 0)))[:8]]
+    return window("New breakouts", f'{len(p["rows"])} stocks', table(["Stock", "*Pattern", "*Chart", "+Breakout", "Target 1", "+Target 2", "Fails at"], rows))
 
 
 SHAPES = {  # points of the price line in a 120 by 70 box, then the line it breaks through
@@ -433,8 +433,8 @@ def b_shapes():
 
 def b_odds():
     o = load("patterns")["odds"]
-    rows = [[KINDS[k], f'{o[k]["n"]:,}', f'{o[k]["hit"]:.0f}%', f'{o[k]["any"]:.0f}%', f'{o[k]["fail"]:.0f}%'] for k in KINDS]
-    return table(["Pattern", "Past cases", "Target first", "Random day", "Failed first"], rows)
+    rows = [[KINDS[k], f'{o[k]["n"]:,}', f'{o[k]["hit1"]:.0f}%', f'{o[k]["any1"]:.0f}%', f'{o[k]["hit"]:.0f}%', f'{o[k]["fail1"]:.0f}%'] for k in KINDS]
+    return table(["Pattern", "Past cases", "Target 1", "Random day", "Target 2", "Failed first"], rows)
 
 
 def b_mail():
@@ -744,11 +744,11 @@ def b_pattern_wins():
 
 
 def b_targets():
-    """Breakouts of the past 60 trading days that have already reached their target, largest companies first."""
+    """Breakouts of the past 60 trading days that have already reached a target, largest companies first."""
     n, cap = names(), {s["t"]: s["cap"] or 0 for s in load("screener")["stocks"]}
-    won = sorted((r for r in load("patterns")["done"] if r["hit"][0] == 1 and r["t"] in n), key=lambda r: -cap.get(r["t"], 0))[:10]
-    rows = [[stock(r["t"], short(n[r["t"]])), KINDS[r["k"]], day(r["d"]), f'{r["goal"]:,.2f}', f'{r["hit"][1]} days'] for r in won]
-    return table(["Stock", "*Pattern", "*Breakout", "Target", "Hit in"], rows)
+    won = sorted((r for r in load("patterns")["done"] if r["hit1"][0] == 1 and r["t"] in n), key=lambda r: -cap.get(r["t"], 0))[:10]
+    rows = [[stock(r["t"], short(n[r["t"]])), KINDS[r["k"]], day(r["d"]), f'{r["goal1"]:,.2f}', f'{r["hit1"][1]} days', f'{r["goal"]:,.2f}', f'{r["hit"][1]} days' if r["hit"][0] == 1 else "–"] for r in won]
+    return table(["Stock", "*Pattern", "*Breakout", "Target 1", "Hit in", "+Target 2", "+Hit in"], rows)
 
 
 def b_pattern_rules():
@@ -759,8 +759,8 @@ def b_pattern_rules():
 def b_pattern_sheet():
     o = load("patterns")["odds"]
     rows = [[f'<a href="#{anchor(KINDS[k])}">{KINDS[k]}</a>', f'<span class="{"up" if k in BULL else "down"}">{"Up" if k in BULL else "Down"}</span>',
-             "Continuation" if k in ("cup", "atri", "flag", "dtri") else "Reversal", RULES[k][0], f'{o[k]["hit"]:.0f}%'] for k in KINDS]
-    return table(["Pattern", "Points", "*Type", "*Signal", "Hit target"], rows, "words")
+             "Continuation" if k in ("cup", "atri", "flag", "dtri") else "Reversal", RULES[k][0], f'{o[k]["hit1"]:.0f}%', f'{o[k]["hit"]:.0f}%'] for k in KINDS]
+    return table(["Pattern", "Points", "*Type", "*Signal", "Hit target 1", "Hit target 2"], rows, "words")
 
 
 def spx():
@@ -1230,7 +1230,7 @@ def values():
         "best_month": N(f'{dt.date(2000, max(load("research")["seasonality"], key=lambda x: x["avg"])["m"], 1):%B}'), "worst_month": N(f'{dt.date(2000, min(load("research")["seasonality"], key=lambda x: x["avg"])["m"], 1):%B}'),
         "sector_best": N(max(load("sectors")["sectors"], key=lambda x: x["ret"]["m"] or -99)["name"]), "sector_best_y": N(max(load("sectors")["sectors"], key=lambda x: x["ret"]["y1"] or -99)["name"]),
         "market_best": N(best["name"]), "market_best_v": f'{best["px"] / best["series"][0][1] * 100 - 100:.0f}%',
-        "most_owned": N(h["most"][0]["n"]), "most_owned_n": len(h["most"][0]["by"]), "targets_n": sum(r["hit"][0] == 1 for r in o["done"]),
+        "most_owned": N(h["most"][0]["n"]), "most_owned_n": len(h["most"][0]["by"]), "targets_n": sum(r["hit1"][0] == 1 for r in o["done"]),
         "ex_t": N(example()["t"]), "ex_day": day(example()["d"]), "ex_gain": f'{(example()["to"] / example()["from"] - 1) * 100:.0f}%',
         "stocks": f'{st["instruments"]:,}', "equities": f'{st["equities"]:,}', "indicators": st["indicators"], "filers": len(h["filers"]), "filers_more": len(h["filers"]) - 2,
         "signals_month": len(load("recent")["rows"]), "score": f'{load("catalog")["composite"]["score"]:.0f}',
@@ -1263,6 +1263,7 @@ def values():
         v[key], v[key + "_n"] = sum(x > 0 for x in seen), len(seen)
     since = [r[4] for r in companies()]
     v["cluster_up"], v["cluster_n"] = sum(x > 0 for x in since), len(since)
+    v["odds1_low"], v["odds1_high"] = (f'{f(x["hit1"] for k, x in o["odds"].items() if k in KINDS):.0f}%' for f in (min, max))
     v["odds_low"], v["odds_high"] = (f'{f(x["hit"] for k, x in o["odds"].items() if k in KINDS):.0f}%' for f in (min, max))
     for k in ("any", "off10", "off20", "vix30"):
         v[f"{k}_n"], v[f"{k}_12m"], v[f"{k}_up"] = f'{e[k]["n"]:,}', pct(e[k]["fwd"]["12m"][0], 0).lstrip("+"), f'{e[k]["fwd"]["12m"][1]}%'

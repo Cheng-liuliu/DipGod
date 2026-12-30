@@ -128,12 +128,14 @@ UP = ("flag", "cup", "ihs", "dbot", "atri")
 
 
 def breakout(pool):
-    """The newest breakout with a target, in the order of the patterns page: flags first, then large companies."""
-    rows = [r for r in load("patterns")["rows"] if r["t"] in pool and r.get("goal") and r["k"] in UP]
+    """The newest breakout with a target, in the order of the patterns page: flags first, then large companies.
+    A bearish one only when nothing has broken upwards."""
+    rows = [r for r in load("patterns")["rows"] if r["t"] in pool]
+    rows = [r for r in rows if r["k"] in UP] or rows
     if not rows:
         return None
     r = max(rows, key=lambda r: (r["k"] == "flag", r["d"], pool[r["t"]].get("cap") or 0))
-    return {"n": pool[r["t"]].get("n"), "y": [p[1] for p in r["points"]]} | {f: r[f] for f in ("t", "k", "c", "x", "goal", "fail")}
+    return {"n": pool[r["t"]].get("n"), "y": [p[1] for p in r["points"]]} | {f: r[f] for f in ("t", "k", "c", "x", "goal1", "goal", "fail")}
 
 
 def purchases(pool, n=5):

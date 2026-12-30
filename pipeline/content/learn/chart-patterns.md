@@ -26,7 +26,7 @@ A chart pattern is a shape that a stock's price draws before it picks a directio
 
 ## Chart patterns cheat sheet
 
-A **continuation** pattern is a pause: the stock rests and then goes on in the same direction. A **reversal** pattern marks the end of a trend. The last column shows how often each pattern reached its full target within 60 trading days, counted over {{pat_cases}} past breakouts.
+A **continuation** pattern is a pause: the stock rests and then goes on in the same direction. A **reversal** pattern marks the end of a trend. The last two columns show how often each pattern reached its targets within 60 trading days before it failed, counted over {{pat_cases}} past breakouts. Target 2 is the full height of the pattern, target 1 is halfway there.
 
 {{sheet}}
 
@@ -127,16 +127,16 @@ It usually appears during a decline and is read as a sign that large holders are
 ## How to trade a pattern, step by step
 
 1. **Wait for the close.** Prices poke through a line during the day and come back all the time. A daily close beyond it is the signal.
-2. **Set the target before you buy.** Measure the height of the pattern and add it to the breakout price. If a stock breaks out at $50 from a pattern that is $10 high, the target is $60.
+2. **Set the target before you buy.** Measure the height of the pattern and add it to the breakout price. If a stock breaks out at $50 from a pattern that is $10 high, the full target is $60. Halfway, at $55, is a good first target to take part of the profit.
 3. **Set the stop at the same time.** That is the price at which the pattern has failed. A stop order sells for you once the price gets there.[^order] In a fast market you can get less than your stop price.[^finra]
 4. **Compare the two.** With a target $10 away and a stop $5 away, you can be wrong more often than right and still come out ahead. If the stop is as far away as the target, skip it.
 5. **Check the market.** Bullish patterns have an easier time when the whole market is rising. The [market score](feature:overview) tells you what kind of market you are in.
 
-No pattern works every time. Between {{odds_low}} and {{odds_high}} of them reach the full target within 60 trading days, depending on the pattern. That is why the stop matters as much as the target.
+No pattern works every time. Between {{odds1_low}} and {{odds1_high}} of them reach the first target, and between {{odds_low}} and {{odds_high}} the full target, within 60 trading days, depending on the pattern. That is why the stop matters as much as the target.
 
 ## How to find chart patterns
 
-You can flip through hundreds of charts every evening, or let us do it. [Chart patterns](feature:patterns) checks the whole market after every close, draws the pattern on the chart and adds the target and the price at which it fails. Right now it shows {{pat_now}} new breakouts. Pick one of the eight kinds, switch between bullish and bearish, and open a stock to see its [buy and sell signals](feature:screener) on the same chart.
+You can flip through hundreds of charts every evening, or let us do it. [Chart patterns](feature:patterns) checks the whole market after every close, draws the pattern on the chart and adds both targets and the price at which it fails. Right now it shows {{pat_now}} new breakouts. Pick one of the eight kinds, switch between bullish and bearish, and open a stock to see its [buy and sell signals](feature:screener) on the same chart.
 
 ## Common questions
 
