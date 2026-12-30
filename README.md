@@ -251,6 +251,7 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
 
 - 域名：默认 `https://dipgod.com`。首次绑定要在仓库 Settings → Pages → Custom domain 填 `dipgod.com`，再到域名商处把 DNS 指向 GitHub Pages；
   用 Actions 发布时，仓库里的 `CNAME` 文件不起作用。要换别的地址，在 Settings → Variables 设 `SITE_URL`（本地用环境变量），canonical 与站点地图会一起换。
+- 网站图标是 `site/` 根目录的 `favicon.ico`、`favicon.svg`、`favicon-96x96.png`，换 logo 时三个一起换。不要改回写在网页里的 `data:` 图标，Google 搜索结果抓不到。
 - `robots.txt` 只在域名根目录有效。`dipgod.com` 绑定生效前（仍用 GitHub Pages 默认地址时）搜索引擎不会读它。
 - 暂不为全部约 2,900 只个股生成页面，避免新域名出现大量雷同页面；确认收录后再放宽 `PAGE_GROUPS`。
 
