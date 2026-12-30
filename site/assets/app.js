@@ -2403,36 +2403,13 @@
     else lazyLoad("data/" + (dir || "px") + "/" + t + ".js", (ok) => (ok ? got() : cb(null)));
   }
 
-  function buildCtx(px, bench) {
-    const bmap = {};
-    if (bench) bench.d.forEach((d, i) => { bmap[d] = bench.c[i]; });
-    return { d: px.d, c: px.c, n: px.c.length, bmap: bmap, s: px.s || [[], []] };
+  function buildCtx(px) {
+    return { d: px.d, c: px.c, n: px.c.length, s: px.s || [[], []] };
   }
 
   function stockSignals(ctx) {
     const buy = ctx.s[0], sell = ctx.s[1];   // decided and recorded by pipeline/signal_log.py
-    return { hits: buy.map((i) => ({ i: i, type: "buy" })).concat(sell.map((i) => ({ i: i, type: "sell" }))).sort((a, b) => a.i - b.i),
-             pairs: pairTrades(ctx, buy, sell) };
-  }
-
-  /* Same accounting as trades() in pipeline/signal_rules.py: act at the close
-     after each signal, one position at a time, 0.30% per round trip, and an
-     unsold position is valued at the last close. */
-  function pairTrades(ctx, buys, sells) {
-    const c = ctx.c, stop = ctx.n - 1, out = [];
-    let free = 0;
-    buys.forEach((b) => {
-      const e = b + 1;
-      if (b < free || e >= stop) return;
-      const s = sells.find((x) => x > b);
-      const x = Math.min(s == null ? stop : s + 1, stop);
-      if (x <= e) return;
-      const m0 = ctx.bmap[ctx.d[e]], m1 = ctx.bmap[ctx.d[x]];
-      const r = (c[x] / c[e] - 1) * 100;
-      if (m0 && m1) out.push({ e: e, x: x, open: s == null || s + 1 > stop, r: r - 0.3, vs: r - 0.3 - (m1 / m0 - 1) * 100 });
-      free = x;
-    });
-    return out;
+    return { hits: buy.map((i) => ({ i: i, type: "buy" })).concat(sell.map((i) => ({ i: i, type: "sell" }))).sort((a, b) => a.i - b.i) };
   }
 
   function stockRangeCut(dates, key) {
@@ -2587,17 +2564,6 @@
     return rows;
   }
 
-  /* what following this stock's signals would have done */
-  function renderStockTrades(sig) {
-    const box = $("#stk-trades"), ps = sig.pairs;
-    if (!box) return;
-    if (!ps.length) { box.innerHTML = ""; return; }
-    const mean = (k) => ps.reduce((a, p) => a + p[k], 0) / ps.length;
-    const cell = (k, v, c) => '<div><span class="cell-k">' + esc(k) + '</span><span class="cell-v"><b class="' + (c || "") + '">' + v + "</b></span></div>";
-    box.innerHTML = '<div class="stats">' + cell(t("stk.trades"), ps.length) +
-      cell(t("stk.avg"), pctS(mean("r"), 1), clsOf(mean("r"))) + cell(t("stk.vs"), pctS(mean("vs"), 1), clsOf(mean("vs"))) + "</div>";
-  }
-
   function openStockModal(s) {
     state.current = null;
     state.market = null;
@@ -2616,7 +2582,7 @@
     $("#sheetBody").innerHTML =
       sheetTop({ val: nf(s.px, 2), unit: "USD", ranges: "stk-ranges", marks: true, chg: chg.map((c) => [c[0], pctS(c[1], c[2]), clsOf(c[1])]),
         side: '<span id="stk-pats"></span><span id="stk-none"></span>' }) +
-      '<div id="stk-key"></div><div id="stk-trades"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
+      '<div id="stk-key"></div><div id="stk-fin"></div><div id="stk-ins"></div><div id="stk-held"></div><div id="stk-peers"></div>';
 
     const rb = $("#stk-ranges");
     rb.innerHTML = STK_RANGES.map((r) => '<button class="range-btn' +
@@ -2644,17 +2610,15 @@
     const got = {};
     const draw = (k, v) => {
       got[k] = v;
-      if (state.stock !== s || !("px" in got && "bench" in got && "pats" in got)) return;
+      if (state.stock !== s || !("px" in got && "pats" in got)) return;
       $("#stk-pats").innerHTML = patternsOf(s.t).map((p) => " " + patBadge(p)).join("");
       if (!got.px) { paintStockChart(s, null, null); return; }
-      state.stockCtx = buildCtx(got.px, got.bench);
+      state.stockCtx = buildCtx(got.px);
       state.stockSig = stockSignals(state.stockCtx);
       paintKey(s);
       paintStockChart(s, state.stockCtx, state.stockSig);
-      renderStockTrades(state.stockSig);
     };
     loadPx(s.t, (px) => draw("px", px));
-    loadPx("_BENCH", (px) => draw("bench", px));
     need(["patterns"], () => draw("pats", true));
   }
 
