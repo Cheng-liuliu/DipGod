@@ -92,7 +92,7 @@ site/
   privacy.html terms.html   隐私政策与服务条款（Google 登录要求提供）
   assets/shell.css   设计令牌、侧栏、顶栏、控件规范、响应式
   assets/shell.js    抽屉、个人中心里的语言和显示模式
-  assets/analytics.js  Google Analytics，只在 dipgod.com 上运行；工作台按模块计页面浏览
+  assets/analytics.js  Google Analytics 和 Microsoft Clarity，只在 dipgod.com 上运行；工作台按模块计页面浏览，不加载 Clarity
   assets/site.js     公开页面共用：Features 菜单、语言与主题的应用、回到顶部
   assets/content.css content.js   功能落地页与文章的样式、图表悬停
   assets/landing.css 落地页样式
@@ -260,6 +260,7 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
 - **Google Search Console / Bing Webmaster Tools**：用 Cloudflare 里的 DNS 记录验证（`google-site-verification` TXT、指向 `verify.bing.com` 的 CNAME），不要删。站点地图已提交。
 - **IndexNow**：密钥是 `site/` 下那个 32 位文件名的 `.txt`，本来就是公开的。每次发布后只提交站点地图里新增或 `lastmod` 有变化的页面。
 - **GA4**：媒体资源 DipGod，衡量 ID 在 `assets/analytics.js`。数据流里已关掉「基于浏览记录的页面更改」，因为工作台的切换由脚本自己上报，两边都开会重复计数。
+- **Microsoft Clarity**：项目 DipGod（`10116c65kgo`），录制公开页面的点击和滚动。工作台不加载：Clarity 只遮文字，股票 logo、链接和收藏按钮仍会暴露自选和持仓，与隐私政策不符。
 
 ## 信息架构
 

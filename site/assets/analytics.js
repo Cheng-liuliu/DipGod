@@ -1,4 +1,4 @@
-/* Google Analytics. Runs only on the live site, so local previews are not counted.
+/* Google Analytics and Microsoft Clarity. Both run only on the live site, so local previews are not counted.
    The workspace is one page with hash routes: each module counts as its own page, by module name only,
    never the stock or holding that is open. History-based page views are off in the GA4 stream settings. */
 (function () {
@@ -30,4 +30,13 @@
   s.async = true;
   s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
   document.head.appendChild(s);
+
+  /* Clarity records clicks and scrolling. Never in the workspace: its masking hides text, but the logos, links and
+     star buttons there would still name the stocks someone watches or holds, which the privacy policy rules out. */
+  if (app) return;
+  window.clarity = function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+  var c = document.createElement("script");
+  c.async = true;
+  c.src = "https://www.clarity.ms/tag/10116c65kgo";
+  document.head.appendChild(c);
 })();
