@@ -1047,7 +1047,7 @@ def b_all_indicators():
 def b_steps():
     out = "".join(f"<li><h3>{h}</h3><p>{p}</p></li>" for h, p in (
         ("Star your stocks", "Pick from {n} stocks and ETFs.".format(n=f'{load("site_stats")["instruments"]:,}')),
-        ("Turn on alerts", "Sign in with Google and switch them on."),
+        ("Sign in", "Use your Google account. Email alerts are on from the start."),
         ("Get the email", "It comes after the US market closes, on days with a new signal.")))
     return f'<ol class="ct-steps">{out}</ol>'
 

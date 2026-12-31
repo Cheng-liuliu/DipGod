@@ -186,6 +186,25 @@ test("alerts: next close only, one email a day, matching stocks only, retried af
   assert.equal((await json(req("GET", "/me", { cookie: a }))).user.alerts, false);
 });
 
+test("alerts start on for a new account, from the next close, and stay off once turned off", async () => {
+  const on = async (cookie) => (await json(req("GET", "/me", { cookie }))).user.alerts;
+  const a = await session("g1");
+  assert.equal(await on(a), true);
+  await req("POST", "/watchlist", { cookie: a, body: { add: ["AAPL"] } });
+  let mails = 0;
+  reply["/emails/batch"] = () => { mails++; return new Response("{}"); };
+  await worker.scheduled({}, env);
+  assert.equal(mails, 0, "signals already on the page are not mailed");
+  await session("g1");
+  reply["/data/signals_today.json"] = () => Response.json({ ...SIG, as_of: "2026-12-24" });
+  await worker.scheduled({}, env);
+  assert.equal(mails, 1);
+  await req("PUT", "/settings", { cookie: a, body: { alerts: false } });
+  assert.equal(await on(await session("g1")), false, "signing in again does not turn them back on");
+  reply["/data/signals_today.json"] = () => { throw new Error("down"); };
+  assert.equal(await on(await session("g2", "b@example.com")), true, "sign-in works without the signal file");
+});
+
 test("up colour: kept with the account, and used in the emails", async () => {
   const a = await session("g1"), up = async (cookie) => (await json(req("GET", "/me", { cookie }))).user.up;
   assert.equal(await up(a), null);
