@@ -114,7 +114,7 @@ COPY = {
             ("Signals from the past month", "{{signals_month}} stocks and ETFs had one.", "signals"),
         ],
         "faq": [
-            ("How do I get stock alerts by email?", "Star the stocks you follow, sign in, and turn on alerts. The next time one of them gets a signal, you get an email after the market closes."),
+            ("How do I get stock alerts by email?", "Star the stocks you follow and sign in. The next time one of them gets a signal, you get an email after the market closes."),
             ("Do I need an account?", "Not for the watchlist itself, which is kept in your browser. Sign in to have it on every device and to get emails."),
             ("Does it cost anything?", "No. The watchlist and the alerts are free."),
             ("Can DipGod see or trade my brokerage account?", "No. The holdings are the ones you type in, and DipGod cannot place orders."),

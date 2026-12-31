@@ -14,6 +14,7 @@
   var editing = null;            // ticker in the holdings form, or null when adding
   var user = null, features = null, waiting = !!API;      // waiting: the first answer about the account is still out
   var holdings = null, holdErr = null, holdBusy = false;
+  var picking = null;            // whether My stocks offers popular stocks: decided on arrival, so they stay while picking
   var q = "", msg = null, askDelete = false, askCut = null;
 
   var A = function () { return window.DIPGOD_APP; };
@@ -22,6 +23,30 @@
   var esc = function (s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; });
   };
+
+  /* Signing in leaves the site and returns to the account page. BACK keeps where the person was, and the
+     stock whose alerts were asked for; it counts for the next page load only. */
+  var BACK = "dipgod.back", back = takeBack();
+  function takeBack() {
+    try {
+      var o = JSON.parse(sessionStorage.getItem(BACK));
+      sessionStorage.removeItem(BACK);
+      if (!o || location.hash !== "#/account") return null;
+      if (o.to) history.replaceState(null, "", o.to);
+      return o;
+    } catch (e) { return null; }
+  }
+  function leave(x) {
+    var here = location.hash || "#/";
+    try { sessionStorage.setItem(BACK, JSON.stringify({ to: here === "#/account" ? null : here, t: x || null })); } catch (e) { /* private mode */ }
+  }
+  function returned() {
+    var b = back;
+    back = null;
+    if (!b || !user) return;
+    if (!b.to && shown("account")) location.replace("#/mine");
+    if (b.t && has(b.t)) alertsOn(b.t);
+  }
 
   function load() {
     try {
@@ -67,11 +92,12 @@
       syncLang();
       syncUp();
       mergeOwn();
-      if (store.owner === user.id) { store.list = user.watchlist; save(); return paint(); }
+      if (store.owner === user.id) { store.list = user.watchlist; save(); paint(); return returned(); }
       var mine = store.owner ? [] : store.list.filter(function (x) { return user.watchlist.indexOf(x) < 0; });
       store = { list: mine.concat(user.watchlist).slice(0, MAX), owner: user.id };
       save();
       paint();
+      returned();
       if (mine.length) api("POST", "/watchlist", { add: mine }).then(function (x) { store.list = x.watchlist; save(); paint(); }).catch(fail);
     }).catch(function () { waiting = false; features = null; paint(); });
   }
@@ -233,11 +259,59 @@
     });
   }
 
+  /* ---------------------------------------------------------------- alerts for one stock */
+  var ASKED = "dipgod.asked";
+  var canAlert = function () { return !!(features && features.signin && features.alerts); };
+  var alerted = function (x) { return !!(user && user.alerts && has(x)); };
+  function paintAlert() {
+    var box = $("sheetAlert"), star = document.querySelector("#sheetStar [data-star]"), x = star && star.dataset.star;
+    var state = !x || !canAlert() ? "" : x + (alerted(x) ? "+" : "-") + document.documentElement.lang;
+    if (box.dataset.state === state) return;          // leaves the focus on the button alone
+    var held = box.contains(document.activeElement), on = state && alerted(x);
+    box.dataset.state = state;
+    box.classList.toggle("on", !!on);
+    box.innerHTML = state ? '<button type="button" class="btn' + (on ? "" : " btn-primary") + '" data-do="alert" data-id="' + esc(x) + '" aria-pressed="' + !!on + '"><svg class="i"><use href="#i-' +
+      (on ? "check" : "bell") + '"></use></svg>' + esc(t(on ? "mine.al.on" : "mine.al.get")) + "</button>" : "";
+    if (held && box.firstChild) box.firstChild.focus({ preventScroll: true });
+  }
+  function alertsOn(x) {
+    var done = function () { msg = t("mine.al.ok", { t: x }); paint(); };
+    if (user.alerts) return done();
+    api("PUT", "/settings", { alerts: true }).then(function (r) { user.alerts = r.alerts; done(); }).catch(fail);
+  }
+  function alertFor(x) {
+    if (alerted(x)) return toggle(x);
+    if (!has(x)) toggle(x);
+    if (!has(x)) return;           // the list is full
+    if (user) alertsOn(x); else ask(x);
+  }
+  var signIn = function (cls, x) {
+    return '<a class="btn btn-primary' + cls + '" href="' + API + '/auth/google" data-do="google"' + (x ? ' data-id="' + esc(x) + '"' : "") + ">" + esc(t("mine.google")) + "</a>";
+  };
+  var legal = function () {
+    return '<p class="note"><a href="privacy.html">' + esc(t("mine.privacy")) + '</a> · <a href="terms.html">' + esc(t("mine.terms")) + "</a></p>";
+  };
+  function ask(x) {
+    var from = document.activeElement, box = document.createElement("dialog");
+    item(ASKED, "1");
+    box.className = "share ask";
+    box.setAttribute("aria-labelledby", "askTitle");
+    box.innerHTML = '<button type="button" class="icon-btn" data-x aria-label="' + esc(t("mine.al.close")) + '"><svg class="i"><use href="#i-x"></use></svg></button>' + A().logo(x) +
+      '<h2 id="askTitle">' + esc(t("mine.al.ask", { t: x })) + "</h2>" + signIn(" btn-lg", x) + legal();
+    document.body.appendChild(box);
+    box.addEventListener("click", function (e) { if (e.target === box || e.target.closest("[data-x]")) box.close(); });
+    box.addEventListener("keydown", function (e) { e.stopPropagation(); });          // Escape closes this window, not the panel under it
+    box.addEventListener("close", function () { box.remove(); if (from && document.contains(from)) from.focus({ preventScroll: true }); });
+    box.showModal();
+    box.querySelector(".btn").focus();
+  }
+
   /* ---------------------------------------------------------------- page */
   function shown(name) { var v = $("view-" + name); return v && !v.hidden; }
   function paint() {
     if (!A()) return;
     paintStars();
+    paintAlert();
     if (shown("mine")) render();
     if (shown("account")) renderAccount();
     say();
@@ -280,11 +354,18 @@
       }).join("") + "</tbody></table>" + PG.bar("watch");
   }
 
+  var popular = function () {
+    var rows = byTicker();
+    return ["AAPL", "NVDA", "TSLA", "MSFT", "AMZN", "GOOGL", "META", "PLTR", "AMD", "NFLX", "SPY", "QQQ"].filter(function (x) { return rows[x]; });
+  };
   var hitsHTML = function () {
-    var hits = q ? A().hits(q) : [];
+    if (!q) return picking ? '<div class="mine-picks">' + popular().map(function (x) {
+      return '<button type="button" class="btn" data-star="' + x + '">' + A().logo(x) + x + '<svg class="i"><use href="#i-star-off"></use></svg></button>';
+    }).join("") + "</div>" : "";
+    var hits = A().hits(q);
     return hits.map(function (s) {
       return '<button type="button" class="mine-hit" data-star="' + esc(s.t) + '">' + A().logo(s.t) + "<b>" + esc(s.t) + "</b><span>" + esc(s.n) + "</span></button>";
-    }).join("") || (q ? '<p class="note">' + esc(t("empty.q", { q: q })) + "</p>" : "");
+    }).join("") || '<p class="note">' + esc(t("empty.q", { q: q })) + "</p>";
   };
 
   function holdingsHTML(rows) {
@@ -332,8 +413,7 @@
     $("acc-mail").hidden = !(on && features.alerts);
     $("acc-end").hidden = !on;
     if (!features) $("acc-in").innerHTML = '<p class="muted">' + esc(t("modal.loading")) + "</p>";
-    else if (!user) $("acc-in").innerHTML = "<p>" + esc(t(features.alerts ? "mine.a.why" : "mine.a.sync")) + '</p><p><a class="btn btn-primary" href="' + API + '/auth/google">' + esc(t("mine.google")) + "</a></p>" +
-      '<p class="note"><a href="privacy.html">' + esc(t("mine.privacy")) + '</a> · <a href="terms.html">' + esc(t("mine.terms")) + "</a></p>";
+    else if (!user) $("acc-in").innerHTML = "<p>" + esc(t(features.alerts ? "mine.a.why" : "mine.a.sync")) + '</p><p>' + signIn("") + "</p>" + legal();
     if (!on) return;
     $("acc-in").innerHTML = '<div class="acc-line"><b>' + esc(user.email) + '</b><button type="button" class="btn btn-sm" data-do="logout">' + esc(t("mine.a.out")) + "</button></div>";
     $("acc-alerts").innerHTML = '<label class="mine-check"><input type="checkbox" role="switch" id="mineAlerts"' + (user.alerts ? " checked" : "") + "> <span>" + esc(t("mine.a.alerts")) + "</span></label>";
@@ -343,7 +423,13 @@
   function render() {
     var rows = byTicker(), can = !!(features && features.signin);
     $("mine-count").textContent = store.list.length + " / " + MAX;
+    if (picking === null && !waiting) picking = !store.list.length;
+    $("mine-in").hidden = !can || !!user;
+    $("mine-in").innerHTML = can && !user ? "<p>" + esc(t(features.alerts ? "mine.a.why" : "mine.a.sync")) + "</p>" + signIn("") : "";
+    var held = $("mine-hits").contains(document.activeElement) && document.activeElement.dataset.star;
     $("mine-hits").innerHTML = hitsHTML();
+    paintStars();
+    if (held && (held = $("mine-hits").querySelector('[data-star="' + held + '"]'))) held.focus({ preventScroll: true });
     $("mine-table").innerHTML = watchTable(rows);
     $("mine-own-table").innerHTML = ownTable(rows);
     $("mine-broker").hidden = !(can && features.broker);
@@ -366,6 +452,8 @@
   }
 
   var acts = {
+    google: function (x) { leave(x); },
+    alert: function (x) { alertFor(x); },
     hedit: function (x) { fillForm(ownOf(x)); paint(); $("mine-form").scrollIntoView({ block: "center" }); $("mine-hu").focus({ preventScroll: true }); },
     hcancel: function () { fillForm(null); paint(); },
     hdel: function () { var x = editing; fillForm(null); changeOwn(x, null); },
@@ -399,7 +487,9 @@
       if (star.classList.contains("mine-hit")) { q = ""; $("mine-q").value = ""; if (!has(star.dataset.star)) toggle(star.dataset.star); else paint(); $("mine-q").focus(); }
       else {
         var where = star.closest("#mine-table") ? "mine" : null;
-        toggle(star.dataset.star);
+        var x = star.dataset.star, page = star.closest("#view-mine");        // toggling redraws the page: look first
+        toggle(x);
+        if (has(x) && !user && canAlert() && !page && !item(ASKED)) ask(x);
         if (where) $("mine-q").focus({ preventScroll: true });   // the pressed star is gone
       }
       return;
@@ -414,7 +504,7 @@
     if (e.key === "Enter" && e.target.closest && e.target.closest("[data-star]")) e.stopPropagation();
   }, true);
   document.addEventListener("input", function (e) {
-    if (e.target.id === "mine-q") { q = e.target.value.trim(); $("mine-hits").innerHTML = hitsHTML(); }
+    if (e.target.id === "mine-q") { q = e.target.value.trim(); $("mine-hits").innerHTML = hitsHTML(); paintStars(); }
     if (e.target.id === "mine-ht") {
       var x = e.target.value.trim();
       $("mine-hl").innerHTML = (x ? A().hits(x) : []).map(function (s) { return '<option value="' + esc(s.t) + '">' + esc(s.n) + "</option>"; }).join("");
@@ -433,7 +523,8 @@
   document.addEventListener("dipgod:lang", function () {
     if (A()) paint();
   });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) takeBack(); });     // back from Google without signing in
   window.addEventListener("storage", function (e) { if (e.key === KEY) { store = load(); paint(); } if (e.key === HKEY) { own = loadOwn(); paint(); } });
 
-  window.DIPGOD_ACCOUNT = { star: starHTML, show: function () { msg = null; if (!shown("account")) askDelete = false; paint(); }, boot: boot, language: language, upColor: upColor };
+  window.DIPGOD_ACCOUNT = { star: starHTML, show: function () { msg = null; picking = null; if (!shown("account")) askDelete = false; paint(); }, onSheet: paintAlert, boot: boot, language: language, upColor: upColor };
 })();

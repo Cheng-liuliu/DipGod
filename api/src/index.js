@@ -112,10 +112,13 @@ const open = {
       page.headers.append("Set-Cookie", clear);
       return page;
     }
+    // email alerts start on for a new account; an existing one keeps what the person chose
+    const id = crypto.randomUUID();
     const u = await env.DB.prepare(
-      `INSERT INTO users (id, google_sub, email, created_at) VALUES (?, ?, ?, ?)
+      `INSERT INTO users (id, google_sub, email, alerts, created_at) VALUES (?, ?, ?, 1, ?)
        ON CONFLICT (google_sub) DO UPDATE SET email = excluded.email RETURNING id`)
-      .bind(crypto.randomUUID(), who.sub, who.email, now()).first();
+      .bind(id, who.sub, who.email, now()).first();
+    if (u.id === id) await env.DB.prepare("UPDATE users SET last_alert = ? WHERE id = ?").bind(await latestClose(env), id).run();
     const t = token();
     await env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)")
       .bind(await sha256(t), u.id, now() + SESSION_DAYS * DAY).run();
@@ -137,6 +140,11 @@ const open = {
     return html(env, "Email alerts are off", "<p>You can turn them on again on the Account page.</p>");
   }
 };
+
+/* alerts start from the next close: today's signals are already on the page */
+async function latestClose(env) {
+  try { return (await todaysSignals(env)).as_of; } catch (e) { console.error(String(e)); return null; }
+}
 
 async function validUnsub(env, u, s) {
   if (!/^[0-9a-f-]{36}$/.test(u)) return false;
@@ -176,25 +184,26 @@ const signedIn = {
 
   "PUT /settings": async ({ req, env, user }) => {
     const b = await body(req);
+    // only what was sent is written: the site saves several settings at the same moment
+    const set = {};
     if (b.lang !== undefined) {
       if (!Object.hasOwn(MAIL, b.lang)) throw new HttpError(400, "bad_lang");
-      user.lang = b.lang;
-      user.lang_set = 1;
+      set.lang = b.lang;
+      set.lang_set = 1;
     }
     if (b.up !== undefined) {
       if (b.up !== "green" && b.up !== "red") throw new HttpError(400, "bad_up");
-      user.up_color = b.up;
+      set.up_color = b.up;
     }
     if (b.alerts !== undefined) {
       if (typeof b.alerts !== "boolean") throw new HttpError(400, "bad_alerts");
       if (b.alerts && !features(env).alerts) throw new HttpError(503, "not_configured");
-      // start from the next close: today's signals are already on the page
-      if (b.alerts && !user.alerts) {
-        try { user.last_alert = (await todaysSignals(env)).as_of; } catch (e) { console.error(String(e)); }
-      }
-      user.alerts = b.alerts ? 1 : 0;
+      if (b.alerts && !user.alerts) set.last_alert = await latestClose(env) || user.last_alert;
+      set.alerts = b.alerts ? 1 : 0;
     }
-    await env.DB.prepare("UPDATE users SET lang = ?, lang_set = ?, up_color = ?, alerts = ?, last_alert = ? WHERE id = ?").bind(user.lang, user.lang_set, user.up_color, user.alerts, user.last_alert, user.id).run();
+    const cols = Object.keys(set);
+    if (cols.length) await env.DB.prepare(`UPDATE users SET ${cols.map((c) => c + " = ?").join(", ")} WHERE id = ?`).bind(...cols.map((c) => set[c]), user.id).run();
+    Object.assign(user, set);
     return { alerts: !!user.alerts, lang: user.lang_set ? user.lang : null, up: user.up_color };
   },
 

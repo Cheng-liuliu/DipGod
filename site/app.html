@@ -221,6 +221,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
   </div>
 
   <div class="view" id="view-mine" data-title="nav.mine" hidden>
+    <section class="mine-in" id="mine-in" hidden></section>
     <section class="card-block">
       <div class="block-head"><h2 data-i18n="mine.list">Watchlist</h2><span class="muted" id="mine-count"></span></div>
       <label class="scr-q">
@@ -317,6 +318,7 @@ document.documentElement.dataset.theme=d?"dark":"light";}catch(e){}})();
         <div class="sheet-name"><h2 id="sheetTitle">—</h2><span id="sheetStar"></span></div>
         <div class="sheet-meta" id="sheetMeta"></div>
       </div>
+      <div class="sheet-alert" id="sheetAlert"></div>
       <div class="sheet-actions">
         <button class="icon-btn" id="stepPrev" data-i18n-label="sheet.prev" data-i18n-title="sheet.prev" hidden><svg viewBox="0 0 18 18"><path d="M5 11l4-4 4 4"/></svg></button>
         <button class="icon-btn" id="stepNext" data-i18n-label="sheet.next" data-i18n-title="sheet.next" hidden><svg viewBox="0 0 18 18"><path d="M5 7l4 4 4-4"/></svg></button>
