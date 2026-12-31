@@ -259,7 +259,7 @@ Google 的回调地址是 `https://api.dipgod.com/auth/google/callback`。`SNAPT
 
 - **Google Search Console / Bing Webmaster Tools**：用 Cloudflare 里的 DNS 记录验证（`google-site-verification` TXT、指向 `verify.bing.com` 的 CNAME），不要删。站点地图已提交。
 - **IndexNow**：密钥是 `site/` 下那个 32 位文件名的 `.txt`，本来就是公开的。每次发布后只提交站点地图里新增或 `lastmod` 有变化的页面。
-- **GA4**：媒体资源 DipGod，衡量 ID 在 `assets/analytics.js`。数据流里已关掉「基于浏览记录的页面更改」，因为工作台的切换由脚本自己上报，两边都开会重复计数。
+- **GA4**：媒体资源 DipGod，衡量 ID 在 `assets/analytics.js`。数据流里已关掉「基于浏览记录的页面更改」，因为工作台的切换由脚本自己上报，两边都开会重复计数。转化事件由 `assets/account.js` 上报：`star_add`（加星）、`alert_click`（点 Get alerts）、`signin_prompt`（弹出登录提示）、`signin_click`（点 Google 登录）、`sign_up` / `login`（新用户 / 老用户登录成功），带来源位置，不带股票代码。
 - **Microsoft Clarity**：项目 DipGod（`10116c65kgo`），录制公开页面的点击和滚动。工作台不加载：Clarity 只遮文字，股票 logo、链接和收藏按钮仍会暴露自选和持仓，与隐私政策不符。
 
 ## 信息架构

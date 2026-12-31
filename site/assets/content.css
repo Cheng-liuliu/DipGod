@@ -224,6 +224,8 @@
 .ct-case-f b.up { color: var(--bull); } .ct-case-f b.down { color: var(--bear); }
 .ct-case-f small { font-size: 13px; }
 .ct-go { margin: 16px 0 0; }
+.ct-body .ct-go { margin: 32px 0 0; }
+.ct-body .ct-go .btn { text-decoration: none; }
 .ct-table.dates tbody th small { display: block; color: var(--muted); font-size: 14px; font-weight: 400; }
 .ct-table.dates :is(th, td) { height: 54px; }
 .ct-table.words :is(th, td) { text-align: start; white-space: normal; }

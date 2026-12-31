@@ -218,7 +218,7 @@ body:not(.lp):not(.pg) { background: var(--frame); }
 .tb-search kbd { font-family: var(--font); font-size: 12px; }
 
 .tb-right { display: flex; flex: none; align-items: center; gap: var(--s1); margin-inline-start: auto; }
-.sb-toggle { display: none; }
+.sb-toggle, .tb-in, .tt-short { display: none; }
 
 /* ------------------------------------------------------------------ search panel */
 .cmd[hidden] { display: none; }
@@ -277,12 +277,15 @@ html[data-theme="dark"] :is(.cmd-q, .cmd-list) { border: 1px solid var(--line); 
   #sbCollapse { display: none; }
   .shell-main { min-height: 100vh; }
   .sb-toggle { display: inline-flex; margin-inline-start: -8px; }
+  .tb-in:not([hidden]) { display: inline-flex; }          /* wide screens have it in the sidebar */
   .sb-nav a, .sb-foot a { height: 38px; }
 }
 
 @media (max-width: 760px) {
   :root { --pad: 16px; }
   .topbar-inner { gap: var(--s1); }
+  .topbar-inner:has(.tb-in:not([hidden])) .tt-long { display: none; }
+  .topbar-inner:has(.tb-in:not([hidden])) .tt-short { display: inline; }
   .tb-search span, .tb-search kbd { display: none; }
   .tb-search { justify-content: center; width: 36px; height: 36px; padding: 0; border-color: transparent; color: var(--ink-2); }
   .tb-search .i { width: 16px; height: 16px; }

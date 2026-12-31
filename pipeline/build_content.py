@@ -1456,6 +1456,7 @@ def article_page(a, vals, arts):
     toc = "".join(f'<li><a href="#{anchor(h)}">{inline(h, vals, a["cited"])}</a></li>' for h in re.findall(r"(?m)^## (.+)$", a["body"]))
     lead, rest = a["body"].strip().split("\n\n", 1)
     by = {x["slug"]: x for x in arts}
+    first = a["features"][0]                              # the feature the article is about
     d = dt.date.fromisoformat(a["updated"])
     main = f"""<main id="main" lang="en">
 <article class="ct-article">
@@ -1466,9 +1467,11 @@ def article_page(a, vals, arts):
 <div class="ct-body">{markdown(lead, vals, a["cited"])}
 <nav class="ct-toc" aria-label="Contents"><ul>{toc}</ul></nav>
 {markdown(rest, vals, a["cited"])}
+<p class="ct-go"><a class="btn btn-primary btn-lg" href="../app.html#/{first}">{esc(COPY[first]["cta"])}</a></p>
 <h2 id="sources">Sources</h2><ol class="ct-refs">{refs}</ol></div>
 </article>
 <section class="lp-sec grey"><div class="lp-wrap"><h2>Keep going</h2>{tool_cards([t[0] for t in shell.TOOLS if a["slug"] in t[4]])}{article_cards([by[s] for s in a["related"]])}{feature_cards(a["features"])}</div></section>
+{end(first, COPY[first]["end"])}
 </main>"""
     asked = re.split(r"(?m)^### ", a["body"].split("\n## Common questions\n", 1)[1])[1:] if "\n## Common questions\n" in a["body"] else []
     plain = lambda s: html.unescape(re.sub(r"<sup>.*?</sup>|<[^>]+>", "", inline(" ".join(s.split()), vals, a["cited"])))  # noqa: E731
