@@ -205,6 +205,14 @@ test("alerts start on for a new account, from the next close, and stay off once 
   assert.equal(await on(await session("g2", "b@example.com")), true, "sign-in works without the signal file");
 });
 
+test("settings saved at the same moment do not undo each other", async () => {
+  const cookie = await session();
+  await req("PUT", "/settings", { cookie, body: { alerts: false } });
+  await Promise.all([{ alerts: true }, { lang: "ja" }, { up: "green" }].map((body) => req("PUT", "/settings", { cookie, body })));
+  const { alerts, lang, up } = (await json(req("GET", "/me", { cookie }))).user;
+  assert.deepEqual({ alerts, lang, up }, { alerts: true, lang: "ja", up: "green" });
+});
+
 test("up colour: kept with the account, and used in the emails", async () => {
   const a = await session("g1"), up = async (cookie) => (await json(req("GET", "/me", { cookie }))).user.up;
   assert.equal(await up(a), null);

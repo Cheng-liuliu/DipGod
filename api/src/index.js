@@ -184,22 +184,26 @@ const signedIn = {
 
   "PUT /settings": async ({ req, env, user }) => {
     const b = await body(req);
+    // only what was sent is written: the site saves several settings at the same moment
+    const set = {};
     if (b.lang !== undefined) {
       if (!Object.hasOwn(MAIL, b.lang)) throw new HttpError(400, "bad_lang");
-      user.lang = b.lang;
-      user.lang_set = 1;
+      set.lang = b.lang;
+      set.lang_set = 1;
     }
     if (b.up !== undefined) {
       if (b.up !== "green" && b.up !== "red") throw new HttpError(400, "bad_up");
-      user.up_color = b.up;
+      set.up_color = b.up;
     }
     if (b.alerts !== undefined) {
       if (typeof b.alerts !== "boolean") throw new HttpError(400, "bad_alerts");
       if (b.alerts && !features(env).alerts) throw new HttpError(503, "not_configured");
-      if (b.alerts && !user.alerts) user.last_alert = await latestClose(env) || user.last_alert;
-      user.alerts = b.alerts ? 1 : 0;
+      if (b.alerts && !user.alerts) set.last_alert = await latestClose(env) || user.last_alert;
+      set.alerts = b.alerts ? 1 : 0;
     }
-    await env.DB.prepare("UPDATE users SET lang = ?, lang_set = ?, up_color = ?, alerts = ?, last_alert = ? WHERE id = ?").bind(user.lang, user.lang_set, user.up_color, user.alerts, user.last_alert, user.id).run();
+    const cols = Object.keys(set);
+    if (cols.length) await env.DB.prepare(`UPDATE users SET ${cols.map((c) => c + " = ?").join(", ")} WHERE id = ?`).bind(...cols.map((c) => set[c]), user.id).run();
+    Object.assign(user, set);
     return { alerts: !!user.alerts, lang: user.lang_set ? user.lang : null, up: user.up_color };
   },
 
