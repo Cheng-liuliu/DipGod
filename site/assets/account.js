@@ -279,17 +279,15 @@
   /* ---------------------------------------------------------------- alerts for one stock */
   var ASKED = "dipgod.asked";
   var canAlert = function () { return !!(features && features.signin && features.alerts); };
-  var alerted = function (x) { return !!(user && user.alerts && has(x)); };
+  /* asks for sign-in and turns the emails on; gone while they are on, as every starred stock gets them */
   function paintAlert() {
     var box = $("sheetAlert"), star = document.querySelector("#sheetStar [data-star]"), x = star && star.dataset.star;
-    var state = !x || !canAlert() ? "" : x + (alerted(x) ? "+" : "-") + document.documentElement.lang;
+    var state = !x || !canAlert() || (user && user.alerts) ? "" : x + document.documentElement.lang;
     if (box.dataset.state === state) return;          // leaves the focus on the button alone
-    var held = box.contains(document.activeElement), on = state && alerted(x);
+    var held = box.contains(document.activeElement);
     box.dataset.state = state;
-    box.classList.toggle("on", !!on);
-    box.innerHTML = state ? '<button type="button" class="btn' + (on ? "" : " btn-primary") + '" data-do="alert" data-id="' + esc(x) + '" aria-pressed="' + !!on + '"><svg class="i"><use href="#i-' +
-      (on ? "check" : "bell") + '"></use></svg>' + esc(t(on ? "mine.al.on" : "mine.al.get")) + "</button>" : "";
-    if (held && box.firstChild) box.firstChild.focus({ preventScroll: true });
+    box.innerHTML = state ? '<button type="button" class="btn btn-primary" data-do="alert" data-id="' + esc(x) + '"><svg class="i"><use href="#i-bell"></use></svg>' + esc(t("mine.al.get")) + "</button>" : "";
+    if (held) (box.firstChild || star || document.body).focus({ preventScroll: true });
   }
   function alertsOn(x) {
     var done = function () { msg = t("mine.al.ok", { t: x }); paint(); };
@@ -297,7 +295,6 @@
     api("PUT", "/settings", { alerts: true }).then(function (r) { user.alerts = r.alerts; done(); }).catch(fail);
   }
   function alertFor(x) {
-    if (alerted(x)) return toggle(x);
     if (!has(x)) toggle(x);
     if (!has(x)) return;           // the list is full
     if (user) alertsOn(x); else ask(x, "alert_button");

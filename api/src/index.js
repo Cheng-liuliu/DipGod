@@ -35,7 +35,7 @@ function redirect(url, ...set) {
 
 function html(env, title, body, status = 200) {
   return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | DipGod</title>
-<style>body{font:16px/1.6 -apple-system,"Segoe UI",sans-serif;max-width:34rem;margin:15vh auto;padding:0 20px;color:#16171a}button{font:inherit;padding:8px 16px;border:1px solid #16171a;border-radius:3px;background:#16171a;color:#fff;cursor:pointer}a{color:inherit}</style>
+<style>body{font:16px/1.6 -apple-system,"Segoe UI",sans-serif;max-width:34rem;margin:15vh auto;padding:0 20px;color:#16171a}button{font:inherit;padding:8px 16px;border:1px solid #1f5bff;border-radius:3px;background:#1f5bff;color:#fff;cursor:pointer}a{color:inherit}</style>
 <h1 style="font-size:22px">${title}</h1>${body}<p><a href="${env.SITE_URL}/">DipGod</a></p>`, {
     status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
       "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'" } });
