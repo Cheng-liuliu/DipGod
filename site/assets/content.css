@@ -120,7 +120,7 @@
 
 .ct-arts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 .ct-arts a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; padding: 0 24px 24px; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); transition: border-color .15s ease-out; }
-.ct-arts a:hover, .ct-feats a:hover { border-color: var(--ink); text-decoration: none; }
+.ct-arts a:hover, .ct-feats a:hover { border-color: var(--accent); text-decoration: none; }
 .ct-arts small { color: var(--muted); font-size: 14px; }
 .ct-arts .ct-cover { grid-column: 1 / -1; margin: 0 -24px 20px; border-bottom: 1px solid var(--line); }
 .ct-arts.ct-arts a::after { position: static; grid-area: 2 / 2; align-self: center; }
@@ -205,7 +205,7 @@
 .ct-pat dd { margin: 2px 0 0; color: var(--ink); font-weight: 600; line-height: 1.4; }
 .ct-cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .ct-case { display: flex; flex-direction: column; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 4px; color: var(--ink); transition: border-color .15s ease-out; }
-.ct-case:hover { border-color: var(--ink); text-decoration: none; }
+.ct-case:hover { border-color: var(--accent); text-decoration: none; }
 .ct-case .ct-stock small { overflow: hidden; max-width: none; text-overflow: ellipsis; white-space: nowrap; }
 .ct-case .ct-stock, .ct-case .ct-stock span { min-width: 0; }
 .ct-case svg { display: block; width: 100%; margin: 10px 0; }
@@ -381,7 +381,7 @@
 .ct-case .ct-stock { padding-inline-end: 24px; }
 .tl-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .tl-cards a { display: block; padding: 56px 32px 32px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--ink); transition: border-color .15s ease-out; }
-.tl-cards a:hover { border-color: var(--ink); text-decoration: none; }
+.tl-cards a:hover { border-color: var(--accent); text-decoration: none; }
 .tl-cards h2 { margin: 36px 0 0; font-size: 24px; font-weight: 650; letter-spacing: -.025em; line-height: 1.2; }
 .tl-cards p { margin: 10px 0 0; color: var(--muted); font-size: 17px; line-height: 1.55; text-wrap: pretty; }
 .tl-cards svg { display: block; width: 100%; overflow: visible; }

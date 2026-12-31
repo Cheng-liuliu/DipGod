@@ -349,7 +349,7 @@ def page(key, slug, vals):
     tool = next(t for t in shell.TOOLS if t[0] == key)
     arts = {a["slug"]: a for a in bc.articles()}
     main = f"""<main id="main" lang="en" data-tool="{key}" data-day="{bc.load("screener")["as_of"]}">
-<section class="lp-hero ct-hero"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap">
+<section class="lp-hero ct-hero"><canvas class="lp-bg" aria-hidden="true"></canvas><div class="lp-wrap">
 <h1>{txt(c["h1"])}</h1>
 <p class="lp-sub">{txt(c["sub"]).replace("all-time", "all&#8209;time")}</p>
 {top}</div></section>
@@ -392,7 +392,7 @@ def index():
     path = "tools/index.html"
     cards = "".join(f'<a href="{slug}.html"><svg viewBox="0 0 320 150" aria-hidden="true">{ART[k]}</svg><h2>{esc(COPY[k]["name"])}</h2><p>{esc(COPY[k]["card"])}</p></a>' for k, slug, *_ in shell.TOOLS)
     main = f"""<main id="main" lang="en">
-<section class="lp-hero ct-hero"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap"><h1>Free stock market tools</h1><p class="lp-sub">Quick answers on oversold stocks, market falls and bull or bear markets, updated every trading day.</p></div></section>
+<section class="lp-hero ct-hero"><canvas class="lp-bg" aria-hidden="true"></canvas><div class="lp-wrap"><h1>Free stock market tools</h1><p class="lp-sub">Quick answers on oversold stocks, market falls and bull or bear markets, updated every trading day.</p></div></section>
 <section class="ct-hub"><div class="lp-wrap"><div class="tl-cards">{cards}</div></div></section>
 </main>"""
     bc.write(path, "Free Stock Market Tools", "Free tools for investors: today's oversold stocks, how far the S&P 500 is from its all-time high, and whether this is a bull or bear market.",

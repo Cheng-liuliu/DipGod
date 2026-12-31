@@ -171,6 +171,15 @@ def wall(pool, n=168):
     return out
 
 
+def board(pool, n=200):
+    """The board behind the landing page: large companies with the day's move, as many up as down where possible."""
+    rows = [s for s in sorted(pool.values(), key=lambda s: -(s.get("cap") or 0))
+            if s.get("chg") is not None and "etf" not in (s.get("g") or []) and s["t"] not in ("GOOG", "BRK-A", "FOX", "NWS")]
+    up, down = [s for s in rows if s["chg"] >= 0], [s for s in rows if s["chg"] < 0]
+    half = min(n // 2, len(up), len(down)) or n
+    return [[s["t"], round(s["chg"], 2)] for s in up[:half] + down[:half]]
+
+
 def compute(as_of):
     scr, extra, recent = load("screener"), load("extra_rows"), load("recent")["rows"]
     pool = {s["t"]: s for s in extra["rows"]} | {s["t"]: s for s in scr["stocks"]}
@@ -183,7 +192,7 @@ def compute(as_of):
     # only falls that were over within the 120 sessions drawn, so every line ends at its low
     past = sorted((p for p in spx["past"] if p["days"] <= 120), key=lambda p: p["peak"], reverse=True)[:9]
     return {
-        "as_of": as_of, "examples": shown, "mail": mail, "wall": wall(pool),
+        "as_of": as_of, "examples": shown, "mail": mail, "wall": wall(pool), "board": board(pool),
         "filer": {"name": filer["name"], "quarter": filer["quarter"],
                   "top": [{"t": p["ticker"], "w": p["weight"]} for p in filer["top"] if p.get("ticker")][:7]},
         "falls": {"now": spx["current"]["path"] if spx["current"] else [],

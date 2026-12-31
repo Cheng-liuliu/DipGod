@@ -44,7 +44,7 @@
 .lp-links :is(a, button) { position: relative; display: flex; align-items: center; gap: 5px; padding: 0 12px; border: 0; background: none; color: var(--ink-2); font: inherit; font-weight: 500; cursor: pointer; }
 .lp-links :is(a, button):hover { color: var(--ink); text-decoration: none; }
 .lp-links .i { width: 11px; height: 11px; transition: transform .2s ease-out; }
-.lp-links button::after { content: ""; position: absolute; inset: auto 12px -1px; height: 2px; background: var(--ink); opacity: 0; transition: opacity .2s ease-out; }
+.lp-links button::after { content: ""; position: absolute; inset: auto 12px -1px; height: 2px; background: var(--brand); opacity: 0; transition: opacity .2s ease-out; }
 .lp-nav.open { border-bottom-color: var(--line); }
 .lp-nav.open .lp-links button { color: var(--ink); }
 .lp-nav.open .lp-links button::after { opacity: 1; }
@@ -131,7 +131,7 @@
 /* the search box for one stock (find.js) */
 .tl-find { display: flex; position: relative; z-index: 3; gap: 8px; max-width: 520px; margin: 36px auto 0; }
 .tl-box { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--bg); }
-.tl-box:focus-within { border-color: var(--ink); }
+.tl-box:focus-within { border-color: var(--accent); }
 .tl-box .i { flex: none; color: var(--muted); }
 .tl-box input { width: 100%; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 17px; }
 .tl-find .btn { height: 48px; }
@@ -190,7 +190,7 @@
 /* a card is a title, a line and a working preview of the page it opens */
 .lp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
 .lp-card { display: flex; flex-direction: column; min-width: 0; padding: 26px 24px 24px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); transition: border-color .15s ease-out; }
-.lp-card:hover { border-color: var(--ink); text-decoration: none; }
+.lp-card:hover { border-color: var(--accent); text-decoration: none; }
 .lp-card h3 { padding-inline-end: 28px; font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
 .lp-card > p { min-height: 44px; margin: 6px 0 20px; color: var(--muted); font-size: 15px; line-height: 1.55; text-wrap: pretty; }
 .lp-more { margin: 32px 0 0; text-align: center; }
@@ -335,13 +335,16 @@
   .lp-open { margin-inline-start: 2px; padding: 0 10px; }
 }
 
-/* the moving background */
-.lp-hero, .lp-end, .lp-foot { position: relative; isolation: isolate; overflow: clip; }
+/* the moving background: the board on the home page, light behind ribbed glass on the others (site.js) */
+.lp-hero, .lp-end { position: relative; isolation: isolate; overflow: clip; }
 .lp-hero { overflow: visible; }
-.lp-wave { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; color: var(--muted); pointer-events: none; }
-.lp-hero .lp-wave { height: calc(100% + 340px); -webkit-mask: radial-gradient(ellipse 46% 40% at 50% 34%, transparent 55%, #000 100%), linear-gradient(#000 60%, transparent); -webkit-mask-composite: source-in; mask: radial-gradient(ellipse 46% 40% at 50% 34%, transparent 55%, #000 100%), linear-gradient(#000 60%, transparent); mask-composite: intersect; }
-.lp-end .lp-wave { color: #a1a1aa; -webkit-mask: radial-gradient(ellipse 40% 70% at 50% 50%, transparent 45%, #000 100%); mask: radial-gradient(ellipse 40% 70% at 50% 50%, transparent 45%, #000 100%); }
-.lp-foot .lp-wave { opacity: .6; -webkit-mask: linear-gradient(#000, transparent 70%); mask: linear-gradient(#000, transparent 70%); }
+.lp-bg { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; color: var(--ink); pointer-events: none; mask-composite: intersect; -webkit-mask-composite: source-in; }
+.lp-hero .lp-bg { height: calc(100% + 340px); -webkit-mask-image: radial-gradient(ellipse 46% 44% at 50% 30%, rgba(0, 0, 0, .25) 40%, #000 115%), linear-gradient(#000 45%, transparent 92%); mask-image: radial-gradient(ellipse 46% 44% at 50% 30%, rgba(0, 0, 0, .25) 40%, #000 115%), linear-gradient(#000 45%, transparent 92%); }
+.lp-hero .lp-bg[data-bg="board"] { -webkit-mask-image: radial-gradient(ellipse 44% 38% at 50% 32%, transparent 62%, #000 118%), linear-gradient(#000 62%, transparent); mask-image: radial-gradient(ellipse 44% 38% at 50% 32%, transparent 62%, #000 118%), linear-gradient(#000 62%, transparent); }
+.lp-end .lp-bg { color: #fff; -webkit-mask-image: radial-gradient(ellipse 36% 70% at 50% 50%, transparent 45%, #000 105%); mask-image: radial-gradient(ellipse 36% 70% at 50% 50%, transparent 45%, #000 105%); }
+/* pages of text: only the top, before the reading starts */
+body > .lp-bg { inset: auto 0 auto 0; height: 420px; opacity: .8; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+@media (max-width: 700px) { .lp-hero .lp-bg { opacity: .8; } .lp-hero .lp-bg[data-bg="board"] { opacity: .5; } body > .lp-bg { height: 260px; opacity: .6; } }
 .lp-foot { padding-bottom: 0; }
 
 /* the line of a newly chosen stock draws itself, then its signals appear */
@@ -506,7 +509,7 @@ h1 .down { color: var(--bear-fill); }
 .mac-grid.mac-grid a::after { top: 24px; inset-inline-end: 18px; }
 .mac-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
 .mac-cats a { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 4px; color: var(--ink); font-size: 15px; }
-.mac-cats a:hover { border-color: var(--ink); text-decoration: none; }
+.mac-cats a:hover { border-color: var(--accent); text-decoration: none; }
 .mac-cats b { color: var(--muted); font-weight: 500; }
 @media (max-width: 1000px) { .mac-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
