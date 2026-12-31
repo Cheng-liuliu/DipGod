@@ -10,7 +10,7 @@
     "mine.e.any", "mine.e.full", "mine.e.busy", "mine.e.max",
     "mine.h.title", "mine.h.ticker", "mine.h.cost", "mine.h.save", "mine.h.edit", "mine.h.cancel", "mine.h.del", "mine.h.total", "mine.h.nodata",
     "mine.h.empty", "mine.h.local", "mine.h.synced", "mine.h.bad", "mine.h.dup", "mine.h.max",
-    "mine.al.get", "mine.al.on", "mine.al.ask", "mine.al.ok", "mine.al.close"];
+    "mine.al.get", "mine.al.ask", "mine.al.ok", "mine.al.close"];
   var TEXT = {
     en: ["My stocks", "Watchlist", "Add a ticker or company", "No stocks yet. Search above, or press the star next to any stock.", "Saved in this browser only.", "Synced to your account.", "No current data for this ticker", "Add {t} to watchlist", "Remove {t} from watchlist",
       "Sign in", "Continue with Google", "Privacy", "Terms", "Try again",
@@ -19,7 +19,7 @@
       "No positions in this account.", "This account could not be loaded. Try again later.", "Value", "Gain", "Units", "Avg. cost",
       "Something went wrong. Please try again.", "Broker connections are full for now. Please try again later.", "The broker service is busy. Try again in a minute.", "The watchlist holds up to {n} stocks.",
       "My holdings", "Ticker", "Avg. cost, USD (optional)", "Save", "Edit", "Cancel", "Delete", "Total", "No data", "No holdings yet. Enter a ticker and the number of units above.", "Values use the latest close. Saved in this browser only.", "Values use the latest close. Synced to your account.", "Enter a ticker and a number of units above zero. The cost, if given, must also be above zero.", "{t} is already in your holdings. Change it here.", "You can enter up to {n} holdings.",
-      "Get alerts", "Alerts on", "Get an email when {t} has a new signal", "You’ll get an email when {t} has a new signal.", "Close"],
+      "Get alerts", "Get an email when {t} has a new signal", "You’ll get an email when {t} has a new signal.", "Close"],
     "zh-TW": ["我的股票", "自選股", "加入代碼或公司名", "還沒有自選股。可在上方搜尋，或點任一股票旁的星號。", "只保存在這個瀏覽器。", "已同步到你的帳號。", "這個代碼目前沒有資料", "把 {t} 加入自選股", "把 {t} 移出自選股",
       "登入", "使用 Google 登入", "隱私權政策", "服務條款", "重試",
       "登入後，自選股會在各裝置同步；出現新訊號時會寄信通知你。", "登入後，自選股會在各裝置同步。", "自選股出現新訊號時寄信給我（每個交易日最多一封）", "登出", "刪除帳號", "再按一次，刪除帳號與資料", "帳號已刪除。自選股和持倉仍保存在這個瀏覽器。",
@@ -27,7 +27,7 @@
       "這個帳戶沒有持倉。", "暫時無法載入這個帳戶，請稍後再試。", "市值", "損益", "數量", "平均成本",
       "發生錯誤，請再試一次。", "券商連接名額已滿，請稍後再試。", "券商服務忙碌中，請一分鐘後再試。", "自選股最多 {n} 檔。",
       "我的持倉", "代碼", "平均成本，美元（選填）", "儲存", "編輯", "取消", "刪除", "合計", "無資料", "還沒有持倉。請在上方填寫代碼和數量。", "市值按最新收盤價計算。只保存在這個瀏覽器。", "市值按最新收盤價計算。已同步到你的帳號。", "請填寫代碼和大於 0 的數量；成本若有填寫，也須大於 0。", "{t} 已在持倉中，請直接在這裡修改。", "持倉最多 {n} 檔。",
-      "訊號通知", "已開啟通知", "{t} 出現新訊號時寄信通知你", "{t} 出現新訊號時，會寄信通知你。", "關閉"],
+      "訊號通知", "{t} 出現新訊號時寄信通知你", "{t} 出現新訊號時，會寄信通知你。", "關閉"],
     ja: ["マイ銘柄", "ウォッチリスト", "ティッカーまたは会社名を追加", "まだ銘柄がありません。上で検索するか、銘柄の横の星を押してください。", "このブラウザにのみ保存されます。", "アカウントに同期済み。", "この銘柄の現在のデータはありません", "{t} をウォッチリストに追加", "{t} をウォッチリストから削除",
       "ログイン", "Google でログイン", "プライバシー", "利用規約", "再試行",
       "ログインすると、ウォッチリストが全端末で同期され、新しいシグナルをメールで受け取れます。", "ログインすると、ウォッチリストが全端末で同期されます。", "ウォッチリストの銘柄に新しいシグナルが出たらメールで知らせる（1 取引日に最大 1 通）", "ログアウト", "アカウントを削除", "もう一度押すとアカウントとデータを削除します", "アカウントを削除しました。ウォッチリストと保有銘柄はこのブラウザに残っています。",
@@ -35,7 +35,7 @@
       "この口座に保有銘柄はありません。", "この口座を読み込めませんでした。後でもう一度お試しください。", "評価額", "損益", "数量", "平均取得単価",
       "エラーが発生しました。もう一度お試しください。", "現在、証券口座の連携枠が埋まっています。後でもう一度お試しください。", "証券サービスが混み合っています。1 分後にお試しください。", "ウォッチリストは最大 {n} 銘柄です。",
       "保有銘柄", "ティッカー", "平均取得単価・米ドル（任意）", "保存", "編集", "キャンセル", "削除", "合計", "データなし", "まだ保有銘柄がありません。上でティッカーと数量を入力してください。", "評価額は最新の終値で計算します。このブラウザにのみ保存されます。", "評価額は最新の終値で計算します。アカウントに同期済み。", "ティッカーと 0 より大きい数量を入力してください。取得単価を入れる場合も 0 より大きい値にしてください。", "{t} はすでに登録済みです。ここで変更してください。", "保有銘柄は最大 {n} 件です。",
-      "通知を受け取る", "通知オン", "{t} の新しいシグナルをメールで受け取る", "{t} に新しいシグナルが出たらメールでお知らせします。", "閉じる"],
+      "通知を受け取る", "{t} の新しいシグナルをメールで受け取る", "{t} に新しいシグナルが出たらメールでお知らせします。", "閉じる"],
     ko: ["내 종목", "관심 종목", "티커 또는 회사명 추가", "아직 종목이 없습니다. 위에서 검색하거나 종목 옆의 별을 누르세요.", "이 브라우저에만 저장됩니다.", "계정에 동기화되었습니다.", "이 티커의 현재 데이터가 없습니다", "{t} 관심 종목에 추가", "{t} 관심 종목에서 제거",
       "로그인", "Google로 로그인", "개인정보 처리방침", "이용약관", "다시 시도",
       "로그인하면 관심 종목이 모든 기기에서 동기화되고, 새 신호가 나오면 이메일로 알려 드립니다.", "로그인하면 관심 종목이 모든 기기에서 동기화됩니다.", "관심 종목에 새 신호가 나오면 이메일로 알림 (거래일당 최대 1통)", "로그아웃", "계정 삭제", "한 번 더 누르면 계정과 데이터가 삭제됩니다", "계정이 삭제되었습니다. 관심 종목과 보유 종목은 이 브라우저에 남아 있습니다.",
@@ -43,7 +43,7 @@
       "이 계좌에 보유 종목이 없습니다.", "이 계좌를 불러올 수 없습니다. 나중에 다시 시도하세요.", "평가액", "손익", "수량", "평균 단가",
       "문제가 발생했습니다. 다시 시도하세요.", "현재 증권사 연결 한도가 찼습니다. 나중에 다시 시도하세요.", "증권사 서비스가 혼잡합니다. 1분 후 다시 시도하세요.", "관심 종목은 최대 {n}개입니다.",
       "내 보유 종목", "티커", "평균 단가, USD (선택)", "저장", "수정", "취소", "삭제", "합계", "데이터 없음", "아직 보유 종목이 없습니다. 위에 티커와 수량을 입력하세요.", "평가액은 최근 종가 기준입니다. 이 브라우저에만 저장됩니다.", "평가액은 최근 종가 기준입니다. 계정에 동기화되었습니다.", "티커와 0보다 큰 수량을 입력하세요. 단가를 입력할 경우에도 0보다 커야 합니다.", "{t}은(는) 이미 보유 종목에 있습니다. 여기에서 수정하세요.", "보유 종목은 최대 {n}개입니다.",
-      "알림 받기", "알림 켜짐", "{t}의 새 신호를 이메일로 받아 보세요", "{t}에 새 신호가 나오면 이메일로 알려 드립니다.", "닫기"],
+      "알림 받기", "{t}의 새 신호를 이메일로 받아 보세요", "{t}에 새 신호가 나오면 이메일로 알려 드립니다.", "닫기"],
     de: ["Meine Aktien", "Watchlist", "Ticker oder Firma hinzufügen", "Noch keine Aktien. Suche oben oder klicke auf den Stern neben einer Aktie.", "Nur in diesem Browser gespeichert.", "Mit deinem Konto synchronisiert.", "Keine aktuellen Daten zu diesem Ticker", "{t} zur Watchlist hinzufügen", "{t} aus der Watchlist entfernen",
       "Anmelden", "Mit Google anmelden", "Datenschutz", "Nutzungsbedingungen", "Erneut versuchen",
       "Melde dich an, um deine Watchlist auf allen Geräten zu haben und bei neuen Signalen eine E-Mail zu bekommen.", "Melde dich an, um deine Watchlist auf allen Geräten zu haben.", "E-Mail bei neuem Signal einer Aktie auf meiner Watchlist (höchstens eine pro Handelstag)", "Abmelden", "Konto löschen", "Noch einmal klicken, um Konto und Daten zu löschen", "Dein Konto wurde gelöscht. Watchlist und Bestände bleiben in diesem Browser.",
@@ -51,7 +51,7 @@
       "Keine Positionen in diesem Konto.", "Dieses Konto konnte nicht geladen werden. Versuche es später erneut.", "Wert", "Gewinn", "Stück", "Ø Einstand",
       "Etwas ist schiefgelaufen. Bitte versuche es erneut.", "Derzeit sind alle Depotverbindungen belegt. Bitte versuche es später erneut.", "Der Brokerdienst ist ausgelastet. Versuche es in einer Minute erneut.", "Die Watchlist fasst bis zu {n} Aktien.",
       "Meine Bestände", "Ticker", "Ø Einstand, USD (optional)", "Speichern", "Bearbeiten", "Abbrechen", "Löschen", "Summe", "Keine Daten", "Noch keine Bestände. Gib oben Ticker und Stückzahl ein.", "Werte zum letzten Schlusskurs. Nur in diesem Browser gespeichert.", "Werte zum letzten Schlusskurs. Mit deinem Konto synchronisiert.", "Gib einen Ticker und eine Stückzahl über null ein. Auch der Einstand muss, falls angegeben, über null liegen.", "{t} ist schon in deinen Beständen. Ändere den Eintrag hier.", "Du kannst bis zu {n} Bestände eintragen.",
-      "Signale per E-Mail", "E-Mail aktiv", "E-Mail bekommen, wenn {t} ein neues Signal hat", "Du bekommst eine E-Mail, wenn {t} ein neues Signal hat.", "Schließen"],
+      "Signale per E-Mail", "E-Mail bekommen, wenn {t} ein neues Signal hat", "Du bekommst eine E-Mail, wenn {t} ein neues Signal hat.", "Schließen"],
     fr: ["Mes actions", "Liste de suivi", "Ajouter un symbole ou une société", "Aucune action pour l'instant. Cherchez ci-dessus ou cliquez sur l'étoile à côté d'une action.", "Enregistrée dans ce navigateur uniquement.", "Synchronisée avec votre compte.", "Pas de données actuelles pour ce symbole", "Ajouter {t} à la liste", "Retirer {t} de la liste",
       "Se connecter", "Continuer avec Google", "Confidentialité", "Conditions", "Réessayer",
       "Connectez-vous pour retrouver votre liste sur tous vos appareils et recevoir un e-mail à chaque nouveau signal.", "Connectez-vous pour retrouver votre liste sur tous vos appareils.", "M'envoyer un e-mail quand une action de ma liste a un nouveau signal (un par jour de bourse au maximum)", "Se déconnecter", "Supprimer le compte", "Cliquez encore pour supprimer le compte et ses données", "Votre compte a été supprimé. La liste et les positions restent dans ce navigateur.",
@@ -59,7 +59,7 @@
       "Aucune position sur ce compte.", "Impossible de charger ce compte. Réessayez plus tard.", "Valeur", "Gain", "Quantité", "Prix moyen",
       "Une erreur s'est produite. Veuillez réessayer.", "Toutes les connexions courtier sont prises pour le moment. Réessayez plus tard.", "Le service du courtier est occupé. Réessayez dans une minute.", "La liste contient au plus {n} actions.",
       "Mes positions", "Symbole", "Prix moyen, USD (facultatif)", "Enregistrer", "Modifier", "Annuler", "Supprimer", "Total", "Pas de données", "Aucune position pour l'instant. Saisissez un symbole et une quantité ci-dessus.", "Valeurs au dernier cours de clôture. Enregistrées dans ce navigateur uniquement.", "Valeurs au dernier cours de clôture. Synchronisées avec votre compte.", "Saisissez un symbole et une quantité supérieure à zéro. Le prix moyen, s'il est indiqué, doit aussi être supérieur à zéro.", "{t} figure déjà dans vos positions. Modifiez-la ici.", "Vous pouvez saisir jusqu'à {n} positions.",
-      "Recevoir les alertes", "Alertes activées", "Recevez un e-mail à chaque nouveau signal sur {t}", "Vous recevrez un e-mail à chaque nouveau signal sur {t}.", "Fermer"],
+      "Recevoir les alertes", "Recevez un e-mail à chaque nouveau signal sur {t}", "Vous recevrez un e-mail à chaque nouveau signal sur {t}.", "Fermer"],
     nl: ["Mijn aandelen", "Volglijst", "Ticker of bedrijf toevoegen", "Nog geen aandelen. Zoek hierboven of klik op de ster naast een aandeel.", "Alleen in deze browser opgeslagen.", "Gesynchroniseerd met je account.", "Geen actuele gegevens voor deze ticker", "{t} toevoegen aan volglijst", "{t} verwijderen uit volglijst",
       "Inloggen", "Doorgaan met Google", "Privacy", "Voorwaarden", "Opnieuw proberen",
       "Log in om je volglijst op elk apparaat te hebben en een e-mail te krijgen bij een nieuw signaal.", "Log in om je volglijst op elk apparaat te hebben.", "E-mail mij als een aandeel op mijn volglijst een nieuw signaal heeft (hooguit één per handelsdag)", "Uitloggen", "Account verwijderen", "Klik nogmaals om je account en gegevens te verwijderen", "Je account is verwijderd. Je volglijst en posities staan nog in deze browser.",
@@ -67,7 +67,7 @@
       "Geen posities in deze rekening.", "Deze rekening kon niet worden geladen. Probeer het later opnieuw.", "Waarde", "Winst", "Aantal", "Gem. kostprijs",
       "Er ging iets mis. Probeer het opnieuw.", "Alle brokerkoppelingen zijn nu bezet. Probeer het later opnieuw.", "De brokerdienst is druk. Probeer het over een minuut opnieuw.", "De volglijst bevat maximaal {n} aandelen.",
       "Mijn posities", "Ticker", "Gem. kostprijs, USD (optioneel)", "Opslaan", "Bewerken", "Annuleren", "Verwijderen", "Totaal", "Geen gegevens", "Nog geen posities. Vul hierboven een ticker en aantal in.", "Waarden op basis van de laatste slotkoers. Alleen in deze browser opgeslagen.", "Waarden op basis van de laatste slotkoers. Gesynchroniseerd met je account.", "Vul een ticker en een aantal boven nul in. Ook de kostprijs moet, als je die invult, boven nul zijn.", "{t} staat al in je posities. Wijzig de positie hier.", "Je kunt maximaal {n} posities invoeren.",
-      "Meldingen krijgen", "Meldingen aan", "Krijg een e-mail bij een nieuw signaal voor {t}", "Je krijgt een e-mail bij een nieuw signaal voor {t}.", "Sluiten"],
+      "Meldingen krijgen", "Krijg een e-mail bij een nieuw signaal voor {t}", "Je krijgt een e-mail bij een nieuw signaal voor {t}.", "Sluiten"],
     es: ["Mis acciones", "Lista de seguimiento", "Añadir símbolo o empresa", "Aún no hay acciones. Busca arriba o pulsa la estrella junto a una acción.", "Guardada solo en este navegador.", "Sincronizada con tu cuenta.", "Sin datos actuales para este símbolo", "Añadir {t} a la lista", "Quitar {t} de la lista",
       "Iniciar sesión", "Continuar con Google", "Privacidad", "Términos", "Reintentar",
       "Inicia sesión para tener tu lista en todos tus dispositivos y recibir un correo cuando haya una señal nueva.", "Inicia sesión para tener tu lista en todos tus dispositivos.", "Enviarme un correo cuando una acción de mi lista tenga una señal nueva (máximo uno por día de bolsa)", "Cerrar sesión", "Eliminar cuenta", "Pulsa otra vez para eliminar la cuenta y sus datos", "Tu cuenta se eliminó. La lista y las posiciones siguen en este navegador.",
@@ -75,7 +75,7 @@
       "No hay posiciones en esta cuenta.", "No se pudo cargar esta cuenta. Inténtalo más tarde.", "Valor", "Ganancia", "Unidades", "Coste medio",
       "Algo salió mal. Inténtalo de nuevo.", "Ahora mismo no quedan conexiones de bróker. Inténtalo más tarde.", "El servicio del bróker está ocupado. Inténtalo en un minuto.", "La lista admite hasta {n} acciones.",
       "Mis posiciones", "Símbolo", "Coste medio, USD (opcional)", "Guardar", "Editar", "Cancelar", "Eliminar", "Total", "Sin datos", "Aún no hay posiciones. Escribe arriba un símbolo y las unidades.", "Valores al último cierre. Guardadas solo en este navegador.", "Valores al último cierre. Sincronizadas con tu cuenta.", "Escribe un símbolo y un número de unidades mayor que cero. El coste, si lo indicas, también debe ser mayor que cero.", "{t} ya está en tus posiciones. Cámbiala aquí.", "Puedes introducir hasta {n} posiciones.",
-      "Recibir alertas", "Alertas activas", "Recibe un correo cuando {t} tenga una señal nueva", "Recibirás un correo cuando {t} tenga una señal nueva.", "Cerrar"]
+      "Recibir alertas", "Recibe un correo cuando {t} tenga una señal nueva", "Recibirás un correo cuando {t} tenga una señal nueva.", "Cerrar"]
   };
   Object.keys(TEXT).forEach(function (l) {
     if (TEXT[l].length !== KEYS.length) throw new Error("i18n-account: " + l + " has " + TEXT[l].length + " strings, expected " + KEYS.length);

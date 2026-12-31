@@ -56,7 +56,7 @@ export function compose(env, user, tickers, sig, unsub) {
     groups.map(([h, xs, c, k]) => `${table}><tr><td colspan="3" style="padding:28px 0 12px;font-size:17px;font-weight:600">` +
       `<span style="display:inline-block;width:22px;height:22px;margin-right:8px;border-radius:50%;background:${c};color:#fff;font-size:12px;font-weight:700;line-height:22px;text-align:center">${k}</span>${escapeHtml(h)}</td></tr>` +
       xs.map(row).join("") + "</table>").join("") +
-    `<p style="margin:28px 0 0"><a href="${env.SITE_URL}/app.html#/mine" style="display:block;padding:13px 20px;border-radius:6px;background:#16171a;color:#fff;font-weight:600;text-align:center;text-decoration:none">${escapeHtml(m.open)}</a></p>` +
+    `<p style="margin:28px 0 0"><a href="${env.SITE_URL}/app.html#/mine" style="display:block;padding:13px 20px;border-radius:6px;background:#1f5bff;color:#fff;font-weight:600;text-align:center;text-decoration:none">${escapeHtml(m.open)}</a></p>` +
     `<p style="margin:24px 0 0;font-size:12px;line-height:1.6;color:${MUTED}">${escapeHtml(m.disc)}<br>${escapeHtml(m.why)} <a href="${escapeHtml(unsub)}" style="color:${MUTED}">${escapeHtml(m.unsub)}</a></p></div>`;
   return { from: env.MAIL_FROM, to: [user.email], reply_to: env.MAIL_REPLY_TO, subject, text, html,
     headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } };
