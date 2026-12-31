@@ -1343,7 +1343,8 @@
       }
     });
     document.title = t("nav." + r) + " · DipGod";
-    $("#pageTitle").textContent = t($("#view-" + r).dataset.title);
+    // phones show the short name while the sign-in button takes part of the bar
+    $("#pageTitle").innerHTML = '<span class="tt-long">' + esc(t($("#view-" + r).dataset.title)) + '</span><span class="tt-short">' + esc(t("nav." + r)) + "</span>";
     if (moved) { window.scrollTo(0, 0); document.querySelector(".shell-main").scrollTop = 0; }
     need(PAGE_FILES[r] || [], (ok) => { if (ok && curRoute === r) fillRoute(r); });
   }

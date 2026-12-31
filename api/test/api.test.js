@@ -72,6 +72,10 @@ test("sign-in creates one user, keeps only a hash of the session", async () => {
   const cookie = cookieOf(res, "dg_session");
   assert.equal((await json(req("GET", "/me", { cookie }))).user.email, "a@example.com");
   assert.ok(!JSON.stringify(env.DB.raw.prepare("SELECT * FROM sessions").all()).includes(cookie.split("=")[1]));
+  const fresh = async () => (await json(req("GET", "/me", { cookie }))).user.fresh;
+  assert.equal(await fresh(), true);
+  env.DB.raw.exec("UPDATE users SET created_at = created_at - 3600");
+  assert.equal(await fresh(), false);
   await signIn("g1", "new@example.com");
   assert.deepEqual(env.DB.raw.prepare("SELECT email FROM users").all().map((x) => x.email), ["new@example.com"]);
 });

@@ -71,7 +71,7 @@ async function holdings(env, id) {
 
 async function me(env, u) {
   const out = { features: features(env), user: null };
-  if (u) out.user = { id: u.id, email: u.email, lang: u.lang_set ? u.lang : null, up: u.up_color, alerts: !!u.alerts, broker: !!u.broker_key, watchlist: await watchlist(env, u.id), holdings: await holdings(env, u.id) };
+  if (u) out.user = { id: u.id, email: u.email, lang: u.lang_set ? u.lang : null, up: u.up_color, alerts: !!u.alerts, fresh: u.created_at > now() - 600, broker: !!u.broker_key, watchlist: await watchlist(env, u.id), holdings: await holdings(env, u.id) };
   return out;
 }
 

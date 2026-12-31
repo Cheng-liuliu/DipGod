@@ -26,6 +26,11 @@
   view();
   if (app) window.addEventListener("hashchange", view);
 
+  /* what account.js counts: stars, alert and sign-in clicks, finished sign-ins; no stock names */
+  var send = function (e) { gtag("event", e[0], e[1]); };
+  (window.DIPGOD_EVENTS || []).forEach(send);
+  window.DIPGOD_EVENTS = { push: send };
+
   var s = document.createElement("script");
   s.async = true;
   s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
