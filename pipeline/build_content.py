@@ -1449,6 +1449,13 @@ def features_index():
     return path
 
 
+def side_card(route):
+    """Follows the reader beside an article; on narrow screens it sits under the contents."""
+    ico = next(i for r, _, i, _ in shell.FEATURES if r == route)
+    return (f'<aside class="ct-side"><div>{shell.icon(ico)}<b>{esc(COPY[route]["end"])}</b><small>{shell.W["d." + route]}</small>'
+            f'<a class="btn btn-primary" href="../app.html#/{route}">{esc(COPY[route]["cta"])}</a></div></aside>')
+
+
 def article_page(a, vals, arts):
     path = f'learn/{a["slug"]}.html'
     refs = "".join(f'<li id="ref-{k + 1}">{esc(who)}. <a href="{esc(url)}" rel="noopener" target="_blank">{esc(title)}</a>. {esc(where)}.</li>'
@@ -1459,13 +1466,14 @@ def article_page(a, vals, arts):
     first = a["features"][0]                              # the feature the article is about
     d = dt.date.fromisoformat(a["updated"])
     main = f"""<main id="main" lang="en">
-<article class="ct-article">
+<article class="ct-article ct-read">
 {trail(("Learn", "index.html"), (a["topic"], "index.html"))}
 <h1>{esc(a["title"])}</h1>
 <p class="ct-by"><a href="../about.html">DipGod</a> · <time datetime="{a["updated"]}">{d:%B} {d.day}, {d.year}</time> · {minutes(a)} min read</p>
 {cover(a)}
 <div class="ct-body">{markdown(lead, vals, a["cited"])}
 <nav class="ct-toc" aria-label="Contents"><ul>{toc}</ul></nav>
+{side_card(first)}
 {markdown(rest, vals, a["cited"])}
 <p class="ct-go"><a class="btn btn-primary btn-lg" href="../app.html#/{first}">{esc(COPY[first]["cta"])}</a></p>
 <h2 id="sources">Sources</h2><ol class="ct-refs">{refs}</ol></div>
