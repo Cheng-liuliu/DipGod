@@ -183,7 +183,6 @@ def footer(root=""):
     social = "".join(f'<a href="{url}" target="_blank" rel="me noopener" aria-label="{name} {handle}">{icon(ico)}</a>' for ico, name, handle, url in SOCIAL)
     badges = "".join(f"<li{'' if i else ' class=' + chr(34) + 'on' + chr(34)}>{b}</li>" for i, b in enumerate(BADGES))
     return f"""<footer class="lp-foot">
-  <canvas class="lp-wave" aria-hidden="true"></canvas>
   <div class="lp-wrap">
     <div class="lp-cols">
       <div class="lp-about"><a class="lp-brand" href="{root}index.html">{MARK}<b>DipGod</b></a><p data-l="f.about">{W["f.about"]}</p><div class="lp-social">{social}</div><ul class="lp-badges">{badges}</ul></div>

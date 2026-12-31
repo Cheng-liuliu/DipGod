@@ -29,7 +29,8 @@
   --cold: #0b62c4;  --cold-fill: #168eff;  --cold-bg: #dcecff;
   --warn: #b86a00;
   --alt: #8b5cf6;         /* second series, plain bars */
-  --accent: #0b6fd3;      /* links and focus only */
+  /* the brand blue: main buttons, then links, focus and whatever is selected, then the tint behind it */
+  --brand: #1f5bff;  --on-brand: #fff;  --accent: #1a4fe0;  --accent-bg: #e9efff;
   --hit: #f8f3e6;
   /* the same scale in five steps, cold to hot */
   --z0: #0b62c4; --z1: #3f8fdc; --z2: #7d7d86; --z3: #c97a00; --z4: #d93a00;
@@ -57,7 +58,7 @@ html[data-theme="dark"] {
   --cold: #5aa9ff;  --cold-fill: #3d9dff;  --cold-bg: #0e2a49;
   --warn: #f5a524;
   --alt: #a78bfa;
-  --accent: #5aa9ff;
+  --brand: #6d97ff;  --on-brand: #0b0b0b;  --accent: #8aabff;  --accent-bg: #16244d;
   --hit: #26221a;
   --z0: #3d9dff; --z1: #8cc4ff; --z2: #a5a5ac; --z3: #f5a524; --z4: #ff5a1f;
 }
@@ -92,7 +93,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 .chip, .seg-tabs.mini button { height: 30px; }
 .chip:hover, .range-btn:hover, .seg-tabs button:hover:hover { color: var(--ink); }
-.chip.active, .range-btn.active, .seg-tabs button.active.active { color: var(--ink); background: var(--active); }
+.chip.active, .range-btn.active, .seg-tabs button.active.active { color: var(--accent); background: var(--accent-bg); }
 .ghost-btn, .link-btn {
   padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer;
 }
@@ -407,7 +408,7 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .calc label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
 .money { display: flex; align-items: center; width: 150px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; }
 .money::before { content: "$"; margin-inline-end: 4px; }
-.money:focus-within { border-color: var(--ink); }
+.money:focus-within { border-color: var(--accent); }
 .money input { width: 100%; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; }
 .cmp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
 .cmp-chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 4px 0 10px; border: 1px solid var(--line); border-radius: 3px; font-size: 14px; }
@@ -427,7 +428,7 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .pg-go { display: flex; align-items: center; gap: 2px; margin-inline-start: auto; }
 .pg-go button { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 6px; border: 0; border-radius: 3px; background: none; color: var(--ink-2); font: inherit; font-weight: 500; cursor: pointer; }
 .pg-go button:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
-.pg-go button.active { background: var(--active); color: var(--ink); }
+.pg-go button.active { background: var(--accent-bg); color: var(--accent); }
 .pg-go button:disabled { opacity: .3; cursor: default; }
 .pg-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pg-gap { width: 22px; text-align: center; }
@@ -490,7 +491,7 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .mk-menu label { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 14px; font-size: 14px; white-space: nowrap; cursor: pointer; }
 .mk-menu label:hover { background: var(--hover); }
 .mk-menu label:has(:disabled) { color: var(--muted); cursor: default; }
-.mk-menu input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); }
+.mk-menu input { width: 16px; height: 16px; margin: 0; accent-color: var(--brand); }
 .sheet-tools .btn { flex: none; height: 32px; padding-block: 0; }
 
 /* the share picture and where to send it; styled here, built by share.js */
@@ -564,7 +565,7 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .scr-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 12px; }
 .scr-left { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 12px 24px; min-width: 0; }
 .scr-q { display: flex; flex: 0 1 240px; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; }
-.scr-q:focus-within { border-color: var(--ink); }
+.scr-q:focus-within { border-color: var(--accent); }
 .scr-q svg { flex: none; width: 13px; height: 13px; fill: none; stroke: var(--muted); stroke-width: 1.6; }
 .scr-q input { width: 100%; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; }
 .scr-q input::-webkit-search-cancel-button { display: none; }

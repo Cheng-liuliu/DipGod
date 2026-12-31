@@ -1401,7 +1401,7 @@ def article_cards(arts, h="h3"):
 
 
 def end(route, words):
-    return (f'<section class="lp-end"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap"><h2>{esc(words)}</h2>'
+    return (f'<section class="lp-end"><canvas class="lp-bg" aria-hidden="true"></canvas><div class="lp-wrap"><h2>{esc(words)}</h2>'
             f'<a class="btn btn-lg" href="../app.html#/{route}">Try it free</a></div></section>')
 
 
@@ -1418,7 +1418,7 @@ def feature_page(route, slug, vals, arts):
     others = [r for g in shell.GROUPS for r, _, _, gg in shell.FEATURES if gg == g and r in c["next"]]
     odd = len(c.get("more", ())) % 2
     main = f"""<main id="main" lang="en">
-<section class="lp-hero ct-hero"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap">
+<section class="lp-hero ct-hero"><canvas class="lp-bg" aria-hidden="true"></canvas><div class="lp-wrap">
 <h1>{txt(c["h1"])}</h1>
 <p class="lp-sub">{txt(c["sub"])}</p>
 <div class="lp-cta"><a class="btn btn-primary btn-lg" href="../app.html#/{route}">{esc(c["cta"])}</a></div>
@@ -1440,7 +1440,7 @@ def feature_page(route, slug, vals, arts):
 def features_index():
     parts = "".join(f'<h2 data-l="n.g.{g}">{shell.W["n.g." + g]}</h2>' + feature_cards([r for r, _, _, gg in shell.FEATURES if gg == g]) for g in shell.GROUPS)
     main = f"""<main id="main">
-<section class="lp-hero ct-hero"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap"><h1 data-l="n.h">{shell.W["n.h"]}</h1><p class="lp-sub" data-l="n.p">{shell.W["n.p"]}</p></div></section>
+<section class="lp-hero ct-hero"><canvas class="lp-bg" aria-hidden="true"></canvas><div class="lp-wrap"><h1 data-l="n.h">{shell.W["n.h"]}</h1><p class="lp-sub" data-l="n.p">{shell.W["n.p"]}</p></div></section>
 <section class="ct-hub"><div class="lp-wrap">{parts}</div></section>
 </main>"""
     path = "features/index.html"
@@ -1465,7 +1465,8 @@ def article_page(a, vals, arts):
     by = {x["slug"]: x for x in arts}
     first = a["features"][0]                              # the feature the article is about
     d = dt.date.fromisoformat(a["updated"])
-    main = f"""<main id="main" lang="en">
+    main = f"""<canvas class="lp-bg" aria-hidden="true"></canvas>
+<main id="main" lang="en">
 <article class="ct-article ct-read">
 {trail(("Learn", "index.html"), (a["topic"], "index.html"))}
 <h1>{esc(a["title"])}</h1>
@@ -1498,7 +1499,7 @@ def article_page(a, vals, arts):
 def learn_index(arts):
     path = "learn/index.html"
     main = f"""<main id="main" lang="en">
-<section class="lp-hero ct-hero"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap"><h1>Learn how markets move</h1><p class="lp-sub">Clear guides to the questions investors ask, with real stocks and real numbers.</p></div></section>
+<section class="lp-hero ct-hero"><canvas class="lp-bg" aria-hidden="true"></canvas><div class="lp-wrap"><h1>Learn how markets move</h1><p class="lp-sub">Clear guides to the questions investors ask, with real stocks and real numbers.</p></div></section>
 <section class="ct-hub"><div class="lp-wrap">{article_cards(arts, "h2")}</div></section>
 </main>"""
     write(path, "Learn: how the stock market works", "Plain answers on buying the dip, the VIX, yield curves, corrections, 13F filings, insider buying, chart patterns and more.",
