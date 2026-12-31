@@ -587,11 +587,8 @@
     });
 
     /* insider trades: a dot on the line for each day, and a see-through tag with the title of each person who
-       traded. Buys hang under the line and sales stand over it; tags of nearby days may cover each other */
-    const people = [], TAG = 17, taken = (opts.markers || []).filter((mk) => mk.d >= firstD).map((mk) => {   // [left, right, top, bottom] of the B and S marks
-      const i = at(mk.d), y = Y(pts[i][1]), k = mk.type === "buy" ? 1 : -1;
-      return [X(i) - 11, X(i) + 11, Math.min(y, y + k * 30), Math.max(y, y + k * 30)];
-    });
+       traded. Buys hang under the line and sales stand over it; tags may cover each other */
+    const people = [], TAG = 17;
     [1, -1].forEach((side) => {
       const days = {};
       (opts.insiders || []).filter((r) => r[3] === side && r[0] >= firstD).sort((a, b) => b[4] - a[4]).forEach((r) => {
@@ -605,13 +602,9 @@
           const text = t("role." + rows[0][2]), w = textW(text, 10.5) + 6;
           return { side: side, i: +i, rows: rows, text: text, w: w, at: X(i), x: Math.max(m.l + w / 2, Math.min(W - m.r - w / 2, X(i))) };
         });
-        // clear of a B or S mark, and people of one day stand in a pile, the largest trade next to the line
-        const wide = Math.max(...tags.map((g) => g.w)) / 2, base = side > 0 ? y + 9 : y - 9 - TAG;
-        const hit = taken.find((o) => o[0] < tags[0].x + wide && o[1] > tags[0].x - wide && o[2] < base + TAG && o[3] > base);
-        const from = Math.max(m.t + 1, Math.min(m.t + ph - TAG - 1, hit ? (side > 0 ? hit[3] + 1 : hit[2] - TAG - 1) : base));
-        const step = Math.min(TAG + 1, (side > 0 ? m.t + ph - TAG - 1 - from : from - m.t - 1) / Math.max(1, tags.length - 1));
-        tags.forEach((g, n) => { g.tip = from + side * n * step; });
-        people.push(...tags.reverse());      // the one next to the line is drawn last, on top
+        // always right at its point, whatever else is there; only the edge of the chart holds it back
+        tags.forEach((g) => { g.tip = Math.max(1, Math.min(m.t + ph - TAG - 1, side > 0 ? y + 9 : y - 9 - TAG)); });
+        people.push(...tags.reverse());      // the largest trade of the day is drawn last, on top
       });
     });
     s += `<g id="people">`;
@@ -628,9 +621,9 @@
       g.rows.forEach((r) => { const p = by[r[1]] = by[r[1]] || [r[1], r[2], 0, 0]; p[2] += r[4]; p[3] += r[5]; });
       const all = Object.values(by).sort((p, q) => q[2] - p[2]), cells = (tag, xs) => "<tr>" + xs.map((x) => `<${tag}>${x}</${tag}>`).join("") + "</tr>";
       return `<b>${shortDay(a)}</b> · <b class="${g.side > 0 ? "up" : "down"}">${esc(t(g.side > 0 ? "scr.sig.low" : "scr.sig.over"))}</b>` +
-        "<table>" + cells("th", ["ins.shares", "scr.col.price", "ins.value"].map((k) => esc(t(k)))) + all.slice(0, 3).map((p) =>
+        "<table>" + cells("th", ["ins.shares", "scr.col.price", "ins.value"].map((k) => esc(t(k)))) + all.slice(0, 5).map((p) =>
           `<tr><td colspan="3">${esc(p[0])} · ${esc(t("role." + p[1]))}</td></tr>` + cells("td", [nf(p[3], 0), "$" + nf(p[2] / p[3], 2), window.DIPGOD_COMPANY.cash(p[2])])).join("") +
-        "</table>" + (all.length > 3 ? "+" + (all.length - 3) : "");
+        "</table>" + (all.length > 5 ? "+" + (all.length - 5) : "");
     };
 
     // buys sit below the price and sells above it, so a marker never hides the line
@@ -803,10 +796,9 @@
       const dt = fullDay(pts[i][0]), dw = textW(dt, 11.5) + 14, dx = Math.max(m.l, Math.min(W - m.r - dw, x - dw / 2));
       ht.innerHTML = `<rect x="${dx.toFixed(1)}" y="${H - 22}" width="${dw.toFixed(1)}" height="19" rx="3" fill="${C.ink}"/>` +
         `<text x="${(dx + dw / 2).toFixed(1)}" y="${H - 8.6}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${C.halo}">${dt}</text>`;
-      if (!who && Math.abs(my - y) < 14) {          // on the line itself: everyone who traded that day
-        n = people.findLastIndex((g) => g.i === i);
-        if (n >= 0) who = Object.assign({}, people[n], { rows: people.filter((g) => g.i === i && g.side === people[n].side).flatMap((g) => g.rows) });
-      }
+      if (!who && Math.abs(my - y) < 14) { n = people.findLastIndex((g) => g.i === i); who = people[n]; }      // on the line itself
+      // tags of one day lie on top of each other, so the box lists everyone in the pile
+      if (who) who = Object.assign({}, who, { rows: people.filter((g) => g.i === who.i && g.side === who.side).reverse().flatMap((g) => g.rows) });
       raise(who ? n : -1);
       if (who) {
         tip.innerHTML = traders(who);
