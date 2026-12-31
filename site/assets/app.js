@@ -1099,7 +1099,7 @@
   }
 
   function renderSheet(ind) {
-    $("#sheetStar").innerHTML = "";
+    $("#sheetStar").innerHTML = ""; window.DIPGOD_ACCOUNT.onSheet();
     $("#btnFull").style.display = "";
     $("#sheetLogo").innerHTML = coin(ind.id, true);
     $("#sheetTitle").textContent = indName(ind);
@@ -2002,7 +2002,7 @@
     state.stock = null;
     showSheet("g=" + m.id);
     $("#btnFull").style.display = "none";
-    $("#sheetStar").innerHTML = "";
+    $("#sheetStar").innerHTML = ""; window.DIPGOD_ACCOUNT.onSheet();
     $("#sheetLogo").innerHTML = flags(m, isFx, true);
     $("#sheetTitle").textContent = title;
     $("#sheetMeta").innerHTML = "<span>" + esc(m.symbol) + "</span>" +
@@ -2563,6 +2563,7 @@
     showSheet("s=" + encodeURIComponent(s.t));
     $("#btnFull").style.display = "none";
     $("#sheetStar").innerHTML = window.DIPGOD_ACCOUNT.star(s.t);
+    window.DIPGOD_ACCOUNT.onSheet();
     $("#sheetLogo").innerHTML = logo(s.t, true);
     $("#sheetTitle").textContent = s.t + " · " + s.n;
     $("#sheetMeta").innerHTML = "<span>" + esc(sectorName(s.s)) + "</span>" + freshDay(SCR.as_of, true);
