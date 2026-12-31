@@ -351,7 +351,10 @@
 }
 @keyframes lp-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes lp-pop { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 360px) { .lp-open::after { display: none; } }
+@media (max-width: 360px) {
+  .lp-open::after { display: none; }
+  .lp-nav .lp-brand b:is(:lang(de), :lang(fr), :lang(nl), :lang(ja)) { display: none; }      /* longer words on the button */
+}
 
 /* the running line of past signals: one thin black strip in both themes, at the top of every page */
 .tape { position: relative; display: flex; overflow: hidden; height: 36px; background: #0b0b0b; font-size: 14px; }

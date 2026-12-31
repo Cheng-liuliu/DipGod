@@ -1402,7 +1402,7 @@ def article_cards(arts, h="h3"):
 
 def end(route, words):
     return (f'<section class="lp-end"><canvas class="lp-wave" aria-hidden="true"></canvas><div class="lp-wrap"><h2>{esc(words)}</h2>'
-            f'<a class="btn btn-lg" href="../app.html#/{route}">Open DipGod</a></div></section>')
+            f'<a class="btn btn-lg" href="../app.html#/{route}">Try it free</a></div></section>')
 
 
 def feature_page(route, slug, vals, arts):

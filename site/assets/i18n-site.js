@@ -5,7 +5,7 @@
   var L = {
     en: `Sign in
 Account
-Open DipGod
+See signals
 See the latest signals
 Home
 FAQ
@@ -66,7 +66,7 @@ Every market crash since 1928
 All indicators`,
     "zh-TW": `登入
 個人中心
-開啟 DipGod
+查看訊號
 查看最新訊號
 首頁
 常見問題
@@ -127,7 +127,7 @@ DipGod 免費，不註冊也能用。用 Google 登入後，自選股會在所�
 所有指標`,
     ja: `ログイン
 マイページ
-DipGod を開く
+シグナルを見る
 最新のシグナルを見る
 ホーム
 よくある質問
@@ -188,7 +188,7 @@ CEO が自社株を買ったとき
 すべての指標`,
     ko: `로그인
 마이페이지
-DipGod 열기
+신호 보기
 최신 신호 보기
 홈
 자주 묻는 질문
@@ -249,7 +249,7 @@ CEO가 자사주를 살 때
 모든 지표`,
     de: `Anmelden
 Mein Konto
-DipGod öffnen
+Signale ansehen
 Aktuelle Signale ansehen
 Startseite
 Häufige Fragen
@@ -310,7 +310,7 @@ Jeder Börsencrash seit 1928
 Alle Indikatoren`,
     fr: `Se connecter
 Mon compte
-Ouvrir DipGod
+Voir les signaux
 Voir les derniers signaux
 Accueil
 Questions fréquentes
@@ -371,7 +371,7 @@ Chaque krach depuis 1928
 Tous les indicateurs`,
     nl: `Inloggen
 Mijn account
-Open DipGod
+Bekijk signalen
 Bekijk de nieuwste signalen
 Home
 Veelgestelde vragen
@@ -432,7 +432,7 @@ Elke beurskrach sinds 1928
 Alle indicatoren`,
     es: `Iniciar sesión
 Mi cuenta
-Abrir DipGod
+Ver señales
 Ver las últimas señales
 Inicio
 Preguntas frecuentes
