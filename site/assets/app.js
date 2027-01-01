@@ -1303,7 +1303,7 @@
   const ETF_CAT_ZH = (window.DIPGOD_EXTRA && window.DIPGOD_EXTRA.categories) || {};
   const SECTOR_NAMES = window.DIPGOD_SECTOR_NAMES || {};
   const sectorName = (n) => (SECTOR_NAMES[loc] || {})[n] ||
-    (loc === "zh-TW" ? ETF_CAT_ZH[n] || (n === "Reddit" ? "Reddit 熱議" : n) : n);
+    (n === "Reddit" ? "Reddit 100" : loc === "zh-TW" && ETF_CAT_ZH[n] || n);
   const MARKET_ZH = {
     us: "美國", jp: "日本", de: "德國", gb: "英國", fr: "法國", cn: "中國內地",
     hk: "中國香港", kr: "韓國", in: "印度", au: "澳大利亞", br: "巴西", ca: "加拿大"
@@ -2173,19 +2173,32 @@
   /* The lists read each ticker's latest signal from here and nowhere else; it is the
      newest marker on that ticker's chart, see pipeline/recent_signals.py. */
   const RECENT = window.DIPGOD_RECENT || null;
-  const SIG_WINDOWS = [["today", 1], ["week", 5], ["month", 21]];
-  const lastSignal = (s) => {
-    const r = RECENT && RECENT.rows[s.t];
+  const SIG_WINDOWS = [["today", 1], ["week", 5], ["month", 21], ["all", 0]];
+  /* signals older than the month are a file of their own, fetched the first time "All" is picked */
+  let allSignals = null, allAsked = false;
+  function loadAllSignals() {
+    if (allAsked) return;
+    allAsked = true;
+    fetch("data/last_signals.json" + VERSION).then((r) => { if (!r.ok) throw r; return r.json(); }).then((r) => {
+      allSignals = {};
+      Object.entries(r.rows).forEach(([tk, x]) => { if (x) allSignals[tk] = [x[0], x[1], x[1] === "buy" ? "low" : "over", x[2]]; });
+    }).catch(() => { allAsked = false; scrWin = "month"; }).then(renderScreener);
+  }
+  // old: whenever it was, else only within the month
+  const lastSignal = (s, old) => {
+    const r = RECENT && RECENT.rows[s.t] || old && allSignals && allSignals[s.t];
     return r ? { d: r[0], side: r[1], kind: r[2], px: r[3], since: r[3] ? (s.px / r[3] - 1) * 100 : null } : null;
   };
   const signalIn = (s, tab, n) => {
-    const g = lastSignal(s);
-    return g && (tab === "all" || g.side === tab) && g.d >= RECENT.days[Math.max(0, RECENT.days.length - n)] ? g : null;
+    const g = lastSignal(s, !n);
+    return g && (tab === "all" || g.side === tab) && (!n || g.d >= RECENT.days[Math.max(0, RECENT.days.length - n)]) ? g : null;
   };
   const bySignal = (a, b) => (b.sig ? b.sig.d : "").localeCompare(a.sig ? a.sig.d : "") || (b.s.cap || 0) - (a.s.cap || 0);
   const shortDay = (d) => {
     try { return new Intl.DateTimeFormat(loc, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(d + "T00:00:00Z")); } catch (e) { return d.slice(5); }
   };
+  // a day before the month the lists cover needs its year
+  const sigDay = (d) => (RECENT && d < RECENT.days[0] && d.slice(0, 4) !== RECENT.as_of.slice(0, 4) ? fullDay(d) : shortDay(d));
   const SCR_KEY = "dipgod.screener";
   /* how far back to look is kept in this browser */
   let scrWin = "month";
@@ -2209,7 +2222,7 @@
   const SCR_GROUPS = [["all", "scr.grp.all"], ["sp500", "scr.grp.sp500"], ["ndx", "scr.grp.ndx"],
                       ["r1000", "scr.grp.r1000"], ["r2000", "scr.grp.r2000"],
                       ["etf", "scr.grp.etf"], ["reddit", "scr.grp.reddit"]];
-  const GRP_BADGE = { sp500: "S&P", ndx: "NDX", etf: "ETF", reddit: "Reddit" };
+  const GRP_BADGE = { sp500: "S&P", ndx: "NDX", etf: "ETF", reddit: "Reddit 100" };
 
   function renderScrGroups() {
     const box = $("#scr-groups");
@@ -2301,17 +2314,22 @@
   };
 
   /* the badge, with its date underneath where there is no room for a date column */
-  const sigCell = (g) => (g ? sigBadge(g.kind) + '<small class="sig-d">' + shortDay(g.d) + "</small>" : '<span class="muted">—</span>');
+  const sigCell = (g) => (g ? sigBadge(g.kind) + '<small class="sig-d">' + sigDay(g.d) + "</small>" : '<span class="muted">—</span>');
 
   function paintScreener() {
     if (!SCR) return;
     const days = SIG_WINDOWS.find((w) => w[0] === scrWin)[1];
+    if (!days && !allSignals) {
+      loadAllSignals();
+      $("#scr-table").innerHTML = '<p class="note">' + t("modal.loading") + "</p>";
+      return;
+    }
     const rows = [];
     const looking = !!state.scrQ;
     SCR_ROWS.forEach((s) => {
       if (!scrMatch(s)) return;
       // a search is a lookup, so it also returns names without a signal
-      const sig = looking ? lastSignal(s) : signalIn(s, scrTab, days);
+      const sig = looking ? lastSignal(s, !days) : signalIn(s, scrTab, days);
       if (looking || sig) rows.push({ s: s, sig: sig });
     });
     rows.sort(bySignal);
@@ -2345,7 +2363,7 @@
         return '<tr tabindex="0" data-t="' + s.t + '">' +
           '<td><span class="starred">' + window.DIPGOD_ACCOUNT.star(s.t) + stockCell(s) + "</span></td>" +
           "<td>" + sigCell(r.sig) + "</td>" +
-          '<td class="c-m muted">' + (r.sig ? shortDay(r.sig.d) : "") + "</td>" +
+          '<td class="c-m muted">' + (r.sig ? sigDay(r.sig.d) : "") + "</td>" +
           '<td class="c-m">' + nf(s.px, 2) + "</td>" +
           '<td class="' + clsOf(r.sig && r.sig.since) + '">' + (r.sig ? pctS(r.sig.since, 1) : "—") + "</td>" +
           '<td class="' + clsOf(s.chg) + '">' + pctS(s.chg, 2) + "</td>" +
