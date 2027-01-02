@@ -160,6 +160,7 @@
 .plot { min-width: 0; touch-action: pan-y; }
 .plot svg { display: block; overflow: visible; }
 .plot .ln { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.plot .ln.thin { stroke-width: 1.5; }
 .plot .rule { stroke: var(--border-strong); stroke-dasharray: 1 4; }
 .plot text { font-size: 12px; fill: var(--muted); }
 .plot .tg { font-weight: 600; fill: var(--bg); }

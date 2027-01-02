@@ -54,7 +54,9 @@
     var ms = o.d.map(function (x) { return Date.parse(x + "T00:00:00Z"); }), t0 = ms[0], t1 = ms[n - 1];
     var X = function (k) { return (ms[k] - t0) / (t1 - t0) * (W - R); }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
     var path = function (v) { var on = false; return v.map(function (y, k) { if (y == null) { on = false; return ""; } var s = (on ? "L" : "M") + X(k).toFixed(1) + "," + Y(y).toFixed(1); on = true; return s; }).join(""); };
-    var d = path(o.v), f = o.fmt || function (v) { return v.toFixed(0); }, box = { d: d, Y: Y, x0: 0, x1: W - R, top: T, bottom: H - B, loc: lang, fmt: num };
+    // a stock's line goes without its burrs, as on its own chart; the figures stay real
+    var dv = o.marks ? Z.soften(o.v, n / (W - R)) : o.v;
+    var d = o.marks ? Z.curve(dv.map(function (v, k) { return [X(k), Y(v)]; }), 0, n - 1) : path(o.v), f = o.fmt || function (v) { return v.toFixed(0); }, box = { d: d, Y: Y, x0: 0, x1: W - R, top: T, bottom: H - B, loc: lang, fmt: num };
     var zp = Z.paint(zs, box), last = o.v[n - 1], z = Z.hit(zs, last), ink = z ? "var(--" + z.tone + ")" : o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + ")" : "var(--plot)";
     var stroke = o.tone ? "var(--" + (o.tone === "up" ? "bull" : "bear") + "-fill)" : "var(--plot)";
     var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(o.name) + '">' + zp.under;
@@ -85,8 +87,8 @@
       s += '<linearGradient id="' + fd + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + stroke + '" stop-opacity=".24"/><stop offset="1" stop-color="' + stroke + '" stop-opacity="0"/></linearGradient>' +
         '<path d="' + d + "L" + (W - R) + "," + (H - B) + "L0," + (H - B) + 'Z" fill="url(#' + fd + ')"/>';
     }
-    s += '<path class="ln" pathLength="1" d="' + d + '" stroke="' + stroke + '"/>' + zp.over + Z.labels(zs, box);
-    if ((o.marks || []).length) s += Z.pins(o.marks.map(function (m) { return { x: X(m[0]), y: Y(o.v[m[0]]), side: m[1] }; }), box);
+    s += '<path class="ln' + (o.marks ? " thin" : "") + '" pathLength="1" d="' + d + '" stroke="' + stroke + '"/>' + zp.over + Z.labels(zs, box);
+    if ((o.marks || []).length) s += Z.pins(o.marks.map(function (m) { return { x: X(m[0]), y: Y(dv[m[0]]), side: m[1] }; }), box);
     s += '<circle cx="' + (W - R) + '" cy="' + Y(last).toFixed(1) + '" r="4" fill="' + ink + '"/>' + tag(Y(last), f(last), ink) + '<g class="hv"></g></svg>';
     host.innerHTML = s;
     function tag(y, txt, c) {
@@ -97,7 +99,7 @@
       var px = e.clientX - host.getBoundingClientRect().left, want = t0 + px / (W - R) * (t1 - t0), a = 0, b = n - 1;
       if (px > W - R) { g.innerHTML = ""; return; }
       while (a < b) { var mid = (a + b) >> 1; if (ms[mid] < want) a = mid + 1; else b = mid; }
-      var y = Y(o.v[a]), q = Z.hit(zs, o.v[a]), c = q ? "var(--" + q.tone + ")" : "var(--plot)", dx = Math.max(38, Math.min(W - R - 38, X(a)));
+      var y = Y(dv[a]), q = Z.hit(zs, o.v[a]), c = q ? "var(--" + q.tone + ")" : "var(--plot)", dx = Math.max(38, Math.min(W - R - 38, X(a)));
       g.innerHTML = '<line x1="' + X(a) + '" x2="' + X(a) + '" y1="' + T + '" y2="' + (H - B) + '"/><circle cx="' + X(a) + '" cy="' + y + '" r="4" fill="' + c + '"/>' + tag(y, f(o.v[a]), c) +
         '<rect x="' + (dx - 38) + '" y="' + (H - 19) + '" width="76" height="19" rx="2" fill="var(--plot)"/><text class="tg" x="' + dx + '" y="' + (H - 5) + '" text-anchor="middle">' + o.d[a] + "</text>";
     };
