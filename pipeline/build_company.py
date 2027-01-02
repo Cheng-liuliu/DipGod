@@ -8,6 +8,7 @@ co/{T}.js      {"cur", "a": [[end, revenue, profit, free cash flow]], "q": [[end
                 "m": [[traded, name, role, 1 buy | -1 sale, value, shares]], older trades than those in "i", a day's added up,
                 "b": [[month, bought, buys, sold, sales, sold as planned, such sales]], the last twelve months,
                 "v": {"pe": [low, median, high], "ps": ...} over five years, see valuation.py,
+                "r": [share of companies with a lower net margin, with a loss, with slower growth, with shrinking revenue], in %,
                 "x": 1 for a preferred share or a note}
 fund.js        {ticker: [profit of the last four quarters in millions of dollars, net margin %, revenue growth %]},
                the signals page filters by these
@@ -16,6 +17,7 @@ Usage: python3 pipeline/build_company.py   (after build_screener, fetch_insiders
 """
 from __future__ import annotations
 
+import bisect
 import datetime as dt
 import glob
 import json
@@ -221,6 +223,11 @@ def figures(d, as_of):
     return out if any(x is not None for x in out) else None
 
 
+def below(x, rows):
+    """How many of the sorted rows are lower than x, in %."""
+    return round(bisect.bisect_left(rows, x) / len(rows) * 100)
+
+
 def by_month(rows, as_of):
     """Money bought and sold in each of the last twelve months, by day of trade; [] when fewer than three had any."""
     y, m = int(as_of[:4]), int(as_of[5:7])
@@ -243,6 +250,8 @@ def main():
     kept, fund, other = set(), {}, set(load_json(os.path.join(RAW, "universe_target.json"), {}).get("not_common") or [])
     books = {s["t"]: company([c] + ([old[c]] if c in old else []), fr) for s in stocks for c in [cik.get(s["t"])] if c}
     valuation.prepare([(t, full) for t, (d, full) in books.items() if d["cur"] == "USD" and t not in other])
+    every = [f for t, (d, _) in books.items() if t not in other for f in [figures(d, as_of)] if f]
+    margins, growths = (sorted(f[i] for f in every if f[i] is not None) for i in (1, 2))
     for s in sorted(stocks, key=lambda s: -(s.get("cap") or 0)):
         t, c = s["t"], cik.get(s["t"])
         if not c:
@@ -275,6 +284,7 @@ def main():
         f = figures(out, as_of)
         if f:
             fund[t] = f
+            out["r"] = [below(x, rows) if x is not None else None for x, rows in ((f[1], margins), (0, margins), (f[2], growths), (0, growths))]
         with_fin += bool(out["a"] or out["q"])
         with_ins += bool(out["i"])
         kept.add(t)

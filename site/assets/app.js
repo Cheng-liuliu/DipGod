@@ -2590,20 +2590,32 @@
     return `<div class="pbar two mid ${x <= v[1] ? "low" : "high"}" style="--m:${at(v[1])}%" tabindex="0" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><i></i><u style="inset-inline-start:${at(x)}%"></u></div>`;
   }
 
+  /* where a company stands among all of them; zero: the share below nought, which splits the bar in two colours */
+  function among(p, zero) {
+    if (p == null) return "";
+    const tip = t("key.among", { v: nf(p, 0) }), side = zero == null ? "rise" : "two gain " + (p < zero ? "low" : "high");
+    return `<div class="pbar mid ${side}" style="--m:${zero || 0}%" tabindex="0" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><u style="inset-inline-start:${Math.min(98, p)}%"></u></div>`;
+  }
+
+  function capRank(s) {
+    const caps = SCR_ROWS.filter((r) => r.cap >= .05 && !(r.g || []).includes("etf"));
+    return Math.min(99, Math.floor(caps.filter((r) => r.cap < s.cap).length / caps.length * 100));
+  }
+
   function paintKey(s) {
     const box = $("#stk-key"), d = (window.DIPGOD_CO || {})[s.t], ctx = state.stockCtx, fund = (s.g || []).indexOf("etf") >= 0;
     if (!box || state.stock !== s || !box.dataset.ready) return;
     // d.x: a preferred share or a note, whose price is not the price of the company
     const y = d && lastYear(d), cap = s.cap >= .05 && !(d && d.x) ? s.cap * 1e9 : null, usd = d && (!d.cur || d.cur === "USD");
     const out = [], put = (k, v, c) => out.push(`<div><div class="stat-k">${esc(t(k))}</div><div class="stat-v ${c || ""}">${v}</div></div>`);
-    if (cap) put("key.cap", money(cap));
+    if (cap) put("key.cap", money(cap) + (fund ? "" : among(capRank(s))));
     if (!fund && y) {
       if (cap && usd) {
         put("key.pe", y.net > 0 ? nf(cap / y.net, 1) + five(cap / y.net, d.v && d.v.pe) : "—");
         put("key.ps", y.rev > 0 ? nf(cap / y.rev, 1) + five(cap / y.rev, d.v && d.v.ps) : "—");
       }
-      if (y.rev > 0 && y.net != null) put("key.margin", nf(y.net / y.rev * 100, 1) + "%");
-      if (y.was > 0) put("key.growth", pctS((y.rev / y.was - 1) * 100, 1), clsOf(y.rev - y.was));
+      if (y.rev > 0 && y.net != null) put("key.margin", nf(y.net / y.rev * 100, 1) + "%" + (d.r ? among(d.r[0], d.r[1]) : ""));
+      if (y.was > 0) put("key.growth", pctS((y.rev / y.was - 1) * 100, 1) + (d.r ? among(d.r[2], d.r[3]) : ""), clsOf(y.rev - y.was));
     }
     if (ctx && ctx.n > 200) {
       const c = ctx.c.slice(-252), lo = Math.min(...c), hi = Math.max(...c);
