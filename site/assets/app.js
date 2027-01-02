@@ -1265,7 +1265,7 @@
     holdings: () => { HOLDINGS = window.DIPGOD_HOLDINGS; },
     patterns: () => { PATTERNS = window.DIPGOD_PATTERNS; PATTERNS.rows.forEach((r) => (patsBy[r.t] = patsBy[r.t] || []).push(r)); },
     crypto: () => { CRYPTO = window.DIPGOD_CRYPTO; },
-    holders: () => {}, panic: () => {}, history: () => {}, research: () => {}
+    holders: () => {}, panic: () => {}, history: () => {}, research: () => {}, fund: () => {}
   };
   const PAGE_FILES = { patterns: ["patterns"], crypto: ["crypto"], holdings: ["holdings"], research: ["panic", "history", "research"] };
   const fileState = {};      // name -> true once loaded, or the callbacks waiting for it
@@ -2281,11 +2281,61 @@
     $("#scr-window").onclick = (e) => { const b = e.target.closest("[data-w]"); if (b) { scrWin = b.dataset.w; keepScr(); renderScreener(); } };
 
     renderScrGroups();
+    renderFilters();
     renderScrSearch();
     paintScreener();
   }
 
+  /* ---- narrowing the signals by what the companies earn; data/fund.js loads with the first press */
+  const over = (n) => [(x) => x > n, () => "> " + nf(n, 0) + "%"], under = (n) => [(x) => x < n, () => "< " + nf(n, 0)];
+  const FILTERS = {
+    pe: ["key.pe", [under(15), under(25), under(40)]],
+    grow: ["key.growth", [over(0), over(10), over(25)]],
+    margin: ["key.margin", [over(0), over(10), over(20)]],
+    cap: ["key.cap", [[(x) => x > 10, () => "> $" + nf(10, 0) + "B"], [(x) => x >= 2 && x <= 10, () => "$" + nf(2, 0) + "–" + nf(10, 0) + "B"], [(x) => x < 2, () => "< $" + nf(2, 0) + "B"]]]
+  };
+  const picked = {};
+  const pickedKeys = () => Object.keys(picked);
+
+  function fundOf(s) {
+    const f = (window.DIPGOD_FUND || {})[s.t] || [], cap = s.cap >= .05 ? s.cap : null;
+    return { pe: cap && f[0] > 0 ? cap * 1000 / f[0] : null, margin: f[1], grow: f[2], cap: cap };
+  }
+
+  function fits(s) {
+    const keys = pickedKeys();
+    if (!keys.length) return true;
+    if ((s.g || []).includes("etf")) return false;
+    const f = fundOf(s);
+    return keys.every((k) => f[k] != null && FILTERS[k][1][picked[k]][0](f[k]));
+  }
+
+  function renderFilters() {
+    const btn = $("#scr-filter"), box = $("#scr-filters"), n = pickedKeys().length, open = !box.hidden;
+    btn.innerHTML = '<svg class="i"><use href="#i-sliders"></use></svg><span>' + esc(t("scr.filters")) + "</span>" + (n ? "<b>" + n + "</b>" : "");
+    btn.classList.toggle("active", open || n > 0);
+    btn.setAttribute("aria-expanded", String(open));
+    btn.onclick = () => {
+      if (open) { box.hidden = true; renderFilters(); return; }
+      need(["fund"], (ok) => { if (ok) { box.hidden = false; renderFilters(); } });
+    };
+    if (!open) return;
+    box.innerHTML = Object.keys(FILTERS).map((k) => '<div role="group" aria-label="' + esc(t(FILTERS[k][0])) + '"><span>' + esc(t(FILTERS[k][0])) + '</span><div class="seg-tabs mini">' +
+      FILTERS[k][1].map((o, i) => `<button type="button" class="${picked[k] === i ? "active" : ""}" aria-pressed="${picked[k] === i}" data-f="${k}" data-i="${i}">${o[1]()}</button>`).join("") + "</div></div>").join("") +
+      (n ? '<button type="button" class="link-btn" data-clear>' + esc(t("scr.clear")) + "</button>" : "");
+    box.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.f) { if (picked[b.dataset.f] === +b.dataset.i) delete picked[b.dataset.f]; else picked[b.dataset.f] = +b.dataset.i; }
+      else pickedKeys().forEach((k) => delete picked[k]);
+      renderFilters();
+      paintScreener();
+      (b.dataset.f ? box.querySelector(`[data-f="${b.dataset.f}"][data-i="${b.dataset.i}"]`) : btn).focus({ preventScroll: true });
+    };
+  }
+
   function scrMatch(s) {
+    if (!fits(s)) return false;
     if (state.scrGroup !== "all" && !(s.g || []).includes(state.scrGroup)) return false;
     if (!state.scrQ) return true;
     const q = state.scrQ.toLowerCase();
@@ -2339,7 +2389,7 @@
       rows.sort((a, b) => (v(a) == null) - (v(b) == null) ||
         by.d * (by.k === "t" || by.k === "d" ? v(a).localeCompare(v(b)) : v(a) - v(b)));
     }
-    const top = PG.cut("scr", rows, { sizes: PG.ROWS, sig: [scrTab, scrWin, state.scrGroup, state.scrQ, by && by.k + by.d].join("|"), paint: paintScreener });
+    const top = PG.cut("scr", rows, { sizes: PG.ROWS, sig: [scrTab, scrWin, state.scrGroup, state.scrQ, JSON.stringify(picked), by && by.k + by.d].join("|"), paint: paintScreener });
     PG.put($("#scr-table"), "scr");
 
     /* dated list of rule versions, present once the rules are final */
@@ -2533,6 +2583,13 @@
     return a && a[1] != null && age(a) < 480 ? { rev: a[1], net: a[2], was: b ? b[1] : null } : null;
   }
 
+  /* where a ratio stands between its low and its high of the last five years; equal steps are equal ratios */
+  function five(x, v) {
+    if (!v || !(v[0] > 0) || v[2] <= v[0]) return "";
+    const at = (y) => Math.min(98, Math.max(0, Math.log(y / v[0]) / Math.log(v[2] / v[0]) * 100)).toFixed(1), tip = t("key.five", { v: nf(v[1], 1) });
+    return `<div class="pbar mid" tabindex="0" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><i style="inset-inline-start:${at(v[1])}%"></i><u style="inset-inline-start:${at(x)}%"></u></div>`;
+  }
+
   function paintKey(s) {
     const box = $("#stk-key"), d = (window.DIPGOD_CO || {})[s.t], ctx = state.stockCtx, fund = (s.g || []).indexOf("etf") >= 0;
     if (!box || state.stock !== s || !box.dataset.ready) return;
@@ -2542,8 +2599,8 @@
     if (cap) put("key.cap", money(cap));
     if (!fund && y) {
       if (cap && usd) {
-        put("key.pe", y.net > 0 ? nf(cap / y.net, 1) : "—");
-        put("key.ps", y.rev > 0 ? nf(cap / y.rev, 1) : "—");
+        put("key.pe", y.net > 0 ? nf(cap / y.net, 1) + five(cap / y.net, d.v && d.v.pe) : "—");
+        put("key.ps", y.rev > 0 ? nf(cap / y.rev, 1) + five(cap / y.rev, d.v && d.v.ps) : "—");
       }
       if (y.rev > 0 && y.net != null) put("key.margin", nf(y.net / y.rev * 100, 1) + "%");
       if (y.was > 0) put("key.growth", pctS((y.rev / y.was - 1) * 100, 1), clsOf(y.rev - y.was));

@@ -159,12 +159,37 @@
     });
   }
 
+  /* what insiders bought and sold, month by month; sales planned long before are pale */
+  function paintMonths(d) {
+    const host = $("ins-months");
+    if (!host || !d.b) return;
+    const C = A().chartInk(), R = d.b, W = Math.max(260, host.clientWidth || 600), H = 190, b = 22, hi = Math.max(...R.map((r) => r[1])), lo = Math.max(...R.map((r) => r[3] + r[5]));
+    const k = (H - b - 12) / (hi + lo || 1), zero = 6 + hi * k, bw = W / R.length, w = Math.min(44, bw * .62);
+    const month = (m, full) => new Intl.DateTimeFormat(document.documentElement.lang, full ? { year: "numeric", month: "short", timeZone: "UTC" } : { month: "short", timeZone: "UTC" }).format(new Date(m + "-01T00:00:00Z"));
+    const step = bw < 44 ? 2 : 1;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("ins.trades"))}">`;
+    R.forEach((r, i) => {
+      const x = (i * bw + (bw - w) / 2).toFixed(1), bar = (y, v, c, o) => (v ? `<rect x="${x}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1.5, v * k).toFixed(1)}" fill="${c}" opacity="${o}"/>` : "");
+      s += `<g data-b="${i}">` + bar(Math.min(zero - 1.5, zero - r[1] * k), r[1], C.bull, 1) + bar(zero, r[3], C.bear, 1) + bar(zero + (r[3] ? Math.max(1.5, r[3] * k) : 0), r[5], C.bear, .38) + "</g>";
+      if ((R.length - 1 - i) % step === 0) s += `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 4}" font-size="11.5" fill="${C.axis}" text-anchor="middle">${esc(month(r[0]))}</text>`;
+    });
+    host.innerHTML = s + `<line x1="0" x2="${W}" y1="${zero.toFixed(1)}" y2="${zero.toFixed(1)}" stroke="${C.axis}" stroke-width=".8"/></svg><div class="tip"></div>`;
+    hover(host, W, (x) => {
+      const i = Math.floor(x / bw), r = R[i];
+      host.querySelectorAll("[data-b]").forEach((g) => { g.style.opacity = !r || x < 0 || +g.dataset.b === i ? "" : .45; });
+      if (!r || !(r[2] + r[4] + r[6])) return null;
+      const line = (key, v, n, c, plan) => (n ? `<tr><th>${esc(t(key))}${plan ? " · " + esc(t("ins.plan")) : ""}</th><td class="${c}">${cash(v)}</td><td>×${n}</td></tr>` : "");
+      return [i * bw + bw / 2, zero - r[1] * k, `<b>${esc(month(r[0], true))}</b><table>${line("ins.bought", r[1], r[2], "up")}${line("ins.sold", r[3], r[4], "down")}${line("ins.sold", r[5], r[6], "down", 1)}</table>`];
+    });
+  }
+
   function paintTrades(d) {
     const host = $("stk-ins");
     if (!host || !d.i.length) return;
-    host.innerHTML = `<div class="block-head"><h2>${esc(t("ins.trades"))}</h2></div><div class="table-wrap"><table class="data"><thead><tr><th>${esc(t("h.s.name"))}</th><th>${esc(t("ins.type"))}</th><th class="c-m">${esc(t("ins.shares"))}</th><th class="c-m">${esc(t("scr.col.price"))}</th><th>${esc(t("ins.value"))}</th><th>${esc(t("ins.date"))}</th></tr></thead><tbody>` +
+    host.innerHTML = `<div class="block-head"><h2>${esc(t("ins.trades"))}</h2></div>${d.b ? '<div class="chart-box" id="ins-months"></div>' : ""}<div class="table-wrap"><table class="data"><thead><tr><th>${esc(t("h.s.name"))}</th><th>${esc(t("ins.type"))}</th><th class="c-m">${esc(t("ins.shares"))}</th><th class="c-m">${esc(t("scr.col.price"))}</th><th>${esc(t("ins.value"))}</th><th>${esc(t("ins.date"))}</th></tr></thead><tbody>` +
       PG.cut("stk-ins", d.i, { size: 8, sig: d.i[0][2] + d.i[0][1] + d.i.length, paint: () => paintTrades(d) }).map((r) => `<tr><td class="g-name"><span class="who"><b>${esc(r[2])}</b><span class="muted">${esc(t("role." + r[3]))}</span></span></td><td class="${r[4] > 0 ? "up" : "down"}">${esc(t(r[4] > 0 ? "ins.bought" : "ins.sold"))}${r[8] ? ` <small>${esc(t("ins.plan"))}</small>` : ""}</td>
         <td class="c-m">${A().nf(r[5], 0)}</td><td class="c-m">${A().nf(r[6], 2)}</td><td>${cash(r[7])}</td><td class="muted day">${A().shortDay(r[1])}</td></tr>`).join("") + "</tbody></table></div>" + PG.bar("stk-ins");
+    paintMonths(d);
   }
 
   /* ---------------------------------------------------------------- the comparison tool */
@@ -190,7 +215,7 @@
   window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => {
     if (window.DIPGOD_INSIDERS && $("ins-share") && !$("view-insiders").hidden) paintShare();
     const d = sheet && (window.DIPGOD_CO || {})[sheet];
-    if (d && $("stk-fin")) paintFin(d);
+    if (d && $("stk-fin")) { paintFin(d); paintMonths(d); }
   }, 120); });
   window.DIPGOD_COMPANY = { render: render, onSheet: onSheet, compare: compare, cash: cash };
 })();

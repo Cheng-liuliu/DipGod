@@ -385,6 +385,17 @@ console.log(JSON.stringify({nameCounts,longMissing,avgLen,deepMissing,total:ids.
             bad("公司财务", f"年度 {len(with_a)} 家、季度 {len(with_q)} 家，营收不对 {off}，日期乱序 {unsorted[:5]}")
         else:
             ok("公司财务", f"年度 {len(with_a)} 家、季度 {len(with_q)} 家")
+        with_v = [t for t, d in co.items() if (d.get("v") or {}).get("pe")]
+        twisted = [t for t, d in co.items() for v in (d.get("v") or {}).values() if not 0 <= v[0] <= v[1] <= v[2]]
+        uneven = [t for t, d in co.items() if "b" in d and (len(d["b"]) != 12 or min(min(r[1:]) for r in d["b"]) < 0)]
+        fp = os.path.join(DATA, "fund.js")
+        fund = json.loads(open(fp, encoding="utf-8").read().split("=", 1)[1][:-1]) if os.path.exists(fp) else {}
+        if twisted or uneven:
+            bad("估值区间与内部人月度", f"高低颠倒 {twisted[:5]}，月份不对 {uneven[:5]}")
+        elif len(with_v) < 1000 or len(fund) < 2200:
+            warn("估值区间与筛选数据", f"有市盈率区间 {len(with_v)} 家、可筛选 {len(fund)} 家，比平时少")
+        else:
+            ok("估值区间与筛选数据", f"有市盈率区间 {len(with_v)} 家、可筛选 {len(fund)} 家")
 
     hd = mod("holdings")
     if not hd or len(hd.get("filers", [])) < 60:
