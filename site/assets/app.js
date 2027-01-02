@@ -2292,7 +2292,7 @@
     pe: ["key.pe", [under(15), under(25), under(40)]],
     grow: ["key.growth", [over(0), over(10), over(25)]],
     margin: ["key.margin", [over(0), over(10), over(20)]],
-    cap: ["key.cap", [[(x) => x > 10, () => "> $" + nf(10, 0) + "B"], [(x) => x >= 2 && x <= 10, () => "$" + nf(2, 0) + "–" + nf(10, 0) + "B"], [(x) => x < 2, () => "< $" + nf(2, 0) + "B"]]]
+    cap: ["key.cap", [[(x) => x < 2, () => "< $" + nf(2, 0) + "B"], [(x) => x >= 2 && x <= 10, () => "$" + nf(2, 0) + "–" + nf(10, 0) + "B"], [(x) => x > 10, () => "> $" + nf(10, 0) + "B"]]]
   };
   const picked = {};
   const pickedKeys = () => Object.keys(picked);
@@ -2587,7 +2587,7 @@
   function five(x, v) {
     if (!v || !(v[0] > 0) || v[2] <= v[0]) return "";
     const at = (y) => Math.min(98, Math.max(0, Math.log(y / v[0]) / Math.log(v[2] / v[0]) * 100)).toFixed(1), tip = t("key.five", { v: nf(v[1], 1) });
-    return `<div class="pbar mid" tabindex="0" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><i style="inset-inline-start:${at(v[1])}%"></i><u style="inset-inline-start:${at(x)}%"></u></div>`;
+    return `<div class="pbar mid ${x <= v[1] ? "low" : "high"}" style="--m:${at(v[1])}%" tabindex="0" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><i></i><u style="inset-inline-start:${at(x)}%"></u></div>`;
   }
 
   function paintKey(s) {

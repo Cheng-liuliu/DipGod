@@ -556,10 +556,13 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 #ind-after tr.any td { color: var(--muted); }
 #stk-key .stats { margin-bottom: 0; }
 #stk-key .pbar { margin: 8px 0 3px; }
-/* the median of five years is a thin line behind today's mark */
+/* the median of five years splits the bar: cheaper than that on one side, dearer on the other */
+.pbar.mid { --lo: color-mix(in srgb, var(--bull-fill) 38%, var(--bg)); --hi: color-mix(in srgb, var(--bear-fill) 38%, var(--bg)); background: linear-gradient(to right, var(--lo) var(--m), var(--hi) var(--m)); }
+.pbar.low u { background: var(--bull); }
+.pbar.high u { background: var(--bear); }
 .pbar.mid { outline-offset: 6px; cursor: default; }
 .pbar.mid::before { content: ""; position: absolute; inset: -14px 0; }
-.pbar.mid i { position: absolute; top: -3px; width: 1px; height: 9px; background: var(--muted); }
+.pbar.mid i { position: absolute; inset-inline-start: var(--m); top: -3px; width: 1px; height: 9px; background: var(--muted); }
 .pbar.mid::after {
   content: attr(data-tip); position: absolute; inset-inline-start: 0; top: calc(100% + 8px); z-index: 5; padding: 4px 8px; border-radius: 3px;
   background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 400; line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s;
