@@ -2587,7 +2587,7 @@
   function five(x, v) {
     if (!v || !(v[0] > 0) || v[2] <= v[0]) return "";
     const at = (y) => Math.min(98, Math.max(0, Math.log(y / v[0]) / Math.log(v[2] / v[0]) * 100)).toFixed(1), tip = t("key.five", { v: nf(v[1], 1) });
-    return `<div class="pbar mid ${x <= v[1] ? "low" : "high"}" style="--m:${at(v[1])}%" tabindex="0" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><i></i><u style="inset-inline-start:${at(x)}%"></u></div>`;
+    return `<div class="pbar two mid ${x <= v[1] ? "low" : "high"}" style="--m:${at(v[1])}%" tabindex="0" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><i></i><u style="inset-inline-start:${at(x)}%"></u></div>`;
   }
 
   function paintKey(s) {
@@ -2607,7 +2607,7 @@
     }
     if (ctx && ctx.n > 200) {
       const c = ctx.c.slice(-252), lo = Math.min(...c), hi = Math.max(...c);
-      put("key.range", `${nf(lo, hi < 100 ? 2 : 0)} – ${nf(hi, hi < 100 ? 2 : 0)}<div class="pbar"><u style="inset-inline-start:${Math.min(98, (s.px - lo) / (hi - lo || 1) * 100).toFixed(1)}%"></u></div>`);
+      put("key.range", `${nf(lo, hi < 100 ? 2 : 0)} – ${nf(hi, hi < 100 ? 2 : 0)}<div class="pbar two ${s.px * 2 <= lo + hi ? "low" : "high"}" style="--m:50%"><u style="inset-inline-start:${Math.min(98, (s.px - lo) / (hi - lo || 1) * 100).toFixed(1)}%"></u></div>`);
     }
     box.innerHTML = out.length ? '<div class="stats">' + out.join("") + "</div>" : "";
   }

@@ -556,8 +556,8 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 #ind-after tr.any td { color: var(--muted); }
 #stk-key .stats { margin-bottom: 0; }
 #stk-key .pbar { margin: 8px 0 3px; }
-/* the median of five years splits the bar: cheaper than that on one side, dearer on the other */
-.pbar.mid { --lo: color-mix(in srgb, var(--bull-fill) 38%, var(--bg)); --hi: color-mix(in srgb, var(--bear-fill) 38%, var(--bg)); background: linear-gradient(to right, var(--lo) var(--m), var(--hi) var(--m)); }
+/* a bar in two halves, low and high; the five-year ones split at their median */
+.pbar.two { --lo: color-mix(in srgb, var(--bull-fill) 38%, var(--bg)); --hi: color-mix(in srgb, var(--bear-fill) 38%, var(--bg)); background: linear-gradient(to right, var(--lo) var(--m), var(--hi) var(--m)); }
 .pbar.low u { background: var(--bull); }
 .pbar.high u { background: var(--bear); }
 .pbar.mid { outline-offset: 6px; cursor: default; }
