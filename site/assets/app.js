@@ -508,6 +508,10 @@
       : opts.lineColor || (ind.tone > 0 ? C.bull : ind.tone < 0 ? C.bear : C.ink);
     const cColor = C.alt;
 
+    /* what is drawn; opts.soft takes the burrs off within that many pixels, and every figure stays the real one */
+    const soft = (v) => (opts.soft ? ZN.soften(v, opts.soft * v.length / pw) : v), dv = soft(vals), cdv = soft(cvals);
+    const yAt = (i) => Y(dv[i]), run = (a, b) => ZN.curve(dv.map((v, i) => [X(i), Y(v)]), a, b), thick = opts.soft ? 1.5 : 1.8;
+
     let cLo = 0, cHi = 1;
     const CY = rebased ? (v) => S(rel(v, cvals[i0])) : (v) => m.t + ph - ((v - cLo) / (cHi - cLo)) * ph;
     if (cmpPts) {
@@ -528,7 +532,8 @@
     /* the value on the axis takes the colour of the zone it is in */
     const inkAt = (v, base) => { const z = ZN.hit(zones, v); return z ? `var(--${z.tone})` : base; };
     let d = "";
-    pts.forEach((p, i) => { d += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p[1]).toFixed(1); });
+    if (opts.soft) d = run(0, pts.length - 1);
+    else pts.forEach((p, i) => { d += (i ? "L" : "M") + X(i).toFixed(1) + "," + Y(p[1]).toFixed(1); });
     const zbox = { d: d, Y: Y, x0: m.l, x1: W - m.r, top: m.t, bottom: m.t + ph, loc: loc, fmt: (v) => nf(v, v % 1 ? 2 : 0) };
     const zp = ZN.paint(zones, zbox);
     s += zp.under;
@@ -555,10 +560,10 @@
     else if (!cmpInd) s += fade(`${d}L${X(pts.length - 1).toFixed(1)},${m.t + ph} L${m.l},${m.t + ph} Z`, color, ".18");
 
     if (cmpInd) {
-      const cd = pathOf(cvals, CY);
-      if (cd) s += `<path d="${cd}" fill="none" stroke="${cColor}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+      const cd = opts.soft && i0 >= 0 && !cvals.slice(i0).includes(null) ? ZN.curve(cdv.map((v, i) => [X(i), CY(v)]), i0, pts.length - 1) : pathOf(cdv, CY);
+      if (cd) s += `<path d="${cd}" fill="none" stroke="${cColor}" stroke-width="${thick}" stroke-linejoin="round" stroke-linecap="round"/>`;
     }
-    s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>` + zp.over + ZN.labels(zones, zbox);
+    s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="${thick}" stroke-linejoin="round" stroke-linecap="round"/>` + zp.over + ZN.labels(zones, zbox);
 
     /* the top and bottom of the range on show */
     if (!cmpInd && !opts.markers && H >= 200) [[vals.indexOf(Math.max(...vals)), -8], [vals.indexOf(Math.min(...vals)), 16]].forEach(([i, dy]) => {
@@ -580,7 +585,7 @@
 
     const at = (d) => { const i = pts.findIndex((q) => q[0] >= d); return i < 0 ? pts.length - 1 : i; };
     shapes.filter((g) => g.points[0][0] >= firstD).forEach((g) => {
-      const p = g.points.map(([d, v]) => [X(at(d)), Y(v)]), xy = (q) => q[0].toFixed(1) + "," + q[1].toFixed(1);
+      const p = g.points.map(([d, v]) => [X(at(d)), opts.soft ? yAt(at(d)) : Y(v)]), xy = (q) => q[0].toFixed(1) + "," + q[1].toFixed(1);
       s += `<path d="M${p.map(xy).join("L")}" fill="none" stroke="${C.alt}" stroke-width="2" stroke-linejoin="round"/>` +
         p.map((q) => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.2" fill="${C.halo}" stroke="${C.alt}" stroke-width="1.8"/>`).join("") +
         `<path d="M${g.level.map(([d, v]) => xy([X(at(d)), Y(v)])).join("L")}" fill="none" stroke="${C.alt}" stroke-width="1.6"/>`;
@@ -596,7 +601,7 @@
         (day[r[1]] = day[r[1]] || []).push(r);
       });
       Object.entries(days).forEach(([i, day]) => {
-        const y = Y(pts[i][1]), all = Object.values(day);
+        const y = yAt(i), all = Object.values(day);
         s += `<circle cx="${X(i).toFixed(1)}" cy="${y.toFixed(1)}" r="2.2" fill="${side > 0 ? C.bull : C.bear}"/>`;
         const tags = all.map((rows) => {
           const text = t("role." + rows[0][2]), w = textW(text, 10.5) + 6;
@@ -631,7 +636,7 @@
       const byDate = {};
       pts.forEach((q, i) => { byDate[q[0]] = i; });
       s += ZN.pins(opts.markers.filter((mk) => byDate[mk.d] != null).map((mk) => ({
-        x: X(byDate[mk.d]), y: Y(pts[byDate[mk.d]][1]), side: mk.type,
+        x: X(byDate[mk.d]), y: yAt(byDate[mk.d]), side: mk.type,
         title: `${fullDay(mk.d)} · ${esc(t(mk.type === "sell" ? "scr.sell" : "scr.buy"))}`
       })), zbox, true);
     }
@@ -747,14 +752,15 @@
       selL1.setAttribute("x1", x0.toFixed(1)); selL1.setAttribute("x2", x0.toFixed(1));
       selL2.setAttribute("x1", x1.toFixed(1)); selL2.setAttribute("x2", x1.toFixed(1));
       let d = "";
-      for (let i = a; i <= b; i++) {
+      if (opts.soft) d = run(a, b);
+      else for (let i = a; i <= b; i++) {
         d += (i === a ? "M" : "L") + X(i).toFixed(1) + "," + Y(pts[i][1]).toFixed(1);
       }
       selPath.setAttribute("d", d);
       selPath.setAttribute("stroke", col);
-      selD1.setAttribute("cx", x0.toFixed(1)); selD1.setAttribute("cy", Y(p0).toFixed(1));
+      selD1.setAttribute("cx", x0.toFixed(1)); selD1.setAttribute("cy", yAt(a).toFixed(1));
       selD1.setAttribute("stroke", col);
-      selD2.setAttribute("cx", x1.toFixed(1)); selD2.setAttribute("cy", Y(p1).toFixed(1));
+      selD2.setAttribute("cx", x1.toFixed(1)); selD2.setAttribute("cy", yAt(b).toFixed(1));
       selD2.setAttribute("stroke", col);
 
       const pct = p0 ? (p1 / p0 - 1) * 100 : 0;
@@ -786,7 +792,7 @@
       const my = (ev.clientY - rect.top) * (H / rect.height), over = (g) => Math.abs(g.x - mx) <= g.w / 2 && my > g.tip - 1 && my < g.tip + TAG + 1;
       let n = people.findLastIndex(over), who = people[n];
       const i = who ? who.i : nearestIdx(mx);      // on a tag, the cross goes to the day of its trade
-      const x = X(i), y = Y(pts[i][1]);
+      const x = X(i), y = yAt(i);
       hov.style.display = "";
       hx.setAttribute("x1", x); hx.setAttribute("x2", x);
       hd.setAttribute("cx", x); hd.setAttribute("cy", y);
@@ -814,7 +820,7 @@
       let html = `<b>${fullDay(pts[i][0])}</b><br>${key(C.dark ? color : "#fff")}${indName(ind)} <b>${fmtValue(ind, pts[i][1])}</b> ${unitOf(ind)}${chg(pts[i][1], vals[i0])}`;
       if (cmpInd && cvals[i] != null) {
         hd2.style.display = "";
-        hd2.setAttribute("cx", x); hd2.setAttribute("cy", CY(cvals[i]));
+        hd2.setAttribute("cx", x); hd2.setAttribute("cy", CY(cdv[i]));
         html += `<br>${key(cColor)}${indName(cmpInd)} <b>${fmtValue(cmpInd, cvals[i])}</b> ${unitOf(cmpInd)}${chg(cvals[i], cvals[i0])}`;
       } else {
         hd2.style.display = "none";
@@ -2493,7 +2499,7 @@
     $("#stk-none").innerHTML = !marksOn.signals || sig.hits.some((h) => h.i >= start) ? "" : '<span class="muted">' + esc(t(sig.hits.length ? "stk.quiet" : "stk.none")) + "</span>";
     /* a stock's price line is neutral: colour marks signals and measured ranges */
     withCompare((c) => drawChart(host, pts, { id: s.t, name: s.t, dec: 2, tone: 1, chg: "pct" }, Object.assign({
-      height: 380, lineColor: "neutral",
+      height: 380, lineColor: "neutral", soft: 1,
       markers: marksOn.signals ? sig.hits.filter((h) => h.i >= start).map((h) => ({ d: ctx.d[h.i], type: h.type })) : [],
       insiders: marksOn.insiders ? insiderDays(s.t) : [],
       shapes: state.compare || !marksOn.patterns ? [] : patternsOf(s.t)

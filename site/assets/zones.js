@@ -108,5 +108,31 @@
     });
     return '<g class="mk">' + stems + heads + "</g>";
   }
-  window.DIPGOD_ZONES = { pins: pins, ROOM: ROOM, of: of, hit: hit, name: name, reach: reach, paint: paint, labels: labels };
+  /* A price line with its burrs taken off: each day is averaged with its neighbours, near ones counting most.
+     `reach` is in days; both ends stay on the real price. Only the drawing uses it, never a figure. */
+  function soften(v, reach) {
+    var from = v.findIndex(function (x) { return x != null; }), c = from > 0 ? v.slice(from) : v, n = c.length, r = Math.min(n - 1, Math.ceil(reach * 3)), w = [];
+    if (from < 0 || reach < .3 || r < 1 || c.some(function (x) { return x == null; })) return v;
+    for (var j = -r; j <= r; j++) w.push(Math.exp(-j * j / (2 * reach * reach)));
+    return v.slice(0, from).concat(c.map(function (x, i) {
+      var sum = 0, all = 0;
+      for (var j = -r; j <= r; j++) {
+        var k = i + j;
+        sum += w[j + r] * (k < 0 ? 2 * c[0] - c[-k] : k >= n ? 2 * c[n - 1] - c[2 * n - 2 - k] : c[k]);
+        all += w[j + r];
+      }
+      return sum / all;
+    }));
+  }
+  /* a curve through points a to b of [[x, y]] */
+  function curve(p, a, b) {
+    var n = function (v) { return v.toFixed(1); }, d = "M" + n(p[a][0]) + "," + n(p[a][1]);
+    for (var i = a; i < b; i++) {
+      var o = p[i - 1] || p[i], q = p[i], r = p[i + 1], s = p[i + 2] || r, h = (r[0] - q[0]) / 3;
+      var up = r[0] > o[0] ? (r[1] - o[1]) / (r[0] - o[0]) : 0, on = s[0] > q[0] ? (s[1] - q[1]) / (s[0] - q[0]) : 0;
+      d += "C" + [q[0] + h, q[1] + up * h, r[0] - h, r[1] - on * h, r[0], r[1]].map(n).join(",");
+    }
+    return d;
+  }
+  window.DIPGOD_ZONES = { soften: soften, curve: curve, pins: pins, ROOM: ROOM, of: of, hit: hit, name: name, reach: reach, paint: paint, labels: labels };
 })();
