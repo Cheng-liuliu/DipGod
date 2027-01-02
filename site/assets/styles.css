@@ -556,6 +556,25 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 #ind-after tr.any td { color: var(--muted); }
 #stk-key .stats { margin-bottom: 0; }
 #stk-key .pbar { margin: 8px 0 3px; }
+/* a bar in two halves, low and high; the five-year ones split at their median */
+.pbar.two { --lo: color-mix(in srgb, var(--bull-fill) 38%, var(--bg)); --hi: color-mix(in srgb, var(--bear-fill) 38%, var(--bg)); background: linear-gradient(to right, var(--lo) var(--m), var(--hi) var(--m)); }
+.pbar.gain { --lo: color-mix(in srgb, var(--bear-fill) 38%, var(--bg)); --hi: color-mix(in srgb, var(--bull-fill) 38%, var(--bg)); }
+.pbar.rise { background: linear-gradient(to right, var(--track), var(--muted)); }
+.pbar.low u, .pbar.gain.high u { background: var(--bull); }
+.pbar.high u, .pbar.gain.low u { background: var(--bear); }
+.pbar.mid { outline-offset: 6px; cursor: default; }
+.pbar.mid::before { content: ""; position: absolute; inset: -14px 0; }
+.pbar.mid i { position: absolute; inset-inline-start: var(--m); top: -3px; width: 1px; height: 9px; background: var(--muted); }
+.pbar.mid::after {
+  content: attr(data-tip); position: absolute; inset-inline-start: 0; top: calc(100% + 8px); z-index: 5; padding: 4px 8px; border-radius: 3px;
+  background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 400; line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s;
+}
+.pbar.mid:is(:hover, :focus)::after { opacity: 1; }
+#stk-key .stats > div:nth-child(n+5) .pbar::after { inset-inline: auto 0; }
+@media (max-width: 760px) {
+  #stk-key .stats > div:nth-child(odd) .pbar::after { inset-inline: 0 auto; }
+  #stk-key .stats > div:nth-child(even) .pbar::after { inset-inline: auto 0; }
+}
 .stat-k { font-size: 13px; color: var(--muted); }
 .stat-v { font-size: 16px; font-weight: 600; }
 .sheet.full { width: 100%; }
@@ -571,6 +590,17 @@ table.data.rows tfoot td { border-top: 1px solid var(--line); color: var(--muted
 .scr-q input { width: 100%; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; }
 .scr-q input::-webkit-search-cancel-button { display: none; }
 .scr-q button { padding: 0 2px; border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; }
+
+#scr-filter { flex: none; align-self: flex-start; height: 32px; padding-block: 0; }
+#scr-filter.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+#scr-filter b { min-width: 18px; height: 18px; border-radius: 9px; background: var(--brand); color: var(--on-brand); font-size: 12px; line-height: 18px; text-align: center; }
+.scr-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 32px; margin: 4px 0 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 3px; }
+.scr-filters[hidden] { display: none; }
+.scr-filters > div > span { display: block; margin-bottom: 6px; color: var(--muted); font-size: 13px; }
+.scr-filters .seg-tabs button { border: 1px solid var(--line); white-space: nowrap; }
+.scr-filters .seg-tabs { gap: 6px; }
+.scr-filters .seg-tabs button.active { border-color: var(--accent); }
+.scr-filters [data-clear] { height: 30px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; }
 
 /* the size of each group appears on hover or focus */
 #scr-groups button { position: relative; }
@@ -745,7 +775,11 @@ td.scr-name { display: table-cell; }
   .filer-sort { width: 100%; }
   .filer-sort label { flex: 1; }
   .season { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 20px; }
-  .scr-left, .scr-q { flex: 1 1 100%; }
+  .scr-left { display: contents; }
+  .scr-q { flex: 1 1 100%; }
+  .scr-left .scr-q { flex: 1 1 0; }
+  .scr-toolbar:has(.scr-left) { gap: 12px 8px; }
+  #scr-groups { order: 1; flex: 1 1 100%; }
   #scr-groups { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .filer-stats { gap: 28px; }
   .filer-stats { width: 100%; }
@@ -831,6 +865,7 @@ td.day { white-space: nowrap; }
 .fin-grid h3 { color: var(--muted); font-size: 13px; font-weight: 400; }
 .fin-grid p { margin: 2px 0 8px; font-size: 14px; }
 .fin-grid p b { margin-inline-end: 6px; font-size: 19px; font-weight: 600; letter-spacing: -.015em; }
+#ins-months { margin: 4px 0 16px; }
 .fin-grid .chart-box { position: relative; min-height: 0; }
 .fin-grid svg { display: block; width: 100%; height: auto; }
 @media (max-width: 640px) {

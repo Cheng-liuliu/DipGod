@@ -29,6 +29,8 @@ REV = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "Reven
 BANK = ["InterestIncomeExpenseNet", "NoninterestIncome"]
 NET = ["NetIncomeLoss", "ProfitLoss"]
 OCF = ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
+SHARES = ["WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasic",
+          "WeightedAverageNumberOfShareOutstandingBasicAndDiluted"]
 CAPEX = ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsForCapitalImprovements",
          "PaymentsToAcquireOtherPropertyPlantAndEquipment"]
 IFRS = {"rev": ["Revenue", "RevenueFromContractsWithCustomers", "RevenueFromInterest"], "net": ["ProfitLossAttributableToOwnersOfParent", "ProfitLoss"],
@@ -40,7 +42,7 @@ def periods(today):
     """(period, still changing) for every frame wanted."""
     out = [(f"CY{y}", y >= today.year - 2) for y in range(FIRST, today.year + 1)]
     y, q = today.year, (today.month - 1) // 3 + 1
-    for back in range(1, 15):
+    for back in range(1, 27):            # five years of a trailing year, and one to spare
         q -= 1
         if q == 0:
             y, q = y - 1, 4
@@ -53,7 +55,7 @@ def frame(tag, per, live, own):
     if os.path.exists(p) and (not live or is_fresh(p, 20)):
         return 0
     try:
-        rows = [[r["cik"], r["start"], r["end"], r["val"]] for r in json.loads(_get(f"https://data.sec.gov/api/xbrl/frames/us-gaap/{tag}/USD/{per}.json"))["data"]
+        rows = [[r["cik"], r["start"], r["end"], r["val"]] for r in json.loads(_get(f"https://data.sec.gov/api/xbrl/frames/us-gaap/{tag}/{'shares' if tag in SHARES else 'USD'}/{per}.json"))["data"]
                 if r["cik"] in own]
     except RuntimeError as e:
         if " 404" not in str(e):
@@ -113,7 +115,7 @@ def main():
     jobs = []
     for per, live in periods(today):
         year = int(per[2:6])
-        tags = REV + BANK + NET + ([] if "Q" in per else OCF + CAPEX)     # cash flow is filed year to date, not by quarter
+        tags = REV + BANK + NET + (SHARES if "Q" in per else OCF + CAPEX)     # cash flow is filed year to date, not by quarter
         jobs += [(t, per, live, own) for t in tags if t != "SalesRevenueNet" or year < 2019]
     with ThreadPoolExecutor(4) as ex:
         n = sum(ex.map(lambda j: frame(*j), jobs))

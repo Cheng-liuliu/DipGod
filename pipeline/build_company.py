@@ -6,12 +6,18 @@ insiders.json  {"as_of", "win": {"w"|"m"|"q"|"y": {ticker: [buyers, bought, sell
 co/{T}.js      {"cur", "a": [[end, revenue, profit, free cash flow]], "q": [[end, revenue, profit]],
                 "i": [[filed, traded, name, role, 1 buy | -1 sale, shares, price, value, planned]],
                 "m": [[traded, name, role, 1 buy | -1 sale, value, shares]], older trades than those in "i", a day's added up,
+                "b": [[month, bought, buys, sold, sales, sold as planned, such sales]], the last twelve months,
+                "v": {"pe": [low, median, high], "ps": ...} over five years, see valuation.py,
+                "r": [share of companies with a lower net margin, with a loss, with slower growth, with shrinking revenue], in %,
                 "x": 1 for a preferred share or a note}
+fund.js        {ticker: [profit of the last four quarters in millions of dollars, net margin %, revenue growth %]},
+               the signals page filters by these
 
 Usage: python3 pipeline/build_company.py   (after build_screener, fetch_insiders, fetch_financials)
 """
 from __future__ import annotations
 
+import bisect
 import datetime as dt
 import glob
 import json
@@ -24,6 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fetch_financials as ff  # noqa: E402
 import fetch_insiders as fi  # noqa: E402
 import pxstore  # noqa: E402
+import valuation  # noqa: E402
 from common import RAW, SITE_DATA, load_json, save_json, seed_path, tidy_name  # noqa: E402
 
 CO = os.path.join(SITE_DATA, "co")
@@ -113,6 +120,23 @@ def revenue(e):
     return max(top) if top else e.get("RevenueFromContractWithCustomerIncludingAssessedTax")
 
 
+def profit(e, rev, year):
+    """Net income. Proxy statements repeat the year's in thousands or millions without saying so, and the SEC's
+    frames keep the figure filed last; some quarters carry an empty 0."""
+    n, whole = e.get("NetIncomeLoss"), e.get("ProfitLoss")
+    if n is None:
+        return whole
+    if not rev or rev < 1e7 or abs(n) > rev * 1e-3:
+        return n
+    if whole and abs(whole) > 50 * abs(n):
+        return whole
+    if n == 0:
+        return None
+    if year and abs(n) < 1e4:
+        return next((n * k for k in (10 ** 6, 1000) if abs(n * k) < .6 * rev), None)
+    return n
+
+
 def latest(rows):
     """One row per period end, periods that overlap an accepted one left out."""
     out = []
@@ -133,22 +157,28 @@ def company(ciks, fr):
         for c in own:
             for (s, e), v in fr[c].items():
                 n = ff.days(s, e)
-                rev, net = revenue(v), pick(v, ff.NET)
+                rev = revenue(v)
+                net = profit(v, rev, n > 300)
                 if n > 300:
                     a.append([s, e, rev, net, pick(v, ff.OCF), pick(v, ff.CAPEX)])
                 elif n < 110 and (rev is not None or net is not None):
-                    q.append([s, e, rev, net])
+                    q.append([s, e, rev, net, pick(v, ff.SHARES), 0])
     if not any(r[3] is not None for r in a):
         own_file = next((d for d in (load_json(os.path.join(ff.FACTS, f"{c}.json"), {}) for c in ciks) if d.get("a")), None)
         if own_file:
-            cur, a, q = own_file["cur"], own_file["a"], own_file["q"]
+            cur, a, q = own_file["cur"], own_file["a"], [r[:4] + [None, 0] for r in own_file["q"]]
     a, q = latest(a), latest(q)
     # companies file no fourth quarter: it is the year less the other three
-    for s, e, rev, net, *_ in a:
-        three = [r for r in q if r[0] >= s and r[1] < e and ff.days(r[1], e) > 60]
+    for year in a:
+        three = [r for r in q if r[0] >= year[0] and r[1] < year[1] and ff.days(r[1], year[1]) > 60]
+        if len(three) == 3 and year[3] is not None and all(r[3] is not None for r in three):
+            sofar = sum(r[3] for r in three)      # profit() again, now that the quarters show the size
+            if abs(year[3]) < .01 * abs(sofar):
+                year[3] = next((year[3] * k for k in (1000, 10 ** 6) if abs(year[3] * k - sofar * 4 / 3) < .7 * abs(sofar)), year[3])
+        s, e, rev, net = year[:4]
         if len(three) == 3 and not any(abs(ff.days(r[1], e)) < 20 for r in q):
             left = lambda y, k: None if y is None or any(r[k] is None for r in three) else y - sum(r[k] for r in three)  # noqa: B023,E731
-            row = [max(r[1] for r in three), e, left(rev, 2), left(net, 3)]
+            row = [max(r[1] for r in three), e, left(rev, 2), left(net, 3), None, 1]
             if (row[2] is None or row[2] > 0) and (row[2] is not None or row[3] is not None):
                 q.append(row)
     q.sort(key=lambda r: r[1])
@@ -166,7 +196,47 @@ def company(ciks, fr):
     fcf = lambda r: None if r[4] is None or lender else r[4] - (r[5] or 0)  # noqa: E731
     old = (dt.date.today() - dt.timedelta(days=730)).isoformat()      # no longer reporting
     a, q = [r for r in a if a[-1][1] > old], [r for r in q if q[-1][1] > old and len(q) > 4]
-    return {"cur": cur, "a": [[r[1], r[2], r[3], fcf(r)] for r in a[-10:]], "q": [[r[1], r[2], r[3]] for r in q[-12:]]}
+    return {"cur": cur, "a": [[r[1], r[2], r[3], fcf(r)] for r in a[-10:]], "q": [[r[1], r[2], r[3]] for r in q[-12:]]}, [r[1:] for r in q]
+
+
+def last_year(d, as_of):
+    """(revenue, profit, revenue a year earlier) of the last four quarters or the last full year, as lastYear() in app.js."""
+    age, total = lambda r: ff.days(r[0], as_of), lambda rows, i: sum(r[i] for r in rows)  # noqa: E731
+    four = lambda q: len(q) == 4 and all(r[1] is not None and r[2] is not None for r in q) and abs(ff.days(q[0][0], q[3][0]) - 273) < 20  # noqa: E731
+    q, was, a = d["q"][-4:], d["q"][-8:-4], d["a"]
+    if four(q) and age(q[3]) < 200:
+        joined = four(was) and abs(ff.days(was[3][0], q[0][0]) - 91) < 20
+        return total(q, 1), total(q, 2), total(was, 1) if joined else None
+    if a and a[-1][1] is not None and age(a[-1]) < 480:
+        return a[-1][1], a[-1][2], a[-2][1] if len(a) > 1 else None
+    return None
+
+
+def figures(d, as_of):
+    """What the signals page filters by."""
+    y = last_year(d, as_of)
+    if not y:
+        return None
+    rev, net, was = y
+    out = [round(net / 1e6, 2) if net is not None and d["cur"] == "USD" and "x" not in d else None,
+           round(net / rev * 100, 1) if rev > 0 and net is not None else None, round((rev / was - 1) * 100, 1) if was and was > 0 else None]
+    return out if any(x is not None for x in out) else None
+
+
+def below(x, rows):
+    """How many of the sorted rows are lower than x, in %."""
+    return round(bisect.bisect_left(rows, x) / len(rows) * 100)
+
+
+def by_month(rows, as_of):
+    """Money bought and sold in each of the last twelve months, by day of trade; [] when fewer than three had any."""
+    y, m = int(as_of[:4]), int(as_of[5:7])
+    out = {f"{y - (m <= k)}-{(m - 1 - k) % 12 + 1:02d}": [0] * 6 for k in range(11, -1, -1)}
+    for r in rows:
+        if r[8] >= MIN_VALUE and r[2][:7] in out:
+            e, i = out[r[2][:7]], 0 if r[6] == "P" else 4 if r[10] else 2
+            e[i], e[i + 1] = e[i] + round(r[8]), e[i + 1] + 1
+    return [[k, *v] for k, v in out.items()] if sum(any(v) for v in out.values()) >= 3 else []
 
 
 def main():
@@ -177,15 +247,20 @@ def main():
     os.makedirs(CO, exist_ok=True)
     win, big, sold, done, with_fin, with_ins = {k: {} for k in WINDOWS}, [], [], set(), 0, 0
     day0 = dt.date.fromisoformat(as_of)
-    kept, other = set(), set(load_json(os.path.join(RAW, "universe_target.json"), {}).get("not_common") or [])
+    kept, fund, other = set(), {}, set(load_json(os.path.join(RAW, "universe_target.json"), {}).get("not_common") or [])
+    books = {s["t"]: company([c] + ([old[c]] if c in old else []), fr) for s in stocks for c in [cik.get(s["t"])] if c}
+    valuation.prepare([(t, full) for t, (d, full) in books.items() if d["cur"] == "USD" and t not in other])
+    every = [f for t, (d, _) in books.items() if t not in other for f in [figures(d, as_of)] if f]
+    margins, growths = (sorted(f[i] for f in every if f[i] is not None) for i in (1, 2))
     for s in sorted(stocks, key=lambda s: -(s.get("cap") or 0)):
         t, c = s["t"], cik.get(s["t"])
         if not c:
             continue
         ids = [c] + ([old[c]] if c in old else [])
-        px = {r[0]: r[1] for r in pxstore.read(os.path.join(SITE_DATA, "px", f"{t}.js"))[-300:]}
+        closes = pxstore.read(os.path.join(SITE_DATA, "px", f"{t}.js"))
+        px = {r[0]: r[1] for r in closes[-300:]}
         rows = moved([r for i in ids for r in by.get(i, []) if fits(r, px)])
-        out = company(ids, fr)
+        out, full = books[t]
         out["i"] = [[r[1], r[2], person(r[4]), r[5], 1 if r[6] == "P" else -1, r[7], round(r[8] / r[7], 2), r[8], r[10]]
                     for r in sorted(rows, key=lambda r: (r[1], r[2]), reverse=True) if r[8] >= MIN_VALUE]
         # the table stops at 60 trades; the marks on the chart cover the whole year
@@ -199,6 +274,17 @@ def main():
             continue
         if t in other:
             out["x"] = 1
+        elif out["cur"] == "USD":
+            v = valuation.ranges(t, full, closes, (s.get("cap") or 0) * 1e9, s.get("px"))
+            if v:
+                out["v"] = v
+        months12 = by_month(rows, as_of)
+        if months12:
+            out["b"] = months12
+        f = figures(out, as_of)
+        if f:
+            fund[t] = f
+            out["r"] = [below(x, rows) if x is not None else None for x, rows in ((f[1], margins), (0, margins), (f[2], growths), (0, growths))]
         with_fin += bool(out["a"] or out["q"])
         with_ins += bool(out["i"])
         kept.add(t)
@@ -231,6 +317,8 @@ def main():
     save_json(os.path.join(SITE_DATA, "insiders.json"), out)
     with open(os.path.join(SITE_DATA, "insiders.js"), "w", encoding="utf-8") as f:
         f.write("window.DIPGOD_INSIDERS=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";")
+    with open(os.path.join(SITE_DATA, "fund.js"), "w", encoding="utf-8") as f:
+        f.write("window.DIPGOD_FUND=" + json.dumps(fund, separators=(",", ":")) + ";")
     print(f"company: {len(kept)} files, {with_fin} with figures, {with_ins} with insider trades · month: "
           f"{sum(v[0] > 0 for v in win['m'].values())} bought, {sum(v[2] > 0 for v in win['m'].values())} sold")
 
